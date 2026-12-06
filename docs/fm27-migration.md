@@ -1,3 +1,13 @@
+## Continue in the Messages state — F217
+
+FM27's `OverviewTitleBar` uses the same `continue-button` when the native
+`ContinueFlowState` is `Messages`. Its visible text then names the destination
+alone. Read `ContinueButtonMainString` from the same `ContinueReference` and
+announce it before the live destination. Both strings are supplied by the
+game in the current language. Share this label between the Companion and
+the speech path. Keep the original native command and the FM26 wording for
+other continue states.
+
 ## Competition fixture list — F216
 
 The full-size competition `FixturesObjectList` uses `HomeTeamBlock`, a result

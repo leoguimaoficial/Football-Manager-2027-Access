@@ -1,3 +1,13 @@
+## Continue in the Messages state — F217, 2026-12-06
+
+In the Portuguese career, `continue-button` had the native `Messages` state,
+displayed `Mensagens` and owned one `ContinueGameEventContext`. The same
+control ID now reads `Continuar, Mensagens` in the normal Companion. The
+read-only Continue shortcut path returns that label with the same date and
+time. The game still displays `Mensagens` and retains its command. No Continue
+press or simulation was submitted. Manual NVDA and other languages were
+outside this live check.
+
 ## Competition fixture list — F216, 2026-12-06
 
 Compared the live Portuguese `Jogos` page with its prior flat output and FM26's

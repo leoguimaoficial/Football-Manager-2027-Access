@@ -5,6 +5,12 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Continue in the Messages state — F217
+
+The combined Continue and Messages label is live-verified in Portuguese on
+Steam. The native command was inspected without submitting it. Other languages
+and manual NVDA were outside this live check.
+
 ## Competition fixture list — F216
 
 Local checks cover the Portuguese men's friendly competition on Steam, in

@@ -1,5 +1,14 @@
 # FM27 Access session progress
 
+## Continue in the Messages state — F217 — 2026-12-06
+
+Keep the career at `Jogos` and 21:45 on 18 July 2026. The career title bar's
+native Continue state was `Messages` and its visible caption was `Mensagens`.
+The Companion now pairs the native action name with the destination. Reloaded
+local Debug Plugin `c281ff1d-35c2-4cac-939c-b4d9fb96a395` in game 21660. Existing
+Companion 15808 renders the updated button and the detailed fixture table.
+There was no activation, restart, save or publication.
+
 ## Competition fixture list — F216 — 2026-12-06
 
 The current career already showed `Jogos`, `Amigável`, `Detalhado`, `Época Actual`

@@ -366,22 +366,40 @@ internal class ButtonAdapter : PluginAdapterBase
         return null;
     }
 
-    // The game's single flow-advance button ("continue-button") relabels itself with the next
-    // step's name. Only the post-match "Latest Results" step reads like a link to information
-    // rather than the way forward, so only that label gets the prefix; every other label the
-    // button takes ("Continue", the dated continue states, team-talk and match-flow steps) is
-    // spoken as the game names it. Composed at read time from the live text, so a flow-step
-    // change can never leave a stale destination.
+    // The flow button can show only its next destination. Keep FM26's post-match
+    // announcement and identify FM27's title-bar Messages step as Continue.
     private const string ContinueButtonName = "continue-button";
     private const string AdvancePrefix = "Advance to ";
     private const string AdvanceTargetLabel = "Latest Results";
 
-    private void ApplyContinueAdvancePrefix(System.Collections.Generic.List<string> texts)
+    private void ApplyContinueContext(System.Collections.Generic.List<string> texts)
     {
         if (Element.name != ContinueButtonName || texts.Count == 0) return;
         var cleaned = Speech.TextFilters.CleanForDisplay(texts[0]);
-        if (!string.Equals(cleaned, AdvanceTargetLabel, System.StringComparison.OrdinalIgnoreCase)) return;
-        texts[0] = AdvancePrefix + cleaned;
+        if (string.Equals(cleaned, AdvanceTargetLabel, StringComparison.OrdinalIgnoreCase))
+            texts[0] = AdvancePrefix + cleaned;
+        else if (!string.IsNullOrWhiteSpace(cleaned) && ReadMessagesContinueCaption() is { } caption
+            && !string.Equals(caption, cleaned, StringComparison.OrdinalIgnoreCase))
+            texts[0] = caption + ", " + cleaned;
+    }
+
+    private string ReadMessagesContinueCaption()
+    {
+        var root = Element.parent;
+        while (root != null && root.name != "TitleBarBindingRoot") root = root.parent;
+        if (root?.parent?.name != "OverviewTitleBar") return null;
+        var globals = Server.BindingRecords.NodeOf(root)?.Parent;
+        var flow = globals == null ? null : Server.BindingRecords.FindNode(globals, "continue", 0);
+        if (flow == null || Server.BindingRecords.ValueOf(flow)?.Get()?.TryCast<FM.UI.ContinueReference>() == null)
+            return null;
+        var state = Server.BindingRecords.FindNode(flow, "State", 0);
+        var value = state == null ? null : Server.BindingRecords.ValueOf(state)?.Get();
+        if (value == null || !value.GetIl2CppType().Equals(Il2CppInterop.Runtime.Il2CppType.Of<FM.UI.ContinueManagerModule.ContinueFlowState>())
+            || value.Unbox<FM.UI.ContinueManagerModule.ContinueFlowState>() != FM.UI.ContinueManagerModule.ContinueFlowState.Messages)
+            return null;
+        var main = Server.BindingRecords.FindNode(flow, "ContinueButtonMainString", 0);
+        var caption = main == null ? null : Speech.TextFilters.CleanForDisplay(Server.BindingRecords.TextOf(Server.BindingRecords.ValueOf(main)));
+        return string.IsNullOrWhiteSpace(caption) ? null : caption;
     }
 
     public override string GetAnnouncement()
@@ -389,7 +407,7 @@ internal class ButtonAdapter : PluginAdapterBase
         if (IsReadonlyNativeContent) return GetLabel();
         var texts = new System.Collections.Generic.List<string>();
         CollectTextsTagsLast(texts);
-        ApplyContinueAdvancePrefix(texts);
+        ApplyContinueContext(texts);
 
         if (texts.Count == 0)
             texts.Add(GetLabel());
@@ -419,7 +437,7 @@ internal class ButtonAdapter : PluginAdapterBase
         if (!SplitsLabel) return GetLabel();
         var texts = new System.Collections.Generic.List<string>();
         CollectTextsTagsLast(texts);
-        ApplyContinueAdvancePrefix(texts);
+        ApplyContinueContext(texts);
         return texts.Count > 0 ? texts[0] : GetLabel();
     }
 

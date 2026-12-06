@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Inbox and player profiles
 
+- When the game points Continue at Messages, the Companion announces both the
+  action and its destination.
 - Fixed messages that could require a second press to open. The Companion now
   reads the active page while the game switches between messages.
 - The player profile opens Transfer Status directly when the other items in its
