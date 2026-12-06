@@ -1,3 +1,25 @@
+## Competition fixture list — F216, 2026-12-06
+
+Compared the live Portuguese `Jogos` page with its prior flat output and FM26's
+fixture table. On Steam build 26797085, the men's friendly results retained the
+same teams, scores and incident names/minutes across the sampled native window.
+The table exposes column and row headers, two independent incident lists,
+grouped goal minutes, penalties, dismissals and the television indicator.
+Keyboard opens the native France, En Avant Guingamp and player report pages and
+restores the exact originating control on Back. The two first-row flags opened
+the same nation before consolidation. Afterward the remaining flag opens that
+page and the away team's country remains readable.
+
+Keyboard paging and its inverse, the Basic/Detailed round trip, and the
+Upcoming/Results round trip preserve their native state. After paging, the
+current screen rejects the retired first-row nation control. The upcoming table
+shows the match times and names the attendance checkbox. The three native
+dropdown choices open and cancel with exact focus return. No match choice was
+submitted. The three views pass WCAG-tagged axe audits and the core and
+Companion unit suites pass 1,658 and 89 cases. Release compiles against the
+installed Steam references. Manual NVDA and other competitions were outside
+this run. Raw evidence is in the ignored `artifacts/fixtures-screen` directory.
+
 ## Inbox, transfer actions and match feedback — F215, 2026-12-06
 
 On Steam build 26797085 (27.1.1.2511875), the prior code reproduced first-press

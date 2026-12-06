@@ -1158,8 +1158,12 @@ internal static class ServerHandles
 
     internal static string Register(Handle h, IAccessibleElement el)
     {
-        if (h is StopHandle calendarHandle)
-            calendarHandle.CalendarIdentity = CalendarCommandIdentity.ReadWithReference(NativeElement(el), out calendarHandle.CalendarWeekdayReference);
+        if (h is StopHandle recordHandle)
+        {
+            var source = NativeElement(el);
+            recordHandle.CalendarIdentity = CalendarCommandIdentity.ReadWithReference(source, out recordHandle.CalendarWeekdayReference);
+            recordHandle.FixtureIdentity = CompetitionFixtureTable.RowIdentity(source);
+        }
         if (h is StopHandle messageHandle && el is Adapters.MessageButtonAdapter message)
             messageHandle.MessageId = message.MessageId;
         if(h is StopHandle answerHandle&&el is Adapters.ButtonAdapter answer)
@@ -1188,14 +1192,14 @@ internal static class ServerHandles
     // node rather than text-shifting every surviving row past NVDA's browse buffer.
     internal static string KeyFor(IAccessibleElement el)
     {
-        if (el is IStableKeyElement s && s.StableKey is { } k) return WithCalendarIdentity(k, el);
+        if (el is IStableKeyElement s && s.StableKey is { } k) return WithRecordIdentity(k, el);
         if (el is Adapters.MessageButtonAdapter message && message.MessageId is int messageId)
             return IdentityPath(NativeMessageIdentity.ListOwner(message.BackingElement)) + "|native-message:" + messageId;
         if(el is Adapters.PluginAdapterBase a)
         {
             var key=IdentityPath(a.BackingElement);
             var context=el is Adapters.ButtonAdapter?SpeakToRenderer.AnswerContext(a.BackingElement):null;
-            return WithCalendarIdentity(context==null?key:key+"|conversation-answer:"+context, el);
+            return WithRecordIdentity(context==null?key:key+"|conversation-answer:"+context, el);
         }
         return ServerText.SafeRole(el) + "|" + ServerText.Label(el);
     }
@@ -1204,9 +1208,10 @@ internal static class ServerHandles
         => el is Adapters.PluginAdapterBase adapter ? adapter.BackingElement
             : el is FilterPopupSurface.TriggerAdapter trigger ? trigger.Widget : null;
 
-    private static string WithCalendarIdentity(string key, IAccessibleElement el)
+    private static string WithRecordIdentity(string key, IAccessibleElement el)
     {
-        var identity = CalendarCommandIdentity.Read(NativeElement(el));
+        var source = NativeElement(el);
+        var identity = CalendarCommandIdentity.Read(source) ?? CompetitionFixtureTable.RowIdentity(source);
         return identity == null ? key : key + "|" + identity;
     }
 
@@ -1371,6 +1376,7 @@ internal static class ServerHandles
         internal int? MessageId;
         internal string CalendarIdentity;
         internal SI.Core.Record CalendarWeekdayReference;
+        internal string FixtureIdentity;
         public override bool DispatchesAcrossFrames => HistoryDirection != null
             || El is Adapters.ContextMenuButtonAdapter;
 
@@ -1382,6 +1388,12 @@ internal static class ServerHandles
             if (El is ListWindowSurface.PageAdapter pager && !pager.IsVisible())
             {
                 error = "That list is no longer on screen. Refresh.";
+                return false;
+            }
+            if (FixtureIdentity != null && (FixtureIdentity == CompetitionFixtureTable.PendingIdentity
+                || FixtureIdentity != CompetitionFixtureTable.RowIdentity(NativeElement(El))))
+            {
+                error = "That fixture changed or is still loading. Refresh before trying again.";
                 return false;
             }
             if (CalendarIdentity != null)

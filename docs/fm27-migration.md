@@ -1,3 +1,21 @@
+## Competition fixture list — F216
+
+The full-size competition `FixturesObjectList` uses `HomeTeamBlock`, a result
+template, `AwayTeamBlock`, `Time` and `MatchBlock` inside a virtualised binding
+row. FM26's fixture table expects different team frames. `CompetitionFixtureTable`
+reuses the semantic form table and list window controls. Each realised row owns
+a `FixtureReference` and each side's incidents come from its own complete native
+list. Native links retain their original action and focus contracts. A result
+without an embedded command stays plain text, and the upcoming attendance
+checkbox retains its native action in the options column.
+
+The nation flag captions come from live nation bindings. The second flag in a
+row becomes read-only only when both buttons open the same panel with the same
+nation argument. Distinct destinations keep their native controls. Fixture IDs
+participate in DOM keys and action validation so recycled rows reject stale
+controls. Unknown shapes or incomplete event lists fall back to the ordinary
+walker. The development reading view includes native form tables.
+
 ## Inbox page changes and player transfer navigation
 
 The native `PortalMessagesFlipView` can retain the outgoing `UISection` ahead

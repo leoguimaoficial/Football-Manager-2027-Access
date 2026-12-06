@@ -32,6 +32,8 @@ internal class ButtonAdapter : PluginAdapterBase
         // otherwise borrow the adjacent club's caption in compact fixture rows.
         if (Element.name == "NationButton")
             return PairedNationCaption() ?? NativeEntityName() ?? FindChildText() ?? "Nationality";
+        if (Server.CompetitionFixtureTable.IsNationFlagButton(Element))
+            return NativeEntityName(out _, fixtureNation: true) ?? "Nation";
 
         // FindBestLabel's last resort is the element name; for an icon-only button that name is a
         // developer template id ("BookmarkButton", "ClubButton"). Speaking it verbatim reads like a
@@ -242,7 +244,7 @@ internal class ButtonAdapter : PluginAdapterBase
 
     private string NativeEntityName() => NativeEntityName(out _);
 
-    private string NativeEntityName(out bool boundEntity)
+    private string NativeEntityName(out bool boundEntity, bool fixtureNation = false)
     {
         boundEntity = false;
         var events = Element.TryCast<SI.Bindable.SIButton>()?.Events;
@@ -257,7 +259,7 @@ internal class ButtonAdapter : PluginAdapterBase
             // Conditional nation links bind their booleans in a nested node,
             // two levels below the same entity component's Nation reference.
             // Do not search the message/report tree or borrow another player's flag.
-            if (entity == null && Element.name == "NationButton"
+            if (entity == null && (Element.name == "NationButton" || fixtureNation)
                 && events[i].TryCast<FM.UI.OpenPanelOrPanelEventContext>() != null)
             {
                 var parent = node.Parent;
@@ -286,6 +288,8 @@ internal class ButtonAdapter : PluginAdapterBase
                 }
             }
             if (entity == null) continue;
+            if (fixtureNation && Server.BindingRecords.ValueOf(entity)?.Get()?.TryCast<FM.UI.NationReference>() == null)
+                continue;
             boundEntity = true;
             return Server.PlayerNameRequests.NameForEntity(key,
                 Server.BindingRecords.ValueOf(entity), Element);

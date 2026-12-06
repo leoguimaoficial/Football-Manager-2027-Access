@@ -5,6 +5,13 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Competition fixture list — F216
+
+Local checks cover the Portuguese men's friendly competition on Steam, in
+compact and detailed results and the available upcoming fixtures. Other
+competition templates, live match-report buttons and manual NVDA remain
+unqualified. The attendance and scouting choices were left unchanged.
+
 ## Local player-reported fixes — F215
 
 The local branch covers the active inbox on Steam in English, Arabic and

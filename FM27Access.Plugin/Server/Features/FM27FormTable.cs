@@ -25,6 +25,7 @@ internal static class FM27FormTable
         if(element.name=="KeyEvents")return TryFixtureEvents(element,walk);
         if(element.name=="PlayerRatings")return TryFixtureRatings(element,walk);
         if(element.name=="StreamedObjectList_Fixtures")return TryFixtures(element,walk);
+        if(element.name==CompetitionFixtureTable.ListName)return CompetitionFixtureTable.TryBuild(element,walk);
         if(element.GetIl2CppType().Name=="StreamedObjectList")return TryCareerSeasons(element,walk)??TryFacts(element,walk);
         if(element.name is not("Attributes" or "Positions" or "Other"))return null;
         var header=Named(element,"Header");if(header==null)return null;

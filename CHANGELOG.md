@@ -18,6 +18,10 @@ Version 0.1.0 is the first public release.
 
 ### Matches
 
+- The competition's Games screen uses a table with separate home team, score
+  and away team columns. Detailed results list each team's goals and cards
+  with their minutes. Upcoming games identify kick-off times and keep match
+  actions together.
 - The clock and live commentary stay at the top, directly above the match's
   Play/Pause control.
 - The match squad, its player menus and the in-match tactics table show player

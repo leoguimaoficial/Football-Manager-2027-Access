@@ -163,6 +163,14 @@ internal static class ReadingView
                     sb.Append(lv.Label).Append(": ").Append(StopLine(lv.Value)).Append('\n');
                     break;
                 case ScreenWalker.NoteItem n: sb.Append(n.Text).Append('\n'); break;
+                case ScreenWalker.NativeFormTableItem form:
+                    RenderStringGrid(sb, form.Headers, form.Rows.ConvertAll(row => row.ConvertAll(cell =>
+                    {
+                        var text = new StringBuilder();
+                        RenderItems(text, cell);
+                        return string.Join(" ", text.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries));
+                    })));
+                    break;
                 case ScreenWalker.SyntheticTableItem syn:
                     RenderStringGrid(sb, syn.Headers, syn.Rows);
                     break;

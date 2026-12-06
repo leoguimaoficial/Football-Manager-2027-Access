@@ -1,5 +1,20 @@
 # FM27 Access session progress
 
+## Competition fixture list — F216 — 2026-12-06
+
+The current career already showed `Jogos`, `Amigável`, `Detalhado`, `Época Actual`
+and `Últimos Resultados` at 21:45 on 18 July 2026. Keep that screen and calendar
+date. The live fixtures use semantic rows with home and away incident lists.
+Tests cover native opens and exact focus returns, the deduplicated nation link,
+rejection of a retired row control after paging and reversible view navigation.
+
+Game 21660 stayed open throughout. The installed Debug Plugin
+`5344fda2-be9e-4209-9e2e-e51e065a66b0` passed the permanent-assembly reload guard
+with the existing build metadata. All 35 source-receipt files match and both
+save hashes match the prior baseline. Sole normal Companion 15808 watches game
+21660 and renders the original detailed results from the first window. No
+career progression or fixture choice was submitted. Local commit only.
+
 ## Local player-reported fixes — F215 — 2026-12-06
 
 Work on `codex/player-reported-ui-fixes` starts from the published 0.2.0 records.
