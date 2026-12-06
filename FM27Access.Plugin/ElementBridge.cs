@@ -907,6 +907,8 @@ internal static class ElementBridge
         }
         if (NegotiabilityDropdownAdapter.IsNegotiabilityDropdown(element))
             return new NegotiabilityDropdownAdapter(element);
+        if (TransferReportButtonAdapter.TryCreate(element) is { } transferReport)
+            return transferReport;
 
         return new DropdownAdapter(element);
     }

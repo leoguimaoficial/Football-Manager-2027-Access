@@ -17,7 +17,7 @@ namespace FM27Access.Plugin.Server;
 ///
 /// The game has no modal state behind this: clicking a message updates the reading pane in place,
 /// with the content arriving asynchronously. So the open is mod-owned and verified — OpenForRow
-/// activates the row, then polls until the pane's subject matches the clicked row's subject
+/// activates the row, then polls until the visible page matches the clicked row's identity
 /// before declaring the view open. A pane that never matches within the budget means the click
 /// did not land (or navigated elsewhere): no modal, an honest reply, never a pane presented as
 /// the message the player asked for. Content is walked live at every render, never cached.
@@ -35,6 +35,7 @@ internal static class MessageViewSurface
 {
     private const string PanelName = "PortalMessagesTool";
     private const string ContentRootName = "MessagesToolBlockMessageContent";
+    private const string FlipViewName = "PortalMessagesFlipView";
     private const string SubjectElementName = "MessageTitle";
     private const string CloseLabel = "Close message";
 
@@ -160,13 +161,13 @@ internal static class MessageViewSurface
     internal static void BeforeNativeContentAction(IAccessibleElement element)
     {
         if (!_open || IsStale(out var panel) || element is not Adapters.PluginAdapterBase adapter) return;
-        var content = FindByName(panel, ContentRootName);
-        if (content == null) return;
+        var pane = ReadPane(panel);
+        if (pane == null) return;
         for (var parent = adapter.BackingElement; parent != null; parent = parent.hierarchy.parent)
-            if (parent.Pointer == content.Pointer)
+            if (parent.Pointer == pane.Value.Root.Pointer)
             {
                 ReplacedMessageHistory.BeforeContentAction(
-                    MessageVerificationKey.Create(ReadPaneId(panel), ReadPaneSubject(panel)));
+                    MessageVerificationKey.Create(pane.Value.Id, pane.Value.Subject));
                 return;
             }
     }
@@ -240,8 +241,16 @@ internal static class MessageViewSurface
                     var panel = FindMessagesPanel();
                     if (panel != null)
                     {
-                        var current = ReadPaneSubject(panel);
-                        if (MessageVerificationKey.Matches(expected, ReadPaneId(panel), current)) return "match";
+                        var pane = ReadPane(panel);
+                        if (pane != null && MessageVerificationKey.Matches(expected, pane.Value.Id, pane.Value.Subject)
+                            && OpenNow(panel, pane.Value.Id, pane.Value.Subject))
+                        {
+                            _searchOrigin = searchOrigin;
+#if FM27_DEVELOPER_TOOLS
+                            Log.Debug($"[MessageTiming] dispatch={dispatchTiming}ms total={openTiming.ElapsedMilliseconds}ms polls={openPolls}");
+#endif
+                            return "match";
+                        }
                         return "wait";
                     }
                     // No Messages panel on screen: either the dashboard click's navigation to it
@@ -252,18 +261,8 @@ internal static class MessageViewSurface
                         return "navigated";
                     return "wait";
                 });
-                if (state == "navigated")
+                if (state is "navigated" or "match")
                     return "";
-                if (state == "match")
-                    return MainThreadDispatcher.Invoke(() =>
-                    {
-                        if (!OpenNow()) return "Message did not open.";
-                        _searchOrigin = searchOrigin;
-#if FM27_DEVELOPER_TOOLS
-                        Log.Debug($"[MessageTiming] dispatch={dispatchTiming}ms total={openTiming.ElapsedMilliseconds}ms polls={openPolls}");
-#endif
-                        return "";
-                    });
                 if (Environment.TickCount64 - start >= OpenBudgetMs)
                 {
                     Degrade.Note($"message view: pane never showed \"{expected}\" within budget");
@@ -394,10 +393,12 @@ internal static class MessageViewSurface
             {
                 var panel = FindMessagesPanel();
                 if (panel == null) return false;
-                var current = ReadPaneSubject(panel);
+                var pane = ReadPane(panel);
+                if (pane == null || superseded()) return false;
                 if (!MessageVerificationKey.Id(expected).HasValue
                     && ScreenWalker.FindMessageRowBySubject(panel, expected) == null) return false;
-                return MessageVerificationKey.Matches(expected, ReadPaneId(panel), current) && OpenNow(restoring: true);
+                return MessageVerificationKey.Matches(expected, pane.Value.Id, pane.Value.Subject)
+                    && OpenNow(panel, pane.Value.Id, pane.Value.Subject, restoring: true);
             });
             if (opened) return true;
             if (superseded() || Environment.TickCount64 >= deadline) return false;
@@ -409,15 +410,15 @@ internal static class MessageViewSurface
 
     // Flip open, anchored to the current top panel, and record the view's history entry so a later
     // Back can bring the player back to this message. Main thread.
-    private static bool OpenNow(bool restoring = false)
+    private static bool OpenNow(VisualElement panel, int? id, string subject, bool restoring = false)
     {
         var top = TopPanel();
-        if (top == null || top.name != PanelName) return false;
+        if (top == null || top.Pointer != panel.Pointer) return false;
         _panelIdentity = PanelIdentity(top);
         _open = true;
 
         var live = GameHistory.TryRead();
-        var key = MessageVerificationKey.Create(ReadPaneId(top), ReadPaneSubject(top));
+        var key = MessageVerificationKey.Create(id, subject);
         if (live != null && !ReplacedMessageHistory.NoteOpened(key, restoring))
             MessageViewHistory.Current.NoteOpened(live.Value.Index, live.Value.Shape,
                 key);
@@ -441,10 +442,10 @@ internal static class MessageViewSurface
             return null;
         }
 
-        var contentRoot = FindByName(panel, ContentRootName);
-        if (contentRoot == null)
+        var pane = ReadPane(panel);
+        if (pane == null)
         {
-            Degrade.Note("message view: reading pane missing, closing");
+            Degrade.Note("message view: active reading pane unavailable, closing");
             CloseIfOpen();
             return null;
         }
@@ -453,20 +454,17 @@ internal static class MessageViewSurface
         {
             new ScreenWalker.StopItem { Element = new CloseAdapter() },
         };
-        items.AddRange(ScreenWalker.WalkMessageContent(contentRoot));
+        items.AddRange(ScreenWalker.WalkMessageContent(pane.Value.Root));
 
-        string title = ReadPaneSubject(panel);
-        var subject = FindByName(contentRoot, SubjectElementName);
-        if (!string.IsNullOrEmpty(title) && subject != null)
-            foreach (var item in items)
-                if (item is ScreenWalker.StopItem stop
-                    && stop.Element is Adapters.PluginAdapterBase native
-                    && native.BackingElement.Pointer == subject.Pointer)
-                {
-                    stop.IsSectionTitle = true;
-                    break;
-                }
-        return (string.IsNullOrEmpty(title) ? "Message" : title, items);
+        foreach (var item in items)
+            if (item is ScreenWalker.StopItem stop
+                && stop.Element is Adapters.PluginAdapterBase native
+                && native.BackingElement.Pointer == pane.Value.Title.Pointer)
+            {
+                stop.IsSectionTitle = true;
+                break;
+            }
+        return (pane.Value.Subject, items);
     }
 
     /// <summary>The Messages panel object for profile activation, or null. Main thread.</summary>
@@ -504,31 +502,45 @@ internal static class MessageViewSurface
         return panel.name ?? "";
     }
 
-    // The reading pane's current subject, cleaned and trimmed — the open-verification anchor and
-    // the modal's title. Null when unreadable.
-    internal static int? ReadPaneId(VisualElement panel)
-        => NativeMessageIdentity.Read(panel == null ? null : FindByName(panel, ContentRootName));
+    internal static int? ReadPaneId(VisualElement panel) => ReadPane(panel)?.Id;
 
     internal static int? CurrentMessageId => ReadPaneId(FindMessagesPanel());
 
-    private static string ReadPaneSubject(VisualElement panel)
+    private static (VisualElement Root, VisualElement Title, int? Id, string Subject)? ReadPane(VisualElement panel)
     {
-        var content = FindByName(panel, ContentRootName);
+        var content = panel == null ? null : FindVisibleByName(panel, ContentRootName);
         if (content == null) return null;
-        var titleEl = FindByName(content, SubjectElementName);
+        var root = content;
+        var flipView = FindVisibleByName(content, FlipViewName);
+        if (flipView != null)
+        {
+            // During a native flip both pages can remain mounted, and a hidden
+            // page's title can precede the active one in hierarchy order.
+            root = null;
+            for (int i = 0; i < flipView.hierarchy.childCount; i++)
+            {
+                var section = flipView.hierarchy[i];
+                if (section.GetIl2CppType().Name != "UISection" || !ElementBridge.IsVisible(section)) continue;
+                if (root != null) return null;
+                root = section;
+            }
+            if (root == null) return null;
+        }
+        var titleEl = FindVisibleByName(root, SubjectElementName);
         var text = titleEl?.TryCast<TextElement>()?.text;
         if (string.IsNullOrEmpty(text)) return null;
         var cleaned = TextFilters.CleanForDisplay(text).Trim();
-        return cleaned.Length > 0 ? cleaned : null;
+        return cleaned.Length > 0 ? (root, titleEl, NativeMessageIdentity.Read(titleEl), cleaned) : null;
     }
 
-    private static VisualElement FindByName(VisualElement root, string name)
+    private static VisualElement FindVisibleByName(VisualElement root, string name)
     {
+        if (!ElementBridge.IsVisible(root)) return null;
         if (root.name == name) return root;
         int n = root.hierarchy.childCount;
         for (int i = 0; i < n; i++)
         {
-            var r = FindByName(root.hierarchy[i], name);
+            var r = FindVisibleByName(root.hierarchy[i], name);
             if (r != null) return r;
         }
         return null;
