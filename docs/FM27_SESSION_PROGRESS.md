@@ -1,5 +1,25 @@
 # FM27 Access session progress
 
+## Local player-reported fixes — F215 — 2026-12-06
+
+Work on `codex/player-reported-ui-fixes` starts from the published 0.2.0 records.
+The actual installed Steam build is 26797085 (27.1.1.2511875). Restart from the
+main menu to enable receipt-managed Debug reload. Installer removal retains the
+verified shared loader. The original Barcelona save and separately named QA
+file remain byte-identical. The QA career advances in memory to the Tenerife
+friendly with a native tactic and valid team selection. Portuguese is restored
+after the inbox language checks.
+
+Fix the active inbox flip-page resolution, the duplicated native transfer
+actions, the match header order and live player fitness. See Testing for the
+native destinations, exact focus returns and axe results. Keep the match
+paused on the QA copy and the normal Companion attached. The candidate remains
+installed locally with the development profile used for the live comparisons.
+All 35 receipt-owned files match. Game 21660 runs Plugin
+`d4a5a3f0-0d20-450e-8fba-458c765e3bb3` with Companion 27720. The normal
+Companion renders the friendly paused at 0:02, 0–0.
+No push, publication, tag, installer update or private input refresh occurred.
+
 ## Published 0.2.0 — F214 — 2026-11-20
 
 All six previously local commits are synchronized to main, followed by version/

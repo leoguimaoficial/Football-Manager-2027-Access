@@ -939,7 +939,8 @@ internal class DropdownAdapter : PluginAdapterBase
 
     // Status-icon slot names every player-card menu row carries; the row's type is the one
     // slot it populates. Body language and condition are read-only indicators, not commands.
-    private static readonly string[] InfoIndicatorIcons = { "BodyLanguageIcon", "ConditionIcon" };
+    private const string ConditionIndicatorIcon = "ConditionIcon";
+    private const string BodyLanguageIndicatorIcon = "BodyLanguageIcon";
 
     /// <summary>
     /// Per root choice (aligned with <see cref="ReadChoices"/>), true when the row is a
@@ -947,17 +948,30 @@ internal class DropdownAdapter : PluginAdapterBase
     /// command. Classifies by which named status-icon slot the row populates, so it is
     /// independent of the level-dependent row text. Player-card menu use only (non-virtualized).
     /// </summary>
-    public bool[] BuildIsInfoIndicatorArray()
+    public bool[] ReadPlayerInfoIndicators(List<string> labels)
     {
         var result = new List<bool>();
+        var conditionIndex = -1;
+        var conditionCount = 0;
+        bool labelsAligned = true;
         foreach (var row in GetRowRoots())
         {
-            // Mirror ReadChoices' skip of text-less rows so indices line up with the choices.
-            var texts = new List<string>();
-            CollectAllTexts(row, texts);
-            if (texts.Count == 0) continue;
-            result.Add(RowPopulatesAnyIcon(row, InfoIndicatorIcons));
+            if (TryReadRowLabel(row, out var label) != RowRead.Ok) continue;
+            int index = result.Count;
+            labelsAligned &= index < labels.Count && labels[index] == label;
+            bool isCondition = RowPopulatesIcon(row, ConditionIndicatorIcon);
+            if (isCondition)
+            {
+                conditionIndex = index;
+                conditionCount++;
+            }
+            result.Add(isCondition || RowPopulatesIcon(row, BodyLanguageIndicatorIcon));
         }
+        // The condition words belong to the popup's own row. Pair them with
+        // the number read from the same player's owning squad row.
+        if (labelsAligned && result.Count == labels.Count && conditionCount == 1
+            && Server.MatchSquadReadout.ReadRowConditionPercentage(Element) is { } percent)
+            labels[conditionIndex] += ", " + percent;
         return result.ToArray();
     }
 
@@ -991,15 +1005,10 @@ internal class DropdownAdapter : PluginAdapterBase
         return false;
     }
 
-    private static bool RowPopulatesAnyIcon(VisualElement row, string[] iconNames)
+    private static bool RowPopulatesIcon(VisualElement row, string name)
     {
-        foreach (var name in iconNames)
-        {
-            var icon = WalkBudget.FindByName(row, name);
-            if (icon != null && icon.hierarchy.childCount > 0)
-                return true;
-        }
-        return false;
+        var icon = WalkBudget.FindByName(row, name);
+        return icon != null && icon.hierarchy.childCount > 0;
     }
 
     // Budgeted mirror of PluginAdapterBase.CollectAllTexts. The base version is unbounded and stays

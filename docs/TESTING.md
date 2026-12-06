@@ -1,3 +1,35 @@
+## Inbox, transfer actions and match feedback — F215, 2026-12-06
+
+On Steam build 26797085 (27.1.1.2511875), the prior code reproduced first-press
+failures in English. The game selected the correct record in a newly visible
+`UISection` while the outgoing hidden page's empty title still came first in
+the tree. On the corrected runtime, nine first-press opens across English,
+Arabic and Portuguese match native NewsItem IDs and titles. Escape restores
+the exact inbox row and the three language audits are clean.
+
+Pedri's original Transfer dropdown had one report and three duplicate actions.
+The replacement button opens the native Transfer Status report and history
+returns to the same control. Actions > Transfer still opens the same native
+agent conversation, intermediary confirmation and TransferRoom offer form.
+Each close returns to Actions. No conversation answer, hire or offer was
+submitted. The Transfer Status report passes its axe audit.
+
+The actual Tenerife–Barcelona friendly was played briefly on an isolated QA
+copy. All eleven squad cards expose percentages. The two sampled expanded
+player menus match native condition for Szczęsny and Javi Castro, retain their
+native conditions and commands and return focus on Escape. Play and Pause
+use the same control ID directly below the clock with the live commentary
+above it. The clock advanced and text arrived in the commentary live region.
+Opening and closing Stats preserves the header. All eleven fitness cells in
+in-match Tactics match their respective native bindings. The other table
+cells and control IDs compare equal, and Cancel returns with the match still
+paused. Three match-related WCAG-tagged axe audits pass.
+
+Release compilation against the installed Steam references passes. The core,
+Companion and installer suites pass 1,658, 89 and 64 cases respectively.
+No manual NVDA, injury fixture, other store or full-career run was performed.
+Raw evidence is in the ignored `artifacts/player-fixes` directory.
+
 ## Published 0.2.0 exact-package verification — F214, 2026-11-20
 
 Trusted main build44666154043 succeeds at596ee67006dbd95b966dd9085d76ae76a7a7963b

@@ -158,7 +158,8 @@ internal static class HtmlRenderer
     // player's discoverable exit, the same /history?dir=back as Alt+[). index keeps the heading id
     // unique across the page (a stable idiomorph anchor across refreshes). Runs on the main thread
     // under the panel's own profile: registers handles and reads non-table stops live as it emits.
-    internal static void RenderSection(StringBuilder sb, string title, List<ScreenWalker.RenderItem> items, int index, int headingLevel, bool showBack, bool isLoading = false)
+    internal static void RenderSection(StringBuilder sb, string title, List<ScreenWalker.RenderItem> items,
+        int index, int headingLevel, bool showBack, bool isLoading = false, ScreenWalker.StopItem renderedInHeader = null)
     {
         // During matches the page-top score already owns h1. The generic
         // navigation panel must not introduce a second primary heading (seen
@@ -221,7 +222,7 @@ internal static class HtmlRenderer
 
         for (int i = 0; i < items.Count; i++)
         {
-            if (ReferenceEquals(items[i], nativeTitle)) continue;
+            if (ReferenceEquals(items[i], nativeTitle) || ReferenceEquals(items[i], renderedInHeader)) continue;
             // A native full-screen card can repeat the panel title as its
             // very first heading (Mensagens / MENSAGENS). The stable section
             // heading already identifies that same content. Keep distinct card

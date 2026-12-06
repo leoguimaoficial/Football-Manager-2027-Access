@@ -1150,6 +1150,7 @@ internal static class AccessibilityServer
         // suppressed (one #fmscore per page); if this compose fails the walked stop still
         // renders, so a heading failure can never lose the score. Modal builds (context menu,
         // bookmark editor) opt out — they replace the page with a focused editing surface.
+        ScreenWalker.StopItem headerPlayback = null;
         if (withScoreHeading && !nativeDialogOnly)
         {
             try
@@ -1159,6 +1160,21 @@ internal static class AccessibilityServer
                 {
                     sb.Append("<h1 id=\"fmscore\">").Append(ServerText.EscapeText(line)).Append("</h1>");
                     HtmlRenderer.SuppressWalkedScoreboard();
+                    // The persistent play-by-play region precedes this body. Place the
+                    // original transport command right below the clock on every match view.
+                    foreach (var (panel, _, _, _, items) in sections)
+                    {
+                        if (NavigationManager.GetPanelName(panel) != "OverviewHeader") continue;
+                        var playback = items.Find(item => item is ScreenWalker.StopItem
+                        {
+                            Element: Adapters.ButtonAdapter button
+                        } && button.BackingElement.name == "playpause");
+                        if (playback is not ScreenWalker.StopItem stop) continue;
+                        ActivateProfileFor(panel);
+                        HtmlRenderer.RenderItem(sb, stop);
+                        headerPlayback = stop;
+                        break;
+                    }
                 }
             }
             catch (Exception ex)
@@ -1222,7 +1238,7 @@ internal static class AccessibilityServer
                 sb.Append(ServerText.Escape(ServerText.ScreenToken(panel))).Append("\">");
             }
             if(isLoading)sb.Append("<div data-fm-native-loading>");
-            HtmlRenderer.RenderSection(sb, secTitle, items, index, level, showBack, isLoading);
+            HtmlRenderer.RenderSection(sb, secTitle, items, index, level, showBack, isLoading, headerPlayback);
             if(isLoading)sb.Append("</div>");
             if (nativeDialogOnly || covering) sb.Append("</div>");
             index++;

@@ -8,6 +8,21 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Inbox and player profiles
+
+- Fixed messages that could require a second press to open. The Companion now
+  reads the active page while the game switches between messages.
+- The player profile opens Transfer Status directly when the other items in its
+  Transfer list are already available under Actions. Ask the agent, hire an
+  intermediary and offer via TransferRoom from the player's Actions menu.
+
+### Matches
+
+- The clock and live commentary stay at the top, directly above the match's
+  Play/Pause control.
+- The match squad, its player menus and the in-match tactics table show player
+  condition as a percentage when the game supplies a numeric value.
+
 ## [0.2.0] - 2026-11-20
 
 ### Game compatibility

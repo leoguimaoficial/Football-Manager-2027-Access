@@ -87,8 +87,13 @@ internal static class SpriteHelper
                 || spriteName.StartsWith("defeat_", StringComparison.OrdinalIgnoreCase)))
             return Server.MatchIncidentLabel.FromSprite(spriteName);
 
-        return ImageStyleLabel.For(spriteName)
-            ?? TryConditionLabel(spriteName) ?? TrySharpnessLabel(spriteName)
+        var styleLabel = ImageStyleLabel.For(spriteName);
+        if (styleLabel != null) return styleLabel;
+        var condition = TryConditionLabel(spriteName);
+        if (condition != null && Server.MatchSquadReadout.ReadTacticsConditionPercentage(element) is { } percentage)
+            return condition is "Injured" or "Slightly injured" ? condition + ", " + percentage : percentage + " condition";
+
+        return condition ?? TrySharpnessLabel(spriteName)
             ?? TryMoraleLabel(spriteName) ?? TryFatigueLabel(spriteName)
             ?? TryHierarchyLabel(spriteName)
             ?? TryIncidentLabel(element, spriteName);

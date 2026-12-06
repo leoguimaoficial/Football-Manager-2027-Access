@@ -324,26 +324,59 @@ internal static class MatchSquadReadout
     /// The live condition percentage for the squad row containing <paramref name="el"/>, read
     /// from the row's binding node exactly like the Alt+2 readout. For the row-button label:
     /// the number is strictly more informative than the condition sprite's coarse band (91–100
-    /// all render the same "Excellent" heart). False when <paramref name="el"/> is not inside a
+    /// all render the same "Excellent" heart). Null when <paramref name="el"/> is not inside a
     /// squad row or the value is unreadable — the caller falls back to the sprite band word,
     /// which is the game's own (coarser) truth, so no gap marker is needed.
     /// </summary>
-    internal static bool TryReadRowCondition(VisualElement el, out double value)
+    internal static string ReadRowConditionPercentage(VisualElement el)
     {
-        value = 0;
         try
         {
             var root = FindRowRoot(el);
-            if (root == null) return false;
+            if (root == null) return null;
 
-            var values = ReadBindingValues(root);
-            return values.TryGetValue(ConditionProp, out var raw) && TryParseTrailingDouble(raw, out value);
+            return ReadBoundConditionPercentage(root, "playerinfo");
         }
         catch (Exception ex)
         {
             NoteDegradeOnce($"[MatchSquadReadout] row condition read failed: {ex.Message}");
-            return false;
+            return null;
         }
+    }
+
+    internal static string ReadTacticsConditionPercentage(VisualElement image)
+    {
+        // MatchTactics binds the Fitness cell to its own realized row. The
+        // same template is used outside the match with different bindings.
+        if (image.name != "Image" || image.parent?.name != "Fitness"
+            || image.parent.parent?.name != "HasPlayer"
+            || !ElementBridge.IsInPanel(image, "MatchTactics")) return null;
+
+        try
+        {
+            for (var parent = image.parent; parent != null; parent = parent.hierarchy.parent)
+            {
+                if (parent.TryCast<SI.Bindable.BindingRoot>() == null) continue;
+                return ReadBoundConditionPercentage(parent, "binding");
+            }
+        }
+        catch (Exception ex)
+        {
+            NoteDegradeOnce($"[MatchSquadReadout] tactics condition read failed: {ex.Message}");
+        }
+        return null;
+    }
+
+    private static string ReadBoundConditionPercentage(VisualElement root, string ownerName)
+    {
+        var node = BindingRecords.NodeOf(root);
+        var condition = node == null ? null : BindingRecords.FindNode(node, ConditionProp, 4);
+        var owner = condition?.Parent;
+        if (owner?.Name != ownerName
+            || BindingRecords.ValueOf(owner)?.Get()?.TryCast<FM.UI.MatchPlayerReference>() == null) return null;
+        var value = BindingRecords.NumberOf(BindingRecords.ValueOf(condition));
+        return value is >= 0 and <= 100
+            ? Math.Round(value.Value).ToString(CultureInfo.InvariantCulture) + "%" : null;
     }
 
     /// <summary>

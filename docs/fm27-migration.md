@@ -1,3 +1,30 @@
+## Inbox page changes and player transfer navigation
+
+The native `PortalMessagesFlipView` can retain the outgoing `UISection` ahead
+of the active page in hierarchy order. Both sections instantiate `MessageTitle`.
+The outgoing section can be hidden while its individual text element still
+reports visible. Confirm the title and `NewsItemReference` on the single visible
+page, and open the modal in the same Unity dispatch. Restoration and rendering
+use the same page selection. The existing message identity, context and focus
+contracts apply to either order of the native pages.
+
+In the player profile, the native Transfer dropdown combines its Transfer Status
+navigation record with agent, intermediary and TransferRoom commands. When the
+live choice records match this structure and the profile has an available native
+Actions trigger, the report uses a regular button backed by its original dropdown
+selection event. The native player object and report identity are checked again
+before activation. Additional destinations, unknown action IDs, unavailable
+controls and unfamiliar structures retain the native dropdown.
+
+The expanded match squad moves the condition icon into `ConditioninjurySwitch`,
+outside the original `Data frame`. Read the same player's live condition in
+both layouts. The player menu keeps its native condition word and adds the
+percentage when it opens. In `MatchTactics`, the separate Fitness cell reads
+`Condition` from the realized row's own `MatchPlayerReference`. Unknown values
+keep the native band or injury information. The score heading and persistent
+commentary region precede the original Play/Pause control. The match header
+registers that control once and retains its native state and command.
+
 ## Pre-career club profile lists — F213
 
 Actual GameCreationLoadingScreen/ClubProfileContent uses TeamInfoDetailsTemplate:

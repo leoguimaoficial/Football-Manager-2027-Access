@@ -229,9 +229,10 @@ internal static class DropdownSessionManager
                 {
                     var l = TopOrNull;
                     if (l == null) return SessionGoneMessage;
-                    var isInfo = l.Adapter.BuildIsInfoIndicatorArray();
+                    var labels = new List<string>(l.Choices);
+                    var isInfo = l.Adapter.ReadPlayerInfoIndicators(labels);
                     var isDisabled = l.Adapter.BuildIsDisabledArray();
-                    return DropdownHtml.BuildPlayerPanel(cardId, l.Choices, l.HasChildren, isInfo, isDisabled);
+                    return DropdownHtml.BuildPlayerPanel(cardId, labels, l.HasChildren, isInfo, isDisabled);
                 }));
         }
         catch (Exception ex) { return FailFromException(ex); }

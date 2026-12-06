@@ -5,6 +5,16 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Local player-reported fixes — F215
+
+The local branch covers the active inbox on Steam in English, Arabic and
+Portuguese, the reported Transfer actions on an own-team player, and the
+opening phase of a real friendly. Other profile configurations keep their
+original dropdown whenever the native choices or Actions trigger differ.
+Condition depends on a readable native value for the same player. The
+expanded player menu reads it when opened, while the squad cards update in
+place. Injury cases, later match phases and manual NVDA remain unqualified.
+
 ## Published 0.2.0 scope — F214
 
 The current release is available through the installer and has exact-package

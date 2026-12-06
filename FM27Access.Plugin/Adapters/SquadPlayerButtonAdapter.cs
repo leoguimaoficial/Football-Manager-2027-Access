@@ -40,11 +40,16 @@ internal class SquadPlayerButtonAdapter : ButtonAdapter
     private string DetailSuffix()
     {
         var dataFrame = FindByName(Element, "Data frame");
-        if (dataFrame == null)
-            return "";
+        // FM27's expanded row places the condition glyph directly under
+        // ConditioninjurySwitch in Player Info, outside FM26's Data frame.
+        var conditionSwitch = FindByName(Element, "ConditioninjurySwitch");
+        var conditionIcon = conditionSwitch?.TryCast<SI.Bindable.BindableSwitchElement>() != null
+            ? FindByName(conditionSwitch, "Conditionicon") : null;
+        if (conditionIcon == null && dataFrame != null)
+            conditionIcon = FindByName(dataFrame, "Conditionicon");
 
-        var conditionLabel = GetConditionLabel(dataFrame);
-        var moraleLabel = GetMoraleLabel(dataFrame);
+        var conditionLabel = GetConditionLabel(conditionIcon);
+        var moraleLabel = dataFrame == null ? null : GetMoraleLabel(dataFrame);
 
         var suffix = "";
         if (moraleLabel != null)
@@ -52,7 +57,7 @@ internal class SquadPlayerButtonAdapter : ButtonAdapter
         if (conditionLabel != null)
             suffix += $", {conditionLabel} condition";
 
-        return suffix + StatusSuffix();
+        return dataFrame == null ? suffix : suffix + StatusSuffix();
     }
 
     // Goals, assists, cards and injury, from the row's binding node in a single read. The
@@ -140,18 +145,16 @@ internal class SquadPlayerButtonAdapter : ButtonAdapter
         return null;
     }
 
-    private string GetConditionLabel(VisualElement dataFrame)
+    private string GetConditionLabel(VisualElement conditionIcon)
     {
-        var conditionIcon = FindByName(dataFrame, "Conditionicon");
-        if (conditionIcon == null)
-            return null;
+        if (conditionIcon == null || !ElementBridge.IsVisibleInHierarchy(conditionIcon)) return null;
 
         // Prefer the live percentage from the row's binding node (per user): the sprite bands
         // are coarse — 91–100 all render the same "Excellent" heart — while the number moves
         // continuously. The sprite word is the fallback when the binding is unreadable: the
         // game's own truth, just coarser.
-        if (Server.MatchSquadReadout.TryReadRowCondition(Element, out var percent))
-            return Math.Round(percent).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%";
+        var percent = Server.MatchSquadReadout.ReadRowConditionPercentage(Element);
+        if (percent != null) return percent;
 
         var spriteName = SpriteHelper.ReadSpriteName(conditionIcon);
         if (spriteName == null)
