@@ -682,6 +682,8 @@ internal static class AccessibilityServer
         var composeTiming = System.Diagnostics.Stopwatch.StartNew();
 #endif
         string language = "und";
+        string messageKey = null;
+        IntPtr messagePage = IntPtr.Zero;
         // fastBody is non-null only on the fast path (RenderSectionsToBody never returns null), so it
         // doubles as the "already rendered, skip the streamed phase" signal.
         var (sections, title, token, fastBody, fastShape) = MainThreadDispatcher.Invoke(() =>
@@ -844,8 +846,11 @@ internal static class AccessibilityServer
                 if (MessageViewSurface.IsOpen())
                 {
                     ActivateProfileFor(MessageViewSurface.PanelForProfile());
-                    var message = MessageViewSurface.TryBuildSection();
-                    ActivateProfileFor(NavigationManager.GetActivePanel());
+                    (string Title, string Key, IntPtr Page, List<ScreenWalker.RenderItem> Items)? message;
+                    bool waiting;
+                    try { message = MessageViewSurface.TryBuildSection(out waiting); }
+                    finally { ActivateProfileFor(NavigationManager.GetActivePanel()); }
+                    if (waiting) throw new ForegroundOpeningException();
                     if (message is { } msg)
                     {
                         var msgActive = NavigationManager.GetActivePanel();
@@ -861,12 +866,19 @@ internal static class AccessibilityServer
                         // with a streamed table does. A message with no such table still renders
                         // inline, which keeps the common case one Invoke.
                         if (HasStreamedItem(msg.Items))
+                        {
+                            messageKey = msg.Key;
+                            messagePage = msg.Page;
                             return (msgBuilt, msg.Title, msgToken, (string)null, (string)null);
+                        }
+                        string rendered = RenderSectionsToBody(msgBuilt, preservePageHandles: true);
+                        MessageViewSurface.CompleteDelivery();
                         return (msgBuilt, msg.Title, msgToken,
-                                RenderSectionsToBody(msgBuilt, preservePageHandles: true), (string)null);
+                                rendered, (string)null);
                     }
                 }
             }
+            catch (ForegroundOpeningException) { throw; }
             catch (Exception ex)
             {
                 Speech.Degrade.Note($"message view section build failed: {ex.GetType().Name}: {ex.Message}");
@@ -985,6 +997,8 @@ internal static class AccessibilityServer
         var (streamedBody, streamedShape) = MainThreadDispatcher.Invoke(() =>
         {
             if (InteractivePanels.IsCoveringForegroundLoading()) throw new ForegroundOpeningException();
+            if (messageKey != null && !MessageViewSurface.IsCurrentDelivery(messageKey, messagePage))
+                throw new ForegroundOpeningException();
             // A foreground can finish opening while an older parent's table
             // is harvested. Validate actual panel Pointers before registering
             // or returning that older body's controls/focus targets.
@@ -1004,6 +1018,7 @@ internal static class AccessibilityServer
             // streamed path must preserve them exactly as its inline render did.
             string b = RenderSectionsToBody(sections, preservePageHandles: MessageViewSurface.IsOpen(),
                                             withScoreHeading: true);
+            if (messageKey != null) MessageViewSurface.CompleteDelivery();
             var currentPanels = noteShape ? InteractivePanels.CurrentOrNull() : null;
             string s = noteShape ? CaptureComposedShape(currentPanels) : null;
             // The final native shape does not prove that the earlier walk

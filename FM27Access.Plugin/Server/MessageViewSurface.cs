@@ -56,7 +56,7 @@ internal static class MessageViewSurface
     }
 
     private const int OpenBudgetMs = 2500;   // pane content routinely lands within a few hundred ms
-    private const int OpenStepMs = 100;
+    private const int OpenStepMs = 50;
     // The grace given to a pane that is already standing and merely rebinding, before the restore
     // stops waiting for it and re-selects the row instead. Everything else about a restore's timing is
     // bounded by the one deadline its caller passes in, so a press can never spend the sum of several
@@ -71,6 +71,8 @@ internal static class MessageViewSurface
     // self-close anchor, compared (never dereferenced) on every build.
     private static bool _open;
     private static string _panelIdentity;
+    private static string _firstDelivery;
+    private static long _paneWaitUntil;
     private static MessageSearchReturn.Origin _searchOrigin;
 
     internal static bool IsOpen() => _open;
@@ -141,7 +143,7 @@ internal static class MessageViewSurface
                 MessageViewHistory.Current.NoteDismissed(live.Value.Index);
             }
         }
-        _open = false;
+        ClearView();
         MessageSearchReturn.Return(search, messageId);
     }
 
@@ -151,11 +153,18 @@ internal static class MessageViewSurface
     /// navigated, which is exactly what makes a later Back bring it back.</summary>
     internal static void CloseIfOpen(bool discardPending = true)
     {
-        _open = false;
+        ClearView();
         if (discardPending) ReplacedMessageHistory.CancelPending();
         // A linked profile can return through native history to this exact
         // message. Retain search provenance until a new explicit message or
         // dismissal; Return revalidates its actual source visit/query/NewsItem.
+    }
+
+    private static void ClearView()
+    {
+        _open = false;
+        _firstDelivery = null;
+        _paneWaitUntil = 0;
     }
 
     internal static void BeforeNativeContentAction(IAccessibleElement element)
@@ -192,6 +201,7 @@ internal static class MessageViewSurface
         {
             string initialTop = null;
             string expected = null;
+            int activationFrame = -1;
             MessageSearchReturn.Origin searchOrigin = null;
             var actErr = ServerHandles.Run(id, h =>
             {
@@ -215,6 +225,7 @@ internal static class MessageViewSurface
                 Log.Debug($"[MessageTiming] captured={openTiming.ElapsedMilliseconds}ms");
 #endif
                 row.Activate();
+                activationFrame = UnityEngine.Time.frameCount;
 #if FM27_DEVELOPER_TOOLS
                 Log.Debug($"[MessageTiming] nativeActivated={openTiming.ElapsedMilliseconds}ms");
 #endif
@@ -238,6 +249,9 @@ internal static class MessageViewSurface
 #endif
                 var state = MainThreadDispatcher.Invoke(() =>
                 {
+                    // A repeat press on the selected row can still show its old
+                    // page in the same dispatch that scheduled the native flip.
+                    if (UnityEngine.Time.frameCount == activationFrame) return "wait";
                     var panel = FindMessagesPanel();
                     if (panel != null)
                     {
@@ -419,6 +433,8 @@ internal static class MessageViewSurface
 
         var live = GameHistory.TryRead();
         var key = MessageVerificationKey.Create(id, subject);
+        _firstDelivery = key;
+        _paneWaitUntil = 0;
         if (live != null && !ReplacedMessageHistory.NoteOpened(key, restoring))
             MessageViewHistory.Current.NoteOpened(live.Value.Index, live.Value.Shape,
                 key);
@@ -431,8 +447,9 @@ internal static class MessageViewSurface
     /// activates the Messages panel's profile before this so heading and hide rules apply to the
     /// walked content.
     /// </summary>
-    internal static (string Title, List<ScreenWalker.RenderItem> Items)? TryBuildSection()
+    internal static (string Title, string Key, IntPtr Page, List<ScreenWalker.RenderItem> Items)? TryBuildSection(out bool waiting)
     {
+        waiting = false;
         if (!_open) return null;
 
         if (IsStale(out var panel))
@@ -443,12 +460,25 @@ internal static class MessageViewSurface
         }
 
         var pane = ReadPane(panel);
-        if (pane == null)
+        if (pane == null || (_firstDelivery != null
+            && !MessageVerificationKey.Matches(_firstDelivery, pane.Value.Id, pane.Value.Subject)))
         {
-            Degrade.Note("message view: active reading pane unavailable, closing");
+            // A confirmed row can briefly rebind before the next /body. Keep
+            // delivery pending on this inbox while it settles. Dropping the
+            // modal here made a successful command look like a missed press.
+            var now = Environment.TickCount64;
+            if (_paneWaitUntil == 0) _paneWaitUntil = now + OpenBudgetMs;
+            if (now < _paneWaitUntil)
+            {
+                waiting = true;
+                return null;
+            }
+            Degrade.Note("message view: active reading pane did not settle");
             CloseIfOpen();
             return null;
         }
+
+        _paneWaitUntil = 0;
 
         var items = new List<ScreenWalker.RenderItem>
         {
@@ -464,8 +494,19 @@ internal static class MessageViewSurface
                 stop.IsSectionTitle = true;
                 break;
             }
-        return (pane.Value.Subject, items);
+        return (pane.Value.Subject, MessageVerificationKey.Create(pane.Value.Id, pane.Value.Subject),
+            pane.Value.Root.Pointer, items);
     }
+
+    internal static bool IsCurrentDelivery(string key, IntPtr page)
+    {
+        if (!_open || IsStale(out var panel)) return false;
+        var pane = ReadPane(panel);
+        return pane != null && pane.Value.Root.Pointer == page
+            && MessageVerificationKey.Matches(key, pane.Value.Id, pane.Value.Subject);
+    }
+
+    internal static void CompleteDelivery() => _firstDelivery = null;
 
     /// <summary>The Messages panel object for profile activation, or null. Main thread.</summary>
     internal static object PanelForProfile()
@@ -514,17 +555,14 @@ internal static class MessageViewSurface
         var flipView = FindVisibleByName(content, FlipViewName);
         if (flipView != null)
         {
-            // During a native flip both pages can remain mounted, and a hidden
-            // page's title can precede the active one in hierarchy order.
-            root = null;
-            for (int i = 0; i < flipView.hierarchy.childCount; i++)
-            {
-                var section = flipView.hierarchy[i];
-                if (section.GetIl2CppType().Name != "UISection" || !ElementBridge.IsVisible(section)) continue;
-                if (root != null) return null;
-                root = section;
-            }
-            if (root == null) return null;
+            // Both native pages stay mounted while the flip moves. The game's
+            // own active page and pending index describe that transition.
+            var flip = flipView.TryCast<SI.UI.FlipView>();
+            if (flip == null || flip.PendingPage >= 0) return null;
+            int active = flip.ActivePage;
+            if (active < 0 || active >= flip.PageCount) return null;
+            root = flip.GetPage(active)?.Root;
+            if (root == null || root.parent?.Pointer != flipView.Pointer || !ElementBridge.IsVisible(root)) return null;
         }
         var titleEl = FindVisibleByName(root, SubjectElementName);
         var text = titleEl?.TryCast<TextElement>()?.text;

@@ -5,6 +5,14 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Inbox reading-pane delivery — F218
+
+The current Steam inbox checks cover ordinary messages, a forwarded match
+report, message search and a linked player profile. Rich messages still wait
+for their native tables. Opening a message will only display the selected
+record once the game supplies its reading pane. Manual NVDA and other stores
+were outside this run.
+
 ## Continue in the Messages state — F217
 
 The combined Continue and Messages label is live-verified in Portuguese on

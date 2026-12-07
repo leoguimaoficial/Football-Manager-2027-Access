@@ -1,3 +1,31 @@
+## Inbox reading-pane delivery — F218, 2026-12-06
+
+On the existing Steam inbox, the old runtime accepted a first press on
+NewsItem 2382 and selected it in the game, then returned the Companion to the
+list. The game log recorded an unavailable reading pane during body delivery.
+Rapid presses on two rows sent two native requests and produced one false
+failure. The updated runtime opened all 23 realised Portuguese messages with
+one Enter each and returned focus to the exact row. Eight additional attempts
+covered refreshing the list and reopening the selected row. Three overlapping
+press checks each dispatched once. The browser reported no script or transport
+failures for this cohort. Median native response was 287 ms for idle presses;
+the complete reading view can take longer when a message embeds a game table.
+
+The forwarded match report opens its native player profile, and Back restores
+the same message and exact inner link. A native search for `Testes Físicos`
+opens its result, and Escape restores both the query and the origin row. Clear
+and Close return to the actual search opener. The empty Unread filter returns
+to All. Inbox, report and search-result views pass three WCAG-tagged axe audits.
+
+Two additional messages in each of English, Arabic and Portuguese open on the
+first press, match their native record IDs and return focus to their rows.
+The message view passes an axe audit in each language. Portuguese is restored
+before returning the inbox to the maintainer.
+
+Release compiles and the 1,658 core and 89 Companion unit tests pass. Raw
+before/after evidence is in the ignored `artifacts/inbox-live-recovery`
+directory. No simulation, save or message business action was submitted.
+
 ## Continue in the Messages state — F217, 2026-12-06
 
 In the Portuguese career, `continue-button` had the native `Messages` state,

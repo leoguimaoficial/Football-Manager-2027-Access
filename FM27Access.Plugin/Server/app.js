@@ -2517,6 +2517,9 @@ FM.msgview = {
   },
 
   open: function (id) {
+    // Once sent, the native selection owns the reading pane until its reply.
+    // A second press during that flip could replace the first selection.
+    if (FM.msgview.opening) { return; }
     FM.msgview.pendingOpen = null;
     if (!FM.core.refreshing && !FM.core.pending) { return FM.msgview.openNow(id); }
     // BeginBody replaces native handles before the HTTP body reaches the DOM.
@@ -2550,6 +2553,7 @@ FM.msgview = {
   },
 
   openNow: function (id) {
+    if (FM.msgview.opening) { return; }
     // After simulation, the first email can be opened while Portal Overview is still transitioning
     // into Messages; its filter DOM is not yet a reliable description of the destination. Defer
     // deciding whether this is an Unread flow until close, when the destination inbox has settled.
@@ -2585,10 +2589,9 @@ FM.msgview = {
         if (t) { FM.core.msgStash = null; FM.msgview.clearUnreadReturn(); FM.msgview.wantBody = false; FM.core.actResult(t); }
       }).finally(function () {
         FM.msgview.opening--;
-        if (FM.msgview.opening > 0) { return; }
         // A late restructure must not clear native handles between the open
         // handler's main-thread steps. Flush its coalesced read only after the
-        // actual replies, including uncertain transport outcomes. Never replay.
+        // reply, including uncertain transport outcomes. Never replay.
         var hard = FM.core.pendingHard;
         FM.core.pending = false; FM.core.pendingHard = false; FM.core.pendingNeutral = false;
         FM.core.refresh(hard);

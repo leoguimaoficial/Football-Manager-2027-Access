@@ -49,7 +49,27 @@ test('a changed native inbox cancels an undispatched message intent',async()=>{c
 test('a failed body read never dispatches or fabricates a message modal',async()=>{const s=pending();s.fail();await s.work;assert.equal(s.sent.length,0);assert.equal(s.feedback.length,1);assert.equal(s.refreshes(),1);assert.equal(s.context.FM.core.msgStash,null);});
 test('a delayed continuation beyond its original deadline never dispatches',async()=>{const s=pending();s.view.pendingOpen.until=Date.now()-1;s.land([['new-origin','22']]);await s.work;assert.equal(s.sent.length,0);assert.equal(s.feedback.length,1);});
 test('a definite native refusal refreshes the list and never retries the message action',async()=>{const s=pending();s.land([['new-origin','22']]);await s.work;s.reply('That element is no longer on screen. Refresh.');await Promise.resolve();assert.equal(s.sent.length,1);assert.equal(s.refreshes(),1);assert.equal(s.view.wantBody,false);assert.equal(s.context.FM.core.msgStash,null);assert.equal(s.view.opening,0);});
-test('only the final in-flight message reply releases the coalesced body read',async()=>{const s=create({same:true}),replies=[];let reads=0;s.setRows([['first','11'],['second','22']]);s.context.FM.core.command=(url,reply)=>new Promise(resolve=>replies.push(text=>{reply(text);resolve(text);}));s.context.FM.core.refresh=()=>reads++;s.view.openNow('first');s.view.openNow('second');assert.equal(s.view.opening,2);replies[0]('');await Promise.resolve();assert.equal(s.view.opening,1);assert.equal(reads,0);replies[1]('');await Promise.resolve();assert.equal(s.view.opening,0);assert.equal(reads,1);});
+test('repeat presses cannot replace the message whose native selection is still in flight',async()=>{
+ const s=create({same:true}),sent=[];
+ let reply,reads=0;
+ s.setRows([['first','11'],['second','22']]);
+ s.context.FM.core.command=(url,handle)=>new Promise(resolve=>{
+  sent.push(url);
+  reply=text=>{handle(text);resolve(text);};
+ });
+ s.context.FM.core.refresh=()=>reads++;
+ s.view.open('first');
+ s.view.open('first');
+ s.view.open('second');
+ assert.equal(s.view.opening,1);
+ assert.deepEqual(sent,['/message/open?id=first&screen=Messages']);
+ assert.equal(s.view.returnMessageId,'11');
+ assert.equal(reads,0);
+ reply('');
+ await Promise.resolve();
+ assert.equal(s.view.opening,0);
+ assert.equal(reads,1);
+});
 test('a completed request followed by an actual native inbox retires failed modal intent and old HTML',()=>{const s=create({same:true});s.view.wantBody=true;s.context.FM.core.msgStash={base:'Messages',html:'preceding list'};s.view.refreshAfterClose=true;s.view.returnMessageId='22';s.view.focusBody();assert.equal(s.view.wantBody,false);assert.equal(s.context.FM.core.msgStash,null);assert.equal(s.view.returnMessageId,null);});
 test('an inbox observed while an opening command is still in flight cannot retire its intent',()=>{const s=create({same:true});s.view.wantBody=true;s.view.opening=1;s.context.FM.core.msgStash={html:'list'};s.view.focusBody();assert.equal(s.view.wantBody,true);assert.ok(s.context.FM.core.msgStash);});
 test('a busy page without a native inbox is not proof that an uncertain open failed',()=>{const s=create({same:true});s.document.querySelector=()=>null;s.view.wantBody=true;s.context.FM.core.msgStash={html:'list'};s.view.focusBody();assert.equal(s.view.wantBody,true);assert.ok(s.context.FM.core.msgStash);});

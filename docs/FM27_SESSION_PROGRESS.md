@@ -1,5 +1,21 @@
 # FM27 Access session progress
 
+## Inbox reading-pane delivery — F218 — 2026-12-06
+
+Reproduced the reported first-press loss in the existing Barcelona inbox.
+The game accepted the message command, while the modal discarded the reading
+pane during a native flip. The updated reader takes the game's settled active
+page and preserves the confirmed delivery across the transient gap. The
+Companion coalesces repeat presses onto the selection already in flight.
+The live matrix, search, profile return, unread filter and language checks are
+recorded in Testing. Portuguese, All and the original career date are restored.
+
+Game 21660 stayed open. Reloaded Debug Plugin
+`0e438bb6-32d9-4942-8ddd-b464dad99cee` with unchanged permanent assemblies.
+All 35 receipt files and both save hashes match. The sole normal Companion
+4848 watches game 21660 and renders the inbox with 23 rows. Only the Companion
+was reopened to load the updated client. Local commit only.
+
 ## Continue in the Messages state — F217 — 2026-12-06
 
 Keep the career at `Jogos` and 21:45 on 18 July 2026. The career title bar's

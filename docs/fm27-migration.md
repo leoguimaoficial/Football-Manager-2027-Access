@@ -1,3 +1,20 @@
+## Inbox reading-pane delivery — F218
+
+In the FM27 Messages tool, a native row activation can confirm the right
+`NewsItemReference` before the next body read crosses a brief FlipView rebind.
+The previous reader closed the verified modal on that transient gap. Use the
+native `FlipView.ActivePage`, `PendingPage` and page root for the reading pane.
+Wait for the next native frame after dispatch and confirm the row identity
+and title. During a short rebind, the body reader waits on the same inbox and
+keeps the initial message identity until the first body is delivered. A streamed
+message confirms the original page pointer and message identity before render.
+
+The Companion accepts a single message selection while the request is in
+flight. A rapid second press previously sent another row activation and could
+leave the first request reporting failure over the second message. The ordinary
+FM26-style list, reading view, focus return, filters and history continue to
+use their existing paths. The game receives one native command per open.
+
 ## Continue in the Messages state — F217
 
 FM27's `OverviewTitleBar` uses the same `continue-button` when the native

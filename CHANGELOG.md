@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Inbox and player profiles
 
+- Fixed an inbox message sometimes returning straight to the list after the
+  game had opened it. Rapid repeat presses now share one native selection.
 - When the game points Continue at Messages, the Companion announces both the
   action and its destination.
 - Fixed messages that could require a second press to open. The Companion now
