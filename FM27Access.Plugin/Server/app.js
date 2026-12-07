@@ -908,11 +908,10 @@ FM.core = {
       ? FM.core.historyCommand(history.getAttribute('data-fm-history'), send) : send();
   },
 
-  // A successful activation ("Activated X") is redundant - the screen reader already announces the
-  // control and its new state - so only an error (any other reply) is spoken. Returns whether the
-  // reply was an error, for callers that resync only on failure.
+  // A successful activation or menu open is already announced through focus. Keep the reply for
+  // callers and speak only errors. Return whether this reply was an error.
   actResult: function (t) {
-    if (t && t.indexOf('Activated ') !== 0) { FM.core.say(t); return true; }
+    if (t && t !== 'Opened menu' && t.indexOf('Activated ') !== 0) { FM.core.say(t); return true; }
     return false;
   },
 
@@ -2213,7 +2212,7 @@ FM.contextmenu = {
     return FM.core.command('/contextmenu?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(preToken), function (t) {
       // Success ("Opened menu") is redundant — the menu renders and the screen reader reads it — so
       // only an honest gap ("No context menu here.", "did not open", "Refresh") is spoken. Then resync.
-      if (t && t.indexOf('Opened menu') === 0) {
+      if (t === 'Opened menu') {
         if (!hasMenu(preToken)) { FM.core.menuStash = { base: stripMenu(preToken), html: preHtml }; }
         FM.contextmenu.wantFirst = true;
       } else if (t) {

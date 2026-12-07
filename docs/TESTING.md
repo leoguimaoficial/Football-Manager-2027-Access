@@ -1,3 +1,13 @@
+## Quiet context menu confirmation — F224, 2026-12-06
+
+On Chapela's native overview, Actions previously generated both opening
+messages in the speech journal. After the fix, Actions, Shift+F10 on Tenerife
+and reopening Actions reach a focused, populated menu with no speech request
+or journal entry. Escape returns to the exact trigger. A controlled failure
+still reaches the speech pipeline. Release compilation, 1,658 core tests and
+92 Companion tests pass. The check observes Prism and focus rather than NVDA
+audio output.
+
 ## Rapid submenu return — F223, 2026-12-06
 
 On the real Chapela contract, seven Left events before the first response

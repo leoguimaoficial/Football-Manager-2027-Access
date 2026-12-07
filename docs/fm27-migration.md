@@ -1,3 +1,10 @@
+## Quiet context menu confirmation — F224
+
+The shared FM26-style open loop still returns `Opened menu` after observing a
+populated native menu. Both Companion routes treat that reply as a silent
+acknowledgment. The actual focused menu provides screen-reader feedback.
+Failed opens still announce the returned error.
+
 ## Rapid submenu return — F223
 
 The FM26 menu's Back action is still the native path through the cascading

@@ -12,6 +12,12 @@ function create(){
  const core=context.FM.core;core.historyIndex=8;core.refresh=()=>{reads++;core.refreshing=true;};core.say=t=>feedback.push(t);core.clog=t=>logs.push(t);
  return{context,core,timers,feedback,logs,get reads(){return reads;},advance(value){now=value;},land(index=7){core.historyIndex=index;core.historyReady=true;core.refreshing=false;const waiters=core.historyWaiters;core.historyWaiters=[];waiters.forEach(f=>f());},expire(){for(const[id,timer]of timers)if(timer.at<=now){timers.delete(id);timer.fn();}}};
 }
+test('confirmed menu opens stay silent and failed menu opens remain audible',()=>{
+ const s=create();
+ assert.equal(s.core.actResult('Opened menu'),false);
+ assert.equal(s.core.actResult('That menu is unavailable in the current context.'),true);
+ assert.deepEqual(s.feedback,['That menu is unavailable in the current context.']);
+});
 test('a confirmed idle body dispatches exactly once from its actual index',async()=>{const s=create();s.core.historyReady=true;let sends=0;await s.core.historyCommand('back',()=>sends++);assert.equal(sends,1);assert.equal(s.core.historyMove.from,8);assert.equal(s.core.historyMove.waiting,false);assert.equal(s.reads,0);});
 test('a missing index starts one read and waits for the actual confirmed body',async()=>{const s=create();let sends=0;const work=s.core.historyCommand('forward',()=>sends++);assert.equal(sends,0);assert.equal(s.reads,1);s.land(6);await work;assert.equal(sends,1);assert.equal(s.core.historyMove.from,6);assert.equal(s.timers.size,0);});
 test('a body arriving after the deadline cannot dispatch before the timer task runs',async()=>{const s=create();let sends=0;const work=s.core.historyCommand('forward',()=>sends++);s.advance(25001);s.land();await work;assert.equal(sends,0);assert.equal(s.feedback.length,1);assert.equal(s.logs.length,1);assert.equal(s.core.historyMove,null);assert.equal(s.timers.size,0);});

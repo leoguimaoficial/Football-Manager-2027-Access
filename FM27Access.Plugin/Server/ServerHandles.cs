@@ -306,13 +306,7 @@ internal static class ServerHandles
                         var menu = ContextMenuSurface.TryGetMenu();
                         return menu != null && ContextMenuSurface.HasEntries(menu);
                     }))
-                {
-                    // The menu actually surfaced (not merely dispatched) — this is the confirmed-open
-                    // point. Announce it through Prism so the player hears that the Applications-key /
-                    // Shift+F10 gesture worked; the menu appearing does not otherwise produce speech.
-                    MainThreadDispatcher.Invoke(() => { SpeechPipeline.SpeakInterrupt("context menu opened"); return true; });
                     return "Opened menu";
-                }
                 System.Threading.Thread.Sleep(CtxStepMs);
             }
             // The open failed or filled with nothing (nothing was ever shown in that case). Dismiss

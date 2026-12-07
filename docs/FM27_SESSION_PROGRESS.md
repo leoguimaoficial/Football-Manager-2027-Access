@@ -1,5 +1,13 @@
 # FM27 Access session progress
 
+## Quiet context menu confirmation — F224 — 2026-12-06
+
+Removed duplicate spoken success messages from Actions and native context
+menus. Restored Chapela's Estatuto de Formação tab after the check and
+refreshed the existing Companion. Game 21660 and Companion 4848 stayed open.
+Local Debug Plugin `28fbff76-09fc-4741-a77f-019e7a7e06c2`, tools enabled, with
+35 receipt files verified. Local commit only.
+
 ## Rapid submenu return — F223 — 2026-12-06
 
 Reproduced duplicate Back requests and a transient document focus on Chapela's

@@ -17,6 +17,8 @@ Version 0.1.0 is the first public release.
   that opened them.
 - Pressing Left rapidly in Actions submenus keeps focus inside the menu as
   each level closes.
+- Opening an Actions or context menu no longer interrupts the screen reader
+  with a separate confirmation.
 - Player reports expose the positions and their familiarity ratings as a
   keyboard-selectable group. The player's name is available as a heading.
 - Fixed an inbox message sometimes returning straight to the list after the
