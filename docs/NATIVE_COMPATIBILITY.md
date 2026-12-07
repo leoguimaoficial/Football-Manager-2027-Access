@@ -4,10 +4,13 @@
 
 The 0.3.0 build uses generated managed reference DLLs from Steam game
 27.1.1.2511875, build 26797085, Unity 6000.3.18f1 and IL2CPP metadata 39.
-The private pin is `38c7146b0459e99cb48315116b32a5af23403781`. The release
-retains the loader, required API and fresh local interop checks. The tracked
-gameplay evidence covers selected Steam scenarios. Fresh Xbox/Microsoft Store
-and Epic live qualification remains pending.
+The private pin is `38c7146b0459e99cb48315116b32a5af23403781`. The published
+466-type, 5,291-member API contract accepts the exact reference binary pair
+and local generated interop in a read-only check on the running Steam
+installation. The release retains the loader, required API and freshness
+checks. The tracked gameplay evidence covers selected Steam scenarios. Cold
+qualification of the exact 0.3.0 payload and fresh Xbox/Microsoft Store and
+Epic live qualification remain pending.
 
 ## Published 0.2.0 — F214
 

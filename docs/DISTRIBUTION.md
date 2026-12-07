@@ -1,14 +1,32 @@
 # Distribution, selected builds and publication
 
-## 0.3.0 preparation — F228
+## Published 0.3.0 — F228
 
-The maintainer authorized publishing 0.3.0 with the verified inbox, profile,
-match and message-attachment changes. The private compiler input for Steam
-build 26797085 is pinned to `38c7146b0459e99cb48315116b32a5af23403781`, identity
+The stable release contains the eight original assets from the successful
+trusted main build at `9c12412b77e7e1a9c4468db24f87f2c117c4a2a8`. Publication
+passed the required reviewer gate. All eight unauthenticated downloads match
+the selected artifact byte for byte. Tags, asset IDs and digests for 0.1.0,
+0.1.1 and 0.2.0 remain intact.
+[Release](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.3.0) ·
+[Build 47731831712](https://github.com/leoguimaoficial/Football-Manager-2027-Access/actions/runs/47731831712) ·
+[Publication 47732762885](https://github.com/leoguimaoficial/Football-Manager-2027-Access/actions/runs/47732762885)
+
+The private compiler input for Steam build 26797085 is pinned to
+`38c7146b0459e99cb48315116b32a5af23403781`, identity
 `A4F0EDAEBFEDEA64992732E2FE42E72F516AA3D22569AAA20783D3A238676493`.
-The distribution uses the existing installer 1.0.4 and the complete guide in
-all twenty languages. The published distribution record will identify the
-selected trusted build and verified public assets.
+The mod ZIP SHA-256 is
+`131F789274685A6ABC67A6F69C2DAC74BD44EDC09C1EA8272B8786049052C4F5`.
+The official installer 1.0.4 executable remains byte-identical to the prior
+release, with SHA-256
+`5D877685A7A035E6FB3D578327201F76F0CC0C367C8E3C85C17628E8AC4FC5E1`.
+
+The installer services discover 0.3.0 as the latest stable mod, verify and
+download the new package, and offer no engine update to 1.0.4 users. The
+complete twenty-language guide matches the bundled HTML, with SHA-256
+`599BE86F17B9C92CD32A5CFC26B1F4FE1BFE4BE2465FD7391CC6A8EE82BE83EF`.
+The upgrade of a receipt-installed 0.2.0 Steam fixture verifies all 259 files
+in the 0.3.0 receipt. The release's native API guard also passes against the
+actual Steam installation in a read-only check.
 
 ## Published 0.2.0 — F214
 

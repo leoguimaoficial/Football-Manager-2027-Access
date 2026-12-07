@@ -1,5 +1,23 @@
 # FM27 Access maintenance instructions
 
+## Published 0.3.0 — F228
+
+The maintainer authorized the public 0.3.0 release and private compiler update.
+The tag points to 9c12412b77e7e1a9c4468db24f87f2c117c4a2a8, built on main in
+47731831712 and published after the required review in 47732762885. All eight
+public downloads match the selected build. Older tags and assets remain intact.
+The private reference ZIP, main and public build pin agree at
+38c7146b0459e99cb48315116b32a5af23403781 for Steam 26797085.
+
+The original installer 1.0.4 discovers and downloads 0.3.0 online and upgrades
+the isolated 0.2.0 installation with all 259 receipt files verified. The
+multilingual guide is unchanged. The hosted production profile passes the
+native API guard against the live Steam files. The version 0.3.0 payload was
+qualified in isolation and the running local Debug game 21660 and Companion
+4848 were preserved. A cold launch of the published package, manual NVDA and
+fresh Xbox/Epic runtime checks remain outside this qualification. See the
+distribution, testing and session records.
+
 ## Published 0.2.0 — F214
 
 The explicitly authorized release is complete: publicv0.2.0 tags exact source

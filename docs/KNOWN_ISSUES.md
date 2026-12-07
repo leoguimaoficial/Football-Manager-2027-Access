@@ -5,6 +5,14 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## 0.3.0 release qualification — F228
+
+The published package passed the Steam native compatibility check and a
+complete installer upgrade in an isolated Steam fixture. Earlier Steam
+gameplay checks cover the specific screens listed below. A cold launch of the
+published package, full-career play, manual NVDA testing and fresh live tests
+on Xbox/Microsoft Store and Epic remain outside this release's verification.
+
 ## Match preparation message — F227
 
 Live qualification covers the current Portuguese Sabadell preparation

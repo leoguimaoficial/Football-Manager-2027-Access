@@ -1,5 +1,17 @@
 # FM27 Access session progress
 
+## Published 0.3.0 — F228 — 2026-12-06
+
+The verified player fixes and 0.3.0 documentation are on public main.
+The private compiler archive was refreshed from Steam 26797085 and pinned to
+`38c7146b0459e99cb48315116b32a5af23403781`. The approved workflow published
+the exact trusted main build assets. Public downloads, the existing 1.0.4
+installer's online catalog and the isolated upgrade passed verification.
+Game 21660 and normal Companion 4848 stayed open with the local Debug
+runtime and the same installed Host and Plugin hashes. No live game file
+was replaced by this release procedure. Raw evidence is in
+`artifacts/release-0.3.0`. [Distribution record](DISTRIBUTION.md)
+
 ## Match preparation message — F227 — 2026-12-06
 
 Audited the actual Preparação do jogo: Sabadell message, including a native

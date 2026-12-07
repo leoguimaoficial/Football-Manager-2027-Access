@@ -1,3 +1,20 @@
+## Published 0.3.0 package and upgrade — F228, 2026-12-06
+
+The trusted main build passes 1,658 core, 64 installer, 92 Companion and eight
+distribution tests, plus browser and axe checks for all twenty guide editions.
+The exact published package passes source, checksum, production and native
+Steam preflight checks. All eight public assets match the corresponding
+build assets.
+
+Installer 1.0.4 discovers 0.3.0 through its real GitHub catalog service,
+verifies the manifest and downloads the ZIP with its expected SHA-256. The
+official 0.2.0-to-0.3.0 upgrade writes and verifies a 259-file receipt in a
+temporary Steam fixture. It preserves representative save, settings and
+bookmark files. The test exercises the real install transaction with the
+installer's process-check test seam limited to that isolated destination.
+The running game and Companion were preserved. The manual NVDA, full-career,
+cold production startup and other-store limits remain explicit.
+
 ## Match preparation message — F227, 2026-12-06
 
 The native Sabadell preparation message (2384) shows seven days and 21 slots.

@@ -1,5 +1,21 @@
 # Production release record
 
+## Published 0.3.0 — F228
+
+The selected hosted release was compiled in Release with developer tools
+disabled and published as stable from main. Local and hosted package checks
+verified source provenance, loader policy and original distribution assets.
+The released 466-type, 5,291-member API contract passes the native preflight
+using the installed 27.1.1.2511875 Steam pair and its generated interop.
+
+Installer 1.0.4 discovers the public 0.3.0 release and verifies the package
+during download. The isolated update from the official 0.2.0 package passes
+receipt, Steam proxy and saved-data preservation checks. Gameplay evidence
+comes from the scoped Debug tests recorded in F215 through F227. The published
+payload was tested without closing or changing the player's running session.
+A cold startup of the 0.3.0 package, a full career, manual NVDA and fresh
+Xbox/Epic runtime qualification remain pending. [Distribution record](DISTRIBUTION.md)
+
 ## Published 0.2.0 — F214
 
 The maintainer explicitly authorizes0.2.0 with all six pending verified commits,

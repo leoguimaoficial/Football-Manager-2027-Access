@@ -27,8 +27,8 @@ Use Tab to reach Installer messages and reread any progress, warning or error.
 A standard Windows dialog confirms completion; press OK to return to the installer.
 Opening the installer does not trigger an automatic status announcement. Use
 the standard Windows controls to explore the installation and version information.
-Installer engine 1.0.2 checks for its own updates at startup and asks before
-downloading/restarting; the current engine version is shown in the title.
+The installer checks for a newer engine at startup and asks before downloading
+it and restarting. The window title shows the current installer engine version.
 The installed mod version has a single primary Repair action.
 
 For Xbox/Microsoft Store, the actual destination is **Content**, containing
