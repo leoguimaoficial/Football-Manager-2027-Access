@@ -5,6 +5,11 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## News highlight descriptions — F225
+
+The live check covers five items in the current Portuguese Barcelona news
+page. Other news templates and manual NVDA speech remain outside this check.
+
 ## Rapid submenu return — F223
 
 The local Steam test measures browser document title and focus transitions

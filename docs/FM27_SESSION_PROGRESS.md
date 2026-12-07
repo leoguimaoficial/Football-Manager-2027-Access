@@ -1,5 +1,14 @@
 # FM27 Access session progress
 
+## News highlight descriptions — F225 — 2026-12-06
+
+Observed the score and transfer fee ahead of the article text on the actual
+Barcelona news page. Alt+I now starts with the article on both highlights.
+Repeated reads preserve the rest of the description, headline and focus.
+Game 21660 and Companion 4848 stayed open on Notícias do Barcelona.
+Local Debug Plugin `f44899f5-ecae-46ac-ad20-1c51d5c8720b`, tools enabled, with
+35 receipt files verified. Local commit only.
+
 ## Quiet context menu confirmation — F224 — 2026-12-06
 
 Removed duplicate spoken success messages from Actions and native context

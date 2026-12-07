@@ -1,3 +1,12 @@
+## News highlight descriptions — F225
+
+The FM26 button split makes `newsHeadlineText` the visible title and sends its
+descriptive remainder through Alt+I. FM27's square news templates place live
+score and transfer-fee text ahead of `newsBodyText` in the hierarchy. With one
+native headline, put the article body first in the description and retain the
+score or fee and the original footer afterward. Compact rows without a body
+keep their FM26 inline labels.
+
 ## Quiet context menu confirmation — F224
 
 The shared FM26-style open loop still returns `Opened menu` after observing a

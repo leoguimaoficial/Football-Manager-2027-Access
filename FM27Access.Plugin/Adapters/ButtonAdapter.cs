@@ -465,12 +465,23 @@ internal class ButtonAdapter : PluginAdapterBase
     // text identifying the story — sank into the description behind Alt+I. Lead-named texts are
     // collected apart and prepended, mirroring the tag-frame mechanism in the other direction.
     private const string LeadTextNodeName = "newsHeadlineText";
+    private const string NewsBodyNodeName = "newsBodyText";
 
     private void CollectTextsTagsLast(System.Collections.Generic.List<string> texts)
     {
         var leadTexts = new System.Collections.Generic.List<string>();
         var tagTexts = new System.Collections.Generic.List<string>();
-        CollectTextsSplittingTags(NativeActionRoot() ?? Element, texts, leadTexts, tagTexts, ExcludedTextNodeNames, ExcludedSubtreeTypeNames);
+        int newsBodyIndex = -1;
+        CollectTextsSplittingTags(NativeActionRoot() ?? Element, texts, leadTexts, tagTexts,
+            ExcludedTextNodeNames, ExcludedSubtreeTypeNames, ref newsBodyIndex);
+        // The square FM27 tile draws its score or fee before the article text.
+        // Start the description at the article and retain the graphic values and footer after it.
+        if (leadTexts.Count == 1 && newsBodyIndex > 0)
+        {
+            var body = texts[newsBodyIndex];
+            texts.RemoveAt(newsBodyIndex);
+            texts.Insert(0, body);
+        }
         if (leadTexts.Count > 0)
             texts.InsertRange(0, leadTexts);
         texts.AddRange(tagTexts);
@@ -539,7 +550,8 @@ internal class ButtonAdapter : PluginAdapterBase
         System.Collections.Generic.List<string> leadTexts,
         System.Collections.Generic.List<string> tagTexts,
         System.Collections.Generic.ISet<string> skipNames,
-        System.Collections.Generic.ISet<string> skipTypes)
+        System.Collections.Generic.ISet<string> skipTypes,
+        ref int newsBodyIndex)
     {
         var name = root.name;
         if (skipNames != null && skipNames.Contains(name))
@@ -556,6 +568,7 @@ internal class ButtonAdapter : PluginAdapterBase
             var textEl = root.TryCast<TextElement>();
             if (textEl != null && !string.IsNullOrEmpty(textEl.text))
             {
+                if (name == NewsBodyNodeName && newsBodyIndex < 0) newsBodyIndex = texts.Count;
                 (name == LeadTextNodeName ? leadTexts : texts).Add(textEl.text);
                 return;
             }
@@ -572,7 +585,7 @@ internal class ButtonAdapter : PluginAdapterBase
             var child = root.hierarchy[i];
             if (!ElementBridge.IsVisible(child)) continue;
             if (skipTypes != null && skipTypes.Contains(child.GetIl2CppType().Name)) continue;
-            CollectTextsSplittingTags(child, texts, leadTexts, tagTexts, skipNames, skipTypes);
+            CollectTextsSplittingTags(child, texts, leadTexts, tagTexts, skipNames, skipTypes, ref newsBodyIndex);
         }
     }
 

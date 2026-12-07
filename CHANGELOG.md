@@ -19,6 +19,8 @@ Version 0.1.0 is the first public release.
   each level closes.
 - Opening an Actions or context menu no longer interrupts the screen reader
   with a separate confirmation.
+- Alt+I starts with the article text on news highlights, then reads details
+  such as the score or transfer fee.
 - Player reports expose the positions and their familiarity ratings as a
   keyboard-selectable group. The player's name is available as a heading.
 - Fixed an inbox message sometimes returning straight to the list after the

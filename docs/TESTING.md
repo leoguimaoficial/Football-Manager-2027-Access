@@ -1,3 +1,13 @@
+## News highlight descriptions — F225, 2026-12-06
+
+On Barcelona's native news page, the score and fee previously led the Alt+I
+descriptions for two square highlights. Repeated keyboard requests now read
+the articles first and preserve each score or fee and its footer. The hero
+article and two compact headline rows compare equal to their earlier labels
+and descriptions. All five maintain DOM and focus through `/describe` and
+`/speak`. Release compilation, 1,658 core tests and 92 Companion tests pass.
+The check records speech requests rather than NVDA audio.
+
 ## Quiet context menu confirmation — F224, 2026-12-06
 
 On Chapela's native overview, Actions previously generated both opening
