@@ -5,6 +5,13 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Focus after native actions — F230
+
+The local Steam focus audit covers the Portuguese Inbox, renewal negotiation,
+player database, staff responsibilities, message search and a player Actions
+menu and Quick Chat on the Barcelona QA career. Other career screens,
+languages, stores and manual NVDA speech remain outside this run.
+
 ## Conversation reading order — F229
 
 Live checks cover the agent Quick Chats for renewal and market interest. The

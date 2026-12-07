@@ -1,3 +1,35 @@
+## Focus after native actions — F230, 2026-12-07
+
+Reproduced on the owned Barcelona QA career. Mark all as read left 0 unread
+items and sent focus to Message actions. Sugerir Promessas removed its button
+and sent focus to Tempo de Jogo. Sugerir Termos removed its button and sent
+focus to Comissão de agente in this draft. The original report saw the
+salary field. The same fallback chose whichever unrelated field was available.
+
+On the corrected client, clicking Mark all as read leaves focus on that
+button with its unavailable state. Neutral and hard body refreshes retain it.
+Enter sends no command, and Tab continues in order. Shift+Tab during a held
+real body response leaves focus on Search messages. Clicking the promises
+button and pressing Enter on the terms button each focus the new native
+reply from Oskar Gaarde directly, without a focus event on any combobox.
+The draft was cancelled before finalizing an agreement.
+
+In the 50-row player database, a real reply for page 2 was held while Tab
+moved the focus. The original client jumped back to the pager. The corrected
+client kept the chosen focus and displayed the new rows. The ordinary
+return to page 1 restored the original rows and focused the enabled Next page.
+Staff duties retain the assignee and group action handoffs, including
+Undo, Redo and Reset. The Inbox search regression covers the exact opener,
+caret, result row, and cancellation of a late focus handoff.
+The Actions submenu returned to its exact parent and opener. A real Quick
+Chat reply focused the new dialogue, and closing returned to Actions.
+
+Release compilation, 1,658 core tests, 97 Companion tests and eleven axe
+audits pass. Local evidence is in `artifacts/action-focus` and the existing
+message-search report. The normal Companion opened on the live Inbox.
+Windows Computer Use reported `failed to activate captured window` after
+one retry, so the NVDA speech check was not completed.
+
 ## Conversation reading order — F229, 2026-12-07
 
 Compared the FM26 SpeakTo renderer and tunnel interview order with live FM27

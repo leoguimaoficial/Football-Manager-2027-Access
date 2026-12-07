@@ -194,12 +194,9 @@ FM.core = {
   provisionalFocus: null,
   actionRow: null,
   revealedInput: null,
-  editableInputs: function () {
-    var root = document.getElementById('fmroot');
-    return root ? Array.prototype.filter.call(root.querySelectorAll('input[type=text][id]:not([data-nav]),input[type=search][id],textarea[id]'), FM.core.canFocus) : [];
-  },
   sectionHeading: function (el) {
-    var root = document.getElementById('fmroot'), node = el;
+    var root = el && el.closest('[data-fm-native-dialog],[data-fm-native-overlay],#fmroot'), node = el;
+    if (!root || node === root) { return null; }
     while (node && node.parentElement !== root) { node = node.parentElement; }
     while (node) {
       if (node.matches('[id^="fmsec"][id$="-h"]')) { return node; }
@@ -208,48 +205,43 @@ FM.core = {
     return null;
   },
   rememberRow: function (control) {
-    var row = control && control.closest && control.closest('tr');
+    var row = control && control.closest('table[data-fm-responsibilities] tr');
     if (!row) { return; }
-    var controls = Array.prototype.filter.call(row.querySelectorAll('button[id],input[id],select[id],textarea[id],a[id][href],[id][tabindex]'), function (el) { return el.getClientRects().length > 0; });
-    FM.core.actionRow = { owner: FM.core.screenIdentity(FMTOKEN), ids: controls.map(function (el) { return el.id; }) };
+    var field = row.querySelector('select[id]');
+    if (field) { FM.core.actionRow = { owner: FM.core.screenIdentity(FMTOKEN), id: field.id }; }
   },
   rememberActionFocus: function (targetId) {
     if (FM.msgview && FM.msgview.restoreSearchDisclosure) { FM.msgview.restoreSearchDisclosure(); }
     var active = document.activeElement, root = document.getElementById('fmroot');
     if (!active || active.id !== targetId || !root || !root.contains(active)) { FM.core.actionFocus = null; return; }
-    var controls = Array.prototype.filter.call(root.querySelectorAll('button[id],input[id],select[id],textarea[id],a[id][href],[id][tabindex]'), function (el) {
-      return el.getClientRects().length > 0;
-    });
-    var index = controls.indexOf(active), row = active.closest('tr'), heading = FM.core.sectionHeading(active);
-    if (index < 0) { FM.core.actionFocus = null; return; }
+    var row = active.closest('tr'), heading = FM.core.sectionHeading(active);
     var owner = FM.core.screenIdentity(FMTOKEN);
     if (!row && active.matches('input[type=radio],[role=tab]')) { FM.core.actionRow = null; }
-    var peers = row ? controls.filter(function (el) { return el !== active && row.contains(el); }) : [];
-    var priorRow = !row && FM.core.actionRow && FM.core.actionRow.owner === owner ? FM.core.actionRow.ids : [];
-    if (row) { FM.core.rememberRow(active); }
-    var candidates = peers.concat(controls.slice(index + 1)).map(function (el) { return el.id; })
-      .concat(priorRow, controls.slice(0, index).reverse().map(function (el) { return el.id; }));
-    // A partial native body may temporarily omit this row. Global navigation
-    // belongs to another panel and must not replace its meaningful origin.
-    if (heading) { candidates = candidates.filter(function (id) { return FM.core.sectionHeading(document.getElementById(id)) === heading; }); }
-    var inputs = active.tagName === 'BUTTON' && !root.querySelector('[data-fm-native-overlay]')
-      ? FM.core.editableInputs().map(function (el) { return el.id; }) : null;
-    if (inputs) {
-      var revealed = FM.core.revealedInput;
-      // Retain the opener even when Tab cancelled the initial focus handoff.
-      // The following native Close can resolve the newly arrived field before
-      // removing it; no delayed focus intent survives that user navigation.
-      if (revealed && revealed.owner === owner && !revealed.field) {
-        var added = inputs.filter(function (id) { return revealed.inputs.indexOf(id) < 0; });
-        if (added.length === 1) { revealed.field = added[0]; }
-      }
-      if (!revealed || revealed.owner !== owner || revealed.field && !document.getElementById(revealed.field)) {
-        FM.core.revealedInput = { owner: owner, field: null, opener: active.id, inputs: inputs };
-      } else if (!revealed.field) {
-        FM.core.revealedInput = { owner: owner, field: null, opener: active.id, inputs: inputs };
-      }
+    // Only a change with an established row handoff may fall back to a
+    // field. DOM order alone says nothing about which control owns a result.
+    var field = row && row.closest('table[data-fm-responsibilities]') && row.querySelector('select[id]');
+    var candidates = [];
+    if (field && field !== active) { candidates.push(field.id); }
+    var group = active.closest('[data-fm-responsibility-group-actions]');
+    if (group) {
+      candidates = Array.from(group.querySelectorAll('button[id]')).filter(function (button) {
+        return button !== active;
+      }).map(function (button) { return button.id; });
     }
-    var rowMove = null, rowAction = active.getAttribute('data-fm-row-action');
+    if (active.hasAttribute('data-fm-responsibility-footer')) {
+      // Undo/Redo can enable the next footer control. Reset and Confirm
+      // can instead finish the edit, returning to the actual edited duty.
+      var footer = Array.from(root.querySelectorAll('button[data-fm-responsibility-footer]')).filter(function (button) {
+        return FM.core.sectionHeading(button) === heading;
+      });
+      var index = footer.indexOf(active);
+      candidates = footer.slice(index + 1).map(function (button) { return button.id; });
+      var prior = FM.core.actionRow && FM.core.actionRow.owner === owner && document.getElementById(FM.core.actionRow.id);
+      if (prior && FM.core.sectionHeading(prior) === heading) { candidates.push(prior.id); }
+      candidates = candidates.concat(footer.slice(0, index).reverse().map(function (button) { return button.id; }));
+    }
+    var search = active.tagName === 'BUTTON' && !root.querySelector('[data-fm-message-query]');
+    var rowMove = null, rowRemoval = null, rowAction = active.getAttribute('data-fm-row-action');
     if (row && rowAction) {
       var table = row.closest('table'), tableRows = table && table.tBodies[0] ? Array.from(table.tBodies[0].rows) : [];
       var rowIndex = tableRows.indexOf(row), rowHeading = row.querySelector('th[scope="row"]');
@@ -259,16 +251,20 @@ FM.core = {
         rowMove = { table: table.id, index: rowIndex + (rowAction === 'up' ? -1 : 1),
           count: tableRows.length, label: rowHeading.textContent, context: row.getAttribute('data-fm-row-context'), action: rowAction };
       } else if (table && rowAction === 'delete') {
+        rowRemoval = { table: table.id, index: rowIndex, count: tableRows.length };
         var safe = tableRows.slice(rowIndex + 1).concat(tableRows.slice(0, rowIndex).reverse()).map(function (other) {
           return Array.from(other.querySelectorAll('input[id],select[id]')).filter(FM.core.canFocus)[0];
         }).filter(Boolean).map(function (el) { return el.id; });
-        var preceding = controls.slice(0, index).filter(function (el) { return !table.contains(el); });
+        var preceding = Array.from(root.querySelectorAll('button[id]')).filter(function (el) {
+          return !table.contains(el) && (el.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING)
+            && FM.core.sectionHeading(el) === heading;
+        });
         if (preceding.length) { safe.push(preceding[preceding.length - 1].id); }
         candidates = safe.concat(candidates);
       }
     }
-    FM.core.actionFocus = { id: active.id, owner: owner, candidates: candidates, heading: heading && heading.id, inputs: inputs, inputAttempts: 0, rowMove: rowMove,
-      rowRemoval: row && rowAction === 'delete' ? { table: row.closest('table').id, index: row.sectionRowIndex, count: row.closest('tbody').rows.length } : null };
+    FM.core.actionFocus = { id: active.id, owner: owner, candidates: candidates, heading: heading && heading.id,
+      search: search, rowMove: rowMove, rowRemoval: rowRemoval };
   },
   preserveCheckedValue: function (previous, next, seq, token) {
     if (!previous || previous.id !== next.id || previous.tagName !== next.tagName) { return; }
@@ -296,9 +292,29 @@ FM.core = {
     }
     next.setAttribute('data-fm-value-at', observed);
   },
+  preserveDisabledButton: function (previous, next, owner) {
+    if (!previous || !next || previous !== document.activeElement || !previous.id || previous.id !== next.id
+        || previous.tagName !== 'BUTTON' || next.tagName !== 'BUTTON' || next.type !== 'button'
+        || !next.disabled || next.hidden || next.hasAttribute('onclick') || next.hasAttribute('tabindex')
+        || next.hasAttribute('aria-disabled')
+        || FM.core.screenIdentity(owner) !== FM.core.screenIdentity(FMTOKEN)) { return; }
+    var saved = FM.core.actionFocus;
+    if (!previous.hasAttribute('data-fm-focus-disabled')
+        && (!saved || saved.id !== previous.id || saved.owner !== FM.core.screenIdentity(FMTOKEN)
+          || saved.rowMove || saved.rowRemoval || saved.candidates.length)) { return; }
+    // Keep the command at the current cursor position when it becomes
+    // unavailable. It has no action or tab stop. Leaving restores native
+    // HTML disabled behavior, and the next body can re-enable it normally.
+    next.disabled = false;
+    next.tabIndex = -1;
+    next.setAttribute('aria-disabled', 'true');
+    next.setAttribute('data-fm-focus-disabled', '');
+  },
   replaceBody: function (html, seq, token) {
     var fragment = document.createElement('template');
     fragment.innerHTML = html;
+    var active = document.activeElement;
+    if (active && active.id) { FM.core.preserveDisabledButton(active, fragment.content.getElementById(active.id), token); }
     fragment.content.querySelectorAll('input[id],select[data-fm-value-at]').forEach(function (next) {
       FM.core.preserveCheckedValue(document.getElementById(next.id), next, seq, token);
     });
@@ -313,25 +329,25 @@ FM.core = {
     if (saved.owner !== FM.core.screenIdentity(FMTOKEN)) { FM.core.actionFocus = null; return; }
     var revealed = FM.core.revealedInput;
     if (revealed && revealed.owner !== saved.owner) { FM.core.revealedInput = revealed = null; }
-    // A same-screen disclosure can retain its button while revealing a search
-    // field. Observe the actual new editable field, including a later native
-    // binding refresh; never steal focus after the user moves away. Native
-    // dialogs retain their own title/initial-focus contract.
-    if (saved.inputs && saved.inputAttempts++ < 10
-        && document.activeElement.id === saved.id
-        && !document.querySelector('#fmroot [data-fm-native-overlay]')) {
-      var added = FM.core.editableInputs().filter(function (el) { return saved.inputs.indexOf(el.id) < 0; });
-      if (added.length === 1) {
-        FM.core.revealedInput = { owner: saved.owner, field: added[0].id, opener: saved.id };
+    var active = document.activeElement;
+    // The Inbox gives its query the id of the real disclosure opener. A
+    // textbox that happened to appear elsewhere is no evidence of a handoff.
+    if (saved.search && previous === saved.id && (active.id === saved.id || active === document.body)) {
+      var queries = Array.from(document.querySelectorAll('[data-fm-message-query]')).filter(function (field) {
+        return field.getAttribute('data-fm-message-query-opener') === saved.id && FM.core.canFocus(field);
+      });
+      if (queries.length === 1) {
+        FM.msgview.restoreSearchDisclosure(queries[0]);
         FM.core.actionFocus = null;
-        added[0].focus();
+        queries[0].focus();
         return;
       }
     }
-    if (previous !== saved.id || (!saved.rowMove && !saved.rowRemoval && FM.core.canFocus(document.getElementById(previous)))) { return; }
+    if (previous !== saved.id || (!saved.rowMove && !saved.rowRemoval
+        && (FM.core.canFocus(document.getElementById(previous))
+          || active.id === previous && active.hasAttribute('data-fm-focus-disabled')))) { return; }
     // Restore only focus lost by this exact action's morph, never a later user
     // choice or a neutral refresh which started with no focused control.
-    var active = document.activeElement;
     if (active !== document.body && active.id !== previous) { return; }
     if (saved.rowRemoval) {
       var removal = saved.rowRemoval, remainingTable = document.getElementById(removal.table);
@@ -368,13 +384,13 @@ FM.core = {
     for (var i = 0; i < saved.candidates.length; i++) {
       var candidate = document.getElementById(saved.candidates[i]);
       if (FM.core.canFocus(candidate)) {
-        FM.core.provisionalFocus = { owner: saved.owner, origin: saved.id, target: candidate.id };
+        FM.core.provisionalFocus = { owner: saved.owner, origin: saved.id, target: candidate.id, until: Date.now() + 5000 };
         candidate.focus(); return;
       }
     }
     var heading = saved.heading && document.getElementById(saved.heading);
-    if (heading) {
-      FM.core.provisionalFocus = { owner: saved.owner, origin: saved.id, target: heading.id };
+    if (heading && heading.getClientRects().length > 0) {
+      FM.core.provisionalFocus = { owner: saved.owner, origin: saved.id, target: heading.id, until: Date.now() + 5000 };
       heading.focus();
     }
   },
@@ -423,6 +439,7 @@ FM.core = {
     FM.core.actionFocus = null;
     FM.core.actionRow = null;
     FM.core.revealedInput = null;
+    FM.tablepager.pending = null;
     if (FM.date) { FM.date.teardown(); }
     if (FM.search) { FM.search.abandon(); }
     if (FM.core.restructureTimer) {
@@ -626,7 +643,10 @@ FM.core = {
           // even though the incoming native body correctly contains checked.
           var preserveEdit = !!(activeEdit && (activeEdit.matches('input:not([type=radio]):not([type=checkbox]), textarea, select') || activeEdit.isContentEditable));
           Idiomorph.morph(document.getElementById('fmroot'), b.h, { morphStyle: 'innerHTML', ignoreActiveValue: preserveEdit,
-            callbacks: { beforeNodeMorphed: function (previous, next) { FM.core.preserveCheckedValue(previous, next, seq, b.t || FMTOKEN); } } });
+            callbacks: { beforeNodeMorphed: function (previous, next) {
+              FM.core.preserveDisabledButton(previous, next, b.t || FMTOKEN);
+              FM.core.preserveCheckedValue(previous, next, seq, b.t || FMTOKEN);
+            } } });
         } catch (err) {
           FM.core.clog('morph failed, falling back to replace: ' + (err && err.message ? err.message : err));
           FM.core.replaceBody(b.h, seq, b.t || FMTOKEN);
@@ -662,11 +682,15 @@ FM.core = {
       }
       var fa = FM.core.focusAfter;
       FM.core.focusAfter = null;
+      var restoredPitch = !menuHandoff && fa && FM.pitch.focusCell(fa);
       // A neutral refresh with nothing focused initiates no focus of its own.
       // Completing an explicit pending Back/Forward handoff is still a restore:
       // its provisional body may have already lost the transitional focus.
-      if (!menuHandoff && !(fa && FM.pitch.focusCell(fa)) && (historyReturn && historyTarget || f || !neutral)) {
-        var target = historyReturn ? historyTarget : (f && document.getElementById(f)) ? f : FM.core.pos[FM.core.screenIdentity(FMTOKEN)];
+      if (!menuHandoff && !restoredPitch && (historyReturn && historyTarget || f || !neutral)) {
+        var original = FM.core.provisionalFocus;
+        var ready = original && Date.now() <= original.until && FM.core.canFocus(document.getElementById(original.origin));
+        var target = historyReturn ? historyTarget : ready ? original.origin
+          : (f && document.getElementById(f)) ? f : FM.core.pos[FM.core.screenIdentity(FMTOKEN)];
         if (target) {
           var el = document.getElementById(target);
           if (el) {
@@ -675,6 +699,7 @@ FM.core = {
             // has been restored; focusing a hidden leaf here does nothing.
             if (FM.navigator && el.getAttribute('role') === 'treeitem') { FM.navigator.refreshFocus = target; }
             el.focus(); if (FM.core.blur) { el.blur(); }
+            if (ready && target === original.origin && document.activeElement === el) { FM.core.provisionalFocus = null; }
           } else if (historyReturn && historyTarget
               && (document.activeElement === document.body
                 || document.activeElement.hasAttribute('data-fm-history'))) {
@@ -689,7 +714,8 @@ FM.core = {
         }
       }
       FM.core.blur = false;
-      if (!fa) { FM.core.restoreActionFocus(f); }
+      FM.conversation.restore();
+      if (!restoredPitch) { FM.core.restoreActionFocus(f); }
       // A native command can close a floating picker before its new full-screen
       // tool arrives. The intermediate parent return consumed ordinary action
       // focus, but the explicit native history intent still identifies this
@@ -770,7 +796,9 @@ FM.core = {
     var owner = FM.core.screenIdentity(FMTOKEN);
     var target = /[?&]id=([^&]*)/.exec(u), targetId = target ? decodeURIComponent(target[1]) : null;
     if (/^\/activate(\?|$)/.test(u)) {
-      FM.core.rememberActionFocus(targetId);
+      // The pager owns the handoff when a page edge disables its button.
+      if (FM.tablepager && FM.tablepager.pending && FM.tablepager.pending.id === targetId) { FM.core.actionFocus = null; }
+      else { FM.core.rememberActionFocus(targetId); }
     }
     if (targetId) { FM.core.rememberRow(document.getElementById(targetId)); }
     FM.dialog.rememberOrigin();
@@ -994,30 +1022,46 @@ FM.conversation = {
     if (!button || !button.hasAttribute('data-fm-conversation-answer')) { return; }
     var questions = document.querySelectorAll('[data-fm-conversation-question]');
     var question = questions.length ? questions[questions.length - 1] : null;
-    if (question) { FM.conversation.waiting = { id: question.id, text: question.textContent.trim() }; }
+    if (question && document.activeElement === button) {
+      FM.conversation.waiting = { origin: button.id, text: question.textContent.trim(),
+        owner: FM.core.historyKey(FM.core.historyIndex, FMTOKEN), until: Date.now() + 25000 };
+    }
   },
   restore: function () {
     var pending = FM.conversation.waiting;
     if (!pending) { return; }
+    if (Date.now() > pending.until || pending.owner !== FM.core.historyKey(FM.core.historyIndex, FMTOKEN)) {
+      FM.conversation.waiting = null; return;
+    }
     var questions = document.querySelectorAll('[data-fm-conversation-question]');
     var question = questions.length ? questions[questions.length - 1] : null;
     // Native start/rebinding can temporarily remove both the bubble and the
     // answers. Keep the handoff through that phase; later user input cancels it.
     if (!question || !question.textContent.trim()) { return; }
     if (question.textContent.trim() !== pending.text) {
-      FM.core.blur = false;
       // Keep the delivered target until the next user input. A following native
       // bind can replace a provisional plain paragraph with its rich-link one;
       // repair only that detached target, without pulling focus from a connected
       // control the user/AT has moved to. An id change alone is not a new question.
+      var active = document.activeElement;
+      var fallback = FM.core.provisionalFocus;
+      var stillAtOrigin = active.id === pending.origin
+        || fallback && fallback.origin === pending.origin && active.id === fallback.target;
+      if (active !== document.body && active !== pending.target && !stillAtOrigin) {
+        FM.conversation.waiting = null;
+        return;
+      }
       if (!pending.target || !pending.target.isConnected) {
         question.focus();
-        pending.target = question;
+        if (document.activeElement === question) {
+          pending.target = question;
+          FM.core.actionFocus = null;
+          FM.core.provisionalFocus = null;
+        }
       }
     }
   }
 };
-FM.core.onRefresh(FM.conversation.restore);
 // User navigation cancels a delayed handoff. The activation's own keydown is
 // delivered before begin(), so it cannot cancel the command it is starting.
 document.addEventListener('keydown', function () { FM.conversation.waiting = null; }, true);
@@ -1958,17 +2002,24 @@ FM.tablepager = {
   pending: null,
 
   go: function (id, otherId, tableId) {
+    var move = document.activeElement.id === id
+      ? { id: id, other: otherId, table: tableId, owner: FM.core.screenIdentity(FMTOKEN), ready: false } : null;
+    FM.tablepager.pending = move;
     return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
       FM.core.say(t);
-      FM.tablepager.pending = { id: id, other: otherId, table: tableId };
+      if (move && FM.tablepager.pending === move) { move.ready = true; }
       FM.core.refresh();
+    }, function () {
+      if (FM.tablepager.pending === move) { FM.tablepager.pending = null; }
     });
   },
 
   afterRefresh: function () {
     var p = FM.tablepager.pending;
-    if (!p) { return; }
+    if (!p || !p.ready) { return; }
     FM.tablepager.pending = null;
+    var active = document.activeElement;
+    if (p.owner !== FM.core.screenIdentity(FMTOKEN) || (active !== document.body && active.id !== p.id)) { return; }
     var el = document.getElementById(p.id);
     if (el && !el.disabled) { el.focus(); return; }
     var other = document.getElementById(p.other);
@@ -2549,8 +2600,8 @@ FM.msgview = {
     origin.closing = true;
     origin.until = Date.now() + 25000;
   },
-  restoreSearchDisclosure: function () {
-    var field = document.querySelector('[data-fm-message-query]');
+  restoreSearchDisclosure: function (field) {
+    field = field || document.querySelector('[data-fm-message-query]');
     var id = field && field.getAttribute('data-fm-message-query-opener');
     var opener = id && document.getElementById(id);
     if (!field || !opener) { return; }
@@ -4189,6 +4240,7 @@ document.addEventListener('keydown', function (e) {
   FM.core.nativeReturn = null;
   FM.core.actionFocus = null;
   FM.core.provisionalFocus = null;
+  FM.tablepager.pending = null;
   if (!document.querySelector('[data-fm-native-loading]')) { FM.dialog.actionOrigin = null; }
   FM.msgview.returnFocus = null;
   FM.msgview.pendingOpen = null;
@@ -4196,7 +4248,15 @@ document.addEventListener('keydown', function (e) {
   var hs = FM.core.keyHandlers;
   for (var i = 0; i < hs.length; i++) { if (hs[i](e)) { return; } }
 });
-document.addEventListener('pointerdown', function () { FM.core.historyMove = null; FM.core.historyFocus = null; FM.core.nativeReturn = null; FM.core.actionFocus = null; FM.core.provisionalFocus = null; FM.dialog.actionOrigin = null; FM.msgview.returnFocus = null; FM.msgview.pendingOpen = null; FM.msgview.cancelSearchReturn(); }, true);
+document.addEventListener('pointerdown', function () { FM.core.historyMove = null; FM.core.historyFocus = null; FM.core.nativeReturn = null; FM.core.actionFocus = null; FM.core.provisionalFocus = null; FM.tablepager.pending = null; FM.dialog.actionOrigin = null; FM.msgview.returnFocus = null; FM.msgview.pendingOpen = null; FM.msgview.cancelSearchReturn(); }, true);
+document.addEventListener('focusout', function (e) {
+  var button = e.target;
+  if (!button.hasAttribute('data-fm-focus-disabled')) { return; }
+  button.disabled = true;
+  button.removeAttribute('data-fm-focus-disabled');
+  button.removeAttribute('aria-disabled');
+  button.removeAttribute('tabindex');
+});
 FM.core.onKey(FM.contextmenu.key);
 FM.core.onKey(FM.dropdown.key);
 FM.core.onKey(FM.player.key);

@@ -1098,7 +1098,10 @@ internal static class HtmlRenderer
     private static void RenderNoteItem(StringBuilder sb, ScreenWalker.NoteItem item)
     {
         sb.Append("<p");
-        if (!string.IsNullOrEmpty(item.Id)) sb.Append(" id=\"").Append(ServerText.EscapeText(item.Id)).Append('"');
+        if (item.ConversationSource != null)
+            sb.Append(" id=\"").Append(ServerHandles.Register(new ServerHandles.StopHandle { El = item.ConversationSource }, item.ConversationSource))
+              .Append("\" tabindex=\"-1\" data-fm-conversation-question");
+        else if (!string.IsNullOrEmpty(item.Id)) sb.Append(" id=\"").Append(ServerText.EscapeText(item.Id)).Append('"');
         sb.Append('>').Append(ServerText.Escape(item.Text)).Append("</p>");
     }
 
@@ -1432,7 +1435,7 @@ internal static class HtmlRenderer
         bool multi = groups.Count > 1;
         RenderResponsibilityGroupActions(sb, item, groups, multi);
 
-        sb.Append("<table><thead><tr>");
+        sb.Append("<table data-fm-responsibilities><thead><tr>");
         if (multi) sb.Append("<th scope=\"col\">").Append(ResponsibilityGroupColumn).Append("</th>");
         sb.Append("<th scope=\"col\">").Append(ResponsibilityColumn)
           .Append("</th><th scope=\"col\">").Append(ResponsibilityDescriptionColumn)
@@ -1527,6 +1530,8 @@ internal static class HtmlRenderer
         StringBuilder sb, ScreenWalker.ResponsibilitiesTableItem item,
         Contexts.ResponsibilitiesContext.Group g)
     {
+        if (!g.HasTakeAll && !g.HasDelegateAll) return;
+        sb.Append("<div data-fm-responsibility-group-actions>");
         if (g.HasTakeAll)
             RenderResponsibilityControl(sb, item, g.Index, -1,
                 g.NativeIdentity, null,
@@ -1539,6 +1544,7 @@ internal static class HtmlRenderer
                 Contexts.ResponsibilitiesContext.SlotDelegateAll,
                 g.DelegateAllLabel ?? Degrade.Value("responsibilities: bulk delegate label unreadable"),
                 g.DelegateAllEnabled, asSelect: false);
+        sb.Append("</div>");
     }
 
     // One swept control. Disabled renders inert (no handle, announced unavailable); enabled
@@ -1858,6 +1864,8 @@ internal static class HtmlRenderer
             sb.Append(" data-fm-message-view-id=\"").Append(messageId).Append('"');
         if(el is Adapters.ButtonAdapter answer&&SpeakToRenderer.IsAnswer(answer.BackingElement))
             sb.Append(" data-fm-conversation-answer");
+        if (el is Adapters.ButtonAdapter dutyAction && IsResponsibilityFooter(dutyAction.BackingElement))
+            sb.Append(" data-fm-responsibility-footer");
         if (el is Adapters.ButtonAdapter historyButton
             && ElementBridge.IsInPanel(historyButton.BackingElement, "OverviewTitleBar"))
         {
@@ -1890,6 +1898,19 @@ internal static class HtmlRenderer
         if (el is Adapters.MenuDataEntryAdapter menuEntry && menuEntry.IsMenuDismiss)
             sb.Append(" data-fm-menu-first");
         sb.Append(">").Append(ServerText.Escape(labelOverride ?? ButtonDisplay(el))).Append("</button>");
+    }
+
+    private static bool IsResponsibilityFooter(VisualElement element)
+    {
+        if (element.name is not ("button-base-leading-icon-label" or "button-primary-leading-icon-label"))
+            return false;
+        int depth = 0;
+        for (var parent = element.hierarchy.parent; parent != null && depth < 8; parent = parent.hierarchy.parent, depth++)
+        {
+            if (parent.name == "TeamSettingsEditSessionActionsButtons")
+                return ElementBridge.IsInPanel(parent, "StaffResponsibilitiesCard");
+        }
+        return false;
     }
 
     internal static bool IsUnreadMessagesFilter(IAccessibleElement el)

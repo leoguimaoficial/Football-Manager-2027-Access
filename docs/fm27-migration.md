@@ -1,3 +1,23 @@
+## Focus after native actions — F230
+
+FM26 restores the original focused ID or the remembered screen position.
+FM27's additional fallback searched adjacent controls when a button was
+removed or disabled. On the Inbox and contract negotiation screens, this
+selected unrelated fields. A focused button that becomes unavailable can
+retain its exact position with `aria-disabled`, no tab stop and no command.
+After the reader moves away, the button uses its ordinary native-disabled
+HTML again. When the original action disappears, the fallback stays with its
+section or an explicitly related control. A provisional section anchor can
+return to the exact original control if it arrives on a later body before
+the reader moves.
+
+Contract negotiation's attributed native agent reply now participates in the
+existing SpeakTo focus handoff. Inbox search focus uses the native query's
+paired opener. Responsibility row, group and footer handoffs are scoped to
+the rendered controls for those native groups. Table paging retains its edge
+handoff when the reader is still at the pager. New input or a different
+screen cancels that pending focus move while the table still updates.
+
 ## Conversation reading order — F229
 
 FM26's SpeakTo renderer expands the native sidebar in place. Its tunnel

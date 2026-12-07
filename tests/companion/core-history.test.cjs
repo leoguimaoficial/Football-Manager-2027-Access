@@ -18,6 +18,121 @@ test('confirmed menu opens stay silent and failed menu opens remain audible',()=
  assert.equal(s.core.actResult('That menu is unavailable in the current context.'),true);
  assert.deepEqual(s.feedback,['That menu is unavailable in the current context.']);
 });
+
+test('an activated button can keep its position when its native command becomes unavailable', () => {
+ const { context, core } = create();
+ const attributes = new Map();
+ const previous = { id: 'mark', tagName: 'BUTTON', hasAttribute: () => false };
+ const next = { id: 'mark', tagName: 'BUTTON', type: 'button', disabled: true,
+  hasAttribute: name => attributes.has(name), setAttribute: (name, value) => attributes.set(name, value) };
+ context.document = { activeElement: previous };
+ context.FMTOKEN = 'inbox';
+ core.actionFocus = { id: 'mark', owner: 'inbox', candidates: [] };
+ core.preserveDisabledButton(previous, next, 'other');
+ assert.equal(next.disabled, true);
+ core.preserveDisabledButton(previous, next, 'inbox\x1fnames:2');
+ assert.equal(next.disabled, false);
+ assert.equal(next.tabIndex, -1);
+ assert.equal(attributes.get('aria-disabled'), 'true');
+ assert.equal(next.hasAttribute('onclick'), false);
+});
+
+test('a removed ordinary button anchors to its section instead of an unrelated form field', () => {
+ const { context, core } = create();
+ const body = {};
+ const heading = { id: 'fmsec1-h', getClientRects: () => [{}],
+  focus() { context.document.activeElement = this; } };
+ const combo = { id: 'salary', focus() { assert.fail('Unrelated selector received focus'); } };
+ const root = { contains: () => true, querySelector: () => null, querySelectorAll: () => [button, combo] };
+ const button = { id: 'submit', tagName: 'BUTTON', closest: () => null, matches: () => false,
+  hasAttribute: () => false, getAttribute: () => null, getClientRects: () => [{}] };
+ context.FMTOKEN = 'negotiation';
+ context.document = { body, activeElement: button, querySelectorAll: () => [],
+  getElementById: id => ({ fmroot: root, [heading.id]: heading, [combo.id]: combo })[id] };
+ core.sectionHeading = () => heading;
+ core.rememberActionFocus(button.id);
+ context.document.activeElement = body;
+ core.restoreActionFocus(button.id);
+ assert.equal(context.document.activeElement, heading);
+ assert.equal(core.provisionalFocus.origin, button.id);
+});
+
+test('only the native search field paired with the activated opener receives focus', () => {
+ const { context, core } = create();
+ const button = { id: 'open', tabIndex: 0, getClientRects: () => [{}], getAttribute: () => null };
+ let opener = 'different';
+ const query = { id: 'query', tabIndex: 0, getClientRects: () => [{}],
+  getAttribute: name => name === 'data-fm-message-query-opener' ? opener : null,
+  focus() { context.document.activeElement = this; } };
+ context.document = { activeElement: button, querySelectorAll: () => [query], getElementById: () => button };
+ context.FM.msgview = { restoreSearchDisclosure() {} };
+ context.FMTOKEN = 'inbox';
+ core.actionFocus = { id: button.id, owner: 'inbox', search: true };
+ core.restoreActionFocus(button.id);
+ assert.equal(context.document.activeElement, button);
+ opener = button.id;
+ core.restoreActionFocus(button.id);
+ assert.equal(context.document.activeElement, query);
+ assert.equal(core.actionFocus, null);
+});
+
+test('a changed agent reply receives focus only while the reader is still at the originating action', () => {
+ const { context, core } = create();
+ const start = source.indexOf('FM.conversation = {');
+ const end = source.indexOf('\n};', start);
+ vm.runInNewContext(source.slice(start, end + 3), context);
+ const body = {}, button = { id: 'propose', hasAttribute: () => true };
+ let question = { textContent: 'Original question' };
+ context.FMTOKEN = 'contract';
+ context.document = { body, activeElement: button, querySelectorAll: () => [question] };
+ context.FM.conversation.begin(button);
+ question = { textContent: 'New reply', isConnected: true,
+  focus() { context.document.activeElement = this; } };
+ context.document.activeElement = { id: 'chosen' };
+ context.FM.conversation.restore();
+ assert.equal(context.document.activeElement.id, 'chosen');
+ assert.equal(context.FM.conversation.waiting, null);
+ context.document.activeElement = button;
+ const reply = question;
+ question = { textContent: 'Original question' };
+ context.FM.conversation.begin(button);
+ question = reply;
+ context.document.activeElement = body;
+ context.FM.conversation.restore();
+ assert.equal(context.document.activeElement, question);
+ assert.equal(core.actionFocus, null);
+});
+
+test('a delayed page turn preserves new focus and an uninterrupted edge turn focuses its partner', () => {
+ const { context, core } = create();
+ const start = source.indexOf('FM.tablepager = {');
+ const end = source.indexOf('\n};', start);
+ vm.runInNewContext(source.slice(start, end + 3), context);
+ const pager = context.FM.tablepager;
+ const body = {}, chosen = { id: 'chosen' };
+ const previous = { id: 'previous', disabled: false,
+  focus() { context.document.activeElement = this; } };
+ const next = { id: 'next', disabled: false,
+  focus() { context.document.activeElement = this; } };
+ context.FMTOKEN = 'database';
+ context.document = { body, activeElement: next,
+  getElementById: id => ({ previous, next })[id] };
+ let reply;
+ core.command = (url, result) => { reply = result; };
+ pager.go(next.id, previous.id);
+ context.document.activeElement = chosen;
+ pager.pending = null;
+ reply('Page 2 of 2');
+ pager.afterRefresh();
+ assert.equal(context.document.activeElement, chosen);
+ context.document.activeElement = next;
+ pager.go(next.id, previous.id);
+ next.disabled = true;
+ context.document.activeElement = body;
+ reply('Page 2 of 2');
+ pager.afterRefresh();
+ assert.equal(context.document.activeElement, previous);
+});
 test('a confirmed idle body dispatches exactly once from its actual index',async()=>{const s=create();s.core.historyReady=true;let sends=0;await s.core.historyCommand('back',()=>sends++);assert.equal(sends,1);assert.equal(s.core.historyMove.from,8);assert.equal(s.core.historyMove.waiting,false);assert.equal(s.reads,0);});
 test('a missing index starts one read and waits for the actual confirmed body',async()=>{const s=create();let sends=0;const work=s.core.historyCommand('forward',()=>sends++);assert.equal(sends,0);assert.equal(s.reads,1);s.land(6);await work;assert.equal(sends,1);assert.equal(s.core.historyMove.from,6);assert.equal(s.timers.size,0);});
 test('a body arriving after the deadline cannot dispatch before the timer task runs',async()=>{const s=create();let sends=0;const work=s.core.historyCommand('forward',()=>sends++);s.advance(25001);s.land();await work;assert.equal(sends,0);assert.equal(s.feedback.length,1);assert.equal(s.logs.length,1);assert.equal(s.core.historyMove,null);assert.equal(s.timers.size,0);});

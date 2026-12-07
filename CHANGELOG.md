@@ -8,6 +8,10 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Mark all as read keeps its place in the Companion when the game disables
+  the button. Proposing promises or terms moves focus to the agent's reply.
+- Changing pages in a long table preserves the control you reach while the
+  next page loads.
 - Meeting responses come before the participant list in the Companion. In
   Quick Chats with agents, the question comes before the response choices.
 

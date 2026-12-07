@@ -3735,7 +3735,7 @@ internal static class ScreenWalker
             {
                 var line = CleanOrNull(DisplayText.Of(es.Element));
                 if (line != null)
-                    expanded[j] = new NoteItem { Text = speaker + ": " + line };
+                    expanded[j] = new NoteItem { Text = speaker + ": " + line, ConversationSource = es.Element };
             }
         }
 
@@ -8918,6 +8918,7 @@ internal static class ScreenWalker
     {
         public string Text;
         public string Id;
+        public IAccessibleElement ConversationSource;
     }
 
     // The scatter plot on the Data Hub's analysis cards, and what the page says in its place.

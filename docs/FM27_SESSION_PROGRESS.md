@@ -1,5 +1,20 @@
 # FM27 Access session progress
 
+## Focus after native actions — F230 — 2026-12-07
+
+Started Steam 26797085 in game process 10292 and loaded the existing
+Barcelona QA copy. Compared the installed client with FM26, recorded the
+three reported transitions and reproduced a late page-turn focus jump.
+The corrected client was qualified against the live game. The final local
+Debug Plugin is `e5e6c799-b168-4619-8a07-204beced0608`. Reloads kept the same
+game and permanent assemblies, and all 35 receipt-owned files verify.
+
+The test used the QA copy in memory. The negotiation draft was cancelled
+and the staff edit was restored. The two original save hashes match, and
+the career date remained 13 July 2026. Evidence is in
+`artifacts/action-focus`. The requested handoff is a local commit followed
+by closing the game and Companion.
+
 ## Conversation reading order — F229 — 2026-12-07
 
 Used the existing Barcelona QA copy. The game's native tree and the Companion
