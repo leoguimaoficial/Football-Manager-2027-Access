@@ -10,8 +10,11 @@ Version 0.1.0 is the first public release.
 
 ### Inbox and player profiles
 
-- The Actions button follows the summary in player and staff reports, including
-  contract tabs, as in FM26 Access.
+- The Actions button follows the summary in player and staff reports, as in
+  FM26 Access. Contract tabs omit the second button when both open the same
+  person's native menu.
+- Profile submenus announce their own names and return focus to the option
+  that opened them.
 - Player reports expose the positions and their familiarity ratings as a
   keyboard-selectable group. The player's name is available as a heading.
 - Fixed an inbox message sometimes returning straight to the list after the

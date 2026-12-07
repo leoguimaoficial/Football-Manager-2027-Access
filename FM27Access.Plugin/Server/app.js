@@ -865,6 +865,10 @@ FM.core = {
 
   act: function (id) {
     var history = document.getElementById(id);
+    if (FM.contextmenu && history &&
+        (history.hasAttribute('data-fm-folder') || history.hasAttribute('data-fm-menu-back'))) {
+      FM.contextmenu.requestOption();
+    }
     if (history && history.hasAttribute('data-fm-message-view-id')) { FM.msgview.beginClose(); }
     if (FM.conversation) { FM.conversation.begin(history); }
     if (document.querySelector('table[data-takers]')) { return FM.takers.panelAct(id); }
@@ -1243,7 +1247,7 @@ FM.dropdown = {
         c.setAttribute('data-loaded', '1');
         c.setAttribute('data-chain', '1');
         c.setAttribute('data-path', cp);
-        c.setAttribute('aria-label', 'submenu');
+        c.setAttribute('aria-label', o.textContent);
         c.innerHTML = h;
         var np = document.createElement('p');
         np.appendChild(c);
@@ -2207,9 +2211,8 @@ FM.contextmenu = {
     });
   },
 
-  // One-shot: after a drill (Right/Enter on a folder) or a step-out (Left/Back), focus should land
-  // on the first real OPTION of the new level rather than the "Close menu" dismiss, so the player
-  // hears where they arrived. Set by the arrow controller before it clicks; consumed by focusFirst.
+  // One-shot: a drill lands on the first option. Leaving a submenu returns to the folder that
+  // opened it, using its native index so equal captions or hidden siblings do not change the target.
   wantOption: false,
   optionFrom: null,
   path: function () {
@@ -2248,8 +2251,7 @@ FM.contextmenu = {
     else { el.focus(); }
   },
 
-  // Post-refresh hook: land focus inside a freshly rendered menu view. A drill/step-out (wantOption)
-  // lands on the first real option of the new level; a fresh open (wantFirst) lands on the "Close
+  // Post-refresh hook: land focus inside a freshly rendered menu view. A fresh open lands on "Close
   // menu" dismiss, so every open starts reading from the same place. Both flags are one-shot, so a
   // background refresh while the player browses never yanks focus, and both drop if no menu is on
   // screen (the open failed or already closed).
@@ -2258,8 +2260,17 @@ FM.contextmenu = {
     if (!hasMenu(FMTOKEN)) { FM.contextmenu.wantOption = false; FM.contextmenu.optionFrom = null; FM.contextmenu.wantFirst = false; return; }
     // An older root-menu refresh may finish while a drill is in flight. It must
     // not consume the destination focus before the native folder path changes.
-    if (FM.contextmenu.wantOption && FM.contextmenu.path() === FM.contextmenu.optionFrom) { return; }
-    var el = FM.contextmenu.wantOption ? FM.contextmenu.firstOption() : document.querySelector('[data-fm-menu-first]');
+    var path = FM.contextmenu.path(), from = FM.contextmenu.optionFrom;
+    if (FM.contextmenu.wantOption && path === from) { return; }
+    var el = null;
+    if (FM.contextmenu.wantOption && from) {
+      var levels = from.split('.'), child = levels.pop();
+      if (path === levels.join('.') && /^\d+$/.test(child)) {
+        var menu = FM.contextmenu.menu();
+        if (menu) { el = menu.querySelector('[data-fm-folder="' + child + '"]'); }
+      }
+    }
+    if (!el) { el = FM.contextmenu.wantOption ? FM.contextmenu.firstOption() : document.querySelector('[data-fm-menu-first]'); }
     if (!el) { return; }   // menu view not morphed in yet; consume on a later refresh
     FM.contextmenu.wantOption = false;
     FM.contextmenu.optionFrom = null;
@@ -2292,20 +2303,17 @@ FM.contextmenu = {
         e.preventDefault();
         // Only a folder drills; on a leaf, Right does nothing (suppressed so it is not a stray
         // browse-mode move). The server rebuilds the submenu; focus lands on its first option.
-        if (cur.hasAttribute('data-fm-folder')) { FM.contextmenu.requestOption(); cur.click(); }
+        if (cur.hasAttribute('data-fm-folder')) { cur.click(); }
         return true;
       case 'ArrowLeft': {
         e.preventDefault();
         var back = FM.contextmenu.menu().querySelector('[data-fm-menu-back]');
-        if (back) { FM.contextmenu.requestOption(); back.click(); }   // at root there is nothing to exit
+        if (back) { back.click(); }
         return true;
       }
       case 'Enter':
       case 'Space':
         e.preventDefault();
-        // A folder or Back re-renders the menu, so land focus on the new level's first option like the
-        // arrows do; a leaf invokes its action and the server closes the menu.
-        if (cur.hasAttribute('data-fm-folder') || cur.hasAttribute('data-fm-menu-back')) { FM.contextmenu.requestOption(); }
         cur.click();
         return true;
       case 'Escape': {

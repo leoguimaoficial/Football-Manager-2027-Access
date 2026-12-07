@@ -42,6 +42,7 @@ internal static class ContextMenuSurface
     /// in-flight/never-set state, both of which fall back to plain "Actions".
     /// </summary>
     internal static string OpenedOwnerLabel;
+    internal static string OpenedMenuLabel;
 
     /// <summary>
     /// Hides an open menu from the companion surface: while set, <see cref="TryGetMenu"/> answers
@@ -98,6 +99,7 @@ internal static class ContextMenuSurface
     {
         _currentPath = new List<int>();
         OpenedOwnerLabel = null;
+        OpenedMenuLabel = null;
         var subsystem = SI.Core.GameSubsystems.Get<SI.UI.ContextMenuSubsystem>();
         if (subsystem == null)
         {
@@ -114,9 +116,10 @@ internal static class ContextMenuSurface
     /// The current folder's entries as render stops: Back (in a submenu), then a "Close menu" dismiss
     /// stop, then one button per child entry.
     /// </summary>
-    public static List<ScreenWalker.RenderItem> WalkEntries(VisualElement menu)
+    public static List<ScreenWalker.RenderItem> WalkEntries(VisualElement menu, out string folderLabel)
     {
         var items = new List<ScreenWalker.RenderItem>();
+        folderLabel = null;
         var root = GetRootEntry(menu);
         if (root == null)
         {
@@ -133,18 +136,22 @@ internal static class ContextMenuSurface
 
         var path = new List<int>(_currentPath);
         var folder = ResolveFolder(root, path);
+        if (path.Count > 0) folderLabel = ServerText.Clean(folder.Name);
+        string levelKey = "context-menu:" + string.Join(".", path) + ":";
 
         if (path.Count > 0)
         {
             var parent = new List<int>(path);
             parent.RemoveAt(parent.Count - 1);
-            items.Add(Stop(new MenuDataEntryAdapter("Back", true, false, () => _currentPath = parent) { IsMenuBack = true }));
+            items.Add(Stop(new MenuDataEntryAdapter("Back", true, false, () => _currentPath = parent)
+                { IsMenuBack = true, StableKey = levelKey + "back" }));
         }
 
         // A dismiss-all stop so a companion-only user can leave the modal menu without performing an
         // action. Placed near the top (after Back) so it stays reachable from a deep or long submenu
         // without arrowing past every entry. Closes through the same lifecycle owner an action uses.
-        items.Add(Stop(new MenuDataEntryAdapter("Close menu", true, false, Close) { IsMenuDismiss = true }));
+        items.Add(Stop(new MenuDataEntryAdapter("Close menu", true, false, Close)
+            { IsMenuDismiss = true, StableKey = levelKey + "close" }));
 
         int index = 0;
         int rendered = 0;
@@ -176,7 +183,8 @@ internal static class ContextMenuSurface
                     Close();
                 };
             }
-            items.Add(Stop(new MenuDataEntryAdapter(child.Name, enabled, isFolder, action) { IsChecked = selected }));
+            items.Add(Stop(new MenuDataEntryAdapter(child.Name, enabled, isFolder, action)
+                { IsChecked = selected, NativeIndex = index, StableKey = levelKey + index }));
             rendered++;
         }
 

@@ -5,6 +5,14 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Person profile menus — F222
+
+The local Steam check covers an external player, a Barcelona player and a
+Barcelona staff member in Portuguese. Overall menu navigation and action
+availability rely on the game. Native category lists retain their own
+shortcuts. Other languages, profile variants and manual NVDA remain outside
+this check.
+
 ## Shared report Actions placement — F221
 
 Live checks cover the Chapela player contract, Tapalović staff overview and

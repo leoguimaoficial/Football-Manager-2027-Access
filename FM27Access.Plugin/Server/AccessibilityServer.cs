@@ -710,10 +710,11 @@ internal static class AccessibilityServer
                 // Title the modal by the entity whose menu this is, captured when the open was
                 // dispatched: "Actions for Mohamed Wright" rather than a bare "Actions", so the
                 // player hears whose menu opened. Falls back to "Actions" for a textless-holder menu.
-                string menuTitle = ContextMenuMenuTitle();
+                var entries = ContextMenuSurface.WalkEntries(openMenu, out string folderLabel);
+                string menuTitle = string.IsNullOrWhiteSpace(folderLabel) ? ContextMenuMenuTitle() : folderLabel;
                 var menuBuilt = new List<(object Panel, string Title, bool IsTitleBar, bool IsOverlay, List<ScreenWalker.RenderItem> Items)>
                 {
-                    (activePanel, menuTitle, false, false, ContextMenuSurface.WalkEntries(openMenu))
+                    (activePanel, menuTitle, false, false, entries)
                 };
                 // A menu has no streamed table, so it always takes the fast path: render inline here.
                 // preservePageHandles: the menu is a modal overlay — the page beneath stays live, and
@@ -1094,6 +1095,8 @@ internal static class AccessibilityServer
 
     private static string ContextMenuMenuTitle()
     {
+        if (!string.IsNullOrWhiteSpace(ContextMenuSurface.OpenedMenuLabel))
+            return ContextMenuSurface.OpenedMenuLabel;
         var entity = ContextMenuSurface.OpenedOwnerLabel;
         return string.IsNullOrEmpty(entity) ? MenuActionsTitle : MenuActionsTitle + " for " + entity;
     }

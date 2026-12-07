@@ -1,3 +1,22 @@
+## Person profile menus — F222
+
+Player and staff contract screens share `PlayerContractCard`. Its footer
+`ActionsDropdown` can request custom groupings, while the summary's
+`FrameActions` uses the game contributor's default groupings. When both
+visible and available triggers resolve to the same live person value, with
+no alternate binding paths and the exact same Person groupings, emit only
+the summary trigger. The comparison uses the game's context resolver and
+the registered native contributor. An unavailable summary or an unfamiliar
+provider, record or grouping keeps the applicable native controls.
+
+The shared cascading menu keeps the FM26 keyboard layout and native callbacks.
+Headings and accessible menu names follow the current native folder. A return
+to the previous level restores focus by native child index, including across
+hidden entries and repeated captions. Submenus in the native category selects
+announce the selected folder's name and keep the parent's selected choice on
+return. Category navigation, contract fields and inline commands keep the
+game's own bindings.
+
 ## Shared report Actions placement — F221
 
 The same player banner is mounted in contract and other profile tabs. Place
@@ -8,9 +27,8 @@ and ahead of the report content. This follows FM26's separation of summary
 navigation from its data and keeps the staff attribute tables in place.
 
 The contract card supplies an additional native `ActionsDropdown` after the
-terms. Its configured action grouping and bindings differ from the header
-trigger. Retain both native routes in their respective locations. The payroll
-values, scouting availability and release clause come from the live report.
+terms. This pass retained both native routes in their respective locations.
+The payroll values, scouting availability and release clause come from the live report.
 The transfer status tile keeps the FM26 description path for its status, loan
 availability and counts.
 

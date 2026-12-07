@@ -287,7 +287,8 @@ internal static class HtmlRenderer
                 sb.Append(" id=\"").Append(id).Append("\" onclick=\"act('").Append(id).Append("')\"");
             }
 
-            if (entry.IsSubmenu) sb.Append(" aria-haspopup=\"true\" data-fm-folder");
+            if (entry.IsSubmenu) sb.Append(" aria-haspopup=\"true\" data-fm-folder=\"")
+                .Append(entry.NativeIndex).Append('"');
             if (entry.IsMenuBack) sb.Append(" data-fm-menu-back");
             if (entry.IsMenuDismiss) sb.Append(" data-fm-menu-first data-fm-menu-close");
 

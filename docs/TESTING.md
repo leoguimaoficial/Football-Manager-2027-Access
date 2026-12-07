@@ -1,3 +1,21 @@
+## Person profile menus — F222, 2026-12-06
+
+Compared the full native contract menu trees behind both Actions buttons for
+Iván Chapela, Pedri and Toni Tapalović. The remaining summary button opens the
+same menu in each contract. Chapela's existing name entry still opens his
+native profile and Back returns to the original contract. Contract figures and
+inline agent and offer commands were observed in place.
+
+Checked all enabled root folders and a nested folder where available on both
+player contracts, Pedri's overview, and the staff overview and contract.
+Click, Enter, Right, Left, Back and Escape check folder names and exact focus
+return. The external Transfer category's four native submenus keep their
+options and return to the same selection. Also checked the Reports, Career,
+Personal Details and staff Contract category lists. Four axe audits, Release
+compilation, 1,658 core tests and 89 Companion tests pass. Business commands
+were inspected without submission. Manual NVDA and other languages were
+outside this run. The ignored local evidence is in `artifacts/report-actions-parity`.
+
 ## Shared report Actions placement — F221, 2026-12-06
 
 Checked the real Chapela contract, Toni Tapalović staff overview and staff

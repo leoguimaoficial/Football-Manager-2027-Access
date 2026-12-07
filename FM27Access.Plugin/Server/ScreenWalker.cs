@@ -206,6 +206,11 @@ internal static class ScreenWalker
         // here must cost the banner its table, not the page its body.
         try { ConsolidatePlayerBanner(items); }
         catch (Exception ex) { Degrade.Note($"Player banner fold failed, raw stops kept: {ex.Message}"); }
+        if (panelObj is SI.Bindable.Panel contract && contract.PanelID?.name == "PlayerContractCard")
+        {
+            try { RemoveDuplicateContractActions(items); }
+            catch (Exception ex) { Degrade.Note($"Contract action comparison failed, both menus kept: {ex.Message}"); }
+        }
         try { FormHistoryChart.Consolidate(items); }
         catch (Exception ex) { Degrade.Note($"Form history fold failed, native content kept: {ex.Message}"); }
         // Shared native confirmations repeat their own title in the synthetic
@@ -2273,6 +2278,53 @@ internal static class ScreenWalker
     private static bool IsReportHeaderActions(StopItem stop)
         => stop?.Element is Adapters.ContextMenuButtonAdapter menu
             && menu.BackingElement.parent?.name == "FrameActions";
+
+    private static void RemoveDuplicateContractActions(List<RenderItem> items)
+    {
+        StopItem header = null, footer = null;
+        foreach (var item in items)
+        {
+            if (item is not StopItem { Element: Adapters.ContextMenuButtonAdapter menu } stop
+                || ServerText.IsDisabled(menu)) continue;
+            if (IsReportHeaderActions(stop))
+            {
+                if (header != null) return;
+                header = stop;
+            }
+            else if (menu.BackingElement.name == "ActionsDropdown"
+                && menu.BackingElement.parent?.GetIl2CppType().Name == "ContextShortcutsElement"
+                && menu.BackingElement.parent.parent?.name == "ActionButtons")
+            {
+                if (footer != null) return;
+                footer = stop;
+            }
+        }
+        if (header?.Element is not Adapters.ContextMenuButtonAdapter primary
+            || footer?.Element is not Adapters.ContextMenuButtonAdapter secondary) return;
+
+        // The contract shortcut can provide a custom grouping. Drop it only when the native
+        // resolver gives both triggers the same person record and uses the same Person groupings
+        // for the custom and default route. Leave other providers and local binding paths alone.
+        var contributors = SI.Core.GameSubsystems.Get<SI.UI.ContextMenuSubsystem>()?.m_globalContributors;
+        if (contributors?.Count != 1 || contributors[0] == null) return;
+        var provider = new Il2CppSystem.Object(contributors[0].Pointer).TryCast<FM.Game.PluginContextMenuContributor>();
+        var person = FM.UI.DatabaseTableType.Person;
+        var defaults = provider?.m_actionGroupingsLookup;
+        if (defaults == null || !defaults.ContainsKey(person)) return;
+        var personGroups = defaults[person];
+        if (personGroups == null) return;
+
+        var headerContext = FM.Game.PluginContextMenuContributor.GetContextMenuObjects(
+            primary.BackingElement, false, out var headerPath, out var headerGroups, out var headerExcludesLink);
+        var footerContext = FM.Game.PluginContextMenuContributor.GetContextMenuObjects(
+            secondary.BackingElement, false, out var footerPath, out var footerGroups, out var footerExcludesLink);
+        if (headerPath != null || footerPath != null || headerGroups != null || footerGroups?.ObjectType != person
+            || headerExcludesLink != footerExcludesLink || headerContext?.Count != 1 || footerContext?.Count != 1
+            || headerContext[0] == null || headerContext[0].Pointer != footerContext[0]?.Pointer
+            || footerGroups.GetGroupings()?.Pointer != personGroups.Pointer) return;
+
+        items.Remove(footer);
+    }
 
     private static void MoveStaffHeaderActionsLast(List<RenderItem> items, int start)
     {

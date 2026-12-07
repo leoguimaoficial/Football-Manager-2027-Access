@@ -13,10 +13,10 @@ namespace FM27Access.Plugin.Adapters;
 /// action; the synthetic "Back" entry steps out a level. The action is supplied as a closure so this
 /// type stays free of the menu plumbing.
 ///
-/// Not a PluginAdapterBase: it has no backing element, so the handle layer keys it by role+label and
-/// skips the on-screen validation, exactly as intended for a synthesised stop.
+/// Not a PluginAdapterBase: entry handles use their path in the current native menu, so two
+/// commands with the same caption can still have distinct targets.
 /// </summary>
-internal sealed class MenuDataEntryAdapter : IAccessibleElement
+internal sealed class MenuDataEntryAdapter : IAccessibleElement, Server.IStableKeyElement
 {
     private readonly string _label;
     private readonly bool _enabled;
@@ -39,6 +39,8 @@ internal sealed class MenuDataEntryAdapter : IAccessibleElement
 
     /// <summary>True when this entry opens a submenu (a folder) rather than invoking an action.</summary>
     public bool IsSubmenu => _isFolder;
+    public int NativeIndex { get; init; } = -1;
+    public string StableKey { get; init; }
 
     /// <summary>
     /// True when the game has ticked this entry (<c>MenuDescription.EntryFlags.Selected</c>, rendered

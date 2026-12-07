@@ -218,7 +218,7 @@ internal static class ServerHandles
                 return (null, "That menu changed. Refresh the screen.", null);
             if (ServerText.IsDisabled(menu)) return (null, "That control is disabled.", null);
             return (menu.BackingElement, null, null);
-        }, send: _ =>
+        }, menuLabel: () => ServerText.Label(handle.El), send: _ =>
         {
             MessageViewSurface.BeforeNativeContentAction(handle.El);
             handle.El.Activate();
@@ -235,7 +235,7 @@ internal static class ServerHandles
     // holder carries no text (null for callers with nothing better to offer).
     private static string OpenContextMenuLoop(Func<(VisualElement, string, string)> resolve,
         Func<string> ownerFallback = null, Func<int?> embeddedLinkIndex = null,
-        Action<VisualElement> send = null)
+        Action<VisualElement> send = null, Func<string> menuLabel = null)
     {
         try
         {
@@ -280,6 +280,7 @@ internal static class ServerHandles
                         : ServerText.Clean(Adapters.ContextMenuOpener.Resolve(el).HolderText);
                     if (string.IsNullOrEmpty(owner) && ownerFallback != null) owner = ownerFallback();
                     ContextMenuSurface.OpenedOwnerLabel = owner;
+                    ContextMenuSurface.OpenedMenuLabel = menuLabel?.Invoke();
                     return ((string)null, true);
                 });
                 if (outcome.Item2) break;                                           // sent

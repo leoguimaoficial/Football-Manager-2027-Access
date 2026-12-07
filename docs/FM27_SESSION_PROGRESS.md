@@ -1,5 +1,19 @@
 # FM27 Access session progress
 
+## Person profile menus — F222 — 2026-12-06
+
+Compared both native contract triggers on Iván Chapela, Pedri and Toni
+Tapalović, including the complete menu trees. Each verified contract now shows
+one Actions button beneath the summary. Tested native menu and submenu focus,
+profile navigation through Chapela's menu, and the profile category dropdowns.
+The game remained on the same career time and returned to Chapela's contract.
+
+Game 21660 and Companion 4848 stayed open. Reloaded local Debug Plugin
+`8d3f2236-709e-46d5-88de-2372c5739bd9` with tools enabled and verified all 35
+receipt-owned files. Refreshed the existing Companion document and confirmed
+the single Actions button on the restored contract. There was no save,
+progression or business command. Local commit only.
+
 ## Shared report Actions placement — F221 — 2026-12-06
 
 Applied the FM26 placement to the shared player summary and the native staff
