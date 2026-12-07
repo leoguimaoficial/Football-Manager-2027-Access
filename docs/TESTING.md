@@ -1,3 +1,14 @@
+## Shared report Actions placement — F221, 2026-12-06
+
+Checked the real Chapela contract, Toni Tapalović staff overview and staff
+contract. Outside the five repositioned or retained native Actions controls,
+the content, table data and selectors compare equal with the previous
+snapshots. All five menus open by keyboard and return to their own control on
+Escape. The player contract's ordinary readouts and transfer tile description
+match its native screenshot, including the displayed scouting limit for bonuses.
+Three axe audits and the 1,658 core tests pass. No business action or manual
+NVDA check was performed.
+
 ## Player report Actions placement — F220, 2026-12-06
 
 On Iván Chapela's Steam overview, Actions follows the summary table in the

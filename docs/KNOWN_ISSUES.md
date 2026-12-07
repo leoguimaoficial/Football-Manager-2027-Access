@@ -5,6 +5,12 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Shared report Actions placement — F221
+
+Live checks cover the Chapela player contract, Tapalović staff overview and
+staff contract. Other native header variants and manual NVDA remain outside
+this check.
+
 ## Player report position selection — F219
 
 Qualification covers Iván Chapela's Portuguese Steam overview and its native

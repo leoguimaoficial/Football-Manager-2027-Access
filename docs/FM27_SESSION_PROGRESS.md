@@ -1,5 +1,16 @@
 # FM27 Access session progress
 
+## Shared report Actions placement — F221 — 2026-12-06
+
+Applied the FM26 placement to the shared player summary and the native staff
+header. The five verified Actions triggers retain their menus and keyboard
+return points. Checked the actual Chapela and Tapalović contract data. The
+Companion returns to Chapela's contract at 21:45 on 18 July 2026.
+
+Game 21660 and Companion 4848 stayed open. Reloaded Debug Plugin
+`98233d66-c04f-4b85-bc8b-916eafc64ec3` and verified all 35 receipt-owned files.
+No business command, progression or save was submitted. Local commit only.
+
 ## Player report Actions placement — F220 — 2026-12-06
 
 Moved Iván Chapela's native Actions control directly below the summary table

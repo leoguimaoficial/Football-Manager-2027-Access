@@ -1,3 +1,19 @@
+## Shared report Actions placement — F221
+
+The same player banner is mounted in contract and other profile tabs. Place
+its native `FrameActions` trigger after its summary table wherever the table
+is built. Staff reports use a separate full header with a run of native
+summary fields. Emit its `FrameActions` trigger after that header's fields
+and ahead of the report content. This follows FM26's separation of summary
+navigation from its data and keeps the staff attribute tables in place.
+
+The contract card supplies an additional native `ActionsDropdown` after the
+terms. Its configured action grouping and bindings differ from the header
+trigger. Retain both native routes in their respective locations. The payroll
+values, scouting availability and release clause come from the live report.
+The transfer status tile keeps the FM26 description path for its status, loan
+availability and counts.
+
 ## Player report Actions placement — F220
 
 The FM26 banner consolidation kept the player's Actions trigger between the

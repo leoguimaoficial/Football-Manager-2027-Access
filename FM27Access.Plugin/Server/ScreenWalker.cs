@@ -2043,6 +2043,7 @@ internal static class ScreenWalker
     // values ("FRA", "US Orleans", "Impact Sub", "$20K - $140K", "$63K p/a, 6/30/2028") with
     // nothing saying what any of them is.
     private const string PlayerBannerContainer = "report-player-banner-max";
+    private const string StaffReportHeader = "report-non-player-full-header-max-type-player";
 
     // Each banner value's anchor. Labels are assigned from the structure a value sits in, never
     // from its position in the run: the banner's cells are conditional (a free agent has no club,
@@ -2196,9 +2197,9 @@ internal static class ScreenWalker
                 continue;
             }
 
+            // The shared banner also appears in contract and other profile tabs.
             // FM26 placed the player's menu immediately after the banner table.
-            if (playerReport && stop?.Element is Adapters.ContextMenuButtonAdapter menu
-                && menu.BackingElement.parent?.name == "FrameActions")
+            if (IsReportHeaderActions(stop))
             {
                 actionsAfterBanner.Add(stop);
                 continue;
@@ -2267,6 +2268,26 @@ internal static class ScreenWalker
         lead.Add(item);
         lead.AddRange(actionsAfterBanner);
         items.InsertRange(first, lead);
+    }
+
+    private static bool IsReportHeaderActions(StopItem stop)
+        => stop?.Element is Adapters.ContextMenuButtonAdapter menu
+            && menu.BackingElement.parent?.name == "FrameActions";
+
+    private static void MoveStaffHeaderActionsLast(List<RenderItem> items, int start)
+    {
+        // Staff headers retain their native summary stops instead of a banner table.
+        int end = items.Count;
+        for (int i = start; i < end;)
+        {
+            if (items[i] is StopItem stop && IsReportHeaderActions(stop))
+            {
+                items.RemoveAt(i);
+                items.Add(stop);
+                end--;
+            }
+            else i++;
+        }
     }
 
     // A native linked text is represented by its original independently guarded
@@ -5900,9 +5921,11 @@ internal static class ScreenWalker
         }
         else
         {
+            int firstChildItem = items.Count;
             int count = el.hierarchy.childCount;
             for (int i = 0; i < count; i++)
                 WalkRec(el.hierarchy[i], cls, items);
+            if (elName == StaffReportHeader) MoveStaffHeaderActionsLast(items, firstChildItem);
         }
 
         if (attributesBlock) EmitAttributeSummaries(el, items);
