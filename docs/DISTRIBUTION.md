@@ -1,5 +1,15 @@
 # Distribution, selected builds and publication
 
+## 0.3.0 preparation — F228
+
+The maintainer authorized publishing 0.3.0 with the verified inbox, profile,
+match and message-attachment changes. The private compiler input for Steam
+build 26797085 is pinned to `38c7146b0459e99cb48315116b32a5af23403781`, identity
+`A4F0EDAEBFEDEA64992732E2FE42E72F516AA3D22569AAA20783D3A238676493`.
+The distribution uses the existing installer 1.0.4 and the complete guide in
+all twenty languages. The published distribution record will identify the
+selected trusted build and verified public assets.
+
 ## Published 0.2.0 — F214
 
 [v0.2.0](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.2.0)

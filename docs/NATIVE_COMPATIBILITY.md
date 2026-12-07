@@ -1,5 +1,14 @@
 # Native compatibility contract
 
+## 0.3.0 reference update — F228
+
+The 0.3.0 build uses generated managed reference DLLs from Steam game
+27.1.1.2511875, build 26797085, Unity 6000.3.18f1 and IL2CPP metadata 39.
+The private pin is `38c7146b0459e99cb48315116b32a5af23403781`. The release
+retains the loader, required API and fresh local interop checks. The tracked
+gameplay evidence covers selected Steam scenarios. Fresh Xbox/Microsoft Store
+and Epic live qualification remains pending.
+
 ## Published 0.2.0 — F214
 
 Public0.2.0/source596ee67006dbd95b966dd9085d76ae76a7a7963b/build44666154043 uses

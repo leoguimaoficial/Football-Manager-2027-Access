@@ -8,6 +8,8 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
 ### Inbox and player profiles
 
 - The Actions button follows the summary in player and staff reports, as in
@@ -46,6 +48,10 @@ Version 0.1.0 is the first public release.
   Play/Pause control.
 - The match squad, its player menus and the in-match tactics table show player
   condition as a percentage when the game supplies a numeric value.
+
+Use **Check for updates** in installer **1.0.4** to select FM27 Access **0.3.0**.
+Close the game and Companion before updating. Your saves, bookmarks and settings
+are kept.
 
 ## [0.2.0] - 2026-11-20
 
