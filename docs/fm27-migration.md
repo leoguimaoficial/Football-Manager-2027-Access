@@ -1,3 +1,14 @@
+## Match preparation message — F227
+
+The native Training preview uses a seven-day `Week` list and three `EventsList`
+items per day. Read the full realized lists from the bound row indices and
+the FM27 event's own binding root, including localized session names and the
+existing opponent/venue label for the match slot. Reuse the semantic table
+renderer and retain the ordinary event controls and Training opener. An
+incomplete or unfamiliar preview keeps the ordinary walk. Read the opponent
+card's form pips through the FM26 `TeamFormReader`. The message attachment
+heading and cards follow their laid-out order, including named card types.
+
 ## Message attachments reading order — F226
 
 The FM26 reading pane walks the native message content in tree order. In

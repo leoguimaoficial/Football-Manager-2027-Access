@@ -1,3 +1,17 @@
+## Match preparation message — F227, 2026-12-06
+
+The native Sabadell preparation message (2384) shows seven days and 21 slots.
+The Companion table matches all native session names, including rest and the
+Tenerife match, and identifies the current day. Opponent form exposes the
+bound win abbreviation after its native caption. The message text and six
+existing buttons compare equal, with the related cards in visual order.
+Keyboard navigation opens the opponent report, Training, Set Pieces, Sabadell
+and Spain and returns to the exact origin in the same message. Spain's context
+menu also closes to its exact origin. One axe audit, Release compilation,
+1,658 core tests and 92 Companion tests pass. No schedule, tactic, set-piece
+routine, save or calendar progression was submitted. Manual NVDA was outside
+this check.
+
 ## Message attachments reading order — F226, 2026-12-06
 
 On the actual Testes Físicos message (2312), the native grid puts Informação

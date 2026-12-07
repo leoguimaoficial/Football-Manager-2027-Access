@@ -4636,6 +4636,7 @@ internal static class ScreenWalker
         if (elName is "purpose_block" or "topic_block" or "squad_header" or "squad_block"
             && MessageContentGroups.TryEmit(el, items, child =>
             { var parts = new List<RenderItem>(); WalkRec(child, null, parts); return parts; })) return;
+        if (elName == "Week" && TryWalkMessageTrainingWeek(el, items)) return;
         // The native capture SIText is intentionally empty while waiting. Intercept
         // before the ordinary blank-text pruning so the keyboard field stays present.
         if(elName=="action-shorcut-test"&&Adapters.FM27ShortcutCaptureAdapter.IsCapture(el))
@@ -6286,35 +6287,93 @@ internal static class ScreenWalker
         if (headingIndex == -1) return false;
 
         // The game can append this spanning heading after the cards in the tree but draw it
-        // above them. Use the realized layout to find its first card and keep the cards in order.
+        // above them. The grid coordinates also distinguish their visual order from add order.
         var headingBounds = grid.hierarchy[headingIndex].worldBound;
         if (!(headingBounds.width > 0 && headingBounds.height > 0)) return false;
-        int firstRelated = -1;
+        var related = new List<(int Index, float Top, float Left)>();
         for (int i = 0; i < count; i++)
         {
             var card = grid.hierarchy[i];
-            if (card.name != "Portal Card Template Element" || !ElementBridge.IsVisible(card)
+            if (i == headingIndex || !ElementBridge.IsVisible(card)
                 || card.GetIl2CppType().Name != "BindableVariableSizedGridElement") continue;
             var bounds = card.worldBound;
             if (!(bounds.width > 0 && bounds.height > 0 && bounds.yMin >= headingBounds.yMax
                 && bounds.xMin < headingBounds.xMax && bounds.xMax > headingBounds.xMin)) continue;
-            firstRelated = i;
-            break;
+            related.Add((i, bounds.yMin, bounds.xMin));
         }
-        if (firstRelated == -1) return false;
+        if (related.Count == 0) return false;
 
         var headingItems = new List<RenderItem>();
         WalkRec(grid.hierarchy[headingIndex], cls, headingItems);
         if (headingItems.Count != 1 || headingItems[0] is not StopItem { Element: Adapters.TextAdapter } heading)
             return false;
         heading.HeadingLevel = 3;
-        int insertAt = Math.Min(headingIndex, firstRelated);
+        int insertAt = Math.Min(headingIndex, related[0].Index);
+        var ordered = related.OrderBy(card => card.Top).ThenBy(card => card.Left).ToArray();
+        int next = 0;
         for (int i = 0; i < count; i++)
         {
             if (i == insertAt) items.Add(heading);
-            if (i != headingIndex) WalkRec(grid.hierarchy[i], cls, items);
+            if (i == headingIndex) continue;
+            int childIndex = next < related.Count && i == related[next].Index ? ordered[next++].Index : i;
+            WalkRec(grid.hierarchy[childIndex], cls, items);
         }
         return true;
+    }
+
+    private static bool TryWalkMessageTrainingWeek(VisualElement week, List<RenderItem> items)
+    {
+        if (week.GetIl2CppType().Name != "StreamedObjectList"
+            || FindAncestorNamed(week, "Training")?.GetIl2CppType().Name != "BindableVariableSizedGridElement"
+            || FindAncestorNamed(week, "MessagesToolScalableGridLayout") == null) return false;
+
+        var days = ReadMessageTrainingRows(week, 7);
+        if (days == null) return false;
+        var headers = new string[days.Length];
+        var rows = new List<List<List<RenderItem>>> { new(), new(), new() };
+        for (int d = 0; d < days.Length; d++)
+        {
+            var day = days[d];
+            headers[d] = CleanOrNull(Contexts.CalendarTree.ReadDayDate(day));
+            var events = FindDescendantNamed(day, "EventsList");
+            var sessions = events == null ? null : ReadMessageTrainingRows(events, rows.Count);
+            if (headers[d] == null || sessions == null) return false;
+            var state = new Adapters.CalendarDayAdapter(day, headers[d]).GetState();
+            if (state == "current date") headers[d] += ", " + state;
+            for (int s = 0; s < sessions.Length; s++)
+            {
+                var slot = new List<RenderItem>();
+                WalkRec(sessions[s], null, slot);
+                if (slot.Count != 1 || slot[0] is not StopItem { Element: Adapters.ImageAdapter image }
+                    || Adapters.CalendarEventAdapter.CompactEventLabel(image.BackingElement) == null) return false;
+                rows[s].Add(slot);
+            }
+        }
+        items.Add(new NativeFormTableItem { Headers = headers, Rows = rows, RowHeader = -1 });
+        return true;
+    }
+
+    private static VisualElement[] ReadMessageTrainingRows(VisualElement list, int count)
+    {
+        var scroll = ListWindowSurface.FindScrollView(list);
+        var view = scroll?.contentContainer is { } content ? FindDirectChildNamed(content, "View") : null;
+        if (view?.GetIl2CppType().Name != "DropTarget"
+            || ListWindowSurface.ReadItemCount(scroll.parent?.TryCast<SI.UI.VirtualisedList>()) != count) return null;
+
+        // The preview lists return the shared View from their active items. Its
+        // direct bound children own the actual display indices and slot controls.
+        var result = new VisualElement[count];
+        for (int i = 0; i < view.hierarchy.childCount; i++)
+        {
+            var child = view.hierarchy[i];
+            if (!ElementBridge.IsVisible(child)) continue;
+            var node = BindingRecords.NodeOf(child);
+            if (!int.TryParse(node?.Name, System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out int index)
+                || index >= count || result[index] != null) return null;
+            result[index] = child;
+        }
+        return result.All(row => row != null) ? result : null;
     }
 
     // All visible clickable attribute rows in a subtree, wrapped in their adapter — or null when

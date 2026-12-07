@@ -22,6 +22,8 @@ Version 0.1.0 is the first public release.
 - Alt+I starts with the article text on news highlights, then reads details
   such as the score or transfer fee.
 - Related information in a message is announced before its attached cards.
+- Match preparation messages show the training week as a table with named
+  sessions and fixtures. The opponent report also reads its form results.
 - Player reports expose the positions and their familiarity ratings as a
   keyboard-selectable group. The player's name is available as a heading.
 - Fixed an inbox message sometimes returning straight to the list after the

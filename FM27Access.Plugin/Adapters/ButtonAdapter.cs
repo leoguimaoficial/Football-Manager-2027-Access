@@ -557,6 +557,12 @@ internal class ButtonAdapter : PluginAdapterBase
         if (skipNames != null && skipNames.Contains(name))
             return;
 
+        // The next-opponent tile draws results as colour-only pips beneath its
+        // native Form caption. Reuse the league table's bound result reader.
+        if (name == "IsForm" && root.GetIl2CppType().Name == "ComponentElement"
+            && Server.Features.TeamFormReader.Read(root) is { } form)
+            texts.Add(form);
+
         if (!string.IsNullOrEmpty(name) && name.EndsWith(TagFrameNameSuffix))
         {
             CollectAllTexts(root, tagTexts, skipNames);

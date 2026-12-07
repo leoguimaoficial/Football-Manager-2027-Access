@@ -29,8 +29,12 @@ internal sealed class CalendarEventAdapter : ButtonAdapter
         // Stay on this event's nearest binding root; searching a whole day
         // could borrow another event's player, opponent or training session.
         var root = up.hierarchy.parent;
-        for (int j = 0; j < 4 && root != null; j++, root = root.hierarchy.parent)
-            if (root.GetIl2CppType().Name == "BindingRoot") break;
+        for (; root != null; root = root.hierarchy.parent)
+        {
+            var type = root.GetIl2CppType().Name;
+            if (type == "BindingRoot") break;
+            if (type is "VirtualisedList" or "Panel" || root.name == "EventsList") return null;
+        }
         var node = root == null ? null : Server.BindingRecords.NodeOf(root);
         var eventNode = node == null ? null : Server.BindingRecords.FindNode(node, "Event", 3);
         var record = eventNode == null ? null : Server.BindingRecords.RecordOf(Server.BindingRecords.ValueOf(eventNode));

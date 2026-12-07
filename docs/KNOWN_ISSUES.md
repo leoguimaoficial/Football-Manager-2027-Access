@@ -5,6 +5,11 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Match preparation message — F227
+
+Live qualification covers the current Portuguese Sabadell preparation
+message. Other attachment variants and manual NVDA remain outside this check.
+
 ## News highlight descriptions — F225
 
 The live check covers five items in the current Portuguese Barcelona news

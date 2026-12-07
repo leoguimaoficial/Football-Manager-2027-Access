@@ -1,5 +1,14 @@
 # FM27 Access session progress
 
+## Match preparation message — F227 — 2026-12-06
+
+Audited the actual Preparação do jogo: Sabadell message, including a native
+screenshot, bound training slots and opponent form. Restored the same message
+after each attachment check and after loading local Debug Plugin
+`888961ae-e2cc-4d32-97e9-e0a9952d97a0`. Game 21660 and Companion 4848 stayed
+open, and the normal Companion shows the updated training table. All 35
+receipt files match. Local commit only.
+
 ## Message attachments reading order — F226 — 2026-12-06
 
 Verified the native attachment layout on Testes Físicos (2312). Reordered only
