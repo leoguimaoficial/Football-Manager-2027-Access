@@ -1,3 +1,14 @@
+## Rapid submenu return — F223
+
+The FM26 menu's Back action is still the native path through the cascading
+description. In FM27 the Companion can receive several Left presses before
+the parent level arrives. Allow one request for the current level and buffer
+only the available return steps. Send each step from its confirmed parent
+body, and discard pending steps when the menu changes owner or the request
+fails. Keep the document title stable across levels. The incoming menu
+receives focus before the outgoing menu is removed, preserving the native
+folder caption without sending focus to the document.
+
 ## Person profile menus — F222
 
 Player and staff contract screens share `PlayerContractCard`. Its footer

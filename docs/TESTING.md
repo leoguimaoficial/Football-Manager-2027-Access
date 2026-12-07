@@ -1,3 +1,15 @@
+## Rapid submenu return — F223, 2026-12-06
+
+On the real Chapela contract, seven Left events before the first response
+previously sent seven requests to the same Back handle. Focus events showed
+the document as the interim target and the title was rewritten. On the fixed
+runtime, a seven-event burst from `Actions > Transfer > Trial` sends two
+requests from their respective levels. From `Actions > Transfer`, it sends
+one. The root sends none. Each transition focuses the exact parent option
+directly, with a stable title and no document focus event. Pointer Back,
+Escape and exact origin focus pass. One axe audit, Release compilation,
+1,658 core tests and 91 Companion tests pass. NVDA speech was not recorded.
+
 ## Person profile menus — F222, 2026-12-06
 
 Compared the full native contract menu trees behind both Actions buttons for

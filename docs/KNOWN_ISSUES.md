@@ -5,6 +5,12 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Rapid submenu return — F223
+
+The local Steam test measures browser document title and focus transitions
+on the open Portuguese contract. The resulting spoken NVDA output was not
+recorded in this retest.
+
 ## Person profile menus — F222
 
 The local Steam check covers an external player, a Barcelona player and a

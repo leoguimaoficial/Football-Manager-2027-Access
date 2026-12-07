@@ -1,5 +1,14 @@
 # FM27 Access session progress
 
+## Rapid submenu return — F223 — 2026-12-06
+
+Reproduced duplicate Back requests and a transient document focus on Chapela's
+contract. The corrected Companion serializes the return steps and transfers
+focus directly to the parent menu choice. The existing Companion document was
+refreshed on Chapela's contract. Game 21660 and Companion 4848 stayed open.
+Local Debug Plugin `da233f47-7870-411d-979d-60d94a958d5f`, tools enabled.
+No native business command, save or progression. Local commit only.
+
 ## Person profile menus — F222 — 2026-12-06
 
 Compared both native contract triggers on Iván Chapela, Pedri and Toni

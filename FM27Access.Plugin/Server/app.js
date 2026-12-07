@@ -512,7 +512,10 @@ FM.core = {
         FM.core.pending = false;
         return;
       }
-      if (b.title !== null) { document.title = decodeURIComponent(b.title.replace(/\+/g, ' ')); }
+      if (b.title !== null) {
+        var title = decodeURIComponent(b.title.replace(/\+/g, ' '));
+        if (document.title !== title) { document.title = title; }
+      }
       if (b.language !== null) { document.documentElement.lang = b.language; }
       var f = document.activeElement ? document.activeElement.id : '';
       var provisional = FM.core.provisionalFocus;
@@ -607,7 +610,10 @@ FM.core = {
       // not know our "element gone after navigation, go to this screen's remembered spot" rule).
       // A morph failure must never strand a half-updated page: log it and fall back to the
       // full replace, which cannot half-fail.
-      if (hard) {
+      var menuHandoff = FM.contextmenu && FM.contextmenu.deliverLevel(b.h, b.t);
+      if (menuHandoff) {
+        FM.core.actionFocus = null;
+      } else if (hard) {
         FM.core.replaceBody(b.h, seq, b.t || FMTOKEN);
       } else {
         try {
@@ -659,7 +665,7 @@ FM.core = {
       // A neutral refresh with nothing focused initiates no focus of its own.
       // Completing an explicit pending Back/Forward handoff is still a restore:
       // its provisional body may have already lost the transitional focus.
-      if (!(fa && FM.pitch.focusCell(fa)) && (historyReturn && historyTarget || f || !neutral)) {
+      if (!menuHandoff && !(fa && FM.pitch.focusCell(fa)) && (historyReturn && historyTarget || f || !neutral)) {
         var target = historyReturn ? historyTarget : (f && document.getElementById(f)) ? f : FM.core.pos[FM.core.screenIdentity(FMTOKEN)];
         if (target) {
           var el = document.getElementById(target);
@@ -865,9 +871,11 @@ FM.core = {
 
   act: function (id) {
     var history = document.getElementById(id);
+    var menuMove = null;
     if (FM.contextmenu && history &&
         (history.hasAttribute('data-fm-folder') || history.hasAttribute('data-fm-menu-back'))) {
-      FM.contextmenu.requestOption();
+      menuMove = FM.contextmenu.requestOption(history);
+      if (!menuMove) { return; }
     }
     if (history && history.hasAttribute('data-fm-message-view-id')) { FM.msgview.beginClose(); }
     if (FM.conversation) { FM.conversation.begin(history); }
@@ -885,12 +893,16 @@ FM.core = {
       return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
         if (checkbox) { FM.core.answerToggle(id, guard); }
         if (FM.core.actResult(t)) {
+          if (menuMove) { FM.contextmenu.cancelMove(menuMove); }
           if (history && history.hasAttribute('data-fm-message-view-id')) { FM.msgview.searchReturn = null; }
           if (FM.conversation) { FM.conversation.waiting = null; }
           if (FM.core.actionFocus && FM.core.actionFocus.id === id) { FM.core.actionFocus.rowMove = null; FM.core.actionFocus.rowRemoval = null; }
         }
         FM.core.refresh(); return t;
-      }, function () { if (checkbox) { FM.core.answerToggle(id, guard); } });
+      }, function () {
+        if (menuMove) { FM.contextmenu.cancelMove(menuMove); }
+        if (checkbox) { FM.core.answerToggle(id, guard); }
+      });
     };
     return history && history.hasAttribute('data-fm-history')
       ? FM.core.historyCommand(history.getAttribute('data-fm-history'), send) : send();
@@ -2211,71 +2223,113 @@ FM.contextmenu = {
     });
   },
 
-  // One-shot: a drill lands on the first option. Leaving a submenu returns to the folder that
-  // opened it, using its native index so equal captions or hidden siblings do not change the target.
-  wantOption: false,
-  optionFrom: null,
-  path: function () {
-    var i = FMTOKEN.indexOf('menu:');
-    return i < 0 ? null : FMTOKEN.slice(i + 5).split(':')[0];
+  move: null,
+  path: function (token) {
+    if (token === undefined) { token = FMTOKEN; }
+    var i = token ? token.indexOf('menu:') : -1;
+    return i < 0 ? null : token.slice(i + 5).split(':')[0];
   },
-  requestOption: function () {
-    FM.contextmenu.optionFrom = FM.contextmenu.path();
-    FM.contextmenu.wantOption = true;
+  requestOption: function (control) {
+    var from = FM.contextmenu.path();
+    if (from === null) { return null; }
+    var owner = FM.core.screenIdentity(stripMenu(FMTOKEN));
+    var back = control.hasAttribute('data-fm-menu-back');
+    var move = FM.contextmenu.move;
+    if (move && move.owner === owner && Date.now() < move.until) {
+      // Buffer only as many Left presses as there are levels above the destination.
+      // Each step uses the Back handle of the body that confirms the previous step.
+      if (back && move.to) { move.queuedBack = Math.min(move.queuedBack + 1, move.to.split('.').length); }
+      return null;
+    }
+    var levels = from ? from.split('.') : [];
+    var child = back ? levels.pop() : control.getAttribute('data-fm-folder');
+    if (!/^\d+$/.test(child)) { return null; }
+    if (!back) { levels.push(child); }
+    move = { owner: owner, from: from, to: levels.join('.'), child: back ? child : null, queuedBack: 0, until: Date.now() + 4000 };
+    FM.contextmenu.move = move;
+    return move;
+  },
+  cancelMove: function (move) {
+    if (FM.contextmenu.move === move) { FM.contextmenu.move = null; }
   },
 
   // The open menu as a live ARIA menu, or null when no menu view is on screen.
   menu: function () { return document.querySelector('ul[data-fm-menu]'); },
   // menuitemcheckbox is the same entry with the game's tick on it, so it must be arrowable and
   // countable exactly like a plain menuitem.
-  items: function () {
-    var m = FM.contextmenu.menu();
+  items: function (m) {
+    m = m || FM.contextmenu.menu();
     return m ? Array.prototype.slice.call(m.querySelectorAll('[role="menuitem"],[role="menuitemcheckbox"]')) : [];
   },
-  // The first entry that is a real action/folder — not the "Close menu" dismiss, not "Back".
-  firstOption: function () {
-    var items = FM.contextmenu.items();
+  destination: function (menu, move) {
+    if (!menu) { return null; }
+    // A return targets the native folder index, even when sibling captions match.
+    var folder = move.child === null ? null : menu.querySelector('[data-fm-folder="' + move.child + '"]');
+    if (folder) { return folder; }
+    var items = FM.contextmenu.items(menu);
     for (var i = 0; i < items.length; i++) {
       if (!items[i].hasAttribute('data-fm-menu-close') && !items[i].hasAttribute('data-fm-menu-back')) { return items[i]; }
     }
     return items[0] || null;
   },
 
-  // Move roving focus to one menuitem: it becomes the only tabbable entry, and focus lands on it.
-  // A blur/refocus when it is already focused mirrors FM.messages.refocus so a re-land still speaks.
-  focusItem: function (el) {
+  // Never blur a surviving item to re-announce it. That hands focus to the document.
+  focusItem: function (el, menu) {
     if (!el) { return; }
-    var items = FM.contextmenu.items();
+    var items = FM.contextmenu.items(menu);
     for (var i = 0; i < items.length; i++) { items[i].setAttribute('tabindex', items[i] === el ? '0' : '-1'); }
-    if (document.activeElement === el) { el.blur(); setTimeout(function () { el.focus(); }, 0); }
-    else { el.focus(); }
+    if (document.activeElement !== el) { el.focus(); }
   },
 
-  // Post-refresh hook: land focus inside a freshly rendered menu view. A fresh open lands on "Close
-  // menu" dismiss, so every open starts reading from the same place. Both flags are one-shot, so a
-  // background refresh while the player browses never yanks focus, and both drop if no menu is on
-  // screen (the open failed or already closed).
+  // Make the new level focusable before removing the outgoing focused item. A normal morph
+  // removes that item first, briefly handing focus to the document and announcing its title.
+  deliverLevel: function (html, token) {
+    var move = FM.contextmenu.move, menu = FM.contextmenu.menu();
+    if (!move || !menu || !menu.contains(document.activeElement) || FM.contextmenu.path() !== move.from
+        || FM.contextmenu.path(token) !== move.to || FM.core.screenIdentity(stripMenu(token)) !== move.owner) { return false; }
+    var root = document.getElementById('fmroot');
+    var template = document.createElement('template');
+    template.innerHTML = html;
+    var nextMenu = template.content.querySelector('ul[data-fm-menu]');
+    var target = FM.contextmenu.destination(nextMenu, move);
+    if (!target) { return false; }
+    var previous = Array.from(root.childNodes);
+    root.appendChild(template.content);
+    FM.contextmenu.focusItem(target, nextMenu);
+    previous.forEach(function (node) { node.remove(); });
+    move.landed = document.activeElement === target;
+    return true;
+  },
+
+  // A stale body of the outgoing level cannot consume a pending move. Send a queued Back
+  // only after the exact destination is installed, never against a stale menu or another page.
   focusFirst: function () {
-    if (!FM.contextmenu.wantOption && !FM.contextmenu.wantFirst) { return; }
-    if (!hasMenu(FMTOKEN)) { FM.contextmenu.wantOption = false; FM.contextmenu.optionFrom = null; FM.contextmenu.wantFirst = false; return; }
-    // An older root-menu refresh may finish while a drill is in flight. It must
-    // not consume the destination focus before the native folder path changes.
-    var path = FM.contextmenu.path(), from = FM.contextmenu.optionFrom;
-    if (FM.contextmenu.wantOption && path === from) { return; }
-    var el = null;
-    if (FM.contextmenu.wantOption && from) {
-      var levels = from.split('.'), child = levels.pop();
-      if (path === levels.join('.') && /^\d+$/.test(child)) {
-        var menu = FM.contextmenu.menu();
-        if (menu) { el = menu.querySelector('[data-fm-folder="' + child + '"]'); }
-      }
+    var menu = FM.contextmenu.menu(), move = FM.contextmenu.move;
+    if (!hasMenu(FMTOKEN) || !menu) {
+      FM.contextmenu.move = null;
+      FM.contextmenu.wantFirst = false;
+      return;
     }
-    if (!el) { el = FM.contextmenu.wantOption ? FM.contextmenu.firstOption() : document.querySelector('[data-fm-menu-first]'); }
-    if (!el) { return; }   // menu view not morphed in yet; consume on a later refresh
-    FM.contextmenu.wantOption = false;
-    FM.contextmenu.optionFrom = null;
-    FM.contextmenu.wantFirst = false;
-    FM.contextmenu.focusItem(el);
+    if (move) {
+      var path = FM.contextmenu.path();
+      if (FM.core.screenIdentity(stripMenu(FMTOKEN)) === move.owner) {
+        if (path === move.to) {
+          FM.contextmenu.move = null;
+          FM.contextmenu.wantFirst = false;
+          if (!move.landed) { FM.contextmenu.focusItem(FM.contextmenu.destination(menu, move), menu); }
+          var back = move.queuedBack && Date.now() < move.until && menu.querySelector('[data-fm-menu-back]');
+          if (back) {
+            back.click();
+            if (FM.contextmenu.move) { FM.contextmenu.move.queuedBack = move.queuedBack - 1; }
+          }
+          return;
+        }
+        if (path === move.from && Date.now() < move.until) { return; }
+      }
+      FM.contextmenu.move = null;
+    }
+    var first = FM.contextmenu.wantFirst && menu.querySelector('[data-fm-menu-first]');
+    if (first) { FM.contextmenu.wantFirst = false; FM.contextmenu.focusItem(first, menu); }
   },
 
   // Arrow-key controller for the open menu (registered with FM.core.onKey). Only fires while focus

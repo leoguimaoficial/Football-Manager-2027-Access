@@ -711,10 +711,11 @@ internal static class AccessibilityServer
                 // dispatched: "Actions for Mohamed Wright" rather than a bare "Actions", so the
                 // player hears whose menu opened. Falls back to "Actions" for a textless-holder menu.
                 var entries = ContextMenuSurface.WalkEntries(openMenu, out string folderLabel);
-                string menuTitle = string.IsNullOrWhiteSpace(folderLabel) ? ContextMenuMenuTitle() : folderLabel;
+                string menuTitle = ContextMenuMenuTitle();
+                string sectionTitle = string.IsNullOrWhiteSpace(folderLabel) ? menuTitle : folderLabel;
                 var menuBuilt = new List<(object Panel, string Title, bool IsTitleBar, bool IsOverlay, List<ScreenWalker.RenderItem> Items)>
                 {
-                    (activePanel, menuTitle, false, false, entries)
+                    (activePanel, sectionTitle, false, false, entries)
                 };
                 // A menu has no streamed table, so it always takes the fast path: render inline here.
                 // preservePageHandles: the menu is a modal overlay — the page beneath stays live, and
