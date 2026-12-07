@@ -1,3 +1,12 @@
+## Player report Actions placement — F220, 2026-12-06
+
+On Iván Chapela's Steam overview, Actions follows the summary table in the
+actual Companion DOM. All 14 data rows, eight other tables and 11 selectors
+compare equal with the prior snapshot. The same button opens the original
+menu and Transfer submenu by keyboard. Escape closes them and restores its
+exact focus. The overview passes an axe audit, Release compilation and 1,658
+core tests. No native business action or manual NVDA check was performed.
+
 ## Player report position selection — F219, 2026-12-06
 
 Audited Iván Chapela's real Portuguese Steam report against the native screen

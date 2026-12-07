@@ -1,3 +1,11 @@
+## Player report Actions placement — F220
+
+The FM26 banner consolidation kept the player's Actions trigger between the
+summary and the report tabs. FM27 nests that trigger inside the banner's
+`FrameActions`. The PlayerReport walk now emits that same native context-menu
+stop directly after the summary table. The other banner fields, report
+openers and native top navigation keep their existing placement.
+
 ## Player report position selection — F219
 
 The FM27 `PlayerReport` position map is a single-selection `FMTacticsPanel`

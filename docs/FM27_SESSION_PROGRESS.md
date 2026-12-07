@@ -1,5 +1,13 @@
 # FM27 Access session progress
 
+## Player report Actions placement — F220 — 2026-12-06
+
+Moved Iván Chapela's native Actions control directly below the summary table
+to match FM26's reading order. The same menu, Transfer submenu and exact focus
+return pass. Reloaded Debug Plugin `65c0c87d-009d-4b7e-b680-4e44323f8dba` in
+game 21660 and verified all 35 receipt files. Existing Companion 4848 shows the
+updated overview at the same career time. Local commit only.
+
 ## Player report position selection — F219 — 2026-12-06
 
 The live career showed Iván Chapela's overview at 21:45 on 18 July 2026.

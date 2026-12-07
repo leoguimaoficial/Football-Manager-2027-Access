@@ -2172,7 +2172,9 @@ internal static class ScreenWalker
         if (playingTimeLabel == null && (coach || scout))
             Degrade.Note("Player banner shows both a coach and a scout section; playing-time row left unlabelled.");
 
+        bool playerReport = ElementBridge.IsInPanel(banner, "PlayerReport");
         var lead = new List<RenderItem>();
+        var actionsAfterBanner = new List<RenderItem>();
         var item = new PlayerBannerItem { Banner = banner };
         // Inside the coach/scout section the game draws its own label text before each control;
         // carry it across as that control's row label rather than inventing one. The stop it came
@@ -2187,10 +2189,18 @@ internal static class ScreenWalker
             if (kind == PlayerBannerKind.Name)
             {
                 var name = stop?.Element ?? (joined?.Parts.Count == 1 ? joined.Parts[0] : null);
-                lead.Add(name != null && ElementBridge.IsInPanel(banner, "PlayerReport")
+                lead.Add(name != null && playerReport
                     && ServerText.SafeRole(name) == "text" && !name.CanActivate && (stop?.HeadingLevel ?? 0) == 0
                     ? new StopItem { Element = name, HeadingLevel = 3 }
                     : items[i]);
+                continue;
+            }
+
+            // FM26 placed the player's menu immediately after the banner table.
+            if (playerReport && stop?.Element is Adapters.ContextMenuButtonAdapter menu
+                && menu.BackingElement.parent?.name == "FrameActions")
+            {
+                actionsAfterBanner.Add(stop);
                 continue;
             }
 
@@ -2255,6 +2265,7 @@ internal static class ScreenWalker
 
         items.RemoveRange(first, last - first + 1);
         lead.Add(item);
+        lead.AddRange(actionsAfterBanner);
         items.InsertRange(first, lead);
     }
 
