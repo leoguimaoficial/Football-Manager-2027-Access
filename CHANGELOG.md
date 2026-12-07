@@ -21,6 +21,7 @@ Version 0.1.0 is the first public release.
   with a separate confirmation.
 - Alt+I starts with the article text on news highlights, then reads details
   such as the score or transfer fee.
+- Related information in a message is announced before its attached cards.
 - Player reports expose the positions and their familiarity ratings as a
   keyboard-selectable group. The player's name is available as a heading.
 - Fixed an inbox message sometimes returning straight to the list after the

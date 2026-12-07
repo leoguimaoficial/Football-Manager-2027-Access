@@ -5971,7 +5971,7 @@ internal static class ScreenWalker
         {
             WalkChildrenAsRegion(el, cls, items, ContainerKind.ButtonBar);
         }
-        else
+        else if (elName != "GridLayoutElementContent" || !TryWalkMessageAttachmentGrid(el, cls, items))
         {
             int firstChildItem = items.Count;
             int count = el.hierarchy.childCount;
@@ -6268,6 +6268,53 @@ internal static class ScreenWalker
         for (int i = 0; i < n; i++)
             WalkRec(contentRoot.hierarchy[i], null, items);
         return items;
+    }
+
+    private static bool TryWalkMessageAttachmentGrid(VisualElement grid, ElementClassification? cls,
+        List<RenderItem> items)
+    {
+        if (FindAncestorNamed(grid, "MessagesToolScalableGridLayout") == null) return false;
+        int count = grid.hierarchy.childCount;
+        int headingIndex = -1;
+        for (int i = 0; i < count; i++)
+        {
+            var child = grid.hierarchy[i];
+            if (child.name != "RelatedInfoTitle" || !ElementBridge.IsVisible(child)) continue;
+            if (headingIndex != -1 || child.GetIl2CppType().Name != "BindableVariableSizedGridElement") return false;
+            headingIndex = i;
+        }
+        if (headingIndex == -1) return false;
+
+        // The game can append this spanning heading after the cards in the tree but draw it
+        // above them. Use the realized layout to find its first card and keep the cards in order.
+        var headingBounds = grid.hierarchy[headingIndex].worldBound;
+        if (!(headingBounds.width > 0 && headingBounds.height > 0)) return false;
+        int firstRelated = -1;
+        for (int i = 0; i < count; i++)
+        {
+            var card = grid.hierarchy[i];
+            if (card.name != "Portal Card Template Element" || !ElementBridge.IsVisible(card)
+                || card.GetIl2CppType().Name != "BindableVariableSizedGridElement") continue;
+            var bounds = card.worldBound;
+            if (!(bounds.width > 0 && bounds.height > 0 && bounds.yMin >= headingBounds.yMax
+                && bounds.xMin < headingBounds.xMax && bounds.xMax > headingBounds.xMin)) continue;
+            firstRelated = i;
+            break;
+        }
+        if (firstRelated == -1) return false;
+
+        var headingItems = new List<RenderItem>();
+        WalkRec(grid.hierarchy[headingIndex], cls, headingItems);
+        if (headingItems.Count != 1 || headingItems[0] is not StopItem { Element: Adapters.TextAdapter } heading)
+            return false;
+        heading.HeadingLevel = 3;
+        int insertAt = Math.Min(headingIndex, firstRelated);
+        for (int i = 0; i < count; i++)
+        {
+            if (i == insertAt) items.Add(heading);
+            if (i != headingIndex) WalkRec(grid.hierarchy[i], cls, items);
+        }
+        return true;
     }
 
     // All visible clickable attribute rows in a subtree, wrapped in their adapter — or null when

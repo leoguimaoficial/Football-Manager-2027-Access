@@ -1,3 +1,11 @@
+## Message attachments reading order — F226
+
+The FM26 reading pane walks the native message content in tree order. In
+FM27 the attachment grid can append `RelatedInfoTitle` after the cards while
+drawing it above them. Where the native header has a laid-out related card,
+render the localized heading before that card and keep the card controls in
+their original order. Other grid layouts retain the ordinary walk.
+
 ## News highlight descriptions — F225
 
 The FM26 button split makes `newsHeadlineText` the visible title and sends its

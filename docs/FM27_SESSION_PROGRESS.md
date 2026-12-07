@@ -1,5 +1,13 @@
 # FM27 Access session progress
 
+## Message attachments reading order — F226 — 2026-12-06
+
+Verified the native attachment layout on Testes Físicos (2312). Reordered only
+the Informação relacionada heading before its existing cards. Reloading the
+local Debug Plugin `fc69809d-41a7-4aae-9fba-71091885ecd3` reset the Companion's
+modal. The exact message was reopened in game 21660, and Companion 4848 was
+refreshed and checked on the message. The 35 receipt files match. Local commit only.
+
 ## News highlight descriptions — F225 — 2026-12-06
 
 Observed the score and transfer fee ahead of the article text on the actual

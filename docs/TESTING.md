@@ -1,3 +1,14 @@
+## Message attachments reading order — F226, 2026-12-06
+
+On the actual Testes Físicos message (2312), the native grid puts Informação
+relacionada above Tácticas and Antevisão do próximo jogo. The Companion now
+follows that order. Comparing the message before and after reopening shows
+equal content and commands apart from the heading and regenerated HTML IDs.
+Both buttons remain enabled and Tab and Shift+Tab move between them. Close
+stays directly below the subject. One axe audit, Release compilation and
+1,658 core tests pass. The existing message remains open. Manual NVDA was
+outside this check.
+
 ## News highlight descriptions — F225, 2026-12-06
 
 On Barcelona's native news page, the score and fee previously led the Alt+I
