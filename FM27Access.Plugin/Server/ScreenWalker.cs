@@ -174,6 +174,7 @@ internal static class ScreenWalker
         InsertFullTeamSelectionHeadings(items, panelObj);
         InsertTeamNewsHeadings(items, panelObj);
         RestructureTunnelInterview(items, panelObj);
+        RestructureQuickChat(items, panelObj);
         InsertMatchSquadHeading(items, panelObj);
         InsertSelectedManagerHeading(items, panelObj);
         InsertAppearanceUnavailableNote(items, panelObj);
@@ -504,6 +505,74 @@ internal static class ScreenWalker
             if (AncestorNameContains(backing, "SpeakToSidePanel")) { sidebar.Insert(0, items[i]); items.RemoveAt(i); }
         }
         items.AddRange(sidebar);
+    }
+
+    // Quick Chat puts its answer sidebar before the native dialogue card in the tree.
+    // Keep the FM26 question-before-answers order used by Tunnel Interview, with
+    // the answers directly after the dialogue and ahead of the report cards.
+    private static void RestructureQuickChat(List<RenderItem> items, object panelObj)
+    {
+        if (NavigationManager.GetPanelName(panelObj) != "QuickChatDynamicCard") return;
+
+        VisualElement sidebarOwner = null;
+        int first = -1, last = -1, dialogue = -1;
+        for (int i = 0; i < items.Count; i++)
+        {
+            var element = ConversationItemElement(items[i]);
+            var owner = FindAncestorNamed(element, "BindingExpect_SpeakToSidePanel");
+            if (owner != null)
+            {
+                // The FM27 walk can expose each answer directly instead of
+                // emitting the original collapsed FM26 sidebar button.
+                if (sidebarOwner != null && (owner.Pointer != sidebarOwner.Pointer || i != last + 1)) return;
+                sidebarOwner = owner;
+                if (first < 0) first = i;
+                last = i;
+            }
+            else if (FindAncestorNamed(element, "speakto-body-message-default") != null
+                && FindAncestorNamed(element, "QuickChatHeader") != null)
+                dialogue = i;
+        }
+        if (first < 0 || dialogue <= last) return;
+
+        var answers = items.GetRange(first, last - first + 1);
+        items.RemoveRange(first, answers.Count);
+        items.InsertRange(dialogue - answers.Count + 1, answers);
+    }
+
+    private static VisualElement ConversationItemElement(RenderItem item) =>
+        item is JoinedTextItem { BodySource: Adapters.PluginAdapterBase body }
+            ? body.BackingElement : SingleSourceItemElement(item);
+
+    // FM27 walks the SpeakTo roster before the manager's contribution. Move
+    // the native participant block as a unit within this conversation. In Quick
+    // Chat the main dialogue card already supplies the agent's attribution.
+    private static void MoveConversationParticipantsLast(List<RenderItem> items, int start, VisualElement area)
+    {
+        bool quickChat = FindAncestorNamed(area, "QuickChatDynamicCard") != null;
+        string participantBranch = quickChat ? "SpeakToHeaderExpect" : "MultipleInteractees";
+        int first = -1, last = -1, contribution = -1;
+        VisualElement participantsOwner = null;
+        for (int i = start; i < items.Count; i++)
+        {
+            var element = ConversationItemElement(items[i]);
+            var owner = FindAncestorNamed(element, participantBranch);
+            if (owner != null)
+            {
+                if (participantsOwner != null && (owner.Pointer != participantsOwner.Pointer || i != last + 1)) return;
+                participantsOwner = owner;
+                if (first < 0) first = i;
+                last = i;
+            }
+            else if (FindAncestorNamed(element, "SpeakToMeetingAnswerActionButton") != null
+                || FindAncestorNamed(element, "HumanBubbleFrame") != null)
+                contribution = i;
+        }
+        if (first < 0 || last >= contribution) return;
+
+        var participants = items.GetRange(first, last - first + 1);
+        items.RemoveRange(first, participants.Count);
+        items.AddRange(participants);
     }
 
     private static string TeamNewsTeamName(VisualElement panel, string elementName, string positionalFallback)
@@ -2131,7 +2200,7 @@ internal static class ScreenWalker
         int first = -1, last = -1;
         for (int i = 0; i < items.Count; i++)
         {
-            var backing = PlayerBannerElement(items[i]);
+            var backing = SingleSourceItemElement(items[i]);
             var found = backing == null ? null : FindAncestorNamed(backing, PlayerBannerContainer);
             if (found == null)
             {
@@ -2157,7 +2226,7 @@ internal static class ScreenWalker
         for (int i = first; i <= last; i++)
         {
             var source = (items[i] as StopItem)?.Element;
-            var kind = PlayerBannerKindOf(PlayerBannerElement(items[i]), banner,
+            var kind = PlayerBannerKindOf(SingleSourceItemElement(items[i]), banner,
                 source);
             if (kind == PlayerBannerKind.CoachSection) coach = true;
             else if (kind == PlayerBannerKind.ScoutSection) scout = true;
@@ -2243,7 +2312,7 @@ internal static class ScreenWalker
             };
             IAccessibleElement labelSource = null;
             if (kind != PlayerBannerKind.Action
-                && TryTakePlayerBannerCaption(item.Rows, PlayerBannerElement(items[i]), out var caption))
+                && TryTakePlayerBannerCaption(item.Rows, SingleSourceItemElement(items[i]), out var caption))
             {
                 if (caption.Label != null) labelled--;
                 labelSource = caption.Value;
@@ -2342,10 +2411,9 @@ internal static class ScreenWalker
         }
     }
 
-    // A native linked text is represented by its original independently guarded
-    // fragments. It is still one banner source, not the end of the banner run.
-    // Multi-source summary joins retain their separate consolidation contract.
-    private static VisualElement PlayerBannerElement(RenderItem item)
+    // Independently guarded link fragments can still come from a single native
+    // text element. A join across different sources has no single owner.
+    private static VisualElement SingleSourceItemElement(RenderItem item)
     {
         if (item is not JoinedTextItem joined) return ItemElement(item);
         if (joined.Parts.Count == 0 || joined.BodySource != null || joined.IsConversationQuestion) return null;
@@ -5979,6 +6047,8 @@ internal static class ScreenWalker
             for (int i = 0; i < count; i++)
                 WalkRec(el.hierarchy[i], cls, items);
             if (elName == StaffReportHeader) MoveStaffHeaderActionsLast(items, firstChildItem);
+            if (elName == "SpeakToGridSafeArea" && elTypeName == "SISafeAreaElement")
+                MoveConversationParticipantsLast(items, firstChildItem, el);
         }
 
         if (attributesBlock) EmitAttributeSummaries(el, items);

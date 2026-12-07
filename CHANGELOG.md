@@ -8,6 +8,9 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Meeting responses come before the participant list in the Companion. In
+  Quick Chats with agents, the question comes before the response choices.
+
 ## [0.3.0] - 2026-12-06
 
 ### Inbox and player profiles

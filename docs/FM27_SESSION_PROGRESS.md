@@ -1,5 +1,19 @@
 # FM27 Access session progress
 
+## Conversation reading order — F229 — 2026-12-07
+
+Used the existing Barcelona QA copy. The game's native tree and the Companion
+showed the two Quick Chat ordering problems. Verified the updated orders in
+both conversations and checked staff advice, board negotiation and squad
+introduction against the FM26 source. The senior-squad meeting stayed disabled
+in this checkpoint.
+
+Used Steam game 12008 and reloaded local Debug Plugin
+`df7ba5a9-b014-4005-a888-ab52af8eda77`. All 35 receipt-owned files and both
+original save hashes match. The QA session advanced in memory to reach the
+available meeting variants. Local commit only. Evidence is under
+`artifacts/meeting-order`.
+
 ## Published 0.3.0 — F228 — 2026-12-06
 
 The verified player fixes and 0.3.0 documentation are on public main.

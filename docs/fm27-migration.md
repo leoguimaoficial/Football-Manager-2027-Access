@@ -1,3 +1,16 @@
+## Conversation reading order — F229
+
+FM26's SpeakTo renderer expands the native sidebar in place. Its tunnel
+interview places the question before the response sidebar. FM27 Quick Chat
+walks the sidebar ahead of `QuickChatHeader`, and it can emit the sidebar's
+answers directly. Move the existing sidebar span behind that card's native
+dialogue and ahead of the report cards. Keep the attribution on the dialogue.
+
+Within `SpeakToGridSafeArea`, a single contiguous `MultipleInteractees` group
+follows the manager's choices or delivered speech. Quick Chat uses the same
+placement for the sidebar's participant details. The original render items
+keep their links, localized labels, answer context and native commands.
+
 ## Match preparation message — F227
 
 The native Training preview uses a seven-day `Week` list and three `EventsList`

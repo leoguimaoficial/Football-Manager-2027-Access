@@ -5,6 +5,13 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Conversation reading order — F229
+
+Live checks cover the agent Quick Chats for renewal and market interest. The
+senior squad's Hold Team Meeting command was disabled in the test career, so
+the shared multi-participant order still needs a live squad meeting. Manual
+NVDA and other meeting variants remain outside this check.
+
 ## 0.3.0 release qualification — F228
 
 The published package passed the Steam native compatibility check and a

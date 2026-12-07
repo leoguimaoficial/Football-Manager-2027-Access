@@ -1,3 +1,22 @@
+## Conversation reading order — F229, 2026-12-07
+
+Compared the FM26 SpeakTo renderer and tunnel interview order with live FM27
+staff advice, board vision negotiation, squad introduction and two agent Quick
+Chats. Staff advice keeps its adviser caption with the advice. The board and
+the introduction keep the name attached to the speaker's dialogue.
+
+Quick Chats for contract renewal and market interest previously walked four
+and three answers respectively before the NPC's question. In both, the same
+conversation text and controls now put the attributed dialogue before the
+answer choices, with sidebar participant details before the report cards.
+Alt+I reads the native question and Tab reaches the first answer. Close returns
+keyboard focus to the exact Actions opener. One market-interest answer submitted
+from the keyboard produced the agent's native reply and focused it. Both axe
+audits pass, as do Release compilation, 1,658 core tests and 92 Companion tests.
+
+The senior-squad Hold Team Meeting command stayed natively disabled. The
+shared roster branch and manual NVDA were outside the live verification.
+
 ## Published 0.3.0 package and upgrade — F228, 2026-12-06
 
 The trusted main build passes 1,658 core, 64 installer, 92 Companion and eight
