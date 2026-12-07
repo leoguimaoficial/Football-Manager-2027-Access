@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Inbox and player profiles
 
+- Player reports expose the positions and their familiarity ratings as a
+  keyboard-selectable group. The player's name is available as a heading.
 - Fixed an inbox message sometimes returning straight to the list after the
   game had opened it. Rapid repeat presses now share one native selection.
 - When the game points Continue at Messages, the Companion announces both the

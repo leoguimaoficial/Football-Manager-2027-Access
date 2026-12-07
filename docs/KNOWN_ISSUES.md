@@ -5,6 +5,14 @@ issues and the limits of the existing checks. For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Player report position selection — F219
+
+Qualification covers Iván Chapela's Portuguese Steam overview and its native
+navigation. Positional familiarity comes from the visible map's current
+bindings and uses the game's number scale. The external player's Transfer and
+Reports menus retain all their choices, including commands also listed in
+Actions. Other report variants and manual NVDA were outside this run.
+
 ## Inbox reading-pane delivery — F218
 
 The current Steam inbox checks cover ordinary messages, a forwarded match

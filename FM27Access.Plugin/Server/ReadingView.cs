@@ -121,7 +121,11 @@ internal static class ReadingView
         {
             switch (item)
             {
-                case ScreenWalker.StopItem s: sb.Append(StopLine(s.Element)).Append('\n'); break;
+                case ScreenWalker.StopItem s:
+                    if (s.HeadingLevel > 0 && !ServerText.IsHeading(s.Element))
+                        sb.Append('#', s.HeadingLevel).Append(' ');
+                    sb.Append(StopLine(s.Element)).Append('\n');
+                    break;
                 case ScreenWalker.TextListItem list:
                     if (list.Rows != null)
                     {
@@ -163,13 +167,27 @@ internal static class ReadingView
                     sb.Append(lv.Label).Append(": ").Append(StopLine(lv.Value)).Append('\n');
                     break;
                 case ScreenWalker.NoteItem n: sb.Append(n.Text).Append('\n'); break;
-                case ScreenWalker.NativeFormTableItem form:
-                    RenderStringGrid(sb, form.Headers, form.Rows.ConvertAll(row => row.ConvertAll(cell =>
+                case ScreenWalker.PlayerBannerItem banner:
+                    foreach (var row in banner.Rows)
                     {
-                        var text = new StringBuilder();
-                        RenderItems(text, cell);
-                        return string.Join(" ", text.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries));
-                    })));
+                        var label = row.LabelSource == null ? row.Label : DisplayText.Of(row.LabelSource);
+                        if (!string.IsNullOrEmpty(label)) sb.Append(label).Append(": ");
+                        if (row.Parts != null) sb.Append(string.Join(" ", row.Parts.ConvertAll(StopLine)));
+                        else if (row.Value != null) sb.Append(StopLine(row.Value));
+                        sb.Append('\n');
+                    }
+                    break;
+                case ScreenWalker.AttributeTableItem attributes:
+                    foreach (var row in attributes.Rows)
+                    {
+                        sb.Append(DisplayText.Of(row));
+                        string change = row.GetChange();
+                        if (!string.IsNullOrEmpty(change)) sb.Append(" | ").Append(change);
+                        sb.Append('\n');
+                    }
+                    break;
+                case ScreenWalker.NativeFormTableItem form:
+                    RenderStringGrid(sb, form.Headers, form.Rows.ConvertAll(row => row.ConvertAll(RenderCellItems)));
                     break;
                 case ScreenWalker.SyntheticTableItem syn:
                     RenderStringGrid(sb, syn.Headers, syn.Rows);
@@ -321,6 +339,13 @@ internal static class ReadingView
     // <color>/<link>/<style> tags otherwise.
     private static string Clean(string s) => Speech.TextFilters.CleanForDisplay(s);
 
+    private static string RenderCellItems(List<ScreenWalker.RenderItem> cell)
+    {
+        var text = new StringBuilder();
+        RenderItems(text, cell);
+        return string.Join(" ", text.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries));
+    }
+
     private static void RenderTable(StringBuilder sb, ScreenWalker.TableItem t)
     {
         sb.Append("Table:\n");
@@ -350,6 +375,9 @@ internal static class ReadingView
             }
             sb.Append("  Row: ").Append(string.Join(" | ", cells)).Append('\n');
         }
+        if (t.Footer is { Count: > 0 } footer)
+            sb.Append("  Row: ").Append(string.Join(" | ", (order ?? Enumerable.Range(0, footer.Count).ToArray())
+                .Select(column => column < footer.Count ? RenderCellItems(footer[column]) : ""))).Append('\n');
         if (t.Truncated)
             sb.Append("  ... (").Append(Speech.Degrade.Unreadable).Append(" all of this page, showing ")
               .Append(t.Rows.Count).Append(" rows)\n");

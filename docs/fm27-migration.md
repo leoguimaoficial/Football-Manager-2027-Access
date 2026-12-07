@@ -1,3 +1,19 @@
+## Player report position selection — F219
+
+The FM27 `PlayerReport` position map is a single-selection `FMTacticsPanel`
+inside `player-pos-selection-pitch-frame`. Its dots have no accessible text
+stops. Extend the inherited suitability reader to this exact pitch and use its
+actual localized `DisplayValue` and 1–20 familiarity binding. Reuse the FM26
+radio group and `PositionSelectorAdapter` to change the native selection. The
+localized position heading names the group. Other pitches retain their
+existing readers and actions.
+
+The FM27 banner name may arrive as a single read-only rich-text fragment. Use
+that same source as the profile heading and leave the banner rows and actions
+intact. The development reading view includes the existing banner, attribute
+rows and table footer. The navigation bar keeps the native category dropdowns
+and the current player-specific transfer rules.
+
 ## Inbox reading-pane delivery — F218
 
 In the FM27 Messages tool, a native row activation can confirm the right

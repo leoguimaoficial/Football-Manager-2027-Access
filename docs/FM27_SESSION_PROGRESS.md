@@ -1,5 +1,18 @@
 # FM27 Access session progress
 
+## Player report position selection — F219 — 2026-12-06
+
+The live career showed Iván Chapela's overview at 21:45 on 18 July 2026.
+Compared its tables and navigation with the actual game screen and FM26
+contracts. Expose the native position map as a radio group with familiarity
+values and make the existing name a heading. Retain the five top category
+menus and Actions; see Testing for their destinations and cancellation checks.
+
+Game 21660 and Companion 4848 stayed open. Reloaded local Debug Plugin
+`a6cb40f7-2f06-47ad-b1fb-f7c19b3d10d5` and verified all 35 receipt-owned files.
+The overview is restored to right attacking midfield with Compare off.
+There was no save, progression, transfer or scouting command. Local commit only.
+
 ## Inbox reading-pane delivery — F218 — 2026-12-06
 
 Reproduced the reported first-press loss in the existing Barcelona inbox.

@@ -2186,7 +2186,11 @@ internal static class ScreenWalker
             var kind = kinds[i - first];
             if (kind == PlayerBannerKind.Name)
             {
-                lead.Add(items[i]);
+                var name = stop?.Element ?? (joined?.Parts.Count == 1 ? joined.Parts[0] : null);
+                lead.Add(name != null && ElementBridge.IsInPanel(banner, "PlayerReport")
+                    && ServerText.SafeRole(name) == "text" && !name.CanActivate && (stop?.HeadingLevel ?? 0) == 0
+                    ? new StopItem { Element = name, HeadingLevel = 3 }
+                    : items[i]);
                 continue;
             }
 
@@ -4932,6 +4936,27 @@ internal static class ScreenWalker
         {
             try { if (MatchResultHeader.TryEmit(el, items)) return; }
             catch (Exception ex) { Log.Warn($"[AccessibilityServer] Match result header read failed, walking it plainly: {ex.Message}"); }
+        }
+
+        // The profile pitch binds the position names and familiarity that
+        // colour its dots. Its own single selection changes the role readout.
+        if (elTypeName == "FMTacticsPanel" && PositionSuitability.IsPlayerReportPitch(el)
+            && el.Cast<FM.UI.FMTacticsPanel>().m_selectionMode == SI.UI.VirtualisedList.SelectionModes.One)
+        {
+            var slots = PositionSuitability.Read(el);
+            var caption = FindVisibleDescendantNamed(el.parent.parent, "player-pos-title-text", 0)
+                ?.TryCast<TextElement>()?.text;
+            if (slots.Count > 0 && !string.IsNullOrWhiteSpace(caption))
+            {
+                items.Add(new RadioGroupItem
+                {
+                    Group = el,
+                    Label = caption,
+                    Radios = slots.Select(slot => (IAccessibleElement)new Adapters.PositionSelectorAdapter(
+                        slot.Indicator, $"{slot.Position}, {slot.Familiarity}/20")).ToList(),
+                });
+                return;
+            }
         }
 
         // Any FMTacticsPanel-family formation pitch — the editable In/Out-of-Possession pitch and the

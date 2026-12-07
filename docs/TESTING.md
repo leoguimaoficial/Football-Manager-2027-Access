@@ -1,3 +1,23 @@
+## Player report position selection — F219, 2026-12-06
+
+Audited Iván Chapela's real Portuguese Steam report against the native screen
+and bindings. The Companion's nine existing tables compare equal before and
+after; 36 outfield and set-piece attributes match their native names and exact
+values or scouting ranges. All 14 bound position labels and familiarity scores
+match. Keyboard selection from right attacking midfield to striker and back
+updates the native selection. The Compare checkbox and all five top category
+menus pass their return checks. The player name is a navigable heading and the
+Companion passes a WCAG-tagged axe audit in the restored overview.
+
+Career data, Contract and Personal Details > Overview open their separate
+native pages and return to the same player report.
+The Transfer dropdown and the Actions menu expose overlapping action captions;
+Actions and its Transfer submenu open and dismiss with exact origin focus.
+No transfer, agent, scouting or roster command was submitted. Release compiles;
+1,658 core and 89 Companion tests pass. Raw evidence is in the ignored
+`artifacts/player-profile-live` directory. Manual NVDA and other profile variants
+were outside this live check.
+
 ## Inbox reading-pane delivery — F218, 2026-12-06
 
 On the existing Steam inbox, the old runtime accepted a first press on

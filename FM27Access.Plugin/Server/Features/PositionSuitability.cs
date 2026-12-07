@@ -65,6 +65,10 @@ internal static class PositionSuitability
     internal static bool IsSuitabilityPitch(VisualElement pitch)
         => string.Equals(pitch.hierarchy.parent?.name, SuitabilityContainer, StringComparison.Ordinal);
 
+    internal static bool IsPlayerReportPitch(VisualElement pitch)
+        => pitch.name == "position-selector-pitch" && pitch.parent?.name == "player-pos-selection-pitch-frame"
+            && ElementBridge.IsInPanel(pitch, "PlayerReport");
+
     /// <summary>
     /// The pitch's occupied slots with their familiarity, in the pitch's own order. Empty when this
     /// is not a suitability pitch, when the binding contract does not hold, or when any value falls
@@ -74,7 +78,7 @@ internal static class PositionSuitability
     internal static List<Slot> Read(VisualElement pitch)
     {
         var slots = new List<Slot>();
-        if (!IsSuitabilityPitch(pitch)) return slots;
+        if (!IsSuitabilityPitch(pitch) && !IsPlayerReportPitch(pitch)) return slots;
         if (PositionsProp == null)
         {
             Degrade.Note("position suitability: FMTacticsPanel.m_positions not found");
