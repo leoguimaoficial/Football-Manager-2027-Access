@@ -23,6 +23,10 @@ Version 0.1.0 is the first public release.
   still need to continue.
 - Joining a game exposes the game's waiting message as the dialog description
   for screen readers.
+- The save browser names each file and folder selection control from its own
+  row, including when saving an online career.
+- Team meetings refresh their response choices when the game moves to the
+  next turn.
 - Online match synchronization announces the game's localized waiting message.
 
 ### Shuffle Draft

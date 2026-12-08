@@ -50,6 +50,10 @@ internal static class ScreenWalker
             columnSummary = HasChildNamed(el, "Frame 1000002441")
                 || CompactSummaryColumns(el, summaryLabels).Count > 0;
         foldedContent |= typeName == "SIRadioButton" || el.name == "column-headers";
+        // Conversation buttons can be recycled for a different native answer
+        // while their layout and command-ready state remain identical.
+        foldedContent |= typeName == "BindingExpect"
+            && el.name is ("SpeakToMeetingAnswerActionButton" or "SpeakToOptionalActionButton");
         // Consolidated summaries have no standalone leaf ids in the unchanged
         // FM26 table HTML. Observe their captured captions/ratings through the
         // existing action settle gate so late native updates are not stranded.

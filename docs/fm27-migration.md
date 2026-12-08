@@ -1,3 +1,15 @@
+## Save browser and team-meeting choices — F238
+
+The native `SaveGameBrowser` shows three columns for recent saves and four
+columns when browsing local folders. The name is the second-to-last cell in
+both layouts. Use that cell's realized text as the radio's label and keep the
+existing single-selection command.
+
+The `TeamSpeakToDynamicCard` can change its response options after the usual
+settle window. Watch its shape while the card is active. Include the captions
+in the two native answer templates so a reused button can expose its new
+answer even when its layout and command readiness stay the same.
+
 ## Online join notification description — F237
 
 The native join progress is a `GenericModalDialog`. Its visible

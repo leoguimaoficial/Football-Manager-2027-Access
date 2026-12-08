@@ -1,5 +1,22 @@
 # FM27 Access session progress
 
+## Public online career match attempts — F238 — 2026-12-08
+
+Game 26632 and Companion 28512 stayed active during the guest retries and
+creation of the separate public test career. The native game reported three
+disconnects and one explicit ban across the guest attempts. The host lobby
+connected using the ordinary service, advanced to Arsenal–Coventry and
+remained at the fixture screen with Confirm Team. Only the host was observed.
+The initial career save is isolated under `artifacts/online-career-match`,
+along with the evidence. Both existing local saves and all 35 active
+receipt files verify.
+
+Receipt-guarded reloads left local opt-in Debug module
+`72231745-0046-4e06-9174-703ec6e7a2cd` in the same running game. Verified
+the save-browser radio names and continued the introductory team meeting
+after an outdated choice list. Spoken NVDA remains pending because the
+Windows desktop was locked. Local commit only.
+
 ## Public online career retest — F237 — 2026-12-08
 
 After closing the previous stalled test process, Steam was still waiting

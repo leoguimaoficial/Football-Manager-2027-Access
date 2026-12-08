@@ -1,3 +1,38 @@
+## Online career match attempts — F238, 2026-12-08
+
+On Steam 26797085, the public guest joined two careers with real players.
+In the English room the guest created a tactic as Arsenal before the native
+disconnect. Rejoining restored the manager. While the guest was absent,
+the game had already played the scheduled Aston Villa fixture. The next
+guest attempt in that room also disconnected. In the Belgian room the guest
+managed Antwerp in the same division as the two connected managers. A
+disconnect occurred before the next fixture. After reconnecting, the calendar
+showed a future match against the host's club, SK Beveren. The next native
+notification said the guest had been banned from that game. No attempt was
+made to rejoin a banned room.
+
+Hosted a separate public test career using Advanced Setup and the native
+Premier League season start. Reached the 21 August 2026 Arsenal–Coventry
+fixture with Confirm Team available. The host completed the native
+introduction and tactics, including all six set-piece steps. The room
+remained connected, but no guest joined during observation. The Coventry
+fixture was left unplayed.
+
+The native save browser previously exposed every radio as Select. The
+updated Companion used the same row's name for both recent saves, the
+isolated test file and all 35 folders in the verified listing. Space opened
+the named test folder and the native Cancel returned to the live career.
+In the introductory team meeting, the original Companion stranded the
+previous two choices when the native game offered one new answer. The
+updated module observed the meeting throughout its turns. The following
+two transitions displayed the next answer and the native conversation-end
+control without a manual refresh between turns. The exact early turn that
+failed was not replayed.
+
+All 13 axe audits, 1,658 C# tests, 99 Companion unit tests and Release
+compilation passed. NVDA was running, but the locked desktop prevented
+verification of spoken NVDA output. No human-versus-human fixture finished.
+
 ## Public online career reconnect and progression — F237, 2026-12-08
 
 On Steam 26797085, joined a public career with a Steam host and two Xbox

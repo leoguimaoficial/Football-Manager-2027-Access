@@ -1100,7 +1100,26 @@ internal sealed class TableContext : IContainerContext
             Server.OnlineLobbySurface.DescribeManager(columnCells, rowModel, draft: false);
         else if (Server.AdvancedTeamSelection.IsTeamTable(_container))
             Server.AdvancedTeamSelection.DescribeTeam(columnCells, rowModel);
+        else
+            DescribeSaveFileSelection(rowModel);
         return rowModel;
+    }
+
+    private void DescribeSaveFileSelection(TableRow row)
+    {
+        // The save browser uses Selection, Name, Date for recent saves and
+        // adds Type before Name when browsing files and folders.
+        if (row.Cells.Count is not (3 or 4) || row.Cells[0].Elements.Count != 1
+            || !row.Cells[0].Elements[0].IsSelectionDisclosure
+            || !ElementBridge.IsInPanel(_container, "SaveGameBrowser")) return;
+        var nameCell = row.Cells[^2];
+        if (nameCell.Elements.Count != 1 || CellHasControl(nameCell)
+            || FirstCellText(nameCell) is not { } name) return;
+
+        var selector = row.Cells[0].Elements[0];
+        selector.ToggleLabel = name;
+        row.Cells[0].Elements[0] = selector;
+        row.SelectionLabel = name;
     }
 
     // A StreamedTable's Items can be integer model keys, not entity records.

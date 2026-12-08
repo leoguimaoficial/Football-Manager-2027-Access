@@ -5,7 +5,7 @@ For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
-## Multiplayer guest — F236 and F237
+## Multiplayer guest — F236 to F238
 
 A Steam guest joined an Xbox-hosted public career with a second Xbox
 participant and reached the Portal as a new manager. That session
@@ -18,6 +18,11 @@ One name-filtered search omitted a room visible in the unfiltered list.
 The cause of the repeated disconnections, a complete online career
 fixture, an actual invitation, untested store combinations and spoken NVDA
 validation remain open.
+
+In F238 the guest disconnected again in two public careers. One of those
+rooms later showed the native ban notice. In an independently hosted public
+career the game stayed connected up to the first fixture's Confirm Team
+action. No guest joined during observation.
 
 Draft Quick Join joined a public room on Steam. Three human managers
 completed the draft and the Steam guest entered the live fixture against the
