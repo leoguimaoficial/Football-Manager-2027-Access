@@ -394,7 +394,9 @@ internal static class AccessibilityServer
             // key in the companion). Opening it in-game makes the next body render surface the menu.
             ["/contextmenu"] = Action(q => ServerHandles.OpenContextMenu(Query.Str(q, "id"), Query.Str(q, "screen"))),
             ["/describe"] = Action(q => ServerHandles.Describe(Query.Str(q, "id"))),
-            ["/settext"] = Action(q => ServerHandles.Run(Query.Str(q, "id"), h => h.SetText(Query.Str(q, "value")), Query.Str(q, "screen"), Query.Str(q, "context"))),
+            ["/settext"] = Action((q, body) => ServerHandles.Run(Query.Str(q, "id"),
+                h => h.SetText(Query.Str(q, "protected") == "1" ? body : Query.Str(q, "value")),
+                Query.Str(q, "screen"), Query.Str(q, "context"))),
             ["/setvalue"] = Action(q => ServerHandles.Run(Query.Str(q, "id"), h => h.SetValue(Query.Str(q, "value")), Query.Str(q, "screen"), Query.Str(q, "context"))),
             ["/step"] = Action(q => ServerHandles.Step(Query.Str(q, "id"), Query.Int(q, "dir"), Query.Str(q, "screen"), Query.Str(q, "context"))),
             // Commit for a two-option segmented cell browsed through the shared data-ti widget
@@ -500,14 +502,14 @@ internal static class AccessibilityServer
         return routes;
     }
 
-    // A plain-text action route: result text, no extra header, generic loading message. The
-    // body argument is ignored (companion action routes carry their parameters in the query
-    // string); only dev POST routes read the body, and they declare their own Route directly.
-    private static Route Action(Func<string, string> handler) => new Route
+    // A plain-text action route: result text, no extra header, generic loading message.
+    private static Route Action(Func<string, string> handler) => Action((q, _) => handler(q));
+
+    private static Route Action(Func<string, string, string> handler) => new Route
     {
         ContentType = "text/plain",
         LoadingBody = () => LoadingMessage,
-        Handler = (q, b) => (handler(q), null),
+        Handler = (q, b) => (handler(q, b), null),
     };
 
     // An html fragment route (dropdown popups etc.): same as Action but text/html.

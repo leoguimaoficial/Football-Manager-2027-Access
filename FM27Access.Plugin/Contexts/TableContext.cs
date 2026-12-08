@@ -1092,6 +1092,10 @@ internal sealed class TableContext : IContainerContext
         foreach (var cell in columnCells)
             rowModel.Cells.Add(BuildCellModel(cell));
         rowModel.SelectionLabel = BuildSelectionLabel(columnCells, rowModel);
+        if (Server.OnlineLobbySurface.IsServerTable(_container))
+            Server.OnlineLobbySurface.DescribeServer(columnCells, rowModel);
+        else if (Server.OnlineLobbySurface.IsDraftManagerTable(_container))
+            Server.OnlineLobbySurface.DescribeDraftManager(columnCells, rowModel);
         return rowModel;
     }
 
@@ -1711,6 +1715,7 @@ internal struct TableCellElement
     // A checkbox/toggle/radio control: render as a native <input> reflecting IsChecked, not a
     // button. IsRadio picks type=radio over type=checkbox. State is read live at model-build time.
     public bool IsToggle;
+    public string ToggleLabel;
     public bool IsRadio;
     public bool IsChecked;
     // Overrides the renderer's per-table radio grouping. Set when a single choice spans several

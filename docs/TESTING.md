@@ -1,3 +1,41 @@
+## Online Draft browser and private hosting — F234, 2026-12-08
+
+Opened the real Portuguese online Draft browser on Steam 26797085. Search
+returned twelve Draft servers. The password-free filter reduced the visible
+results to five. The native row selector enabled Join. The original browser
+had blank password cells for actual closed padlocks and identical selection
+names. The corrected rows use each native lock state and server and host.
+
+Used the native Private setting, an ephemeral password and the test club.
+The host's lobby exposed the Steam platform, account selector, administrator
+state and player-specific password action. The manager password modal used
+two protected fields. Mismatched values kept confirmation disabled. Matching
+values enabled it. Cancel restored focus to the exact row button without
+applying a manager password. The invitation dialog identified both visible
+friends by name and returned focus to the originating lobby button. No
+invitation was sent. Axe passed in the browser, lobby, and both dialogs.
+
+The setup password was tested for setting, clearing, same-field refresh and
+fresh navigation. The protected value traveled in the POST body and was
+absent from the URL, response markup and action feedback. A fresh document
+read only the native set state.
+
+Started the private league with one AI opponent. Confirmed all 14 picks
+without a page reload and matched them to the final roster. The ordinary
+tactics controls, Quick Pick and Instant Result worked in the hosted game.
+The fixture finished 4–2 for the test club and the final Best XI and awards
+passed axe.
+
+Quick Join's native explanation was available through Alt+I on the Draft
+home. The live browser regression checked ten current rows and selected a
+different server by keyboard. The first driver run targeted an already
+selected radio, which generated no command. The corrected run used an
+unselected row and confirmed the native Join button. The regular main-menu
+smoke test passed after the hosted game,
+including the load dialog, preferences, shortcuts and three clean axe
+checks. The final source built in Release with no warnings. All 1,658 core
+tests and 99 Companion unit tests passed.
+
 ## Shuffle Draft league and re-draft — F233, 2026-12-08
 
 Used Steam 26797085 and the Portuguese Companion. Opened the AI manager

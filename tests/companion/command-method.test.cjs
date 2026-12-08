@@ -15,3 +15,42 @@ test('explicit method and body options survive the shared command wrapper',async
  let options;const c=client(async(u,o)=>{options=o;return{ok:true,text:async()=>"ok"};});
  await c.requestText('/clientlog',{method:'POST',body:'diagnostic'});assert.equal(options.method,'POST');assert.equal(options.body,'diagnostic');
 });
+
+test('protected text uses the POST body while an ordinary edit keeps its original request', () => {
+ const start = source.indexOf('  settext: function');
+ const setter = source.slice(start, source.indexOf('\n  setvalue:', start)).trim().replace(/,$/, '');
+ const call = vm.runInNewContext('({' + setter + '})', {
+  FMTOKEN: 'owned-screen',
+  FM: { core: { sayPost: (url, options) => ({ url, body: options?.body }) } }
+ }).settext;
+ const password = 'temporary QA text & suffix';
+ const protectedEdit = call('test-field', password, true);
+ const protectedUrl = new URL(protectedEdit.url, 'http://localhost');
+ assert.equal(protectedUrl.searchParams.get('id'), 'test-field');
+ assert.equal(protectedUrl.searchParams.get('screen'), 'owned-screen');
+ assert.equal(protectedUrl.searchParams.get('protected'), '1');
+ assert.equal(protectedUrl.searchParams.has('value'), false);
+ assert.equal(protectedEdit.body, password);
+ assert.equal(call('test-field', '', true).body, '');
+ const ordinaryEdit = call('name-field', 'Example & name');
+ assert.equal(new URL(ordinaryEdit.url, 'http://localhost').searchParams.get('value'), 'Example & name');
+ assert.equal(ordinaryEdit.body, undefined);
+});
+
+test('only the same native password field may keep locally typed text', () => {
+ const start = source.indexOf('  localPasswordValue: function');
+ const method = source.slice(start, source.indexOf('\n  replaceBody:', start)).trim().replace(/,$/, '');
+ const document = { activeElement: null };
+ const keep = vm.runInNewContext('({' + method + '})', {
+  document, FMTOKEN: 'current', FM: { core: { screenIdentity: value => value } }
+ }).localPasswordValue;
+ const old = { id: 'id', type: 'password', value: 'local edit', hasAttribute: () => true };
+ const same = { id: old.id, type: old.type, hasAttribute: () => true };
+ assert.equal(keep(old, same, 'current'), old.value);
+ assert.equal(keep(old, same, 'different'), null);
+ assert.equal(keep(old, { ...same, id: 'different-id' }, 'current'), null);
+ assert.equal(keep(old, { ...same, disabled: true }, 'current'), null);
+ assert.equal(keep(old, { ...same, hasAttribute: () => false }, 'current'), null);
+ document.activeElement = old;
+ assert.equal(keep(old, same, 'different'), null);
+});

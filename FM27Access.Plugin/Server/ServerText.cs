@@ -327,6 +327,7 @@ internal static class ServerText
                 // other panel keeps the raw-name fallback untouched.
                 var nativeDialog = NativeDialogTitle(p);
                 if (!string.IsNullOrEmpty(nativeDialog)) return nativeDialog;
+                if (OnlineLobbySurface.IsManagerPasswordDialog(p)) return OnlineLobbySurface.ManagerPasswordTitle;
                 var draft = ShuffleDraftSurface.Title(p);
                 if (draft != null) return draft;
                 if (TitleFromScreen.Contains(p.PanelID.name) && panelObj is VisualElement ve)
@@ -719,8 +720,9 @@ internal static class ServerText
     }
 
     internal static bool HasNativeDialogActions(VisualElement panel)
-        => panel != null && (FindDescendantNamed(panel, "dialog-description") != null
-                || NativeInputDialogTitleElement(panel) != null)
+        => OnlineLobbySurface.InviteTitleElement(panel) != null
+            || panel != null && (FindDescendantNamed(panel, "dialog-description") != null
+                || NativeInputDialogTitleElement(panel) != null || OnlineLobbySurface.IsManagerPasswordDialog(panel))
             && FindDescendantNamed(panel, "notifications-modal-dialog-actions-default") != null;
 
     internal static bool IsNativeDialogActionSlot(VisualElement button)
@@ -730,7 +732,8 @@ internal static class ServerText
         {
             if (parent.name == "notifications-modal-dialog-actions-default") inActions = true;
             if (parent.TryCast<SI.Bindable.Panel>() is { } panel)
-                return inActions && panel.PanelID?.name == "GenericModalDialog";
+                return inActions && (panel.PanelID?.name == "GenericModalDialog"
+                    || OnlineLobbySurface.IsManagerPasswordDialog(panel));
         }
         return false;
     }

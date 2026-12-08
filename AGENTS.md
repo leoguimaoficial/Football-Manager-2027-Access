@@ -1,5 +1,15 @@
 # FM27 Access maintenance instructions
 
+## Online Draft accessibility — F234
+
+Use the real online browser and private lobby. Read each server's password
+status from its native lock slot and tie its selection name to that same row.
+The Draft host uses the native Steam icon, account, administrator checkbox,
+manager password form and friend invitation commands. Keep passwords out of
+rendered values, descriptions and command URLs. Preserve exact modal focus
+and the shared behavior of ordinary text fields. See the testing and session
+records for the online and NVDA qualification boundaries. Commit only.
+
 ## Shuffle Draft league and re-draft — F233
 
 Keep AI selector readiness in the native Draft lobby popup and track the

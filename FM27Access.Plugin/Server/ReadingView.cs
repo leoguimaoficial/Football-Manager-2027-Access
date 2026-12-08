@@ -302,6 +302,8 @@ internal static class ReadingView
                 return label + ", radio button, " + (state == "selected" ? "selected" : "not selected") + dis;
             case "text field":
             {
+                if (el is Adapters.TextFieldAdapter { IsPassword: true })
+                    return label + ", password field" + dis;
                 string val = el is Adapters.TextFieldAdapter tf ? tf.GetCurrentText() : state;
                 return (string.IsNullOrEmpty(val) ? "(empty)" : val) + ", edit text" + dis;
             }

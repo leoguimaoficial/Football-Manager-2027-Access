@@ -1,5 +1,23 @@
 # FM27 Access session progress
 
+## Online Draft accessibility — F234 — 2026-12-08
+
+Steam 26797085 stayed in process 28700. The local Debug core is
+`a3082b66-5666-4745-888c-f89a6de67ffa` with developer tools enabled.
+The real online browser, private host, manager-password form and friends
+dialog were exercised with the Companion. The hosted league used one AI
+opponent and finished after 14 picks and a 4–2 Instant Result. The resulting
+summary and awards were verified before the test room was closed.
+
+The hosted run produced no page errors. The observed request failures were
+limited to the event stream during reload and client replacement. The sole
+normal Companion 31856 watches 28700 in the populated online Draft browser.
+Windows UI Automation read the real document, the search control and the
+password state. Two foreground attempts failed, so spoken NVDA remains open.
+All 35 receipt-owned files, the two career saves and the prior offline Draft
+test save match their recorded hashes. Evidence is under
+`artifacts/draft-online`. Local commit only.
+
 ## Shuffle Draft league and re-draft — F233 — 2026-12-08
 
 Kept Steam 26797085 in game process 28700. The installed local Debug core is

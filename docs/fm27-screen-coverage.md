@@ -1,3 +1,12 @@
+## Online Draft — F234
+
+The real server browser exposes search, native filters, selection and the
+password requirement for each returned lobby. The private Draft host exposes
+the manager and Steam account, the platform, the administrator state, the
+manager password modal and the named invitation actions. The private league
+with one AI ran from the lobby and 14 picks through the fixture result,
+standings and final awards.
+
 ## Shuffle Draft league and re-draft — F233
 
 The women's offline league covered the 14-round draft, its roster summary,

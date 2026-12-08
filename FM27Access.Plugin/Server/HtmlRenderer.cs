@@ -2086,7 +2086,6 @@ internal static class HtmlRenderer
                 // straight from the field so an empty box renders an empty value.
                 string id = ServerHandles.Register(new ServerHandles.StopHandle { El = el }, el);
                 var tf = el as Adapters.TextFieldAdapter;
-                string value = tf != null ? tf.GetCurrentText() : "";
                 // A profile rename names a box the game leaves unlabelled — the create-schedule
                 // description field, whose only text is its own placeholder. Same seam dropdowns
                 // use for their aria-label, so one declarative rule still fixes both surfaces.
@@ -2104,8 +2103,22 @@ internal static class HtmlRenderer
                     sb.Append(" aria-label=\"").Append(ServerText.EscapeText(fieldLabel)).Append("\"");
                 if (tf != null && ShuffleDraftSurface.IsRequiredClubField(tf.BackingElement))
                     sb.Append(" aria-required=\"true\"");
-                sb.Append(" value=\"").Append(ServerText.EscapeText(value))
-                  .Append("\" onchange=\"settext('").Append(id).Append("',this.value)\"></p>");
+                if (password)
+                {
+                    sb.Append(" autocomplete=\"off\"");
+                    if (!string.IsNullOrEmpty(tf.GetCurrentText()))
+                    {
+                        bool portuguese = DocumentLanguage.FromNative(SI.Translation.TranslationManager.CurrentLanguage)
+                            .StartsWith("pt", StringComparison.Ordinal);
+                        sb.Append(" data-fm-password-set aria-description=\"")
+                          .Append(portuguese ? "Palavra-passe definida." : "Password set.").Append('"');
+                    }
+                    if (ServerText.IsDisabled(el)) sb.Append(" disabled");
+                }
+                else
+                    sb.Append(" value=\"").Append(ServerText.EscapeText(tf?.GetCurrentText() ?? "")).Append('"');
+                sb.Append(" onchange=\"settext('").Append(id).Append("',this.value")
+                  .Append(password ? ",true)\"></p>" : ")\"></p>");
                 break;
             }
 
@@ -3265,8 +3278,9 @@ internal static class HtmlRenderer
                 // leaked id like "CheckboxDefault"); name it after its row so the toggle announces
                 // what it controls. With no row text, the column header ("Sel.") still applies, so
                 // emit no name rather than leak the template id.
-                if (!string.IsNullOrEmpty(rowLabel))
-                    sb.Append(" aria-label=\"").Append(ServerText.EscapeText(rowLabel)).Append("\"");
+                var label = elem.ToggleLabel ?? rowLabel;
+                if (!string.IsNullOrEmpty(label))
+                    sb.Append(" aria-label=\"").Append(ServerText.EscapeText(label)).Append("\"");
                 if (elem.IsDisabled) sb.Append(" disabled");
                 else sb.Append(" onclick=\"act('").Append(id).Append("')\"");
                 sb.Append('>');
@@ -3327,7 +3341,7 @@ internal static class HtmlRenderer
                       : ServerText.Escape(elem.RadioGroup)).Append('"');
                 if (id != null) sb.Append(" id=\"").Append(id).Append('"');
                 if (elem.IsChecked) sb.Append(" checked");
-                sb.Append(" aria-label=\"").Append(DisclosureRadioLabel).Append('"');
+                sb.Append(" aria-label=\"").Append(ServerText.EscapeText(elem.ToggleLabel ?? DisclosureRadioLabel)).Append('"');
                 if (elem.IsDisabled) sb.Append(" disabled");
                 else sb.Append(" onclick=\"act('").Append(id).Append("')\"");
                 sb.Append('>');

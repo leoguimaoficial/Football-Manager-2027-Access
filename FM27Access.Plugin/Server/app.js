@@ -310,13 +310,26 @@ FM.core = {
     next.setAttribute('aria-disabled', 'true');
     next.setAttribute('data-fm-focus-disabled', '');
   },
+  localPasswordValue: function (previous, next, owner) {
+    // Keep a local edit only within the same native field. The game reports
+    // whether a password is set and never returns the password itself.
+    if (!previous || !next || !previous.id || previous.id !== next.id
+        || previous.type !== 'password' || next.type !== 'password' || next.disabled
+        || FM.core.screenIdentity(owner) !== FM.core.screenIdentity(FMTOKEN)
+        || (previous.hasAttribute('data-fm-password-set') && !next.hasAttribute('data-fm-password-set')
+          && previous !== document.activeElement)) { return null; }
+    return previous.value;
+  },
   replaceBody: function (html, seq, token) {
     var fragment = document.createElement('template');
     fragment.innerHTML = html;
     var active = document.activeElement;
     if (active && active.id) { FM.core.preserveDisabledButton(active, fragment.content.getElementById(active.id), token); }
     fragment.content.querySelectorAll('input[id],select[data-fm-value-at]').forEach(function (next) {
-      FM.core.preserveCheckedValue(document.getElementById(next.id), next, seq, token);
+      var previous = document.getElementById(next.id);
+      FM.core.preserveCheckedValue(previous, next, seq, token);
+      var password = FM.core.localPasswordValue(previous, next, token);
+      if (password !== null) { next.value = password; }
     });
     document.getElementById('fmroot').replaceChildren(fragment.content);
   },
@@ -642,10 +655,17 @@ FM.core = {
           // Skipping their property sync can leave a focused radio unchecked
           // even though the incoming native body correctly contains checked.
           var preserveEdit = !!(activeEdit && (activeEdit.matches('input:not([type=radio]):not([type=checkbox]), textarea, select') || activeEdit.isContentEditable));
+          if (preserveEdit && activeEdit.type === 'password'
+              && FM.core.screenIdentity(b.t || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)) { preserveEdit = false; }
+          var passwords = new WeakMap();
           Idiomorph.morph(document.getElementById('fmroot'), b.h, { morphStyle: 'innerHTML', ignoreActiveValue: preserveEdit,
             callbacks: { beforeNodeMorphed: function (previous, next) {
               FM.core.preserveDisabledButton(previous, next, b.t || FMTOKEN);
               FM.core.preserveCheckedValue(previous, next, seq, b.t || FMTOKEN);
+              var password = FM.core.localPasswordValue(previous, next, b.t || FMTOKEN);
+              if (password !== null) { passwords.set(previous, password); }
+            }, afterNodeMorphed: function (element) {
+              if (passwords.has(element)) { element.value = passwords.get(element); }
             } } });
         } catch (err) {
           FM.core.clog('morph failed, falling back to replace: ' + (err && err.message ? err.message : err));
@@ -789,7 +809,7 @@ FM.core = {
     }).finally(function () { clearTimeout(timer); });
   },
 
-  command: function (u, result, failed) {
+  command: function (u, result, failed, options) {
     // A local calendar must not keep deferring the result of another command.
     // Its native popup was already closed after reading the controller.
     if (FM.date && FM.date.openId && !/^\/date\/(cal|set)(\?|$)/.test(u)) { FM.date.teardown(); }
@@ -802,7 +822,7 @@ FM.core = {
     }
     if (targetId) { FM.core.rememberRow(document.getElementById(targetId)); }
     FM.dialog.rememberOrigin();
-    return FM.core.requestText(u).then(function (t) { result(t); return t; }).catch(function (err) {
+    return FM.core.requestText(u, options).then(function (t) { result(t); return t; }).catch(function (err) {
       if (failed) { failed(err, owner === FM.core.screenIdentity(FMTOKEN)); }
       // Query strings can contain personal form values; diagnostics need only
       // the route. A late failure must not speak over a different native screen.
@@ -870,11 +890,11 @@ FM.core = {
 
   // An action whose reply IS the feedback (a stepper's new value, a slider's clamped value,
   // "Set to X", or an error). The reply is always spoken, then the screen resyncs.
-  sayPost: function (u) {
+  sayPost: function (u, options) {
     return FM.core.command(u, function (t) {
       FM.core.say(t);
       FM.core.refresh();
-    });
+    }, null, options);
   },
 
   rememberNativeAction: function (id, dropdownOwner) {
@@ -953,7 +973,11 @@ FM.core = {
       if (FM.core.actResult(t)) { FM.core.refresh(); }
     });
   },
-  settext: function (id, v) { FM.core.sayPost('/settext?id=' + encodeURIComponent(id) + '&value=' + encodeURIComponent(v) + '&screen=' + encodeURIComponent(FMTOKEN)); },
+  settext: function (id, v, protectedValue) {
+    var path = '/settext?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN);
+    return protectedValue ? FM.core.sayPost(path + '&protected=1', { body: v })
+      : FM.core.sayPost(path + '&value=' + encodeURIComponent(v));
+  },
   setvalue: function (id, v) { FM.core.sayPost('/setvalue?id=' + encodeURIComponent(id) + '&value=' + encodeURIComponent(v) + '&screen=' + encodeURIComponent(FMTOKEN)); },
   step: function (id, d) {
     var active = document.activeElement;
@@ -3767,7 +3791,7 @@ FM.core.onRefresh(function () {
     if (input.value !== value) { input.value = value; }
   });
 });
-function settext(id, v) { return FM.core.settext(id, v); }
+function settext(id, v, protectedValue) { return FM.core.settext(id, v, protectedValue); }
 function setvalue(id, v) { return FM.core.setvalue(id, v); }
 function step(id, d) { return FM.core.step(id, d); }
 function fmplayer(id) { return FM.player.toggle(id); }

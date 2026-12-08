@@ -22,6 +22,13 @@ Version 0.1.0 is the first public release.
 - The re-draft instructions and selection screen use their game titles.
   Both views name the player on each return and removal button.
 - In the match centre, each group standings table announces its group name.
+- The online browser announces which servers require a password and names
+  each selection control with its server and host.
+- The online Draft lobby identifies Steam players, administrator controls
+  and each manager's password action. The password dialog has a readable
+  title, and entered passwords stay out of document responses and command URLs.
+- The invitation list names the friend on each Invite button and returns
+  focus to the lobby's invitation button when closed.
 
 ## [0.4.0] - 2026-12-08
 

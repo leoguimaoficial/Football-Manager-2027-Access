@@ -1,3 +1,22 @@
+## Online Draft browser and passwords — F234
+
+The native online browser draws its password status in an icon slot. The
+server table interprets the visible closed padlock and the hidden icon slot
+in their own row. The server and host captions name the existing selection
+control. The online Draft manager table reads the Steam sprite from its
+platform cell and names the manager's existing password and admin controls.
+
+The invitation dialog takes its title from its own native caption. Each
+invite button pairs its existing action text with the friend in the enclosing
+native row. The dialog uses the shared focus and return handling, and the
+list uses the existing virtualized window controls when needed.
+
+The manager-password panel uses the native modal shell and its own accessible
+title. Password edits pass through the original text setter in a POST body.
+The game contributes only a set flag to the password field in its HTML
+response. The Companion keeps local typing within the same field and screen,
+and the reading view describes the field without its value.
+
 ## Shuffle Draft readiness — F233
 
 The lobby's detached `AddManager` popup contributes the enabled state of its

@@ -31,6 +31,7 @@ internal static class ShuffleDraftSurface
         "ShuffleDraft_DraftingHelpPanel" or "ShuffleDraft_RedraftHelpPanel" or "ShuffleDraftProgressPanel"
             => FirstCaption(root),
         "ShuffleDraft_PlayerReportPanel" => Find(Find(root, "report-player-banner", 40), "SIText-PlayerName"),
+        "InviteFriendsDialog" => OnlineLobbySurface.InviteTitleElement(root),
         _ => null,
     };
 
@@ -131,6 +132,8 @@ internal static class ShuffleDraftSurface
 
     internal static string ButtonLabel(VisualElement button)
     {
+        var invite = OnlineLobbySurface.InviteButtonLabel(button);
+        if (invite != null) return invite;
         var parent = button.parent;
         // The same shortlist operation is a named button in list rows and a
         // named wrapper in tiles. The native switch owns the add/remove state.
