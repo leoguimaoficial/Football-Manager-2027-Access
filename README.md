@@ -4,17 +4,16 @@ FM27 Access (Football Manager 2027 Access) is an unofficial accessibility mod
 that aims to help blind players manage their football clubs using a screen
 reader and keyboard navigation.
 
-**FM27 Access 0.3.0** improves inbox reliability, player and staff profile menus,
-and match reading. Open messages with one selection, explore training sessions
-as a table in match-preparation messages, and find the clock and commentary above
-Play/Pause. Match fitness shows as a percentage when the game supplies one.
+**FM27 Access 0.4.0** improves keyboard focus in the inbox, contract
+negotiations and paged tables. In agent Quick Chats, hear the dialogue before
+the response choices. Meetings place responses before the participant list.
 
 ## Download
 
 - [Download the universal Windows installer](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-Installer.exe) — recommended.
-- [Download the complete 0.3.0 ZIP](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.3.0/FM27Access-v0.3.0.zip) — offline installation through **Install ZIP**.
+- [Download the complete 0.4.0 ZIP](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.4.0/FM27Access-v0.4.0.zip) — offline installation through **Install ZIP**.
 - [Download the multilingual user guide](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html).
-- [Release notes and all downloads](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.3.0).
+- [Release notes and all downloads](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.4.0).
 
 You need Windows 10 or 11 x64, Football Manager 2027, a screen reader such as
 NVDA, and Microsoft Edge WebView2, which normally comes with Microsoft Edge.
@@ -32,7 +31,7 @@ screen reader. You do not need to install .NET or BepInEx separately. The BepInE
 console stays closed.
 
 Already installed? Open installer **1.0.4**, choose **Check for updates**, select
-FM27 Access **0.3.0** and choose **Update**. Saves and settings are kept. The
+FM27 Access **0.4.0** and choose **Update**. Saves and settings are kept. The
 installer selects the appropriate files for the store where you own the game.
 Steam is the primary development target.
 See the [compatibility record](docs/NATIVE_COMPATIBILITY.md) for actual evidence

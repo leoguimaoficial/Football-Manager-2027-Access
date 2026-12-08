@@ -8,12 +8,25 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
+### Keyboard focus
+
 - Mark all as read keeps its place in the Companion when the game disables
-  the button. Proposing promises or terms moves focus to the agent's reply.
-- Changing pages in a long table preserves the control you reach while the
-  next page loads.
-- Meeting responses come before the participant list in the Companion. In
-  Quick Chats with agents, the question comes before the response choices.
+  the button. Press Tab to continue through the inbox.
+- Proposing promises or terms in a contract negotiation moves focus to the
+  agent's reply.
+- When you move focus while a table page loads, the arriving rows leave focus
+  where you moved it.
+
+### Conversations
+
+- Meeting responses come before the participant list in the Companion.
+- In agent Quick Chats, the agent's dialogue comes before the response choices.
+
+Use **Check for updates** in installer **1.0.4** to select FM27 Access **0.4.0**.
+Close the game and Companion before updating. Your saves, bookmarks and settings
+are kept.
 
 ## [0.3.0] - 2026-12-06
 
@@ -260,3 +273,4 @@ the same date. The mod package, its source archive and its 0.1.0 tag are unchang
   remains unresolved.
 
 [Unreleased]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/commits/main
+[0.4.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.4.0
