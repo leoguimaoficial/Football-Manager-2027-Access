@@ -5,13 +5,19 @@ For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
-## Multiplayer guest — F236
+## Multiplayer guest — F236 and F237
 
 A Steam guest joined an Xbox-hosted public career with a second Xbox
-participant and reached the Portal as a new manager. The session then
-disconnected and ceased to appear in an exact-name search. A successful
-reconnect, an actual invitation, cross-store variants beyond those observed
-and spoken NVDA validation remain open.
+participant and reached the Portal as a new manager. That session
+disconnected and ceased to appear in an exact-name search. In the retest,
+a different public career disconnected twice. The first reconnect from the
+unfiltered list restored the same manager. A second public host supported
+advancing a day and restoring the same manager after a deliberate leave,
+followed by another disconnect and native connectivity warnings.
+One name-filtered search omitted a room visible in the unfiltered list.
+The cause of the repeated disconnections, a complete online career
+fixture, an actual invitation, untested store combinations and spoken NVDA
+validation remain open.
 
 Draft Quick Join joined a public room on Steam. Three human managers
 completed the draft and the Steam guest entered the live fixture against the

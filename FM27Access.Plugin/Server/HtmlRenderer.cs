@@ -159,7 +159,8 @@ internal static class HtmlRenderer
     // unique across the page (a stable idiomorph anchor across refreshes). Runs on the main thread
     // under the panel's own profile: registers handles and reads non-table stops live as it emits.
     internal static void RenderSection(StringBuilder sb, string title, List<ScreenWalker.RenderItem> items,
-        int index, int headingLevel, bool showBack, bool isLoading = false, ScreenWalker.StopItem renderedInHeader = null)
+        int index, int headingLevel, bool showBack, bool isLoading = false, ScreenWalker.StopItem renderedInHeader = null,
+        ScreenWalker.StopItem dialogDescription = null)
     {
         // During matches the page-top score already owns h1. The generic
         // navigation panel must not introduce a second primary heading (seen
@@ -231,7 +232,10 @@ internal static class HtmlRenderer
                 && string.Equals(TextFilters.CleanForDisplay(heading.Text ?? "").Trim(),
                     TextFilters.CleanForDisplay(title ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
                 continue;
-            RenderItem(sb, items[i]);
+            if (dialogDescription != null && ReferenceEquals(items[i], dialogDescription))
+                RenderNode(sb, dialogDescription.Element, textId: "fmsec" + index + "-description");
+            else
+                RenderItem(sb, items[i]);
         }
     }
 
@@ -1964,7 +1968,7 @@ internal static class HtmlRenderer
     // adapter would otherwise fall back to an unrelated sibling text). Used by the fixtures Options
     // cells; null everywhere else, leaving the normal label path untouched.
     private static void RenderNode(StringBuilder sb, IAccessibleElement el, string labelOverride = null,
-        string headingTag = null, string headingId = null)
+        string headingTag = null, string headingId = null, string textId = null)
     {
         // A streamed-table load runs across frames after the initial walk.
         // FM27 can hide an answer/skip control in that interval while leaving
@@ -2336,7 +2340,8 @@ internal static class HtmlRenderer
                 // retry even when the later shape read sees ready commands.
                 if (el is Adapters.ButtonAdapter pending && ServerText.IsNativeDialogActionSlot(pending.BackingElement))
                     sb.Append(ProvisionalComment);
-                string id = LiveValues.RegisterReadOnly(el);
+                string id = textId ?? LiveValues.RegisterReadOnly(el);
+                if (textId != null) LiveValues.Track(id, el);
                 sb.Append("<p id=\"").Append(id).Append("\"");
                 if (el is OnlineLobbySurface.SearchStatus) sb.Append(" role=\"status\"");
                 // The opened email's body is where focus lands when a message is opened (the body,

@@ -1,5 +1,24 @@
 # FM27 Access session progress
 
+## Public online career retest — F237 — 2026-12-08
+
+After closing the previous stalled test process, Steam was still waiting
+for its former game process. A direct executable launch briefly opened
+the game and Companion but could not complete Steam startup. A normal Steam
+client restart released the stale state and launched game 26632. The same
+process and its sole normal Companion 28512 remained active through the
+online test and the receipt-guarded Plugin reload.
+
+The local opt-in Debug module is `3b677e3a-2ff3-4a8e-90ed-3a1be3506324`.
+All 35 receipt files and both original local saves verify. The Steam guest
+reconnected to the first room after a disconnect, then changed to a second
+public room after a repeat disconnect. There the game advanced a day and
+restored the same Woking manager following a deliberate leave and rejoin.
+Another disconnect followed. The FM27 online entry reported a connectivity
+failure while the Steam client logged failed remote connections. The game
+and Companion were left at MainMenu after acknowledging the native warning.
+Evidence is under `artifacts/online-career-live`. Local commit only.
+
 ## Multiplayer guest — F236 — 2026-12-08
 
 Steam 26797085 stayed in game process 28700 through the public career, the

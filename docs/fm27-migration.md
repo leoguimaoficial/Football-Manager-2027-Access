@@ -1,3 +1,13 @@
+## Online join notification description — F237
+
+The native join progress is a `GenericModalDialog`. Its visible
+`dialog-description` text explains the wait, while its title repeats the
+browser heading. The Companion links the rendered native message as the
+dialog's accessible description. It uses the original heading focus,
+readable paragraph, native availability and shared live text tracking.
+The same description binding applies to ordinary native notifications that
+have this text slot.
+
 ## Live multiplayer guest — F236
 
 Joining a public career opens `OnlineManagerAndGameStatusFullscreen` before

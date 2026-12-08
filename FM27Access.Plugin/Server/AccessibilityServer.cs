@@ -1250,18 +1250,38 @@ internal static class AccessibilityServer
             // and non-covering panels must not trap focus or hide their peers.
             bool covering = sections.Count == 1 && isOverlay && !isLoading;
             if (covering && !nativeDialogOnly) level = 1;
+            // The notification's native message belongs to the dialog as well
+            // as to its readable body. Keep the reference on the rendered text.
+            var dialogDescription = nativeDialogOnly && panelName == "GenericModalDialog"
+                ? items.Find(item => item is ScreenWalker.StopItem
+                    {
+                        Element: Adapters.TextAdapter description, HeadingLevel: 0, IsSectionTitle: false
+                    }
+                    && description.BackingElement.name == "dialog-description"
+                    && ElementBridge.IsVisibleInHierarchy(description.BackingElement)
+                    && ServerText.Clean(DisplayText.Of(description)) is { Length: > 0 } caption
+                    && !string.Equals(caption, secTitle, StringComparison.OrdinalIgnoreCase))
+                    as ScreenWalker.StopItem
+                : null;
             if (nativeDialogOnly || covering)
             {
                 // Keep the native overlay's focus/return identity without an
                 // extra main landmark. FM26 uses the actual section heading
                 // alone; a landmark repeats that stop in screen-reader reading.
                 sb.Append("<div ");
-                if (nativeDialogOnly) sb.Append("role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"fmsec").Append(index).Append("-h\" data-fm-native-dialog=\"");
+                if (nativeDialogOnly)
+                {
+                    sb.Append("role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"fmsec").Append(index).Append("-h\" ");
+                    if (dialogDescription != null)
+                        sb.Append("aria-describedby=\"fmsec").Append(index).Append("-description\" ");
+                    sb.Append("data-fm-native-dialog=\"");
+                }
                 else sb.Append("data-fm-overlay-title=\"fmsec").Append(index).Append("-h\" data-fm-native-overlay=\"");
                 sb.Append(ServerText.Escape(ServerText.ScreenToken(panel))).Append("\">");
             }
             if(isLoading)sb.Append("<div data-fm-native-loading>");
-            HtmlRenderer.RenderSection(sb, secTitle, items, index, level, showBack, isLoading, headerPlayback);
+            HtmlRenderer.RenderSection(sb, secTitle, items, index, level, showBack, isLoading, headerPlayback,
+                dialogDescription);
             if(isLoading)sb.Append("</div>");
             if (nativeDialogOnly || covering) sb.Append("</div>");
             index++;

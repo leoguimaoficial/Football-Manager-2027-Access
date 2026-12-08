@@ -1,3 +1,46 @@
+## Public online career reconnect and progression — F237, 2026-12-08
+
+On Steam 26797085, joined a public career with a Steam host and two Xbox
+guests. Verified the manager and game-details tabs, friend chooser and return
+focus, club and nation tabs, profile selection, three club welcome tabs,
+Portal, manager password cancellation and return focus, and required messages.
+The game disconnected after about three and a half minutes. The room
+reappeared in the unfiltered career list. Joining it again restored the
+existing manager automatically. A second disconnect followed after about
+50 seconds, during tactic creation. The native dialog reported that the
+client had been disconnected, with no cause identified.
+
+Joined another public career with two Steam players already connected.
+The selected Woking row, club preview and welcome screen agreed, and the
+occupied club's selector was disabled. The first room had opened Arsenal's
+welcome screen after an attempt to select Brentford, and the difference
+could not be reproduced in the second room. One exact-name search returned
+zero while the unfiltered list still showed the second room.
+
+Accepted the board's vision as the Woking manager and sent Continue.
+The native button changed to Waiting, the pending-manager count dropped,
+and the game advanced to the following day after the other managers
+continued. Visited the native squad report and calendar. This guest session
+stayed connected for four minutes and 44 seconds until a deliberate return
+to the main menu. A second join of that room restored the same Woking
+manager and the next observed career date, 27 May 2028. The client also
+disconnected from the second host during a later tactic setup. The game then
+reported that online play required an Internet connection. Windows still
+reported Internet connectivity, and the Steam client logged failed server
+connections and a remote Service Unavailable response. These observations
+do not identify the cause of the earlier disconnects.
+
+The updated Companion gives the real in-progress join dialog the native
+Portuguese description through its accessible description. The heading
+retained focus and the wait exposed zero buttons. The ordinary main-menu
+quit confirmation retained No and Yes, exposed its own description and
+returned exact focus to Quit after choosing No. The later disconnection
+and connectivity notifications exposed their own native descriptions and
+kept focus on their headings. All 21 axe audits, 1,658 C#
+tests, 99 Companion unit tests and Release compilation passed. Both existing
+local career saves retained their hashes. No complete online fixture or
+spoken NVDA check was performed.
+
 ## Multiplayer guest — F236, 2026-12-08
 
 Joined an open public career from Steam 26797085. The fullscreen Game Status

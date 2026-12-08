@@ -21,6 +21,8 @@ Version 0.1.0 is the first public release.
   The team picker announces the club or nation on each selection control.
 - The Game Status shortcut announces where it goes and how many managers
   still need to continue.
+- Joining a game exposes the game's waiting message as the dialog description
+  for screen readers.
 - Online match synchronization announces the game's localized waiting message.
 
 ### Shuffle Draft
