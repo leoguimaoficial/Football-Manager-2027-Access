@@ -5,6 +5,13 @@ For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## 0.4.0 release qualification — F231
+
+The exact published package passes Steam native preflight and an isolated
+upgrade from 0.3.0. The live Steam checks below cover selected focus and
+conversation scenarios. Cold startup of the published package, full-career play,
+manual NVDA and fresh Xbox/Microsoft Store and Epic live testing remain pending.
+
 ## Focus after native actions — F230
 
 The local Steam focus audit covers the Portuguese Inbox, renewal negotiation,

@@ -1,5 +1,14 @@
 # Native compatibility contract
 
+## 0.4.0 reference validation — F231
+
+Steam 27.1.1.2511875, build 26797085, matches the pinned compiler input
+`38c7146b0459e99cb48315116b32a5af23403781`. The 0.4.0 build uses that same
+private archive and byte-identical 466-type, 5,291-member API contract. Its
+production guard passes against the actual Steam binaries and generated
+interop in a read-only check. The exact production payload still needs a
+cold start and fresh Xbox/Microsoft Store and Epic live checks.
+
 ## 0.3.0 reference update — F228
 
 The 0.3.0 build uses generated managed reference DLLs from Steam game

@@ -1,5 +1,19 @@
 # FM27 Access maintenance instructions
 
+## Published 0.4.0 — F231
+
+The maintainer authorized publishing the F229/F230 accessibility fixes.
+The stable tag points to 2a1f3ce5aa408b6a27ea0d0946b3b3d3da19bdfe,
+built on main in 48142595049 and published after required review in 48144231336.
+All eight public downloads match the selected build. Installer 1.0.4 discovers
+0.4.0 online and upgrades an isolated 0.3.0 Steam installation with all 259
+receipt files verified. The installer and twenty-language guide reuse the
+previous bytes. Steam build 26797085 matches the existing private reference pin
+38c7146b0459e99cb48315116b32a5af23403781. The native API check passes and the 35
+files of the local Debug deployment remain exact. Cold production startup,
+manual NVDA, full-career play and fresh Xbox/Epic live testing remain pending.
+See the distribution, testing and session records.
+
 ## Published 0.3.0 — F228
 
 The maintainer authorized the public 0.3.0 release and private compiler update.

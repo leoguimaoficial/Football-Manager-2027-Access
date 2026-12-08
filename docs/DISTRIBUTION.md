@@ -1,5 +1,28 @@
 # Distribution, selected builds and publication
 
+## Published 0.4.0 — F231
+
+Stable `v0.4.0` points to `2a1f3ce5aa408b6a27ea0d0946b3b3d3da19bdfe`.
+Publication passed the required environment review and promoted the original
+eight assets from the trusted main build. All eight anonymous downloads match
+that build byte for byte. Older tags, release IDs and asset IDs and digests
+match the pre-publication baseline.
+[Release](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.4.0) ·
+[Build 48142595049](https://github.com/leoguimaoficial/Football-Manager-2027-Access/actions/runs/48142595049) ·
+[Publication 48144231336](https://github.com/leoguimaoficial/Football-Manager-2027-Access/actions/runs/48144231336)
+
+Steam build 26797085 matches private compiler commit
+`38c7146b0459e99cb48315116b32a5af23403781`. The private archive and public pin
+were reused. The mod ZIP SHA-256 is
+`E54016A711578FA89224682AAF0A98A7A92EE99AA6E82185460FBE3C49F307A0`.
+The installer 1.0.4 executable and the twenty-language guide match the 0.3.0
+assets byte for byte.
+
+The installer catalog returns 0.4.0 as the latest stable version. The real
+catalog, manifest and download services pass, and the engine offers no
+self-update. The official 0.3.0-to-0.4.0 upgrade verifies all 259 receipt files
+in the isolated Steam fixture. [Testing record](TESTING.md)
+
 ## Published 0.3.0 — F228
 
 The stable release contains the eight original assets from the successful

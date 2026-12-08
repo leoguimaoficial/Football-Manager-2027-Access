@@ -1,5 +1,15 @@
 # FM27 Access session progress
 
+## Published 0.4.0 — F231 — 2026-12-08
+
+Published the F229/F230 changes and player documentation from trusted main
+commit `2a1f3ce5aa408b6a27ea0d0946b3b3d3da19bdfe`. The installed Steam
+reference identity matched the existing private pin. The selected build and
+reviewed publication passed, as did the public byte and online installer
+checks. The game and Companion stayed closed, with the local Debug receipt
+and all 35 owned files preserved. Raw evidence is under
+`artifacts/release-0.4.0`. [Distribution record](DISTRIBUTION.md)
+
 ## Focus after native actions — F230 — 2026-12-07
 
 Started Steam 26797085 in game process 10292 and loaded the existing

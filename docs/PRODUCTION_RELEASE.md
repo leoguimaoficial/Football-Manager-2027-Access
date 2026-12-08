@@ -1,5 +1,15 @@
 # Production release record
 
+## Published 0.4.0 — F231
+
+The hosted package was compiled in Release with developer tools disabled.
+Its Steam native API preflight and isolated installer upgrade passed before
+the required review. After publication, installer 1.0.4 discovered and
+downloaded the stable package and repeated the upgrade successfully. The
+scoped live accessibility checks are recorded in F229 and F230. A cold
+launch of the exact published package, manual NVDA, full-career play and
+fresh Xbox/Epic live testing remain pending. [Distribution record](DISTRIBUTION.md)
+
 ## Published 0.3.0 — F228
 
 The selected hosted release was compiled in Release with developer tools

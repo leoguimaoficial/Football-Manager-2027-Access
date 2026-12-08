@@ -1,3 +1,19 @@
+## Published 0.4.0 package and upgrade — F231, 2026-12-08
+
+Local and trusted main checks pass 1,658 core, 64 installer, 97 Companion and
+eight distribution tests, with browser and axe checks for all twenty guide
+editions. The exact original hosted package passes the production verifier
+and the native API guard against the installed Steam 26797085 files. All
+eight public downloads match the hosted assets.
+
+Installer 1.0.4 discovers stable 0.4.0 through its public catalog, verifies
+the manifest, downloads the expected ZIP and retrieves the matching guide.
+Offline and online official 0.3.0-to-0.4.0 upgrades exercise the normal
+installer transaction in separate isolated Steam fixtures. Each verifies
+259 receipt files, the Steam proxy and representative save, settings and
+bookmark files. The actual game and Companion stayed closed. The 35 files
+in the existing local Debug deployment still match its receipt.
+
 ## Focus after native actions — F230, 2026-12-07
 
 Reproduced on the owned Barcelona QA career. Mark all as read left 0 unread
