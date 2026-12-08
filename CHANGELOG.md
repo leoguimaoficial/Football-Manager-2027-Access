@@ -16,12 +16,19 @@ Version 0.1.0 is the first public release.
   Press Escape to cancel the password prompt or join card and return to the
   button that opened it. The Companion keeps passwords out of document responses
   and command URLs.
-- Game Status identifies Steam accounts and names each manager's selection,
-  password, control and administrator actions. The team picker announces the
-  club or nation on each corresponding selection control.
+- Game Status identifies Steam and Xbox accounts and names each manager's
+  selection, password, control and administrator actions for hosts and guests.
+  The team picker announces the club or nation on each selection control.
+- The Game Status shortcut announces where it goes and how many managers
+  still need to continue.
+- Online match synchronization announces the game's localized waiting message.
 
 ### Shuffle Draft
 
+- The next player choices reappear during live multiplayer rounds. In the
+  tactics setup, the next step appears as soon as the game enables it.
+- The draft introduction reads the competition title and the game's instructions.
+- The dugout advice button and its menu identify their purpose in the Companion.
 - The Companion opens the club creation screen and identifies draft setup
   screens by their game captions. The round timer, connected managers and
   player actions are easier to find with a screen reader.

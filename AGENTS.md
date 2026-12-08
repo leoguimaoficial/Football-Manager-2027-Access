@@ -1,5 +1,14 @@
 # FM27 Access maintenance instructions
 
+## Public multiplayer guest — F236
+
+The career guest has its own full-screen Game Status owner. Use the actual
+row names and platform sprites. Name the pending-manager count from the shared
+native ribbon control and its command while keeping native availability.
+The live Draft and tactic setup can deliver readiness after an action
+settles. Watch the real tile pick or wizard action through neutral updates.
+See testing for actual Steam-to-Xbox and three-player Draft coverage. Commit only.
+
 ## Online career accessibility — F235
 
 Follow the real main-menu Online report. The browser's status follows its

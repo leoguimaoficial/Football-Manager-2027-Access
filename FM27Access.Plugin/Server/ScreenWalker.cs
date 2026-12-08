@@ -295,6 +295,34 @@ internal static class ScreenWalker
     private const string SelectedTacticNameElement = "selected-tactic-name";
     private static readonly string[] TacticPreviewPitchWidgets = { "TacticInstructionsIP", "TacticInstructionsOOP" };
 
+    internal readonly record struct TacticWizardActionState(IntPtr Button, bool Enabled);
+
+    internal static TacticWizardActionState? ReadTacticWizardAction(IReadOnlyList<InteractivePanels.PanelView> panels)
+    {
+        foreach (var view in panels)
+        {
+            if (view.Panel is not VisualElement panel || panel.name != TacticWizardPanelName) continue;
+            var wizard = NativeTreeQuery.All<VisualElement>(panel, "TacticNotCreated")
+                .FirstOrDefault(ElementBridge.IsVisibleInHierarchy);
+            if (wizard == null) return null;
+            foreach (var actions in NativeTreeQuery.All<VisualElement>(wizard, "actions"))
+            {
+                for (int i = 0; i < actions.hierarchy.childCount; i++)
+                {
+                    var slot = actions.hierarchy[i];
+                    if (slot.name is not ("ip-vis" or "oop-vis" or "confirm-vis")
+                        || !ElementBridge.IsVisibleInHierarchy(slot) || slot.hierarchy.childCount != 1) continue;
+                    var gate = slot.hierarchy[0];
+                    if (gate.GetIl2CppType().Name != "SIEnabled" || gate.hierarchy.childCount != 1
+                        || gate.hierarchy[0].TryCast<SI.Bindable.SIButton>() is not { } button) continue;
+                    return new TacticWizardActionState(button.Pointer, button.enabledInHierarchy
+                        && (button.CanSubmit || Adapters.NativeButtonCommand.HasBoundCommand(button)));
+                }
+            }
+        }
+        return null;
+    }
+
     private static void FoldTacticWizardPreview(List<RenderItem> items, object panelObj)
     {
         if (NavigationManager.GetPanelName(panelObj) != TacticWizardPanelName) return;

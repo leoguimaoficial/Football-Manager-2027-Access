@@ -1229,12 +1229,14 @@ internal static class AccessibilityServer
             // slot empty), so we never present Back AND Close, nor a dead Back.
             bool requiresDialogAnswer = panel is SI.Bindable.Panel dialog
                 && (dialog.PanelID?.name == "GenericModalDialog" || ServerText.HasNativeDialogActions(dialog));
-            bool showBack = isOverlay && !coRendersWithBase && !requiresDialogAnswer && !HasNativeCloseButton(items);
+            string panelName = NavigationManager.GetPanelName(panel);
+            // Match synchronization is a native blocking wait without a close command.
+            bool showBack = isOverlay && !coRendersWithBase && !requiresDialogAnswer
+                && panelName != "MatchSyncingPanel" && !HasNativeCloseButton(items);
             // Match chrome renders headerless (level 0). ContinuePanel owns the
             // same untitled command/score ribbon at half/full time; its synthetic
             // "Navigation" title adds nothing above the actual report heading.
             // Keep all controls and the pending-changes banner's own heading.
-            string panelName = NavigationManager.GetPanelName(panel);
             int level = panelName is "OverviewHeader" or "ContinuePanel" ? 0 : (isTitleBar ? 1 : 2);
             bool isLoading = false;
             if (panel is SI.Bindable.Panel loadingPanel)

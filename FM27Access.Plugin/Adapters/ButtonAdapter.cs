@@ -450,7 +450,8 @@ internal class ButtonAdapter : PluginAdapterBase
     }
 
     private string ScopedNativeLabel() => Server.ShuffleDraftSurface.ButtonLabel(Element)
-        ?? Server.AdvancedTeamSelection.NationRandomLabel(Element);
+        ?? Server.AdvancedTeamSelection.NationRandomLabel(Element)
+        ?? Server.OnlineLobbySurface.PendingManagersLabel(Element);
 
     public override string GetDescription()
     {

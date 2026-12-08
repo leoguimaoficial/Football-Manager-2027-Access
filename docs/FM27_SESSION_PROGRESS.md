@@ -1,5 +1,22 @@
 # FM27 Access session progress
 
+## Multiplayer guest — F236 — 2026-12-08
+
+Steam 26797085 stayed in game process 28700 through the public career, the
+native disconnection and the three-player Draft. The final local Debug core
+is `76a99594-b379-40c3-80b1-146a9bc57e5f` with developer tools enabled.
+Receipt-guarded reloads preserved all 35 owned files and the two local
+career saves retained their hashes. Reopened the sole normal Companion
+21272 on game 28700 after the last reload. Windows UI Automation read its
+live score and synchronization message. The guest managed Brentford in the
+public career and used the existing test club in the public Draft.
+
+The Draft played its live match against the host. The guest submitted the
+eleven, both team talks and a substitution through the Companion. The
+match remains at the native synchronization screen with a 3–1 score at
+66:47. Evidence is under `artifacts/multiplayer-guest`. Spoken NVDA remains
+unverified. Local commit only.
+
 ## Online career accessibility — F235 — 2026-12-08
 
 Steam 26797085 remained in game process 28700. Receipt-guarded reload left

@@ -8,6 +8,7 @@ namespace FM27Access.Plugin.Server;
 internal static class ShuffleDraftSurface
 {
     private const string Header = "ShuffleDraftHeaderPanel";
+    private const string Position = "ShuffleDraft_DraftPositionPanel";
     private const string Round = "ShuffleDraft_DraftPanel";
     private const string Setup = "FantasyDraftCompetitionSetupPanel";
     private const string Redraft = "FantasyDraft_RedraftSettings";
@@ -22,6 +23,7 @@ internal static class ShuffleDraftSurface
     internal static VisualElement TitleElement(VisualElement root) => root?.name switch
     {
         "FantasyDraftHomeScreen" => FirstCaption(Find(root, "Header")),
+        Position => Find(Find(root, "HeaderContainer"), "Title", 1),
         Setup => Find(root, "CompFormatTitle"),
         "FantasyDraft_AdvancedSettings" => FirstCaption(Find(root, "notifications-modal-large-default-default")),
         Redraft => Find(Find(root, "HeaderContainer"), "title"),
@@ -61,6 +63,36 @@ internal static class ShuffleDraftSurface
         // The animated pitch can stay in this panel past the normal settle
         // window. Track when the native choice grid becomes visible again.
         return Find(transition, "GridSafeArea", 1) != null ? "choices" : "animation";
+    }
+
+    internal readonly record struct ChoiceState(IntPtr Owner, string RoundCaption, bool Ready);
+
+    internal static ChoiceState? ReadChoiceState(IReadOnlyList<InteractivePanels.PanelView> panels)
+    {
+        VisualElement round = null;
+        string roundCaption = null;
+        foreach (var view in panels)
+        {
+            if (view.Panel is not Panel panel) continue;
+            if (panel.name == Round) round = panel;
+            else if (panel.name == Header && panel.parent?.name == "MenuTitle")
+                roundCaption = Caption(Find(Find(panel, "DraftTextsArea"), "Subtitle", 1));
+        }
+        if (round == null) return null;
+        var transition = Find(round, "PlayingTransitionAnimationSwitch", 3);
+        var grid = Find(transition, "GridSafeArea", 1);
+        if (grid == null) return new ChoiceState(round.Pointer, roundCaption, false);
+
+        // The grid can already be mounted while the online round is waiting
+        // for its tile buttons. Observe an existing usable pick in that grid.
+        foreach (var slot in NativeTreeQuery.All<VisualElement>(grid, "DraftPlayerButton"))
+        {
+            if (slot.hierarchy.childCount == 0 || slot.hierarchy[0].TryCast<SIButton>() is not { } pick
+                || !pick.enabledInHierarchy || !ElementBridge.IsVisibleInHierarchy(pick)) continue;
+            if (pick.CanSubmit || NativeButtonCommand.HasBoundCommand(pick))
+                return new ChoiceState(round.Pointer, roundCaption, true);
+        }
+        return new ChoiceState(round.Pointer, roundCaption, false);
     }
 
     internal static string GroupTableName(VisualElement table)

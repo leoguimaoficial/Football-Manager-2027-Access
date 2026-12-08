@@ -1,0 +1,10 @@
+{
+  "panelName": "ShuffleDraft_DraftPositionPanel",
+  "headings": [
+    { "match": { "typeName": "SIText", "name": "title", "pathContains": "TemplateContainer(\"Tip" } }
+  ],
+  "hides": [
+    { "match": { "typeName": "SIImage", "pathContains": "VisualElement(\"PlayerSetsContainer\")" } },
+    { "match": { "typeName": "SIImage", "name": "Whistle", "parentName": "WhistleContainerAbsolute" } }
+  ]
+}

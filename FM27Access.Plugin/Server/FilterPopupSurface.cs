@@ -293,13 +293,22 @@ internal static class FilterPopupSurface
         {
             var texts = new List<string>();
             CollectTriggerTexts(widget, texts);
-            return texts.Count == 0 ? null : string.Join(", ", texts);
+            return texts.Count == 0 ? DugoutAdviceLabel(widget) : string.Join(", ", texts);
         }
         catch (Exception e)
         {
             Degrade.Note($"filter popup trigger caption read failed: {e.GetType().Name}");
             return null;
         }
+    }
+
+    private static string DugoutAdviceLabel(VisualElement widget)
+    {
+        if (widget.name != "DugoutEventIgnoreOptions"
+            || widget.parent?.name != "DugoutEventIgnoreOptionsEnabler"
+            || !ElementBridge.IsInPanel(widget, "OverviewPrototype")) return null;
+        var lang = DocumentLanguage.FromNative(SI.Translation.TranslationManager.CurrentLanguage);
+        return lang.StartsWith("pt", StringComparison.Ordinal) ? "Opções do conselho" : "Dugout advice options";
     }
 
     private static void CollectTriggerTexts(VisualElement el, List<string> texts)

@@ -377,6 +377,8 @@ internal static class SseStreamer
             var fillerGate = new Navigation.CommentaryFillerGate();
             var lastSnapshot = new Dictionary<string, string>();
             OnlineLobbySurface.SearchState? lastLobbySearch = null;
+            ShuffleDraftSurface.ChoiceState? lastDraftChoices = null;
+            ScreenWalker.TacticWizardActionState? lastTacticWizardAction = null;
             // Settle window: for a short time after each navigation, watch the panel's structural
             // shape and re-read when it changes, so content that populates after the panel became
             // "ready" appears without a manual refresh. Bounded in time (and ended early once the
@@ -425,6 +427,8 @@ internal static class SseStreamer
                 long valuesReadAt = 0;
                 string shape = null;
                 var lobbySearch = lastLobbySearch;
+                var draftChoices = lastDraftChoices;
+                var tacticWizardAction = lastTacticWizardAction;
                 var outKind = lastGeomKind;
                 bool inReplay = false;
                 var cueControl = CueControl.None;
@@ -513,6 +517,8 @@ internal static class SseStreamer
                                     {
                                         t = ServerText.ScreenToken(set);
                                         lobbySearch = OnlineLobbySurface.ReadSearchState(set);
+                                        draftChoices = ShuffleDraftSurface.ReadChoiceState(set);
+                                        tacticWizardAction = ScreenWalker.ReadTacticWizardAction(set);
                                         loading = SetHasLoadingScreen(set) || SetHasSelfUpdatingPanel(set);
                                         // Pay for the shape walk while watching for settle, or for the whole
                                         // time a loading screen is up (its content builds long after the 3s
@@ -843,6 +849,11 @@ internal static class SseStreamer
                 bool searchChanged = fullTick && lobbySearch.HasValue && lastLobbySearch.HasValue
                     && lobbySearch.Value.Owner == lastLobbySearch.Value.Owner && lobbySearch != lastLobbySearch;
                 lastLobbySearch = lobbySearch;
+                bool newDraftChoices = fullTick && draftChoices is { Ready: true } && draftChoices != lastDraftChoices;
+                lastDraftChoices = draftChoices;
+                bool tacticWizardChanged = fullTick && tacticWizardAction.HasValue
+                    && tacticWizardAction != lastTacticWizardAction;
+                lastTacticWizardAction = tacticWizardAction;
                 if (token != null && token != lastToken)
                 {
                     WriteSse(stream, $"event: screen\ndata: {ServerText.SseEscape(token)}\n\n");
@@ -1018,13 +1029,13 @@ internal static class SseStreamer
                         sent = true;
                     }
 
-                    // Online results and Join availability can change after
-                    // the ordinary settle window. Observe the native switch
-                    // and collection count without polling recycled row views.
-                    if (!sent && searchChanged)
+                    // Follow these late native changes without observing the
+                    // whole screen outside the ordinary settle window.
+                    if (!sent && (searchChanged || newDraftChoices || tacticWizardChanged))
                     {
                         WriteSse(stream, "event: restructure\ndata: 1\n\n");
-                        EventLog.Record("restructure", "online lobby search");
+                        EventLog.Record("restructure", searchChanged ? "online lobby search"
+                            : newDraftChoices ? "draft picks ready" : "tactic wizard action");
                         lastSnapshot = snapshot;
                         sent = true;
                     }

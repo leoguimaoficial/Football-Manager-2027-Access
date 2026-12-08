@@ -1,3 +1,37 @@
+## Live multiplayer guest — F236
+
+Joining a public career opens `OnlineManagerAndGameStatusFullscreen` before
+the guest has a manager. It uses the same native manager table as the
+in-career screen. The full-screen header owns the page title and the game
+information section keeps its own caption. The platform column reads the Steam
+and Xbox sprites observed in the connected players' own rows.
+
+The title bar's `managersnotcontinued` button contains a count and an icon.
+Its original open-panel command supplies the localized Game Status title.
+The accessible name includes the count from that exact button's visible
+text. The same native component is used by the Draft and the pre-match
+screens. The original command and its availability are preserved.
+
+During the three-player Draft the choice grid could stay mounted before its
+pick controls became usable. The event stream watches for a ready native
+tile action and the header's current round. The resulting neutral refresh
+uses the existing renderer and action handles. The position animation uses
+its own tournament title and hides only the decorative set and whistle
+images. The trainer links, arrows, countdown and instructions are retained.
+
+The tactic wizard's current native forward or confirm slot also participates
+in the neutral refresh. Only the visible slot's real button and its native
+enabled and command state are observed.
+
+The match synchronization panel uses the title inside its native
+notification body. It has no native dismissal command, so the Companion
+displays the live score and waiting message without a synthetic Back
+button.
+
+The dugout advice widget has an icon-only trigger and a native ignore option.
+Its existing floating-popup renderer uses a scoped caption for the button,
+the popup title and close feedback. The command and dismissal remain native.
+
 ## Online career from the main menu — F235
 
 FM27 opens `OnlineStartOrJoinReport` from the main menu. The report, browser and

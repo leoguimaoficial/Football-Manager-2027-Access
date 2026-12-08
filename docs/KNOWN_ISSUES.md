@@ -5,24 +5,36 @@ For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Multiplayer guest — F236
+
+A Steam guest joined an Xbox-hosted public career with a second Xbox
+participant and reached the Portal as a new manager. The session then
+disconnected and ceased to appear in an exact-name search. A successful
+reconnect, an actual invitation, cross-store variants beyond those observed
+and spoken NVDA validation remain open.
+
+Draft Quick Join joined a public room on Steam. Three human managers
+completed the draft and the Steam guest entered the live fixture against the
+host. The match stopped at 66:47 while the native game waited for client
+synchronization. The score was 3–1 at that point. A completed multiplayer
+fixture remains unverified.
+
 ## Online career — F235
 
 The Steam walkthrough covers the main-menu entry, live search, the host's
 rules card, the password prompt and the creation and exit of a private
 career. The host exercised Game Status, the invitation chooser and the
-path to add another manager. Joining, reconnecting, kicking or granting
-administrator rights to a second player, delivering a real invitation,
-shared match play and cross-store sessions still require a second player
-and session. Manual NVDA speech has a separate verification boundary.
+path to add another manager. Kicking or granting administrator rights to a
+second player still requires an authorized host session. The public guest
+walkthrough is recorded above.
 
 ## Shuffle Draft — F234
 
 The local Steam walkthroughs cover an offline men's knockout, a women's
 league and its re-draft, an eight-club men's group-and-knockout tournament,
 the online server browser and a private online league hosted with one AI
-opponent. Quick Join activation, joining from a second client, delivering an
-invitation, playing online with human opponents, 16- and 32-club formats,
-multiple re-drafts and cross-store play need their own qualification. Spoken
+opponent. Delivering an invitation, 16- and 32-club formats, multiple re-drafts
+and cross-store Draft play need their own qualification. Spoken
 NVDA with the desktop Companion and descriptions of individual kit and crest
 artwork remain open.
 

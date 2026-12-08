@@ -8,6 +8,8 @@ namespace FM27Access.Plugin.Server;
 
 internal static class OnlineLobbySurface
 {
+    private const string CareerGuestStatus = "OnlineManagerAndGameStatusFullscreen";
+
     private static bool IsPortuguese => DocumentLanguage.FromNative(SI.Translation.TranslationManager.CurrentLanguage)
         .StartsWith("pt", StringComparison.Ordinal);
 
@@ -18,6 +20,18 @@ internal static class OnlineLobbySurface
         {
             var titleFrame = NativeTreeQuery.All<VisualElement>(panel, "title-frame").FirstOrDefault();
             return DirectCaption(titleFrame, "title");
+        }
+        if (panel.name == CareerGuestStatus)
+        {
+            var guestHeader = NativeTreeQuery.All<VisualElement>(panel, "dashboard-focus-header-default")
+                .FirstOrDefault();
+            return DirectCaption(guestHeader, "text");
+        }
+        if (panel.name == "MatchSyncingPanel")
+        {
+            var body = NativeTreeQuery.All<VisualElement>(panel, "body")
+                .FirstOrDefault(part => part.parent?.name == "notifications-modal-dialog-default-default");
+            return DirectCaption(body, "title");
         }
         if (panel.name is not ("OnlineStartOrJoinReport" or "OnlineLobbyBrowser" or "NewOnlineGamePreferences"))
             return null;
@@ -63,6 +77,22 @@ internal static class OnlineLobbySurface
             || settingsRow.parent?.name is not ("SlowestMatchSpeedSetting" or "SlowestSpeedBetweenHighlightsSetting"))
             return null;
         return DirectCaption(valueRow, "text");
+    }
+
+    internal static string PendingManagersLabel(VisualElement element)
+    {
+        if (!string.IsNullOrEmpty(element.name) || element.parent?.parent is not { } pending
+            || pending.name != "managersnotcontinued" || pending.GetIl2CppType().Name != "SIVisible"
+            || OnlyChild(element, "VisualElement", "contentpadding") is not { } content
+            || DirectCaption(content, "") is not { } caption
+            || !int.TryParse(caption.text, out int count) || count < 1
+            || element.TryCast<SIButton>() is not { } button) return null;
+
+        var state = IsPortuguese
+            ? count + (count == 1 ? " treinador por continuar" : " treinadores por continuar")
+            : count + (count == 1 ? " manager yet to continue" : " managers yet to continue");
+        var title = NativeButtonCommand.Label(button);
+        return string.IsNullOrWhiteSpace(title) ? state : title + ", " + state;
     }
 
     private static SIText DirectCaption(VisualElement parent, string name)
@@ -153,7 +183,8 @@ internal static class OnlineLobbySurface
 
     internal static bool IsCareerManagerTable(VisualElement table)
         => table.name == "table" && table.parent?.parent?.name == "OnlineManagerOptionsTable"
-            && ElementBridge.IsInPanel(table, "OnlineManagerAndGameStatus");
+            && (ElementBridge.IsInPanel(table, "OnlineManagerAndGameStatus")
+                || ElementBridge.IsInPanel(table, CareerGuestStatus));
 
     internal static void DescribeManager(IReadOnlyList<VisualElement> cells, TableRow row, bool draft)
     {
@@ -165,9 +196,17 @@ internal static class OnlineLobbySurface
             || OnlyChild(platformBinding, "SIAspectRatioFitter") is not { } platformFrame
             || OnlyChild(platformFrame, "SIImage") is not { } platformIcon) return;
 
-        if (ElementBridge.IsVisibleInHierarchy(platformIcon)
-            && SpriteHelper.ReadSpriteName(platformIcon)?.StartsWith("steam-light-medium_", StringComparison.Ordinal) == true)
-            row.Cells[1].Elements.Add(new TableCellElement { Text = "Steam" });
+        if (ElementBridge.IsVisibleInHierarchy(platformIcon))
+        {
+            var sprite = SpriteHelper.ReadSpriteName(platformIcon);
+            var platform = sprite switch
+            {
+                string id when id.StartsWith("steam-light-medium_", StringComparison.Ordinal) => "Steam",
+                string id when id.StartsWith("xbox-light-medium_", StringComparison.Ordinal) => "Xbox",
+                _ => null,
+            };
+            if (platform != null) row.Cells[1].Elements.Add(new TableCellElement { Text = platform });
+        }
 
         var user = CellCaption(row.Cells[3]);
         var manager = CellCaption(row.Cells[2]);

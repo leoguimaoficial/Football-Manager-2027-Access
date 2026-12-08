@@ -1,3 +1,11 @@
+## Live multiplayer guest — F236
+
+The public career guest navigates full-screen Game Status, manager profile
+and club selection before the Portal. The career ribbon's pending-manager
+count opens the ordinary Game Status screen. Draft Quick Join opens the
+manager requirement dialog and lobby, then reuses the profile, club and
+connected-manager screens. See the testing record for exact coverage.
+
 ## Online career — F235
 
 The main-menu Online report opens the native join browser and the new

@@ -1,3 +1,57 @@
+## Multiplayer guest — F236, 2026-12-08
+
+Joined an open public career from Steam 26797085. The fullscreen Game Status
+showed two Xbox accounts, including the host, and the local Steam guest.
+The corrected table identifies the platform and names each radio and admin
+checkbox from its own account. The guest selected Brentford, used the
+existing profile, reached the Portal and opened Game Status with the native
+pending-manager shortcut. The game later displayed a native disconnection
+dialog. OK returned to MainMenu, and an exact-name search returned zero
+servers. No successful reconnect was observed.
+
+Draft Quick Join connected to a live public lobby. Used the existing profile
+and test club. The lobby displayed the native ready counts as the host and
+another player joined. All three human managers took part in 16 rounds.
+Twelve keyboard-confirmed picks match their rounds in the final roster.
+Four slots used the game's timed picks. Earlier rounds could show the previous
+surface after the native player choices were ready. A neutral refresh recovered
+rounds 9 through 13. After the readiness fix, rounds 15 and 16 accepted
+keyboard picks without a manual refresh; the event trace records the scoped
+Draft readiness update. The draft introduction's animation was captured
+before its title and profile changes.
+
+The draft advanced to a live fixture against the host. Created a tactic,
+used Quick Pick, confirmed the eleven and delivered the assistant's suggested
+team talk. A selected formation had previously left the Companion's next
+action disabled despite a ready native button. After the fix the final
+formation enabled Confirm on the same page, with a scoped readiness update.
+The pre-match counter described one manager still to continue and retained its
+native disabled state. Confirmed readiness, waited for the other manager
+and reached kickoff. The live score and clock, rating and condition shortcuts
+returned real match values. The local highlight-speed control read x1, changed
+to x1.25 and returned to x1. Closing its preferences restored the exact
+Settings button focus. Match synchronization exposed the localized title.
+The 1–1 half-time report exposed both goals, bookings, live standings and
+the opponent's formation. The native team talk and second-half command
+returned to play. Julián Álvarez replaced the booked Fermín at the next
+stoppage, and the substitution allowance changed from three to two.
+The named dugout advice popup exposed its native Ignore Always option.
+Escape closed it and restored focus to its exact opener.
+
+At 66:47 the native synchronization panel stopped the clock with the test
+club leading 3–1. Its native hierarchy contains a message and spinner with
+no dismissal action. The Companion now shows the score, the localized
+heading and the wait instructions. The final round of live checks verified
+that it does not add a synthetic Back action. The game did not reach full
+time during observation.
+
+Axe passed on guest Game Status, Portal, the disconnection dialog, the Draft
+manager requirement, club setup, Game Status, the final roster, half time,
+the dugout popup, the live match and the stalled synchronization screen. Release
+compilation, all 1,658 C# tests and all 99 Companion unit tests passed. Both
+existing local career saves and all 35 active receipt files verify. See Known
+Issues for the reconnect and spoken NVDA boundaries.
+
 ## Online career — F235, 2026-12-08
 
 On Steam 26797085, opened Online from MainMenu in the Portuguese Companion.

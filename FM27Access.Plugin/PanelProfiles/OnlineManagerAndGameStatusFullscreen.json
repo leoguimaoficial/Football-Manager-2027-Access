@@ -1,0 +1,6 @@
+{
+  "panelName": "OnlineManagerAndGameStatusFullscreen",
+  "headings": [
+    { "match": { "typeName": "SIText", "name": "text", "childIndex": 0, "parentName": "Frame", "pathContains": "BindableVariableSizedGridElement(\"OnlineGameAndSystem\")" } }
+  ]
+}
