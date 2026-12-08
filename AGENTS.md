@@ -1,5 +1,21 @@
 # FM27 Access maintenance instructions
 
+## Shuffle Draft accessibility — F232
+
+Use the actual Draft entry from MainMenu and preserve its native choices,
+availability and commands. On Steam 26797085 the offline men's knockout
+completed all 14 picks, tactical setup and both legs. The first leg was played
+live and the return leg used Instant Result. The native tournament summary
+reported the 4–6 aggregate. The online server list was searched without joining
+a lobby. See Testing for the precise scope and remaining manual NVDA and
+multiplayer checks.
+
+The club creator must tolerate buttons without a readable UXML asset. Draft
+pick and favourite names belong to the live player in the same row or tile.
+Keep the ordinary game confirmation and the bounded callback readiness retry.
+Treat the isolated test club and match choices as disposable. Use the session
+record for the live development module and handoff. Commit only.
+
 ## Published 0.4.0 — F231
 
 The maintainer authorized publishing the F229/F230 accessibility fixes.

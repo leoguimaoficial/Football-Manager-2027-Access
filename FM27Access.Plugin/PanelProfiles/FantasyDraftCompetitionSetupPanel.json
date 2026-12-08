@@ -1,0 +1,8 @@
+{
+  "panelName": "FantasyDraftCompetitionSetupPanel",
+  "headings": [
+    { "match": { "typeName": "SIText", "parentName": "SetupSettings", "childIndex": 0 }, "level": 2 },
+    { "match": { "typeName": "SIText", "parentName": "PlayerPool", "childIndex": 0 }, "level": 2 },
+    { "match": { "typeName": "SIText", "name": "Title", "parentName": "JoinSettings" }, "level": 2 }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "panelName": "MatchProcessingOverlayPhone",
+  "hides": [
+    { "match": { "typeName": "SIImage", "name": "primary-icon-image", "parentName": "primary-icon" } }
+  ]
+}

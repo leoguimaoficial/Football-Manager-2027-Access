@@ -26,6 +26,8 @@ internal class DropdownAdapter : PluginAdapterBase
 
     public override string GetLabel()
     {
+        var draftLabel = Server.ShuffleDraftSurface.DropdownLabel(Element);
+        if (draftLabel != null) return draftLabel;
         // FM27's dashboard grid exposes a menu for each tile, beside the tile
         // rather than inside its title. Name it from that same live grid item.
         if (IsCardOptions)

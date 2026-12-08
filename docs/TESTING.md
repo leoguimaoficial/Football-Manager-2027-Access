@@ -1,3 +1,56 @@
+## Shuffle Draft — F232, 2026-12-08
+
+Used the actual Portuguese Draft on Steam 26797085. Opened it from the main
+menu and created an offline men's knockout with the existing manager profile,
+one CPU opponent and a temporary club. Captured the settings, preset and custom
+pool cards. The club creation screen originally failed to render while reading
+a native button asset. The fixed screen accepted the required fields and opened
+the colour palette through its own button.
+
+The native draft started with 20 candidates. Confirmed each of 14 picks and
+compared the final 14-row summary to the confirmed players. The list and tile
+views exposed the same candidate and commands. Favourite add/remove followed
+the native button switch. Opened the player report and game status and returned
+to the same round. Cancelled and reopened a player's confirmation with exact
+button focus. The last eight confirmations and round transitions completed
+without a page refresh. The earlier confirmation race required a refresh and
+is retained in the local evidence.
+
+The tournament used the shared tactical wizard, pitch and squad table. Selected
+a playing style and both formations, ran Quick Pick and confirmed the side.
+The game accepted the team talk and reached live play. Pause and resume kept
+the score and clock stable while paused. Both interval statistics tabs exposed
+the two clubs and their figures. Close restored the exact statistics button.
+The first leg finished 3–1. The native full-time report populated formations
+and charts after the first render. Match speeds were restored and checked at
+their original values before the end. The second leg's native Instant Result
+produced 1–5, and the tournament summary showed the 4–6 aggregate, team of the
+tournament and individual prizes. The squad-view change and the native return
+to the main menu worked.
+
+The online browser opened with the native Shuffle Draft filter. Its real Search
+returned 15 servers and Close went back to the main menu. This exercised server
+discovery. Joining and playing with human opponents remain unqualified.
+
+On re-entry, the setup status occupied the wait for the game's format labels.
+The format radios then loaded by themselves. The first re-draft pair became
+available for one re-draft and the second pair stayed disabled. The edit was
+cancelled. Checked all ten presets, the custom-pool nationality popup and exact
+Escape focus, the two required club fields, and the home-shirt style 1→2→1.
+Changing blue from 160 to 128 updated the picker and the exact shirt swatch.
+Restoring 160 returned the native hex to `#0000A0FF`. The hue slider reads its
+own 240-degree value. Opening the palette afresh and closing it restores the
+same swatch's focus. The lobby's AI removal and replacement changed the native
+ready count. Its logo returned from Game Status to the lobby.
+
+`node tests/companion/live-shuffle-draft-round.cjs` passed against a fresh
+offline first round. It covers the player portrait, favourite toggle and two
+consecutive pick cancellations with exact focus. Changed the live sort from
+position to draft rating and restored it. The local Quick Start took the reused
+profile and club creator into a ready lobby with three AI opponents. The final
+normal Companion displays this lobby. Release compilation, 1,658 core tests,
+97 Companion unit tests and the existing live main-menu smoke test passed.
+
 ## Published 0.4.0 package and upgrade — F231, 2026-12-08
 
 Local and trusted main checks pass 1,658 core, 64 installer, 97 Companion and

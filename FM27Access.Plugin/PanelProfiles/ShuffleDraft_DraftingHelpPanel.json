@@ -1,0 +1,8 @@
+{
+  "panelName": "ShuffleDraft_DraftingHelpPanel",
+  "headings": [
+    { "match": { "typeName": "SIText", "name": "Header", "pathContains": "DraftSection" }, "level": 2 },
+    { "match": { "typeName": "SIText", "name": "Header", "pathContains": "CompleteSection" }, "level": 2 },
+    { "match": { "typeName": "SIText", "name": "Header", "pathContains": "PlaySection" }, "level": 2 }
+  ]
+}

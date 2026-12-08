@@ -26,6 +26,8 @@ internal class ButtonAdapter : PluginAdapterBase
     {
         if (Element.name == PlayPauseButtonName)
             return PlayPauseLabel();
+        var draftLabel = Server.ShuffleDraftSurface.ButtonLabel(Element);
+        if (draftLabel != null) return draftLabel;
         var timelineEvent=MatchTimelineInput.EventCaption(Element);
         if(timelineEvent!=null)return timelineEvent;
         // A flag link's own nation is its identity. A wrapped-row fallback can
@@ -406,8 +408,13 @@ internal class ButtonAdapter : PluginAdapterBase
     {
         if (IsReadonlyNativeContent) return GetLabel();
         var texts = new System.Collections.Generic.List<string>();
-        CollectTextsTagsLast(texts);
-        ApplyContinueContext(texts);
+        if (Server.ShuffleDraftSurface.ButtonLabel(Element) is { } draftLabel)
+            texts.Add(draftLabel);
+        else
+        {
+            CollectTextsTagsLast(texts);
+            ApplyContinueContext(texts);
+        }
 
         if (texts.Count == 0)
             texts.Add(GetLabel());
@@ -435,6 +442,7 @@ internal class ButtonAdapter : PluginAdapterBase
     public override string GetPrimaryLabel()
     {
         if (!SplitsLabel) return GetLabel();
+        if (Server.ShuffleDraftSurface.ButtonLabel(Element) is { } draftLabel) return draftLabel;
         var texts = new System.Collections.Generic.List<string>();
         CollectTextsTagsLast(texts);
         ApplyContinueContext(texts);

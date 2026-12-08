@@ -2102,6 +2102,8 @@ internal static class HtmlRenderer
                 }
                 if (!string.IsNullOrEmpty(fieldLabel))
                     sb.Append(" aria-label=\"").Append(ServerText.EscapeText(fieldLabel)).Append("\"");
+                if (tf != null && ShuffleDraftSurface.IsRequiredClubField(tf.BackingElement))
+                    sb.Append(" aria-required=\"true\"");
                 sb.Append(" value=\"").Append(ServerText.EscapeText(value))
                   .Append("\" onchange=\"settext('").Append(id).Append("',this.value)\"></p>");
                 break;
@@ -2316,6 +2318,11 @@ internal static class HtmlRenderer
             {
                 // dropdowns, star ratings, plain text — read-only announcement until
                 // option selection (modal popups) is solved.
+                // Shared confirmations can paint these slots before binding
+                // their native callbacks. Keep the text and allow the bounded
+                // retry even when the later shape read sees ready commands.
+                if (el is Adapters.ButtonAdapter pending && ServerText.IsNativeDialogActionSlot(pending.BackingElement))
+                    sb.Append(ProvisionalComment);
                 string id = LiveValues.RegisterReadOnly(el);
                 sb.Append("<p id=\"").Append(id).Append("\"");
                 // The opened email's body is where focus lands when a message is opened (the body,
@@ -2555,6 +2562,16 @@ internal static class HtmlRenderer
         {
             sb.Append(ProvisionalComment);
             Log.Debug("[HtmlRenderer] Captured radio group left the visible native tree; rewalking.");
+            return;
+        }
+        // The Draft format controls arrive before the game binds their option
+        // captions. Wait for the complete group so a reader can tell which
+        // competition each native choice will create.
+        if (ShuffleDraftSurface.IsCompetitionFormatGroup(item.Group)
+            && item.Radios.Any(radio => string.IsNullOrWhiteSpace(DisplayText.Of(radio))))
+        {
+            sb.Append(ProvisionalComment).Append("<p role=\"status\">")
+              .Append(ServerText.EscapeText(ShuffleDraftSurface.LoadingFormats)).Append("</p>");
             return;
         }
         // The name only needs to be unique among groups on this page, not stable across refreshes

@@ -217,7 +217,8 @@ internal static class ScreenWalker
         // Shared native confirmations repeat their own title in the synthetic
         // section chrome. Promote that exact source, preserving inline actions
         // and descriptions through the existing section-heading renderer.
-        var dialogTitle = ServerText.DialogTitleElement(panelObj as VisualElement);
+        var root = panelObj as VisualElement;
+        var dialogTitle = ServerText.DialogTitleElement(root) ?? ShuffleDraftSurface.TitleElement(root);
         if (dialogTitle != null)
             foreach (var item in items)
                 if (item is StopItem stop && stop.Element is Adapters.PluginAdapterBase native
@@ -5375,6 +5376,7 @@ internal static class ScreenWalker
                         // streamed row. Every other radio group keeps master's generic label-folding
                         // path, including its duplicate-stop suppression.
                         Label = Adapters.RecommendationsDeliveryRadioButtonAdapter.GetGroupLabel(el)
+                                ?? ShuffleDraftSurface.RadioLabel(el)
                                 ?? FoldGroupLabel(el, elName, items),
                     });
                     return;

@@ -1,0 +1,7 @@
+{
+  "panelName": "FantasyDraftHomeScreen",
+  "hides": [
+    { "match": { "typeName": "SIImage", "name": "background", "pathContains": "FantasyDraftHomeScreenCreateDraft" } },
+    { "match": { "typeName": "SIImage", "name": "background", "pathContains": "FantasyDraftHomeScreenJoinDraft" } }
+  ]
+}

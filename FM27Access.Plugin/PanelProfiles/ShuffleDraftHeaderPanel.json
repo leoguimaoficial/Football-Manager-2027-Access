@@ -1,0 +1,9 @@
+{
+  "panelName": "ShuffleDraftHeaderPanel",
+  "hides": [
+    { "match": { "typeName": "SIImage", "name": "DefaultBackground", "parentName": "BackgroundSwitch" } }
+  ],
+  "renames": [
+    { "match": { "typeName": "SIDropdown", "pathContains": "FMMenuDropdown" }, "label": "FM Menu" }
+  ]
+}

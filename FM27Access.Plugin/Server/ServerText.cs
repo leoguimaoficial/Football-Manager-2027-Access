@@ -325,6 +325,8 @@ internal static class ServerText
                 // other panel keeps the raw-name fallback untouched.
                 var nativeDialog = NativeDialogTitle(p);
                 if (!string.IsNullOrEmpty(nativeDialog)) return nativeDialog;
+                var draft = ShuffleDraftSurface.Title(p);
+                if (draft != null) return draft;
                 if (TitleFromScreen.Contains(p.PanelID.name) && panelObj is VisualElement ve)
                 {
                     var onScreen = OnScreenTitle(ve);
@@ -511,6 +513,7 @@ internal static class ServerText
         // the literal "GenericModalDialog". Its own "dialog-title" element carries the real prompt
         // ("Rename View 'Copy of Pass view'"), which is what a sighted player reads.
         "GenericModalDialog",
+        "MatchProcessingOverlayPhone",
         "AddShortcutDialog",
         "WhatsNewDialog",
         "FMFCJoinSquadCard",
@@ -717,6 +720,18 @@ internal static class ServerText
         => panel != null && (FindDescendantNamed(panel, "dialog-description") != null
                 || NativeInputDialogTitleElement(panel) != null)
             && FindDescendantNamed(panel, "notifications-modal-dialog-actions-default") != null;
+
+    internal static bool IsNativeDialogActionSlot(VisualElement button)
+    {
+        bool inActions = false;
+        for (var parent = button.parent; parent != null; parent = parent.parent)
+        {
+            if (parent.name == "notifications-modal-dialog-actions-default") inActions = true;
+            if (parent.TryCast<SI.Bindable.Panel>() is { } panel)
+                return inActions && panel.PanelID?.name == "GenericModalDialog";
+        }
+        return false;
+    }
 
     private static VisualElement NativeInputDialogTitleElement(VisualElement panel)
     {

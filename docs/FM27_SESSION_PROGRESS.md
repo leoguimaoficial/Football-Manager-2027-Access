@@ -1,5 +1,26 @@
 # FM27 Access session progress
 
+## Shuffle Draft accessibility — F232 — 2026-12-08
+
+Started Steam 26797085 in game 28700 and exercised a temporary offline men's
+knockout with one AI opponent. Used the existing manager profile and a test
+club. The 14 picks, live 3–1 first leg, simulated 1–5 return and tournament
+summary completed through the Companion. No career or Draft save command was
+issued. The game's club selector retains the test club for the next session.
+
+The final local Debug core is `a4a73096-81c2-4f88-b43e-1a2fa7f7fb53` with
+developer tools enabled. Reproduced the installed permanent assemblies' version,
+revision and SourceLink metadata for the receipt-guarded reloads. All 35
+installed files match the receipt. The same game remains open with the sole
+normal Companion 34468 watching 28700. Its rendered document shows the local
+Quick Start lobby with the test club, three AI opponents and `Iniciar Draft,
+4/4 prontos`. The opening of that round is available for the maintainer.
+
+The actual Companion was available through its rendered document. Windows
+Computer Use returned `failed to activate captured window` twice, so spoken
+NVDA output remains unverified. Local evidence is in `artifacts/draft`. Local
+commit only.
+
 ## Published 0.4.0 — F231 — 2026-12-08
 
 Published the F229/F230 changes and player documentation from trusted main

@@ -1,3 +1,14 @@
+## Shuffle Draft — F232
+
+The offline walkthrough covers the Draft entry, competition settings, club
+creator, draft help, lobby, live round, player report, manager status, round
+results, final squad table, competition hub, tactical wizard and match day.
+The real 14-player draft qualified both selection views, favourite toggles and
+cancelled confirmations. The shared career controls handled the tactical setup,
+team selection, team talks, in-match clock, commentary and both statistics tabs.
+See the [testing record](TESTING.md) for the exercised commands and remaining
+variants.
+
 ## Pre-career club profile groups — F213
 
 GameCreationLoadingScreen/ClubProfileContent: native headings, newline-delimited

@@ -1,3 +1,31 @@
+## Shuffle Draft — F232
+
+The FM26 baseline supplies the Companion document, ordinary controls, table
+actions, dropdowns and focus return used by this FM27 mode. The Draft home,
+competition setup, advanced settings, re-draft settings, presets, custom pools,
+club creation and player report read the bound titles from their own native
+elements. The lobby and draft round take the title from the paired MenuTitle
+panel. The results overlay has its own accessible heading.
+
+The club swatch uses an `SIButton` whose runtime instance can lack a readable
+UXML asset. Static caption lookup now falls through if the asset is absent.
+The original style steppers, swatches and randomise commands stay native.
+Named scopes keep each kit piece and colour slot distinct. Re-draft selectors
+use their own row and column captions, while custom-pool selectors take the
+matching filter or comparison control. The Draft list and tiles identify pick
+and favourite commands with the player in their own row or card. The tile
+portrait opens the player's report. Normal activation, availability and table
+row guards still apply.
+
+The swatch caption includes the background colour of its own `SIImage`. The
+shared picker reads hue from the actual 0–360 slider under `GradientArea`,
+independently of the adjacent RGB fields. The competition format group reports
+loading while the game binds its radio captions, then uses the original radios.
+
+The pick confirmation can render before the game's buttons have bound. The
+shared modal action slots now trigger the existing bounded provisional reload
+when they are temporarily read-only.
+
 ## Focus after native actions — F230
 
 FM26 restores the original focused ID or the remembered screen position.

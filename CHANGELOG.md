@@ -8,6 +8,15 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Shuffle Draft
+
+- The Companion opens the club creation screen and identifies draft setup
+  screens by their game captions. The round timer, connected managers and
+  player actions are easier to find with a screen reader.
+- Use the player name to find the pick and favourite buttons in either the
+  list or tile view. The pick confirmation recovers when the game attaches
+  its commands after the dialog appears.
+
 ## [0.4.0] - 2026-12-08
 
 ### Keyboard focus

@@ -12,9 +12,11 @@ internal class SliderAdapter : PluginAdapterBase
 
     public override string GetLabel()
     {
-        var label = Element.Cast<Slider>().label;
+        var slider = Element.Cast<Slider>();
+        var label = slider.label;
         if (!string.IsNullOrEmpty(label))
             return label;
+        if (Server.FM27ColourSurface.IsHueSlider(slider)) return Server.FM27ColourSurface.HueLabel;
 
         // This is a typed native timeline, not a form row. During playback a
         // nearby commentary bubble can satisfy the ordinary field-label search.
@@ -36,7 +38,7 @@ internal class SliderAdapter : PluginAdapterBase
         // ("0.75x") is carried in its state, so neither should read as a stray line beside an
         // already-complete control.
         var list = new List<string>();
-        if(MatchTimelineInput.IsTimeline(Element))return list;
+        if (MatchTimelineInput.IsTimeline(Element) || Server.FM27ColourSurface.IsHueSlider(Element.Cast<Slider>())) return list;
         var fl = FindFieldLabel();
         if (!string.IsNullOrEmpty(fl)) list.Add(fl);
         var rowTexts = FindRowTexts();
@@ -107,6 +109,8 @@ internal class SliderAdapter : PluginAdapterBase
     {
         var clock=MatchTimelineInput.ValueText(Element);
         if(clock!=null)return clock;
+        var slider = Element.Cast<Slider>();
+        if (Server.FM27ColourSurface.IsHueSlider(slider)) return $"{slider.value:0.#}°";
         var texts = FindRowTexts();
         return texts != null && texts.Count >= 2 ? texts[texts.Count - 1] : null;
     }

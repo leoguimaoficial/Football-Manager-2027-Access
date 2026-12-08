@@ -19,11 +19,22 @@ internal static class FM27ColourSurface
         public override string GetState()=>"";
         public override void Activate()=>throw new InvalidOperationException("Read-only colour value.");
     }
-    internal static string Hex(ColourPicker picker)
+    internal static string Hex(ColourPicker picker) => Hex(picker.m_colour);
+
+    internal static string Hex(UnityEngine.Color colour)
     {
         int Byte(float value)=>(int)Math.Round(Math.Clamp(value,0,1)*255);
-        var c=picker.m_colour;return $"#{Byte(c.r):X2}{Byte(c.g):X2}{Byte(c.b):X2}{Byte(c.a):X2}";
+        return $"#{Byte(colour.r):X2}{Byte(colour.g):X2}{Byte(colour.b):X2}{Byte(colour.a):X2}";
     }
+
+    // The custom colour picker uses a degree slider beside its gradient.
+    // The adjacent RGB editor belongs to a different branch of the picker.
+    internal static bool IsHueSlider(Slider slider) => slider.parent is { name: "GradientArea" } gradient
+        && gradient.parent?.GetIl2CppType().Name == "ColourPicker"
+        && slider.lowValue == 0f && slider.highValue == 360f;
+
+    internal static string HueLabel => DocumentLanguage.FromNative(SI.Translation.TranslationManager.CurrentLanguage)
+        .StartsWith("pt", StringComparison.Ordinal) ? "Matiz" : "Hue";
     internal static bool TryPalette(VisualElement element,List<ScreenWalker.RenderItem> items)
     {
         var grid=element.TryCast<GridSelector>();var values=grid?.m_items;
