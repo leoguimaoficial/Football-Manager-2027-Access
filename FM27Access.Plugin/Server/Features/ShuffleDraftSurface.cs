@@ -15,6 +15,7 @@ internal static class ShuffleDraftSurface
     private const string ClubCreation = "FantasyDraftCreateAClubScreen";
     private const string Lobby = "FantasyDraftLobbyScreen";
     private const string Summary = "ShuffleDraft_DraftSummaryPanel";
+    private const string ReturnOrRemove = "ShuffleDraft_ReturnOrRemovePlayersPanel";
 
     // Read the title from its own native slot. In the lobby and the draft
     // round, the body and its localized title are mounted in separate panels.
@@ -27,7 +28,8 @@ internal static class ShuffleDraftSurface
         "FantasyDraft_PoolPresetsCard" => Find(Find(root, "Header"), "title"),
         CustomPools => Find(Find(root, "navigation-browser_tab-label-default"), "text"),
         ClubCreation => FirstCaption(Find(root, "ClubCreation")),
-        "ShuffleDraft_DraftingHelpPanel" => FirstCaption(root),
+        "ShuffleDraft_DraftingHelpPanel" or "ShuffleDraft_RedraftHelpPanel" or "ShuffleDraftProgressPanel"
+            => FirstCaption(root),
         "ShuffleDraft_PlayerReportPanel" => Find(Find(root, "report-player-banner", 40), "SIText-PlayerName"),
         _ => null,
     };
@@ -38,7 +40,7 @@ internal static class ShuffleDraftSurface
         if (local != null) return local;
         if (panel.name == "ShuffleDraft_LivePicksOverlayPanel")
             return IsPortuguese() ? "Escolhas da ronda" : "Round picks";
-        if (panel.name is not (Lobby or Round or Summary) || panel.parent?.name != "MenuBody") return null;
+        if (panel.name is not (Lobby or Round or Summary or ReturnOrRemove) || panel.parent?.name != "MenuBody") return null;
         string title = null;
         foreach (var layer in FM27PanelCatalog.GetNativeLayers(PanelManager.Instance))
             foreach (var open in layer.Open)
@@ -48,6 +50,24 @@ internal static class ShuffleDraftSurface
                     title = Caption(Find(Find(open, "DraftTextsArea"), "Title"));
                 }
         return title;
+    }
+
+    internal static string TransitionSignature(Panel panel)
+    {
+        if (panel.name != Round) return null;
+        var transition = Find(panel, "PlayingTransitionAnimationSwitch", 3);
+        if (transition == null) return null;
+        // The animated pitch can stay in this panel past the normal settle
+        // window. Track when the native choice grid becomes visible again.
+        return Find(transition, "GridSafeArea", 1) != null ? "choices" : "animation";
+    }
+
+    internal static string GroupTableName(VisualElement table)
+    {
+        var leagueGroup = table?.parent;
+        if (leagueGroup?.name != "LeagueGroup" || PanelOf(table)?.name != "ShuffleDraftMatchCenter"
+            || Ancestor(table, "3_Groups") == null) return null;
+        return Caption(Find(leagueGroup.parent, "GroupNameLabel", 1));
     }
 
     internal static string DropdownLabel(VisualElement element)
@@ -116,10 +136,16 @@ internal static class ShuffleDraftSurface
         // named wrapper in tiles. The native switch owns the add/remove state.
         var action = string.IsNullOrEmpty(button.name) ? parent?.name : button.name;
         if (action is "AddToShortlistButton" or "RemoveFromShortlistButton" or "DraftPlayerButton" or "CellButton"
+            or "ReturnButton" or "RemovePlayerButton"
             || (button.name == "button-primary-leading-icon" && parent?.name == "button"
                 && parent.parent?.name == "BindableSwitchElement-IsPlayerEnabled"))
         {
-            if (PanelOf(button)?.name != Round) return null;
+            var owner = PanelOf(button)?.name;
+            if (owner == ReturnOrRemove)
+            {
+                if (action is not ("ReturnButton" or "RemovePlayerButton" or "CellButton")) return null;
+            }
+            else if (owner != Round || action is "ReturnButton" or "RemovePlayerButton") return null;
             var tile = Ancestor(button, "TopHalf")?.parent;
             if (action == "CellButton" && tile == null) return null;
             var row = ElementBridge.FindAncestorByTypeName(button, "Cell")?.parent;
@@ -132,6 +158,8 @@ internal static class ShuffleDraftSurface
                 "AddToShortlistButton" => portuguese ? "Adicionar aos favoritos" : "Add to favourites",
                 "RemoveFromShortlistButton" => portuguese ? "Remover dos favoritos" : "Remove from favourites",
                 "CellButton" => portuguese ? "Abrir perfil" : "Open player profile",
+                "ReturnButton" => portuguese ? "Devolver ao draft" : "Return to draft",
+                "RemovePlayerButton" => portuguese ? "Remover da competição" : "Remove from competition",
                 _ => portuguese ? "Escolher jogador" : "Draft player",
             };
             return player == null ? label : Join(label, player);

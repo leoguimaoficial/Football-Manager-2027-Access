@@ -16,6 +16,12 @@ Version 0.1.0 is the first public release.
 - Use the player name to find the pick and favourite buttons in either the
   list or tile view. The pick confirmation recovers when the game attaches
   its commands after the dialog appears.
+- The lobby's AI-manager selector becomes available as soon as the game
+  enables it. After the animation between rounds, the next set of players
+  returns automatically in the Companion.
+- The re-draft instructions and selection screen use their game titles.
+  Both views name the player on each return and removal button.
+- In the match centre, each group standings table announces its group name.
 
 ## [0.4.0] - 2026-12-08
 

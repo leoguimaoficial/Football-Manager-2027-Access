@@ -1,5 +1,27 @@
 # FM27 Access session progress
 
+## Shuffle Draft league and re-draft — F233 — 2026-12-08
+
+Kept Steam 26797085 in game process 28700. The installed local Debug core is
+`f3cd1a5b-6f72-47f0-a035-b9875b3d7211` with developer tools enabled. The
+receipt-guarded reloads kept the permanent assemblies and all 35 installed
+files verify.
+
+Completed the women's league, including the re-draft between fixtures.
+Loaded the separate Barcelona QA career, inspected Portal, the senior squad
+and Tactics, closed it without saving and returned to Draft. Both original
+career files retain their exact hashes. Completed the eight-club men's group
+competition, including spectator playoffs. Saved it in
+`artifacts/draft-end-to-end/saves` and reloaded that exact file from the game's
+browser. The restored formation and award entries match the original summary.
+
+The sole normal Companion 28316 watches game 28700 on the restored tournament
+summary. Windows UI Automation read the real WebView document. Foreground
+activation failed on two attempts, and Windows restricted the NVDA update
+dialog's accessibility tree because it runs at higher integrity. Spoken NVDA
+remains unverified. Raw evidence is in `artifacts/draft-end-to-end`. Local
+commit only.
+
 ## Shuffle Draft accessibility — F232 — 2026-12-08
 
 Started Steam 26797085 in game 28700 and exercised a temporary offline men's

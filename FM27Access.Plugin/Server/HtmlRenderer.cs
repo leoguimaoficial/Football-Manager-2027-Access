@@ -2804,7 +2804,10 @@ internal static class HtmlRenderer
         // unique — so the two are separate controls driving the same page change.
         sb.Append(BuildPager(t, tablePath, "t"));
         AppendSelectionButtons(sb, t, tablePath);
-        sb.Append("<table>");
+        sb.Append("<table");
+        if (ShuffleDraftSurface.GroupTableName(t.Table) is { } groupName)
+            sb.Append(" aria-label=\"").Append(ServerText.Escape(groupName)).Append("\"");
+        sb.Append('>');
         var toggleCols = ToggleColumns(t.Rows);
         // Exactly one toggle column is a row-selection column ("Sel."); several are an assignment
         // grid (e.g. Coach Assignments), where every column is a real category whose header must

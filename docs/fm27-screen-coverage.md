@@ -1,3 +1,17 @@
+## Shuffle Draft league and re-draft — F233
+
+The women's offline league covered the 14-round draft, its roster summary,
+two native Instant Results, the fixtures and league table, and the final
+formation and awards. The re-draft covered its instruction screen, the
+return and removal list and tiles, reset, confirmation, both replacement
+rounds, and the completed roster. The returned player was selectable again.
+
+The group-and-knockout tournament covered the eight-club lobby, the complete
+draft, named four-row group tables, group fixture results, semifinal lineups
+and spectator match controls through both legs of the final. The competition
+summary exposed the Best XI and awards. The native save and load browsers
+restored that summary from an isolated local Draft file.
+
 ## Shuffle Draft — F232
 
 The offline walkthrough covers the Draft entry, competition settings, club

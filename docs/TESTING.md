@@ -1,3 +1,51 @@
+## Shuffle Draft league and re-draft — F233, 2026-12-08
+
+Used Steam 26797085 and the Portuguese Companion. Opened the AI manager
+popup four times. The native count recovered automatically, and selecting
+one AI updated the lobby to two of two ready. Before the fix, the detached
+dropdown stayed disabled after the game had enabled it.
+
+Created an offline women's league with two fixtures, 14 picks per club and
+one re-draft. Captured a round change stuck on the animated pitch while a
+fresh native read already offered the next pool. After the fix, completed
+rounds 3–14 through the Companion without refreshing. The 14-player summary
+matched the confirmed choices.
+
+Set both tactical formations and used Quick Pick and Instant Result. After
+the 1–2 first fixture, opened the re-draft. Reset the return and removal
+counts to zero, checked the disabled confirmation, and marked Tara Bourne for
+return and Ana Tejada for removal through their named actions. The real
+lists showed both names before confirming. Selected Jordyn Bugg and picked
+Tara Bourne again from the available pool. Verified 14 roster rows, including
+all 12 unmarked players, and confirmed the removed player was absent. The
+second fixture ended 4–1 and the final screen showed Best XI and player
+awards. Exited through the native completion dialog. Axe found no violations
+on the first draft summary, the re-draft selections or the final screen.
+
+Loaded the existing Barcelona QA copy via the normal load dialog. The Portal,
+32-row senior squad and Tactics passed axe. FM Menu cancellation restored
+focus to the exact dropdown. The date remained 13 July 2026 and the career
+was closed without saving. Both original career files retained their exact
+hashes. The regular main-menu smoke test passed the load dialog, preferences,
+native shortcuts and three more axe checks. Release compilation, 1,658 core
+tests and 97 Companion unit tests passed.
+
+The men's group-and-knockout setup used eight clubs and one meeting per pair.
+The live `live-shuffle-draft-readiness.cjs` lobby and round cases passed. The
+eight-club lobby recognized seven AI managers and all 14 picks matched the
+club's roster. The match centre paired each group name with its own table and
+four rows. Axe passed on the named standings. Played all three group-stage
+fixtures through Instant Result. The test club exited in the group stage, and
+the game offered the semifinal lineups and spectator controls. Opened the
+actual lineups, kicked off the matches and observed the live clock, score and
+two-team statistics. Used Finalizar Encontro to complete the remaining legs,
+including both legs of the final. The final Best XI and awards passed axe.
+The completion dialog's Back command restored focus to the exact button.
+Saved the completed competition in an isolated workspace folder through the
+native Save As browser. Browsed to that file in Load Game and confirmed the
+restored summary, comparing the formation and award entries to the original.
+The two career saves and the isolated Draft save retained their exact hashes.
+
 ## Shuffle Draft — F232, 2026-12-08
 
 Used the actual Portuguese Draft on Steam 26797085. Opened it from the main

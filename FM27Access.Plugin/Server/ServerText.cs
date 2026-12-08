@@ -178,6 +178,8 @@ internal static class ServerText
         {
             var root = nativePanel.m_bindingRoot?.TryCast<SI.Bindable.BindingRoot>();
             if (root != null) token += "#binding:" + root.Key.m_key;
+            var draftTransition = ShuffleDraftSurface.TransitionSignature(nativePanel);
+            if (draftTransition != null) token += "#draft:" + draftTransition;
         }
 
         var tutorial = TutorialContent.Signature(panelObj);

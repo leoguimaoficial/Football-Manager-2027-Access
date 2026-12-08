@@ -1,3 +1,25 @@
+## Shuffle Draft readiness — F233
+
+The lobby's detached `AddManager` popup contributes the enabled state of its
+native AI count dropdown to the popup signature. FM27 can attach the selector
+before its enabled dependency settles. The update retains the original
+dropdown command and availability.
+
+The Draft round's screen signature follows the choice grid inside its native
+transition switch. The animation can outlast the ordinary action settle
+window. The grid's return triggers a Companion refresh within the same round
+panel, including when the game restores tile view after list view was used.
+
+The re-draft instructions use their own native caption. The return and
+remove screen uses the paired Draft header. In either view its two actions
+derive the player name from the same row or tile as their native command.
+The game still applies the return and removal limits, updates the two lists,
+and controls when changes can be confirmed.
+
+The Draft match centre's group tables use the group label owned by that
+native row as their accessible name. The renderer uses the original table
+and actions.
+
 ## Shuffle Draft — F232
 
 The FM26 baseline supplies the Companion document, ordinary controls, table

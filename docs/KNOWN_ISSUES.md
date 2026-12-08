@@ -5,13 +5,14 @@ For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
-## Shuffle Draft — F232
+## Shuffle Draft — F233
 
-The local Steam walkthrough covers an offline men's knockout with one CPU
-opponent and the online server browser. League and group formats, a full women's
-draft, a tournament re-draft, large lobbies and live rounds with human opponents
-need their own qualification. Manual NVDA speech, cross-store play and
-individual kit and crest artwork descriptions remain open.
+The local Steam walkthroughs cover an offline men's knockout, a women's
+league and its re-draft, an eight-club men's group-and-knockout tournament,
+and the online server browser. Starting and joining an online match with
+human opponents, 16- and 32-club formats, multiple re-drafts and cross-store
+play need their own qualification. Spoken NVDA with the desktop Companion and
+descriptions of individual kit and crest artwork remain open.
 
 ## 0.4.0 release qualification — F231
 

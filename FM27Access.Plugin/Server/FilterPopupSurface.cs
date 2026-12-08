@@ -327,29 +327,37 @@ internal static class FilterPopupSurface
         // the new floating content is still loading.
         sb.Append(ServerHandles.KeyFor(new TriggerAdapter(_widget))).Append('|');
         if (content == null || content.panel == null) return sb.Append("open").ToString();
-        AppendCheckboxSignature(content, sb);
+        bool draftManagers = _widget.name == "AddManager"
+            && ElementBridge.IsInPanel(_widget, "FantasyDraftLobbyScreen");
+        AppendContentSignature(content, sb, draftManagers);
         return sb.ToString();
     }
 
-    private static void AppendCheckboxSignature(VisualElement el, StringBuilder sb)
+    private static void AppendContentSignature(VisualElement el, StringBuilder sb, bool draftManagers)
     {
         if (!ElementBridge.IsVisible(el)) return;
         NativeBookmarkSurface.AppendSignature(el, sb);
-        if (el.GetIl2CppType().Name == "SICheckBox")
+        string type = el.GetIl2CppType().Name;
+        // The Draft lobby mounts this native selector before its SIEnabled
+        // dependency settles. The floating content lives outside the panel
+        // shape walk. Refresh it when its actual availability changes.
+        if (draftManagers && type == "SIDropdown" && el.name == "AddAiManagerCountDropdown")
+            sb.Append("add-ai-enabled=").Append(el.enabledInHierarchy).Append('|');
+        if (type == "SICheckBox")
         {
             var adapter = ElementBridge.CreateAdapter(el, ElementClassification.Checkbox);
             sb.Append(adapter.GetLabel() ?? "?").Append('=').Append(adapter.GetState()).Append('|');
             return;
         }
-        if (el.GetIl2CppType().Name == "ExpandedToggle")
+        if (type == "ExpandedToggle")
             sb.Append("selected=").Append(el.Cast<Toggle>().value).Append('|');
-        if (el.GetIl2CppType().Name == "SIText")
+        if (type == "SIText")
         {
             sb.Append(ReadText(el)).Append('|');
             return;
         }
         for (int i = 0; i < el.hierarchy.childCount; i++)
-            AppendCheckboxSignature(el.hierarchy[i], sb);
+            AppendContentSignature(el.hierarchy[i], sb, draftManagers);
     }
 
     /// <summary>

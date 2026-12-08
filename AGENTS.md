@@ -1,5 +1,20 @@
 # FM27 Access maintenance instructions
 
+## Shuffle Draft league and re-draft — F233
+
+Keep AI selector readiness in the native Draft lobby popup and track the
+Draft round's grid through its actual transition switch. The group and league
+flows reuse the ordinary table, fixture and tactics controls. Re-draft return
+and removal buttons use the player in their own row or tile and preserve
+the native limits and confirmation.
+
+Steam 26797085 qualified the women's offline league with 14 initial picks,
+one return, one removal, two replacement picks and both fixtures. The men's
+eight-club group tournament reached its final summary after the spectator
+playoffs. Group tables use their own native group captions. The normal
+Barcelona QA career retained its day and both on-disk saves. See the testing
+and session records for runtime and verification boundaries. Commit only.
+
 ## Shuffle Draft accessibility — F232
 
 Use the actual Draft entry from MainMenu and preserve its native choices,
