@@ -2338,6 +2338,7 @@ internal static class HtmlRenderer
                     sb.Append(ProvisionalComment);
                 string id = LiveValues.RegisterReadOnly(el);
                 sb.Append("<p id=\"").Append(id).Append("\"");
+                if (el is OnlineLobbySurface.SearchStatus) sb.Append(" role=\"status\"");
                 // The opened email's body is where focus lands when a message is opened (the body,
                 // not the subject, under the screen-reader cursor). Mark it with a stable attribute
                 // and make it focusable; app.js (FM.messages) aims focus here by that attribute,

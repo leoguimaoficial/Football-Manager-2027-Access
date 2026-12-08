@@ -10,11 +10,5 @@
     {
       "match": { "parentName": "Header", "typeName": "SIText", "pathContains": "ChooseTeam" }
     }
-  ],
-  "renames": [
-    {
-      "match": { "name": "CheckboxClub", "pathContains": "UnemployedCheckbox" },
-      "label": "Start Unemployed"
-    }
   ]
 }

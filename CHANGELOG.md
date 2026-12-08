@@ -8,6 +8,18 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Online career
+
+- The multiplayer menu and server setup use the game's titles and section
+  headings. Server searches announce their result count without moving focus.
+- The join card presents the host's rules and league list as readable details.
+  Press Escape to cancel the password prompt or join card and return to the
+  button that opened it. The Companion keeps passwords out of document responses
+  and command URLs.
+- Game Status identifies Steam accounts and names each manager's selection,
+  password, control and administrator actions. The team picker announces the
+  club or nation on each corresponding selection control.
+
 ### Shuffle Draft
 
 - The Companion opens the club creation screen and identifies draft setup

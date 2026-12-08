@@ -1,6 +1,8 @@
 using FM27Access.Plugin.Contexts;
 using FM27Access.Plugin.Adapters;
+using SI.Bindable;
 using UnityEngine.UIElements;
+using Panel = SI.Bindable.Panel;
 
 namespace FM27Access.Plugin.Server;
 
@@ -9,9 +11,114 @@ internal static class OnlineLobbySurface
     private static bool IsPortuguese => DocumentLanguage.FromNative(SI.Translation.TranslationManager.CurrentLanguage)
         .StartsWith("pt", StringComparison.Ordinal);
 
+    internal static VisualElement TitleElement(VisualElement panel)
+    {
+        if (panel == null) return null;
+        if (IsJoinPasswordDialog(panel))
+        {
+            var titleFrame = NativeTreeQuery.All<VisualElement>(panel, "title-frame").FirstOrDefault();
+            return DirectCaption(titleFrame, "title");
+        }
+        if (panel.name is not ("OnlineStartOrJoinReport" or "OnlineLobbyBrowser" or "NewOnlineGamePreferences"))
+            return null;
+
+        var header = NativeTreeQuery.All<VisualElement>(panel, "reports-header-navigation-default-type-menu-header")
+            .FirstOrDefault();
+        if (header == null) return null;
+        var label = NativeTreeQuery.All<VisualElement>(header, "navigation-browser_tab-label-default")
+            .FirstOrDefault();
+        return DirectCaption(label, "text");
+    }
+
+    internal static bool IsJoinPasswordDialog(VisualElement panel)
+        => panel?.name == "JoinOnlineLobbyEnterPasswordDialog";
+
+    internal static SIButton CancelButton(Panel panel)
+    {
+        var wrapper = panel?.name switch
+        {
+            "JoinOnlineLobbyEnterPasswordDialog" or "JoinOnlineLobbyCard" => "button-secondary-label-0",
+            "EditManagerPasswordDialog" => "cancelbutton",
+            _ => null,
+        };
+        if (wrapper == null) return null;
+        SIButton cancel = null;
+        foreach (var button in NativeTreeQuery.All<SIButton>(panel, "button-secondary-label"))
+        {
+            if (button.parent?.name != wrapper || button.parent.parent?.name != "notifications-modal-dialog-actions-default"
+                || !ElementBridge.IsVisibleInHierarchy(button) || !button.enabledInHierarchy
+                || !button.CanSubmit && !NativeButtonCommand.HasBoundCommand(button)) continue;
+            if (cancel != null) return null;
+            cancel = button;
+        }
+        return cancel;
+    }
+
+    internal static SIText SpeedValue(VisualElement slider)
+    {
+        if (slider.name != "slider") return null;
+        var valueRow = slider.parent?.parent?.parent;
+        var settingsRow = valueRow?.parent;
+        if (settingsRow?.name != "setting_line-type-slider_with_text"
+            || settingsRow.parent?.name is not ("SlowestMatchSpeedSetting" or "SlowestSpeedBetweenHighlightsSetting"))
+            return null;
+        return DirectCaption(valueRow, "text");
+    }
+
+    private static SIText DirectCaption(VisualElement parent, string name)
+    {
+        if (parent == null) return null;
+        for (int i = 0; i < parent.hierarchy.childCount; i++)
+        {
+            var child = parent.hierarchy[i];
+            if (child.name == name && child.TryCast<SIText>() is { } text
+                && ElementBridge.IsVisibleInHierarchy(text) && !string.IsNullOrWhiteSpace(text.text))
+                return text;
+        }
+        return null;
+    }
+
     internal static bool IsServerTable(VisualElement table)
         => table.name == "LobbyListTable" && table.parent?.name == "servers"
             && ElementBridge.IsInPanel(table, "OnlineLobbyBrowser");
+
+    internal static VisualElement ServerSearchStatus(VisualElement servers)
+    {
+        if (servers.hierarchy.childCount < 2 || !ElementBridge.IsInPanel(servers, "OnlineLobbyBrowser"))
+            return null;
+        var display = servers.hierarchy[0];
+        return display.GetIl2CppType().Name == "BindableSwitchElement" && display.hierarchy.childCount == 2
+            && display.hierarchy[0].name == "SearchingText" && display.hierarchy[1].name == "CountText"
+            && servers.hierarchy[1].name == "LobbyListTable" ? display : null;
+    }
+
+    internal readonly record struct SearchState(IntPtr Owner, bool Searching, int Rows);
+
+    internal static SearchState? ReadSearchState(IReadOnlyList<InteractivePanels.PanelView> panels)
+    {
+        foreach (var entry in panels)
+        {
+            if (entry.Panel is not Panel panel || panel.name != "OnlineLobbyBrowser") continue;
+            var servers = NativeTreeQuery.All<VisualElement>(panel, "servers").FirstOrDefault();
+            if (servers == null || ServerSearchStatus(servers) is not { } display) return null;
+            var table = new TableContext(servers.hierarchy[1], cache: null);
+            return new SearchState(display.Pointer, ElementBridge.IsVisibleInHierarchy(display.hierarchy[0]), table.RowCount());
+        }
+        return null;
+    }
+
+    // Keep one live source while the native switch hides/reveals its labels.
+    // A search can settle after the ordinary post-command body refresh.
+    internal sealed class SearchStatus(VisualElement display) : PluginAdapterBase(display)
+    {
+        public override string Role => "text";
+        public override bool CanActivate => false;
+        public override string GetLabel() => DirectCaption(Element, "SearchingText")?.text
+            ?? DirectCaption(Element, "CountText")?.text ?? "";
+        public override string GetAnnouncement() => GetLabel();
+        public override string GetState() => "";
+        public override void Activate() => throw new NotSupportedException();
+    }
 
     internal static void DescribeServer(IReadOnlyList<VisualElement> cells, TableRow row)
     {
@@ -44,37 +151,50 @@ internal static class OnlineLobbySurface
     internal static bool IsDraftManagerTable(VisualElement table)
         => table.name == "table" && ElementBridge.IsInPanel(table, "FantasyDraftLobbyScreen");
 
-    internal static void DescribeDraftManager(IReadOnlyList<VisualElement> cells, TableRow row)
+    internal static bool IsCareerManagerTable(VisualElement table)
+        => table.name == "table" && table.parent?.parent?.name == "OnlineManagerOptionsTable"
+            && ElementBridge.IsInPanel(table, "OnlineManagerAndGameStatus");
+
+    internal static void DescribeManager(IReadOnlyList<VisualElement> cells, TableRow row, bool draft)
     {
-        // The online lobby has a platform and an account name before the club.
-        // The offline lobby uses its own smaller table.
-        if (cells.Count != 11 || cells[0].GetIl2CppType().Name != "SelectionCell"
+        // Both online tables use these platform and account cells. The Draft
+        // table has a trailing readiness column and its offline variant has
+        // a different row template.
+        if (cells.Count != (draft ? 11 : 10) || cells[0].GetIl2CppType().Name != "SelectionCell"
             || OnlyChild(cells[1], "BindingExpect") is not { } platformBinding
             || OnlyChild(platformBinding, "SIAspectRatioFitter") is not { } platformFrame
             || OnlyChild(platformFrame, "SIImage") is not { } platformIcon) return;
 
-        if (SpriteHelper.ReadSpriteName(platformIcon)?.StartsWith("steam-light-medium_", StringComparison.Ordinal) == true)
+        if (ElementBridge.IsVisibleInHierarchy(platformIcon)
+            && SpriteHelper.ReadSpriteName(platformIcon)?.StartsWith("steam-light-medium_", StringComparison.Ordinal) == true)
             row.Cells[1].Elements.Add(new TableCellElement { Text = "Steam" });
 
         var user = CellCaption(row.Cells[3]);
         var manager = CellCaption(row.Cells[2]);
         var name = !string.IsNullOrWhiteSpace(user) ? user : manager;
         if (string.IsNullOrWhiteSpace(name)) return;
+        row.SelectionLabel = name;
         NameSelector(row.Cells[0], name);
+        if (!draft) QualifyActions(row.Cells[7], name);
 
-        var password = row.Cells[8].Elements;
-        if (password.Count == 1 && password[0].CanActivate)
-        {
-            var action = password[0];
-            action.Text = action.Text + ", " + ManagerPasswordTitle + ", " + name;
-            password[0] = action;
-        }
+        QualifyActions(row.Cells[8], ManagerPasswordTitle + ", " + name);
         var admin = row.Cells[9].Elements;
         if (admin.Count == 1 && admin[0].IsToggle)
         {
             var control = admin[0];
             control.ToggleLabel = name + ", " + (IsPortuguese ? "Administrador" : "Administrator");
             admin[0] = control;
+        }
+    }
+
+    private static void QualifyActions(TableCell cell, string context)
+    {
+        for (int i = 0; i < cell.Elements.Count; i++)
+        {
+            var action = cell.Elements[i];
+            if (!action.CanActivate || string.IsNullOrWhiteSpace(action.Text)) continue;
+            action.Text += ", " + context;
+            cell.Elements[i] = action;
         }
     }
 

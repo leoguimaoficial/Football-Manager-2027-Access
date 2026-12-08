@@ -1,3 +1,48 @@
+## Online career — F235, 2026-12-08
+
+On Steam 26797085, opened Online from MainMenu in the Portuguese Companion.
+The native mode filter returned 50 career servers. The lock label and
+selector name agreed with each server's own row. An unmatched name returned
+zero on the same live region, cleared the old rows and kept keyboard focus
+on Search. The final populated check showed no body refresh during three
+seconds of idle browsing. The existing Draft browser test passed with ten
+results and confirmed native selection by keyboard.
+
+Opened a locked career's join card. Read the rules and league table,
+confirming the displayed match speed was information. Continued to the
+game's password prompt. The private test text stayed in the POST body and
+was absent from the URL, rendered response and linear reading view. Escape
+cancelled the password prompt and then the join card, restoring the exact
+Confirm and Join controls. A listing that expired during a separate attempt
+produced a readable native error and returned to the browser on OK.
+
+Created a private Arsenal test career with Quick Start and the existing
+manager profile. Saved the required initial checkpoint under
+`artifacts/multiplayer`. The native Game Status showed the Steam host,
+checked administrator state and account-specific password and control
+buttons. Opened and cancelled the password and friend dialogs and verified
+return focus on both origin buttons. Selected an available club, reached
+the profile step and cancelled the add-manager flow. Checked all three team
+tabs and the named selection controls. The five-second force-continue
+option ran through the native host dropdown and reached the game's Messages
+gate. The session closed back to MainMenu.
+
+Independently tested setup without starting a second career. Keyboard speed
+changes read x0.75 to x1 and x2 to x4, then returned to the prior values.
+The setup password's native set flag appeared and cleared. Automatic
+advancement enabled its dependent dropdowns and disabled them again after
+the inverse change. Opened Advanced Setup and its preferences, then cancelled.
+
+The offline Barcelona QA copy retained 13 July 2026. The senior squad had 32
+rows, the initial tactics editor accepted a style selection and the offline
+Game Status retained its own six-column table. Exited without saving. Both
+existing career files and all 35 files in the active installation receipt
+passed SHA-256 checks. MainMenu, Preferences, Load, Portal, squad, tactics,
+Game Status and the online screens exercised by axe returned no violations.
+Release compilation, all 1,658 C# tests and all 99 Companion unit tests passed.
+The new `live-online-career.cjs` covers the previously stale empty result.
+The second-player and spoken NVDA limits are recorded in Known Issues.
+
 ## Online Draft browser and private hosting — F234, 2026-12-08
 
 Opened the real Portuguese online Draft browser on Steam 26797085. Search

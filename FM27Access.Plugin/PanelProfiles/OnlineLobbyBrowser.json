@@ -1,0 +1,6 @@
+{
+  "panelName": "OnlineLobbyBrowser",
+  "headings": [
+    { "match": { "typeName": "SIText", "name": "text", "childIndex": 0, "pathStartsWith": "ComponentElement > TemplateContainer(\"search-criteria\")" } }
+  ]
+}

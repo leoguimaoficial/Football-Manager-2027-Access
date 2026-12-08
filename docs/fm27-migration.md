@@ -1,3 +1,29 @@
+## Online career from the main menu — F235
+
+FM27 opens `OnlineStartOrJoinReport` from the main menu. The report, browser and
+new-game preferences use the captions in their own native navigation headers.
+The browser shares its live server table with Shuffle Draft. A live status
+region follows the searching and count labels owned by the native server
+switch. Keeping the switch as the source lets a result arrive after the
+ordinary action refresh or after a search returns an empty table.
+The event stream watches the search phase and native collection size to
+refresh the corresponding rows and Join availability. It leaves the ordinary
+settle window and per-row harvest in place elsewhere.
+
+The online sliders read the multiplier from the value side of their exact
+native settings row. The read-only join card keeps the speed label and
+multiplier as text. Its section captions provide headings for the server rules
+and leagues. The join-password panel reuses the protected text path and native
+modal focus. Escape uses the visible, ready cancel command in the join card
+and password-dialog slots, which also preserves the game's own dismissal
+lifecycle.
+
+The career's `OnlineManagerAndGameStatus` table shares the Draft manager-row
+mapping for the Steam logo and account-scoped actions. Its distinct ten-column
+layout puts status and relinquish control in the same cell. The team picker
+uses the club or nation in the native selector's own row, including when it
+opens from an offline career or advanced career setup.
+
 ## Online Draft browser and passwords — F234
 
 The native online browser draws its password status in an icon slot. The

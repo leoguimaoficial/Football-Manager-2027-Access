@@ -1,5 +1,20 @@
 # FM27 Access session progress
 
+## Online career accessibility — F235 — 2026-12-08
+
+Steam 26797085 remained in game process 28700. Receipt-guarded reload left
+local Debug core `9b25b049-b448-46b2-aba4-87d7fafb2849` with developer tools
+enabled. All 35 receipt-owned files and both existing career files verify.
+The online test's required initial save is isolated under
+`artifacts/multiplayer`. The private room was closed after the host checks.
+No invitation was sent.
+
+The sole normal Companion 31856 watches process 28700 and displays the live
+Online start-or-join menu. Windows UI Automation read its WebView document
+and both native entry actions. Two foreground attempts returned
+`failed to activate captured window`. Spoken NVDA remains unverified.
+The regression evidence is under `artifacts/multiplayer`. Local commit only.
+
 ## Online Draft accessibility — F234 — 2026-12-08
 
 Steam 26797085 stayed in process 28700. The local Debug core is

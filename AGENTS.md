@@ -1,5 +1,15 @@
 # FM27 Access maintenance instructions
 
+## Online career accessibility — F235
+
+Follow the real main-menu Online report. The browser's status follows its
+native searching/count switch and result collection. Keep the join card's
+native rules and league list, its cancel commands, exact return focus and
+the protected password path. Career Game Status names manager actions from
+their own online row. Keep the team picker's native selection and disabled
+state. See testing and session records for host, second-client and NVDA
+qualification. Commit only.
+
 ## Online Draft accessibility — F234
 
 Use the real online browser and private lobby. Read each server's password

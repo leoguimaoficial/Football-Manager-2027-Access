@@ -218,7 +218,8 @@ internal static class ScreenWalker
         // section chrome. Promote that exact source, preserving inline actions
         // and descriptions through the existing section-heading renderer.
         var root = panelObj as VisualElement;
-        var dialogTitle = ServerText.DialogTitleElement(root) ?? ShuffleDraftSurface.TitleElement(root);
+        var dialogTitle = ServerText.DialogTitleElement(root) ?? OnlineLobbySurface.TitleElement(root)
+            ?? ShuffleDraftSurface.TitleElement(root);
         if (dialogTitle != null)
             foreach (var item in items)
                 if (item is StopItem stop && stop.Element is Adapters.PluginAdapterBase native
@@ -4691,6 +4692,12 @@ internal static class ScreenWalker
         // and the name checks below evaluate ~20 of them for a typical fall-through node — ~50k
         // marshals per /body on a large screen. Same precedent as the il2cppType hoist further down.
         var elName = el.name;
+        if (elName == "servers" && OnlineLobbySurface.ServerSearchStatus(el) is { } status)
+        {
+            items.Add(new StopItem { Element = new OnlineLobbySurface.SearchStatus(status) });
+            for (int i = 1; i < el.hierarchy.childCount; i++) WalkRec(el.hierarchy[i], null, items);
+            return;
+        }
         if (elName is "Founded" or "Nickname" or "Kits" or "BoardCulture" or "SuporterCulture"
             or "GeneralData" or "CompetitionsList" or "NotableRivalsList"
             && ClubProfileGroups.TryEmit(el, items, child =>

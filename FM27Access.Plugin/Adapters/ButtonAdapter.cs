@@ -26,8 +26,8 @@ internal class ButtonAdapter : PluginAdapterBase
     {
         if (Element.name == PlayPauseButtonName)
             return PlayPauseLabel();
-        var draftLabel = Server.ShuffleDraftSurface.ButtonLabel(Element);
-        if (draftLabel != null) return draftLabel;
+        var scopedLabel = ScopedNativeLabel();
+        if (scopedLabel != null) return scopedLabel;
         var timelineEvent=MatchTimelineInput.EventCaption(Element);
         if(timelineEvent!=null)return timelineEvent;
         // A flag link's own nation is its identity. A wrapped-row fallback can
@@ -408,8 +408,8 @@ internal class ButtonAdapter : PluginAdapterBase
     {
         if (IsReadonlyNativeContent) return GetLabel();
         var texts = new System.Collections.Generic.List<string>();
-        if (Server.ShuffleDraftSurface.ButtonLabel(Element) is { } draftLabel)
-            texts.Add(draftLabel);
+        if (ScopedNativeLabel() is { } scopedLabel)
+            texts.Add(scopedLabel);
         else
         {
             CollectTextsTagsLast(texts);
@@ -442,12 +442,15 @@ internal class ButtonAdapter : PluginAdapterBase
     public override string GetPrimaryLabel()
     {
         if (!SplitsLabel) return GetLabel();
-        if (Server.ShuffleDraftSurface.ButtonLabel(Element) is { } draftLabel) return draftLabel;
+        if (ScopedNativeLabel() is { } scopedLabel) return scopedLabel;
         var texts = new System.Collections.Generic.List<string>();
         CollectTextsTagsLast(texts);
         ApplyContinueContext(texts);
         return texts.Count > 0 ? texts[0] : GetLabel();
     }
+
+    private string ScopedNativeLabel() => Server.ShuffleDraftSurface.ButtonLabel(Element)
+        ?? Server.AdvancedTeamSelection.NationRandomLabel(Element);
 
     public override string GetDescription()
     {

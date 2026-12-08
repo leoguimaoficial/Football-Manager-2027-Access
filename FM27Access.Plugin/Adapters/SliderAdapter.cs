@@ -41,6 +41,11 @@ internal class SliderAdapter : PluginAdapterBase
         if (MatchTimelineInput.IsTimeline(Element) || Server.FM27ColourSurface.IsHueSlider(Element.Cast<Slider>())) return list;
         var fl = FindFieldLabel();
         if (!string.IsNullOrEmpty(fl)) list.Add(fl);
+        if (Server.OnlineLobbySurface.SpeedValue(Element) is { } speed)
+        {
+            list.Add(speed.text);
+            return list;
+        }
         var rowTexts = FindRowTexts();
         if (rowTexts != null)
             foreach (var t in rowTexts)
@@ -111,6 +116,7 @@ internal class SliderAdapter : PluginAdapterBase
         if(clock!=null)return clock;
         var slider = Element.Cast<Slider>();
         if (Server.FM27ColourSurface.IsHueSlider(slider)) return $"{slider.value:0.#}°";
+        if (Server.OnlineLobbySurface.SpeedValue(Element) is { } speed) return speed.text;
         var texts = FindRowTexts();
         return texts != null && texts.Count >= 2 ? texts[texts.Count - 1] : null;
     }

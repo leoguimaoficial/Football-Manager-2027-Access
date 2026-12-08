@@ -5,6 +5,16 @@ For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Online career — F235
+
+The Steam walkthrough covers the main-menu entry, live search, the host's
+rules card, the password prompt and the creation and exit of a private
+career. The host exercised Game Status, the invitation chooser and the
+path to add another manager. Joining, reconnecting, kicking or granting
+administrator rights to a second player, delivering a real invitation,
+shared match play and cross-store sessions still require a second player
+and session. Manual NVDA speech has a separate verification boundary.
+
 ## Shuffle Draft — F234
 
 The local Steam walkthroughs cover an offline men's knockout, a women's

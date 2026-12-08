@@ -1,0 +1,9 @@
+{
+  "panelName": "NewOnlineGamePreferences",
+  "headings": [
+    { "match": { "typeName": "SIText", "name": "text", "childIndex": 0, "parentName": "online_block" } },
+    { "match": { "typeName": "SIText", "name": "text", "childIndex": 0, "parentName": "matches_block" } },
+    { "match": { "typeName": "SIText", "name": "text", "childIndex": 0, "parentName": "gameplay_enabled" } },
+    { "match": { "typeName": "SIText", "name": "text", "childIndex": 0, "parentName": "processing_block" } }
+  ]
+}

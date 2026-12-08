@@ -376,6 +376,7 @@ internal static class SseStreamer
             // off speech in progress. See Navigation.CommentaryFillerGate.
             var fillerGate = new Navigation.CommentaryFillerGate();
             var lastSnapshot = new Dictionary<string, string>();
+            OnlineLobbySurface.SearchState? lastLobbySearch = null;
             // Settle window: for a short time after each navigation, watch the panel's structural
             // shape and re-read when it changes, so content that populates after the panel became
             // "ready" appears without a manual refresh. Bounded in time (and ended early once the
@@ -423,6 +424,7 @@ internal static class SseStreamer
                 Dictionary<string, string> snapshot = lastSnapshot;
                 long valuesReadAt = 0;
                 string shape = null;
+                var lobbySearch = lastLobbySearch;
                 var outKind = lastGeomKind;
                 bool inReplay = false;
                 var cueControl = CueControl.None;
@@ -510,6 +512,7 @@ internal static class SseStreamer
                                     else
                                     {
                                         t = ServerText.ScreenToken(set);
+                                        lobbySearch = OnlineLobbySurface.ReadSearchState(set);
                                         loading = SetHasLoadingScreen(set) || SetHasSelfUpdatingPanel(set);
                                         // Pay for the shape walk while watching for settle, or for the whole
                                         // time a loading screen is up (its content builds long after the 3s
@@ -837,6 +840,9 @@ internal static class SseStreamer
                 int staleDrops = fullTick ? LiveValues.TakeStaleDrops() : 0;
 
                 bool sent = false;
+                bool searchChanged = fullTick && lobbySearch.HasValue && lastLobbySearch.HasValue
+                    && lobbySearch.Value.Owner == lastLobbySearch.Value.Owner && lobbySearch != lastLobbySearch;
+                lastLobbySearch = lobbySearch;
                 if (token != null && token != lastToken)
                 {
                     WriteSse(stream, $"event: screen\ndata: {ServerText.SseEscape(token)}\n\n");
@@ -1008,6 +1014,17 @@ internal static class SseStreamer
                     {
                         WriteSse(stream, "event: restructure\ndata: 1\n\n");
                         EventLog.Record("restructure", "stale value sources");
+                        lastSnapshot = snapshot;
+                        sent = true;
+                    }
+
+                    // Online results and Join availability can change after
+                    // the ordinary settle window. Observe the native switch
+                    // and collection count without polling recycled row views.
+                    if (!sent && searchChanged)
+                    {
+                        WriteSse(stream, "event: restructure\ndata: 1\n\n");
+                        EventLog.Record("restructure", "online lobby search");
                         lastSnapshot = snapshot;
                         sent = true;
                     }

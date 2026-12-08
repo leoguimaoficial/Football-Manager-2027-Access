@@ -303,6 +303,9 @@ internal static class ServerText
                 var site = SiteHeaderTitle(p);
                 if (site != null) return site;
 
+                if (OnlineLobbySurface.TitleElement(p)?.TryCast<TextElement>() is { } onlineTitle)
+                    return Clean(onlineTitle.text);
+
                 var t = p.PanelID.Title.TranslatedString;
                 if (!string.IsNullOrEmpty(t))
                 {
@@ -722,7 +725,8 @@ internal static class ServerText
     internal static bool HasNativeDialogActions(VisualElement panel)
         => OnlineLobbySurface.InviteTitleElement(panel) != null
             || panel != null && (FindDescendantNamed(panel, "dialog-description") != null
-                || NativeInputDialogTitleElement(panel) != null || OnlineLobbySurface.IsManagerPasswordDialog(panel))
+                || NativeInputDialogTitleElement(panel) != null || OnlineLobbySurface.IsManagerPasswordDialog(panel)
+                || OnlineLobbySurface.IsJoinPasswordDialog(panel))
             && FindDescendantNamed(panel, "notifications-modal-dialog-actions-default") != null;
 
     internal static bool IsNativeDialogActionSlot(VisualElement button)
@@ -733,7 +737,7 @@ internal static class ServerText
             if (parent.name == "notifications-modal-dialog-actions-default") inActions = true;
             if (parent.TryCast<SI.Bindable.Panel>() is { } panel)
                 return inActions && (panel.PanelID?.name == "GenericModalDialog"
-                    || OnlineLobbySurface.IsManagerPasswordDialog(panel));
+                    || OnlineLobbySurface.IsManagerPasswordDialog(panel) || OnlineLobbySurface.IsJoinPasswordDialog(panel));
         }
         return false;
     }

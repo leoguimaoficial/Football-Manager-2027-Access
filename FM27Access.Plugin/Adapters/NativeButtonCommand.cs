@@ -54,7 +54,7 @@ internal static class NativeButtonCommand
     // never by translated Yes/No/Cancel captions or an assumed button position.
     internal static SIButton DialogCancelButton(SI.Bindable.Panel panel)
     {
-        if (panel?.PanelID?.name != "GenericModalDialog") return null;
+        if (panel?.PanelID?.name != "GenericModalDialog") return Server.OnlineLobbySurface.CancelButton(panel);
         var manager = DialogManager.Instance;
         if (manager == null || !manager.m_isDialogVisible
             || manager.GenericDialogPanel?.Pointer != panel.PanelID.Pointer) return null;

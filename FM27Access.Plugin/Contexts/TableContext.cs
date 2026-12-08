@@ -1095,7 +1095,11 @@ internal sealed class TableContext : IContainerContext
         if (Server.OnlineLobbySurface.IsServerTable(_container))
             Server.OnlineLobbySurface.DescribeServer(columnCells, rowModel);
         else if (Server.OnlineLobbySurface.IsDraftManagerTable(_container))
-            Server.OnlineLobbySurface.DescribeDraftManager(columnCells, rowModel);
+            Server.OnlineLobbySurface.DescribeManager(columnCells, rowModel, draft: true);
+        else if (Server.OnlineLobbySurface.IsCareerManagerTable(_container))
+            Server.OnlineLobbySurface.DescribeManager(columnCells, rowModel, draft: false);
+        else if (Server.AdvancedTeamSelection.IsTeamTable(_container))
+            Server.AdvancedTeamSelection.DescribeTeam(columnCells, rowModel);
         return rowModel;
     }
 

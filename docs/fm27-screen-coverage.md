@@ -1,3 +1,13 @@
+## Online career — F235
+
+The main-menu Online report opens the native join browser and the new
+online-game settings. The host path reuses the ordinary career setup,
+profile, world creation and initial save. The join path exposes the
+selected server's rules, league table and password form. The in-career
+Game Status covers the managers and game details tabs and opens the native
+invite, manager-password and team selection screens. See the testing
+record for the verified operations and the second-player boundaries.
+
 ## Online Draft — F234
 
 The real server browser exposes search, native filters, selection and the

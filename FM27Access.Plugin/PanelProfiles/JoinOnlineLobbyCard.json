@@ -1,0 +1,13 @@
+{
+  "panelName": "JoinOnlineLobbyCard",
+  "headings": [
+    { "match": { "typeName": "SIText", "childIndex": 0, "parentName": "generalInfo" } },
+    { "match": { "typeName": "SIText", "childIndex": 0, "parentName": "processingInfo" } },
+    { "match": { "typeName": "SIText", "childIndex": 0, "parentName": "matchInfo" } },
+    { "match": { "typeName": "SIText", "childIndex": 0, "parentName": "gameplayBox" } },
+    { "match": { "typeName": "SIText", "childIndex": 0, "parentName": "nationsAndLeagues" } }
+  ],
+  "hides": [
+    { "match": { "typeName": "SISlider", "name": "slider", "pathContains": "VisualElement(\"HighlightSpeed\")" } }
+  ]
+}
