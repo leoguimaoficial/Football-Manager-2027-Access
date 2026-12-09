@@ -1,3 +1,20 @@
+## Published 0.5.0 installer qualification — 2026-12-09
+
+The hosted Release and all eight public downloads passed the distribution
+verifier. Installer 1.0.4 discovered 0.5.0 as the latest stable version,
+validated its manifest and downloaded the official package. Its engine
+update check returned no newer installer. The complete online guide
+matched the bundled twenty-language HTML byte for byte.
+
+The installer installed a clean Steam 27154886 fixture and upgraded an
+official 0.4.0 installation after the fixture's game files advanced from
+Steam build 26797085 to 27154886. Both operations verified all 259 installed
+files against their receipts. The upgrade passed with the current Steam
+interop in place and preserved the save, bookmarks and configuration
+fixtures. The same production API contract passed against the actual local
+Steam game. The real game and Companion remain closed. The original saves
+and the 32 files in the local source deployment match their prior hashes.
+
 ## Steam 27.2.0 coverage follow-up — 2026-12-09
 
 The July 13 Barcelona career exposed 141 enabled navigator destination and

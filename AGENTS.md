@@ -1,5 +1,17 @@
 # FM27 Access maintenance instructions
 
+## Published 0.5.0
+
+The maintainer authorized stable 0.5.0. Its tag points to
+`c27c4c79dd378f3d5aaad9038bf1480f3c8b14cb`, selected build 48346455715 and
+reviewed publication 48348710647. All eight public assets match the original
+build. The private Steam 27154886 compiler input remains
+`02ddec3d8cf8b03210b380998685f30b34f2a246`. The public installer 1.0.4 finds
+0.5.0 and completes a clean Steam install and a 0.4.0-to-0.5.0 upgrade with
+259 exact files per receipt. Both original saves and the 32-file local
+source deployment verify. The game and Companion are closed. See the
+distribution, testing and session records for current coverage.
+
 ## Public multiplayer guest — F236
 
 The career guest has its own full-screen Game Status owner. Use the actual

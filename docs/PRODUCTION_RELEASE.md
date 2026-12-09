@@ -1,5 +1,18 @@
 # Production release record
 
+## Published 0.5.0 — 2026-12-09
+
+The exact hosted Release passed the managed API preflight against Steam
+27.2.0.2531741 and its freshly generated interop. The installer exercised
+both a clean installation and an upgrade after the Steam game files changed
+from build 26797085 to 27154886. Installer 1.0.4 repeated both operations
+using the public 0.5.0 download.
+
+The scoped in-game coverage used the previous local Release from the same
+accessibility source. The exact public payload still needs a cold launch.
+Spoken NVDA, broader multiplayer runs on 27.2, Xbox PC and Epic remain open.
+[Distribution record](DISTRIBUTION.md)
+
 ## Published 0.4.0 — F231
 
 The hosted package was compiled in Release with developer tools disabled.

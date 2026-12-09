@@ -1,5 +1,18 @@
 # FM27 Access session progress
 
+## Published 0.5.0 — 2026-12-09
+
+The maintainer authorized the 0.5.0 release. The trusted build produced the
+selected package from `c27c4c79dd378f3d5aaad9038bf1480f3c8b14cb` and the
+normal required review approved publication. The public API and anonymous
+asset downloads verify the same stable release. The private Steam 27.2
+reference was already current at `02ddec3d8cf8b03210b380998685f30b34f2a246`.
+
+Installer 1.0.4 discovered 0.5.0 and independently completed a fresh install
+and an isolated 0.4.0 upgrade. The original local game and Companion are
+closed, and the local receipt and two Barcelona saves match their prior
+hashes. See `artifacts/release-0.5.0` and the [distribution record](DISTRIBUTION.md).
+
 ## Steam 27.2.0 coverage follow-up — 2026-12-09
 
 The actual career navigator exercised 141 destination and context pairs.
