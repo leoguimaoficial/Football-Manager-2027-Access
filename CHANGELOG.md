@@ -8,6 +8,8 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
 ### Football Manager 27.2
 
 - Restored startup on Steam build 27154886 after the game update.
@@ -76,6 +78,10 @@ Version 0.1.0 is the first public release.
   title, and entered passwords stay out of document responses and command URLs.
 - The invitation list names the friend on each Invite button and returns
   focus to the lobby's invitation button when closed.
+
+Use **Check for updates** in installer **1.0.4** to select FM27 Access **0.5.0**.
+Close the game and Companion before updating. Your saves, bookmarks and settings
+are kept. Steam FM27 27.2 is the tested target for this release.
 
 ## [0.4.0] - 2026-12-08
 
@@ -342,4 +348,5 @@ the same date. The mod package, its source archive and its 0.1.0 tag are unchang
   remains unresolved.
 
 [Unreleased]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/commits/main
+[0.5.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.5.0
 [0.4.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.4.0

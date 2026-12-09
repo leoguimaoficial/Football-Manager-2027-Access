@@ -5,11 +5,11 @@ need Windows 10 or 11 x64, Football Manager 2027, a screen reader and Microsoft
 Edge WebView2. The package includes .NET and BepInEx.
 
 [Download the universal installer](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-Installer.exe).
-The [release page](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.4.0)
+The [release page](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.5.0)
 also provides the complete ZIP, its manifest and the standalone HTML manual.
 
 Use installer **1.0.4** or newer. To update an existing installation, close the
-game and Companion, choose **Check for updates**, select FM27 Access **0.4.0**
+game and Companion, choose **Check for updates**, select FM27 Access **0.5.0**
 and choose **Update**. The installer selects `winhttp.dll` for Xbox/
 Microsoft Store and `version.dll` for other stores, using the same pinned bytes.
 It migrates only an unchanged receipt-owned alternative, preserves shared or
@@ -35,10 +35,9 @@ For Xbox/Microsoft Store, the actual destination is **Content**, containing
 `fm.exe`, for example `C:\XboxGames\Football Manager 27\Content`. If a parent
 folder is selected, the installer can resolve its Content child; it still
 installs inside Content. Never extract beside Content or into XboxGames itself.
-Steam is the tested primary target. The Xbox compatibility correction is checked
-against preserved actual 0.9.2435.0 compiler/API inputs, but a fresh Xbox/Microsoft
-Store launch and Epic still need live validation. Store detection is not a
-coverage claim.
+FM27 Access 0.5.0 targets Steam FM27 27.2.0, build 27154886. Fresh Xbox PC
+and Epic launches with 0.5.0 remain unverified. See the
+[compatibility record](docs/NATIVE_COMPATIBILITY.md).
 
 For a downloaded package, keep the versioned ZIP and `FM27Access-Manifest.json`
 together and choose **Install ZIP**, then select the manifest. This offline path
