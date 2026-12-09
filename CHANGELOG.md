@@ -8,12 +8,17 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-09
+
 ### Fixed
 
 - The Companion discards delayed updates from the previous screen during
   navigation, searches and simulations. If the game changes screens before
   a command can run, the Companion explains what happened and updates
   automatically.
+
+To update, open installer **1.0.4**, choose **Check for updates**, select
+**FM27 Access 0.5.1** and choose **Update**.
 
 ## [0.5.0] - 2026-12-09
 
@@ -355,5 +360,6 @@ the same date. The mod package, its source archive and its 0.1.0 tag are unchang
   remains unresolved.
 
 [Unreleased]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/commits/main
+[0.5.1]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.5.1
 [0.5.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.5.0
 [0.4.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.4.0

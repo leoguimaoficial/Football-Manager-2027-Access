@@ -7,7 +7,7 @@ package references below describe their own test sessions, not separate download
 
 ## Steam 27.2.0
 
-FM27 Access 0.5.0 targets Steam build 27154886. Use 0.5.0 with this game
+FM27 Access 0.5.1 targets Steam build 27154886. Use 0.5.1 with this game
 build. The [testing record](TESTING.md)
 lists the screens and actions qualified on the new baseline. Tactical
 comparisons for the previous two weeks and month were exercised. Longer
