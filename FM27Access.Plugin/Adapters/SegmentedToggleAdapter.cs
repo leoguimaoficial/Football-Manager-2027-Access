@@ -80,18 +80,32 @@ internal class SegmentedToggleAdapter : PluginAdapterBase
 
     private static void Press(VisualElement button) => new ButtonAdapter(button).Activate();
 
-    private (VisualElement a, VisualElement b) SegmentButtons() =>
-        (ButtonIn(Element.hierarchy[0]), ButtonIn(Element.hierarchy[1]));
+    private (VisualElement a, VisualElement b) SegmentButtons() => ReadPair(Element);
 
-    // FM27 removes the row template name and inserts a tooltip before each
-    // button. The pair's own native command names still identify the control;
-    // do not take the first child and mistake its tooltip for a button.
     internal static bool IsSegmentedPair(VisualElement element)
     {
-        if (element.GetIl2CppType().Name != "VisualElement" || element.hierarchy.childCount != 2) return false;
-        var a = ButtonIn(element.hierarchy[0]);
-        var b = ButtonIn(element.hierarchy[1]);
-        return a != null && b != null && a.name != b.name;
+        var (a, b) = ReadPair(element);
+        return a != null && b != null;
+    }
+
+    private static (VisualElement a, VisualElement b) ReadPair(VisualElement element)
+    {
+        if (element.GetIl2CppType().Name != "VisualElement") return default;
+        // The 27.2 opposition cell adds a separate conditional slot before
+        // the two style setters. The controls still own their native tooltips.
+        int start = element.hierarchy.childCount switch
+        {
+            2 => 0,
+            3 when element.hierarchy[0].GetIl2CppType().Name == "SIVisible"
+                && !ElementBridge.IsVisible(element.hierarchy[0])
+                && element.hierarchy[1].GetIl2CppType().Name == "SIStyleSetter"
+                && element.hierarchy[2].GetIl2CppType().Name == "SIStyleSetter" => 1,
+            _ => -1,
+        };
+        if (start < 0) return default;
+        var a = ButtonIn(element.hierarchy[start]);
+        var b = ButtonIn(element.hierarchy[start + 1]);
+        return a != null && b != null && a.name != b.name ? (a, b) : default;
     }
 
     private static VisualElement ButtonIn(VisualElement wrapper)

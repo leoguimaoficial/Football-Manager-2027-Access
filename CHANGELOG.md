@@ -17,9 +17,18 @@ Version 0.1.0 is the first public release.
   hear a column's full native tooltip, and the load dialog announces save
   names when choosing a file.
 - The tactical effectiveness report reads the overall score with its native
-  caption and descriptive rating.
+  caption and descriptive rating. Comparison arrows are read with the
+  corresponding score or factor.
 - The live match shows the squad bar and exposes each player's individual
   adjustments, including the current instruction state.
+- Player Instructions names its position picker in both phases of play.
+  The opposition table exposes the native choice between position-based and
+  player-specific instructions. Empty tactics slots name the Form report link.
+- The Draft knockout table names each club and exposes the score's native
+  match command.
+- The medical season summary reads the current and previous injury histories
+  with their own dates. Income and expenditure explain how to read an
+  individual category when the combined chart has unnamed lines.
 
 ### Online career
 

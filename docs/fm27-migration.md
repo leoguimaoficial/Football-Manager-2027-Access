@@ -1,5 +1,32 @@
 ## Steam 27.2.0 interface review
 
+The follow-up found three native controls that were previously misidentified.
+The Player Instructions grid keeps its position picker in the direct
+`PlayerInstructionSelectedPlayer` component. It uses the position caption
+from the same Apply to group, independent of the neighbouring instruction
+tiles and the separate role picker. The position/player pair in Opposition
+Instructions has an additional conditional child before its two style
+setters. The existing two-option control keeps the native buttons and reads
+the actual selected state. A vacant tactics slot exposes an inactive
+`NoMatches` branch with no pips. Its button still opens the Form report, so
+the Companion uses the column caption. Populated rows keep the ratings reader.
+
+In the knockout bracket, `ClubLink` holds the visible club text beside its
+native button, and the score holds the native fixture or match-report action.
+Both are exposed in the existing fixture table.
+
+The medical season summary uses solid and dotted legend sprites at both
+raster sizes. Their own captions still identify the two separate date
+ranges. The finance breakdowns can plot every category without exposing
+names for its default lines. Their shared reader presents the dated amounts
+after selecting an individual native category.
+
+The tactical comparison draws its direction in the
+`TacticalEffectivenessTrendArrow` template. The score reader uses the
+arrow beside its own stepper or radial component, including the small upward
+and downward arrows in the factor rows. The game's choice and numeric score
+remain the source of the displayed period and value.
+
 Sports Interactive's December update covers performance and stability,
 database and licensing, attacking and defensive decisions, officiating,
 match presentation, recruitment and contract balancing, tactical training,

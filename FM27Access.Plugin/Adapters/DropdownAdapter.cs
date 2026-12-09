@@ -28,6 +28,8 @@ internal class DropdownAdapter : PluginAdapterBase
     {
         var draftLabel = Server.ShuffleDraftSurface.DropdownLabel(Element);
         if (draftLabel != null) return draftLabel;
+        var positionLabel = Server.PlayerInstructions.PositionPickerCaption(Element);
+        if (positionLabel != null) return positionLabel;
         // FM27's dashboard grid exposes a menu for each tile, beside the tile
         // rather than inside its title. Name it from that same live grid item.
         if (IsCardOptions)

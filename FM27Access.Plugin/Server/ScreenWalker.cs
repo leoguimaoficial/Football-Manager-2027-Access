@@ -1922,6 +1922,15 @@ internal static class ScreenWalker
             // what the ability graph and the finance histories are. Several cannot.
             if (chart.Series.Count <= 1) continue;
 
+            if (chart.Chart?.name is "FMLineChart_IncomeBreakdown" or "FMLineChart_ExpenditureBreakdown")
+            {
+                // The finance charts plot multiple unnamed lines with no
+                // category selected. Choosing one native detail row exposes
+                // its actual dated amounts through the single-series reader.
+                items[i] = new NoteItem { Text = "Select one category below to read its dated amounts." };
+                continue;
+            }
+
             Degrade.Note($"Chart plots {chart.Series.Count} lines against {ticked.Count} ticked rows: "
                        + $"{match.Outcome}. Showing a marker rather than anonymous columns.");
             items[i] = new NoteItem { Text = Degrade.Unreadable + " chart" };
@@ -7391,7 +7400,7 @@ internal static class ScreenWalker
     // tie (the game stacks them: the first becomes the cell's main entry, the rest ride as extras
     // in the same cell), optionally captioned by the prev-stage text, which rides as the cell's
     // position suffix. The centre cell is the Versus/result marker read live ("V", or the game's
-    // result letters once played) — the one field that degrades to a marker when unreadable.
+    // result once played), with the native fixture or match-report command when present.
     private static MatchRow BuildStageRow(VisualElement main)
     {
         var left = FindDescendantNamed(main, "LeftSide");
@@ -7413,15 +7422,22 @@ internal static class ScreenWalker
         if (versus != null) CollectTexts(versus, texts, 4);
         row.Score = texts.Count > 0 ? string.Join(" ", texts)
                                     : Degrade.Value("stages: versus marker unreadable");
+        if (versus != null)
+        {
+            var scoreButtons = new List<VisualElement>();
+            CollectVisibleDescendantsNamed(versus, "MatchReportButton", scoreButtons);
+            CollectVisibleDescendantsNamed(versus, "FixturesButton", scoreButtons);
+            if (scoreButtons.Count == 1 && scoreButtons[0].TryCast<SI.Bindable.SIButton>() != null)
+                row.ScoreAction = ElementBridge.CreateAdapter(scoreButtons[0], ElementClassification.Button);
+        }
 
         row.HomeScorers = new List<(string, string)>();
         row.AwayScorers = new List<(string, string)>();
         return row;
     }
 
-    // Team-name buttons on one side, document order, shallow-first: an SIButton carrying a
-    // readable name text is one team entry, and the walk does not descend into it — the crest
-    // button nested inside each entry has no text of its own and is never collected.
+    // One native team link per entry, in document order. FM27 puts the caption
+    // beside the crest component inside ClubLink rather than inside its button.
     private static List<IAccessibleElement> CollectStageTeamButtons(VisualElement side)
     {
         var teams = new List<IAccessibleElement>();
@@ -7432,7 +7448,22 @@ internal static class ScreenWalker
     private static void CollectStageTeamButtonsRec(VisualElement el, List<IAccessibleElement> teams)
     {
         if (!ElementBridge.IsVisible(el)) return;
-        if (el.GetIl2CppType().Name == "SIButton"
+        if (el.name == "ClubLink" && el.GetIl2CppType().Name == "NavigableLink")
+        {
+            var caption = FindChildNamed(el, "primary-text");
+            if (caption != null && ElementBridge.IsVisible(caption)
+                && !string.IsNullOrWhiteSpace(ReadFirstText(caption)))
+            {
+                var buttons = new List<VisualElement>();
+                CollectVisibleDescendantsNamed(el, "ClubButton", buttons);
+                if (buttons.Count == 1 && buttons[0].TryCast<SI.Bindable.SIButton>() != null)
+                {
+                    teams.Add(ElementBridge.CreateAdapter(buttons[0], ElementClassification.Button));
+                    return;
+                }
+            }
+        }
+        else if (el.GetIl2CppType().Name == "SIButton"
             && !string.IsNullOrEmpty(CleanOrNull(ReadFirstTextUnder(el, "text"))))
         {
             try { teams.Add(ElementBridge.CreateAdapter(el, ElementClassification.Button)); }
@@ -9811,6 +9842,7 @@ internal static class ScreenWalker
         public IAccessibleElement HomeTeam;
         public string HomePosition;
         public string Score;
+        public IAccessibleElement ScoreAction;
         public IAccessibleElement AwayTeam;
         public string AwayPosition;
         // A stage tie's undecided side lists every candidate team in one cell: the first is the

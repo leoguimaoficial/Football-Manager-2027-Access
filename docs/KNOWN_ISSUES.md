@@ -9,11 +9,12 @@ package references below describe their own test sessions, not separate download
 
 The development build targets Steam 27154886. The published 0.4.0 package
 fails this game's managed API preflight. The [testing record](TESTING.md)
-lists the screens and actions qualified on the new baseline. Game states
-with enough history to enable the tactical comparison periods, broader
-online and Draft scenarios, spoken NVDA, Xbox PC and Epic remain open.
-The copied Draft save showed two unresolved team names in one knockout
-score row. The corresponding match tiles displayed their team names.
+lists the screens and actions qualified on the new baseline. Tactical
+comparisons for the previous two weeks and month were exercised. Longer
+periods, broader online and Draft scenarios, spoken NVDA, Xbox PC and Epic
+remain open.
+The Income and Expenditure breakdowns have unnamed lines when all categories
+are plotted. One category can be selected to read its dated amounts.
 
 ## Multiplayer guest — F236 to F238
 

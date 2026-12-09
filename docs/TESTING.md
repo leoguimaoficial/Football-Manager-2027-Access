@@ -1,3 +1,47 @@
+## Steam 27.2.0 coverage follow-up — 2026-12-09
+
+The July 13 Barcelona career exposed 141 enabled navigator destination and
+context pairs. The initial Release pass reached 63 destinations and stopped on
+eleven unnamed controls in Opposition Instructions. The follow-up replaced
+each native pair with the existing named selector and inspected the remaining
+destinations. The real scouting scope card closed with Escape, allowing the
+sweep to continue. The two feedback shortcuts opened Performance Feedback
+with the native Tactics and Recruitment tabs selected respectively. All 141
+destination audits returned zero axe violations, with unique IDs and readable
+controls on the qualified routes.
+
+- The eleven opponent rows exposed the position/player selector. Escaping
+  after browsing kept the original value. Enter changed the first row's scope
+  and an inverse command restored it, with focus on the same row.
+- Player Instructions opened the vacant right back's exact context. The
+  localized position picker presented all eleven choices and switched between
+  right back and goalkeeper. The tackle editor accepted a harder tackle and
+  restored the default. Editor Back kept the out-of-possession tab and Close
+  returned focus to the originating row button.
+- In the tactics table, a vacant Form cell now uses its native column caption.
+  The same button still opens the native Form report.
+- The medical season summary compared two injury series with separate date
+  ranges. The actual two-point current and twelve-point prior lines both
+  rendered with their own dates and the native legend captions.
+- Income and expenditure both plot every category when all checkboxes are
+  clear. Individual Annual Tickets and Player Wages selections each showed
+  the dated native values. The inverse restored the original selection.
+- The Draft final's bracket row displayed Morten Argyle, 0–2 and Tottingnum
+  Dons. Enter on Morten Argyle opened its club page with the correct club
+  selected. Enter on the score opened the native full-time match report.
+- The disposable career advanced in memory to 15 August. Both Last Two Weeks
+  and Last Month became selectable. The monthly view displayed eight visible
+  comparison arrows beside their corresponding numbers. The Companion read
+  the section's decrease and each of the seven factor arrows. Turning the
+  comparison off removed the trend text, and repeating it restored the same
+  eight readings while leaving the current scores intact.
+
+All 1,658 C# tests and 99 Companion unit tests passed. The pinned compiler
+input and the live Steam interop both compiled Release. The cold Release
+passed its four menu audits and a read-only run of Opposition Instructions,
+the medical summary and the income chart. Both original saves and all 32
+installed receipt files verified after returning to MainMenu.
+
 ## Steam 27.2.0 — 2026-12-09
 
 Steam 27154886 reported game version 27.2.0.2531741. The previous 0.4.0

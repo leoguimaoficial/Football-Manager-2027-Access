@@ -3606,7 +3606,10 @@ internal static class HtmlRenderer
         {
             sb.Append("<tr>");
             sb.Append("<td>"); RenderTeamCellWithExtras(sb, m.HomeTeam, m.HomeTeamExtra, m.HomePosition); sb.Append("</td>");
-            sb.Append("<td>").Append(ServerText.EscapeText(m.Score ?? "")).Append("</td>");
+            sb.Append("<td>");
+            if (m.ScoreAction == null) sb.Append(ServerText.EscapeText(m.Score ?? ""));
+            else RenderNode(sb, m.ScoreAction, m.Score);
+            sb.Append("</td>");
             sb.Append("<td>"); RenderTeamCellWithExtras(sb, m.AwayTeam, m.AwayTeamExtra, m.AwayPosition); sb.Append("</td>");
             if (hasScorers) { sb.Append("<td>"); RenderScorers(sb, m); sb.Append("</td>"); }
             if (hasOptions)

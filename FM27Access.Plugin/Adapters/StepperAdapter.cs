@@ -145,7 +145,7 @@ internal class StepperAdapter : PluginAdapterBase
                 return Speech.Degrade.Value("Tactical effectiveness gauge scale/value is not ready");
             var score = value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " of 100";
             var descriptor = OverallCaption() == null ? null : ReadDescriptor();
-            return descriptor == null ? score : $"{score}, {descriptor}";
+            return TacticalEffectivenessTrend.Append(Element, descriptor == null ? score : $"{score}, {descriptor}");
         }
         if (PrivateFieldCache.StepperSteps == null)
             return Speech.Degrade.Value($"[StepperAdapter] SIStepper.m_steps contract missing, cannot read \"{Element.name}\"");

@@ -189,7 +189,7 @@ internal class RadialGaugeAdapter : PluginAdapterBase
         var current = (float)PrivateFieldCache.GaugeCurrent.GetValue(gauge);
         var min = (int)PrivateFieldCache.GaugeMinValue.GetValue(gauge);
         var max = (int)PrivateFieldCache.GaugeMaxValue.GetValue(gauge);
-        return $"{(int)current} of {min} to {max}";
+        return TacticalEffectivenessTrend.Append(Element, $"{(int)current} of {min} to {max}");
     }
 
     // This read-only value is plain text in the inherited HTML. Keep the

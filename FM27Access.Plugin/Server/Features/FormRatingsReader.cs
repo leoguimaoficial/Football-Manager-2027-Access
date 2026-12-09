@@ -35,10 +35,8 @@ internal static class FormRatingsReader
             | System.Reflection.BindingFlags.Instance);
 
     /// <summary>
-    /// The cell's ratings text, or null when the stop is not a form-pip cell (every other
-    /// column — no behavior change). A present-but-unreadable tile returns a gap marker, never
-    /// null and never an empty string: an empty cell would read as "no data", which is a claim
-    /// about the player this reader cannot honestly make when the read failed.
+    /// The cell's ratings text or its available native caption. A visible ratings branch
+    /// that cannot be read still returns a gap marker.
     /// </summary>
     internal static string Read(VisualElement stopElement)
     {
@@ -47,7 +45,7 @@ internal static class FormRatingsReader
 
         try
         {
-            return ReadTile(tile);
+            return ReadTile(tile, stopElement);
         }
         catch (Exception e)
         {
@@ -68,7 +66,7 @@ internal static class FormRatingsReader
         catch { return null; }
     }
 
-    private static string ReadTile(VisualElement tile)
+    private static string ReadTile(VisualElement tile, VisualElement button)
     {
         // The HasMatches switch and its two branches. Bounded name lookups, not a full walk.
         var hasMatches = FindDescendantNamed(tile, "HasMatches", 3);
@@ -84,14 +82,19 @@ internal static class FormRatingsReader
                 ? Degrade.Read("[FormRatings] NoMatches branch active but its text would not read.")
                 : empty;
         }
-
         // Model route first: the pip list's container node holds every pip's record whether or
         // not the pip elements have bound yet. Falls back to the realized-element walk, which
         // covers a tile whose list element has not received its container key.
         var ratings = ReadOrderedSeries(hasMatches);
-        if (ratings.Count == 0)
-            return Degrade.Read("[FormRatings] tile active but no pip ratings resolved.");
-        return FormRatingsHtml.Format(ratings);
+        if (ratings.Count > 0) return FormRatingsHtml.Format(ratings);
+
+        // An unfilled tactics slot has no visible form display. Its button
+        // can still open the Form report. Keep the actual column caption as
+        // the action's name.
+        var list = FindStreamedList(hasMatches, 0);
+        if (list == null || !ElementBridge.IsVisibleInHierarchy(list))
+            return Contexts.TableContext.ReadColumnLabel(button);
+        return Degrade.Read("[FormRatings] tile active but no pip ratings resolved.");
     }
 
     // The full form-history graph uses the same playerform/MatchRating100

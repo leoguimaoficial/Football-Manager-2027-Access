@@ -71,6 +71,27 @@ internal static class PlayerInstructions
         return true;
     }
 
+    internal static string PositionPickerCaption(VisualElement element)
+    {
+        if (element.name != "dropdown-base-regular-label") return null;
+        var frame = element.hierarchy.parent?.hierarchy.parent;
+        if (frame?.GetIl2CppType().Name != "ComponentElement"
+            || frame.hierarchy.parent?.hierarchy.parent?.hierarchy.parent?.name
+                != "PlayerInstructionSelectedPlayer") return null;
+
+        // The picker has no text on its face when a slot is vacant. Use the
+        // native position caption from its own Apply to component, in either
+        // phase. The nearby instruction tiles and deeper role picker have
+        // their own labels and commands.
+        var applyTo = TeamInstructions.FindByName(frame, "ApplyToButtons", 5);
+        if (applyTo == null) return null;
+        var position = TeamInstructions.FindByName(applyTo, "position-stylesetter", 4);
+        if (position == null) return null;
+        var caption = TeamInstructions.FindByName(position, "text", 3)?.TryCast<TextElement>();
+        return caption == null || string.IsNullOrWhiteSpace(caption.text)
+            ? null : ServerText.Clean(caption.text);
+    }
+
     // --- Tab restore ---
     //
     // Closing the editor rebuilds the card on its DEFAULT tab, so a player who entered from Out

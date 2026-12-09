@@ -1,3 +1,17 @@
+## Steam 27.2.0 navigator and control audit
+
+The default Barcelona men's career exposed 141 enabled destination and
+context pairs. The Companion opened each through its native navigator.
+Tactics Feedback and Recruitment Feedback both arrived at Performance
+Feedback with their own native tab selected. The Data Hub's six specialist
+destinations and the financial fair play report also rendered through their
+actual navigator entries.
+
+The destination sweep exercised navigation and inspected headings, tables,
+controls and axe results. Edits and return focus were checked separately in
+Player Instructions and the opponent's position/player switch. The testing
+record lists the report variants and game states exercised.
+
 ## Live multiplayer guest — F236
 
 The public career guest navigates full-screen Game Status, manager profile

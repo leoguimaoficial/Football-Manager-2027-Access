@@ -1,5 +1,18 @@
 # Tactics selection and pitch audit — F194/F195/F198
 
+## Steam 27.2.0 follow-up
+
+On the disposable Barcelona tactic, the table's right-back instructions opened
+the right native vacancy. The position picker exposed all eleven native choices.
+It switched to the goalkeeper and returned to right back. The out-of-possession
+tackle editor changed and restored the native setting. Returning from the editor
+restored the phase, and closing the card returned focus to the table button.
+
+The upcoming opponent's table supplies a new conditional child in its
+position/player component. The Companion presents each pair as one named
+selector. Browsing and cancelling preserved the first row's setting. Applying
+and reversing the change updated the game and retained focus.
+
 ## Pre-match substitutes presentation — F198
 
 The current FullScreenTeamSelection shares the same anonymous native

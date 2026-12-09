@@ -1,5 +1,33 @@
 # FM27 Access session progress
 
+## Steam 27.2.0 coverage follow-up — 2026-12-09
+
+The actual career navigator exercised 141 destination and context pairs.
+The two feedback shortcuts selected their respective tabs in the shared
+Performance Feedback report. The before and after captures also cover the
+native opposition scope switch, Player Instructions position and tackle
+selectors, vacant-slot Form links, injury charts and the Draft final's club
+and match-report commands.
+
+Two exact temporary save copies supported the checks. The copied career
+advanced in memory to 15 August for the tactical comparison. The two-week
+and monthly periods were enabled. The monthly view was verified against its
+native panel tree and screenshot. Period selection and reversal exposed the
+same eight trends with their original scores. The QA sessions exited through
+the game's discard actions and both copies were removed after their hashes
+matched the originals. Evidence is under `artifacts/steam-27.2-coverage`.
+
+The final local Release cold-started on game 13160, core
+`f72ee60c-c369-4bdb-8f38-31b0a6993fe9`, with developer tools disabled. All 32
+receipt files and both original saves matched their hashes. The native menu,
+update notes, Preferences and load card passed four axe audits. The original
+QA checkpoint opened for a read-only production check of Opposition
+Instructions, the medical summary and the income chart. The same game and
+its normal Companion 14128 were left at MainMenu with the original Barcelona
+checkpoint in the recent-career control. A combined verification and launch
+command was rejected by automatic review. The individual read-only checks
+and the normal fixed-path Companion launch passed. Local commit only.
+
 ## Steam 27.2.0 — 2026-12-09
 
 Steam restarted normally and installed build 27154886. The game reports

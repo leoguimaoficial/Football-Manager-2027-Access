@@ -158,10 +158,14 @@ internal static class FinanceChartReader
     private static void ReadSeasonKeys(VisualElement element, string[] keys, ref int count, int depth)
     {
         if (depth > 5 || !ElementBridge.IsVisible(element)) return;
-        var sprite = element.resolvedStyle.backgroundImage.sprite;
-        var name = sprite == null ? null : sprite.name;
-        int index = name == "game-concepts-data-vis-key-solid_small_3x" ? 0
-            : name == "game-concepts-data-vis-key-dotted_small_3x" ? 1 : -1;
+        var image = element.resolvedStyle.backgroundImage;
+        var name = image.sprite?.name ?? image.vectorImage?.name;
+        int index = name switch
+        {
+            "game-concepts-data-vis-key-solid_small_2x" or "game-concepts-data-vis-key-solid_small_3x" => 0,
+            "game-concepts-data-vis-key-dotted_small_2x" or "game-concepts-data-vis-key-dotted_small_3x" => 1,
+            _ => -1,
+        };
         if (index >= 0)
         {
             count++;
