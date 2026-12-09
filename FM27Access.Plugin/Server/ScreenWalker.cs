@@ -179,6 +179,7 @@ internal static class ScreenWalker
         InsertTeamNewsHeadings(items, panelObj);
         RestructureTunnelInterview(items, panelObj);
         RestructureQuickChat(items, panelObj);
+        PlaceTeamMeetingResponsesBeforePlayers(items, panelObj);
         InsertMatchSquadHeading(items, panelObj);
         InsertSelectedManagerHeading(items, panelObj);
         InsertAppearanceUnavailableNote(items, panelObj);
@@ -572,6 +573,40 @@ internal static class ScreenWalker
         var answers = items.GetRange(first, last - first + 1);
         items.RemoveRange(first, answers.Count);
         items.InsertRange(dialogue - answers.Count + 1, answers);
+    }
+
+    // The team meeting's roster lives outside the SpeakTo sidebar. Keep the
+    // dialogue in place and move the existing response span ahead of its roster.
+    private static void PlaceTeamMeetingResponsesBeforePlayers(List<RenderItem> items, object panelObj)
+    {
+        if (NavigationManager.GetPanelName(panelObj) != "TeamSpeakToDynamicCard") return;
+
+        VisualElement sidebar = null;
+        int first = -1, last = -1, roster = -1;
+        for (int i = 0; i < items.Count; i++)
+        {
+            var element = ConversationItemElement(items[i]);
+            var owner = FindAncestorNamed(element, "BindingExpect_SpeakToSidePanel");
+            if (owner != null)
+            {
+                if (sidebar != null && (owner.Pointer != sidebar.Pointer || i != last + 1)) return;
+                sidebar = owner;
+                if (first < 0) first = i;
+                last = i;
+            }
+            else if (roster < 0)
+            {
+                var players = FindAncestorNamed(element, "Players");
+                if (players?.GetIl2CppType().Name == "WrappedObjectList"
+                    && FindAncestorNamed(players, "MeetingTypeDynamicItem") != null)
+                    roster = i;
+            }
+        }
+        if (roster < 0 || first <= roster) return;
+
+        var responses = items.GetRange(first, last - first + 1);
+        items.RemoveRange(first, responses.Count);
+        items.InsertRange(roster, responses);
     }
 
     private static VisualElement ConversationItemElement(RenderItem item) =>

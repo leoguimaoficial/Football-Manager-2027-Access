@@ -8,6 +8,11 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- In team meetings, the Companion reads the dialogue and response choices
+  before the player list, including when the game offers a new set of answers.
+
 ## [0.5.1] - 2026-12-09
 
 ### Fixed

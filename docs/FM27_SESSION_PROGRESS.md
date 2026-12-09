@@ -1,5 +1,20 @@
 # FM27 Access session progress
 
+## Team meeting response order — 2026-12-09
+
+Reproduced the bottom-of-list response in Arsenal's introductory team
+meeting on Steam 27154886. The same game session verified the reordered
+sidebar and two native keyboard submissions. Evidence is in
+`artifacts/team-meeting-order`. All 35 source deployment files and both
+original Barcelona saves matched their expected hashes.
+
+The game and Companion are left on the next available response in the
+disposable Arsenal career. Game 6036 is running the opt-in Debug Plugin
+`d0bb5269-361b-4342-b669-f3f0f33731c2` with Companion 28176. The initial
+Steam launch reported `AppError_16`; a normal Steam restart recovered it.
+Verified the same reading order in the reopened desktop Companion. Local
+commit only.
+
 ## Published 0.5.1 — 2026-12-09
 
 The maintainer authorized publishing the Companion screen-transition fix.

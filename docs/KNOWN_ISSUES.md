@@ -76,10 +76,11 @@ languages, stores and manual NVDA speech remain outside this run.
 
 ## Conversation reading order — F229
 
-Live checks cover the agent Quick Chats for renewal and market interest. The
-senior squad's Hold Team Meeting command was disabled in the test career, so
-the shared multi-participant order still needs a live squad meeting. Manual
-NVDA and other meeting variants remain outside this check.
+Live checks cover the agent Quick Chats for renewal and market interest.
+The follow-up exercised the introductory team meeting with 25 players and
+verified the response order across three native turns. The discretionary
+Hold Team Meeting entry, other meeting variants and spoken NVDA remain open.
+See the [testing record](TESTING.md).
 
 ## 0.3.0 release qualification — F228
 

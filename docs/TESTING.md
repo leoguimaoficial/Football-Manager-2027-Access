@@ -1,3 +1,20 @@
+## Team meeting response order — 2026-12-09
+
+On Steam build 27154886, Arsenal's introductory team meeting opened from
+the Meet the Players inbox message in a disposable offline career. With
+25 players present, the original Companion put the opening response after
+the last player. Reloaded the updated Plugin in the same meeting and compared
+the rendered text, control names and availability. All 146 captured entries
+were preserved, and the response moved above the first player.
+
+The keyboard submitted the opening response and one of the next two answers.
+Both native turns updated without a page reload. In all three captures the
+dialogue preceded the choices, the choices preceded the roster, and Tab or
+Shift+Tab followed the new order. All three axe audits, 1,658 C# tests and
+100 Companion unit tests passed. Release compilation passed. The broad live
+menu runner stopped at its close check when started from the active career.
+Spoken NVDA and other meeting variants remain open.
+
 ## Published 0.5.1 installer qualification — 2026-12-09
 
 The hosted Release and all eight public downloads passed the distribution

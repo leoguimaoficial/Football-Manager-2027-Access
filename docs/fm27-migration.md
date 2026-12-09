@@ -1,3 +1,12 @@
+## Team meeting response order
+
+`TeamSpeakToDynamicCard` renders the team dialogue and the `Players` wrapped
+list under `MeetingTypeDynamicItem`. The manager's response sidebar has its
+own `BindingExpect_SpeakToSidePanel`. Move that sidebar's existing render
+items ahead of the roster. The dialogue stays first, and the original
+group captions, availability and native command handles follow each turn.
+The other conversation layouts still use their own native branches.
+
 ## Companion screen transitions
 
 A streamed body can start while the previous native report is still visible,
