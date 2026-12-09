@@ -1,3 +1,18 @@
+## Published 0.5.1 installer qualification — 2026-12-09
+
+The hosted Release and all eight public downloads passed the distribution
+verifier. Installer 1.0.4 discovered 0.5.1 as the latest stable version,
+validated its manifest and downloaded the official package. It retrieved
+the complete twenty-language guide and confirmed that its engine was current.
+
+The exact hosted and public bytes each passed a clean Steam 27154886
+installation and an upgrade from the official 0.5.0 package. All 259 receipt
+files verified in each installation. The upgrade kept the isolated save,
+bookmarks and configuration fixtures. The production API guard passed on the
+actual Steam game. The hosted workflow and local checks passed, including
+1,658 C# tests, 64 installer tests, 100 Companion tests and eight distribution
+checks.
+
 ## Companion screen transitions — 2026-12-09
 
 On Steam 27154886, the previous local build returned a streamed Portal body

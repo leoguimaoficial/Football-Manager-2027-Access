@@ -1,5 +1,18 @@
 # Production release record
 
+## Published 0.5.1 — 2026-12-09
+
+The selected hosted Release passed the managed API preflight against the
+current Steam 27.2.0.2531741 installation and its generated interop. The
+installer exercised a clean Steam installation and a 0.5.0-to-0.5.1 upgrade
+with the hosted package, then repeated both operations with the public
+download. Each installation verified its 259 receipt files.
+
+The Inbox, Player Database and Instant Result walkthrough used the local
+Release built from the accessibility correction. Cold launch of the exact
+published payload, spoken NVDA and fresh Xbox PC and Epic runtime checks
+remain pending. [Distribution record](DISTRIBUTION.md)
+
 ## Published 0.5.0 — 2026-12-09
 
 The exact hosted Release passed the managed API preflight against Steam

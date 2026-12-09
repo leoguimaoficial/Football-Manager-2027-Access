@@ -1,5 +1,16 @@
 # FM27 Access maintenance instructions
 
+## Published 0.5.1
+
+Stable `v0.5.1` points to `7edab5e7c063bb359123bb55d4b4e35d4729cfc4`.
+Selected build 48385658031 passed required review in publication 48387084017.
+All eight public assets verify. The Steam 27154886 compiler input is
+`02ddec3d8cf8b03210b380998685f30b34f2a246`. Installer 1.0.4 discovers the new
+release and verifies 259 files for a clean Steam installation and for an
+upgrade from 0.5.0. Both original saves and all 32 source-deployment files
+verify. The local game and Companion are at MainMenu. See distribution and
+testing for the runtime scope.
+
 ## Published 0.5.0
 
 The maintainer authorized stable 0.5.0. Its tag points to

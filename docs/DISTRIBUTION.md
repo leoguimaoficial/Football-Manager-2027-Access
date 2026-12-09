@@ -1,5 +1,24 @@
 # Distribution, selected builds and publication
 
+## Published 0.5.1 — 2026-12-09
+
+Stable `v0.5.1` points to `7edab5e7c063bb359123bb55d4b4e35d4729cfc4`.
+The required environment review approved the selected trusted main build.
+All eight anonymous downloads match that artifact. The verifier also
+checked the tags, release IDs and asset digests of all six earlier releases.
+[Release](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.5.1) ·
+[Build 48385658031](https://github.com/leoguimaoficial/Football-Manager-2027-Access/actions/runs/48385658031) ·
+[Publication 48387084017](https://github.com/leoguimaoficial/Football-Manager-2027-Access/actions/runs/48387084017)
+
+The Steam 27154886 compiler input is
+`02ddec3d8cf8b03210b380998685f30b34f2a246`. The mod ZIP SHA-256 is
+`A4ADA68D94897053771CA74839FA546A58D55D8F5347564D35FBD35ACCB3CBF2`.
+The installer 1.0.4 executable and twenty-language guide are byte-identical
+to the official 0.5.0 assets. The live installer catalog discovered 0.5.1
+first, retrieved the guide and verified the download. Both a clean Steam
+installation and an upgrade from 0.5.0 verified all 259 receipt files.
+[Testing record](TESTING.md)
+
 ## Published 0.5.0 — 2026-12-09
 
 Stable `v0.5.0` points to `c27c4c79dd378f3d5aaad9038bf1480f3c8b14cb`.

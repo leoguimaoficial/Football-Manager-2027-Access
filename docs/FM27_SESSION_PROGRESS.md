@@ -1,5 +1,24 @@
 # FM27 Access session progress
 
+## Published 0.5.1 — 2026-12-09
+
+The maintainer authorized publishing the Companion screen-transition fix.
+Stable `v0.5.1` is source `7edab5e7c063bb359123bb55d4b4e35d4729cfc4` from
+build 48385658031 and reviewed publication 48387084017. All eight original
+assets match the public downloads. Installer 1.0.4 and the multilingual
+guide match the 0.5.0 bytes. The installer discovered the release online and
+verified a clean installation and an upgrade from 0.5.0 on Steam 27154886.
+The hosted native contract and the live Steam interop passed preflight.
+See `artifacts/release-0.5.1` and the [distribution record](DISTRIBUTION.md).
+
+The installer required the game to close for the isolated installation tests.
+Steam reported `AppError_16` on relaunch. A normal Steam restart restored
+MainMenu on game 32868 and Companion 11200 with the original local Release
+module `3c1bf04b-399d-4710-a9b5-54c322fecee9`. The command policy rejected a
+combined restore command. The independent checks and standard Steam exit
+and launch passed. All 32 source-deployment files and both original saves
+match their pre-publication hashes.
+
 ## Companion screen transitions — 2026-12-09
 
 The previous local build reproduced the reported refresh instruction when

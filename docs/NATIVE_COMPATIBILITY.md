@@ -15,9 +15,10 @@ same-slot replay.
 The private compiler archive is pinned at
 `02ddec3d8cf8b03210b380998685f30b34f2a246` for build 27154886. Startup checks
 the loader, native binaries, interop freshness and exact required managed API.
-The published 0.5.0 contract describes 469 types and 5,317 members. The
-hosted contract from the pinned archive matches the installed local
-contract byte for byte and validates against the actual Steam interop.
+The published 0.5.0 and 0.5.1 contracts describe the same 469 types and
+5,317 members. The hosted contract from the pinned archive matches the
+installed local contract byte for byte and validates against the actual
+Steam interop.
 Its SHA-256 is
 `AFA27533C54CDACF8D33E9165BADD17B44543484E7DC1417B29D28062181D9AE`.
 The new required native interfaces govern compatibility with other game
