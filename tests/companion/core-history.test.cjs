@@ -5,11 +5,11 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const source=fs.readFileSync(path.resolve(__dirname,'../../FM27Access.Plugin/Server/app.js'),'utf8');
 const start=source.indexOf('FM.core = {'),end=source.indexOf('\n};',start);
 assert.ok(start>=0&&end>start,'Load the complete production core object');
-function create(){
+function create(realRefresh=false){
  let now=0,sequence=0,reads=0;const timers=new Map(),feedback=[],logs=[];
  const context={FM:{},Date:class extends Date{static now(){return now;}},setTimeout(fn,delay){const id=++sequence;timers.set(id,{fn,at:now+delay});return id;},clearTimeout(id){timers.delete(id);}};
  vm.runInNewContext(source.slice(start,end+3),context,{filename:'production-app-core.js'});
- const core=context.FM.core;core.historyIndex=8;core.refresh=()=>{reads++;core.refreshing=true;};core.say=t=>feedback.push(t);core.clog=t=>logs.push(t);
+ const core=context.FM.core;core.historyIndex=8;if(!realRefresh)core.refresh=()=>{reads++;core.refreshing=true;};core.say=t=>feedback.push(t);core.clog=t=>logs.push(t);
  return{context,core,timers,feedback,logs,get reads(){return reads;},advance(value){now=value;},land(index=7){core.historyIndex=index;core.historyReady=true;core.refreshing=false;const waiters=core.historyWaiters;core.historyWaiters=[];waiters.forEach(f=>f());},expire(){for(const[id,timer]of timers)if(timer.at<=now){timers.delete(id);timer.fn();}}};
 }
 test('confirmed menu opens stay silent and failed menu opens remain audible',()=>{
@@ -281,4 +281,30 @@ test('a chained native owner is checked with the existing encoded transport iden
 });
 test('a body request beginning after message dispatch is queued without touching native handles',()=>{const core=openingRefresh();core.refresh(false,true);assert.equal(core.refreshing,false);assert.equal(core.pending,true);assert.equal(core.pendingNeutral,true);});
 test('refreshes queued behind a message command preserve hard and nonneutral intent',()=>{const core=openingRefresh();core.refresh(false,true);core.refresh(true,false);core.refresh(false,true);assert.equal(core.refreshing,false);assert.equal(core.pending,true);assert.equal(core.pendingHard,true);assert.equal(core.pendingNeutral,false);});
+test('a body overtaken by a native screen event cannot replace the title or focus',async()=>{
+ const {context,core,logs}=create(true);
+ context.AbortController=AbortController;
+ context.document={title:'Inbox'};
+ const requests=[];
+ context.fetch=url=>{
+  requests.push(url);
+  if(requests.length>1)return new Promise(()=>{});
+  const headers=new Map([['X-FM-Token','inbox'],['X-FM-Title','Old+Inbox']]);
+  return Promise.resolve({ok:true,headers:{get:key=>headers.get(key)??null},text:async()=>'<button>Old inbox</button>'});
+ };
+ const refresh=core.refresh,calls=[];
+ core.refresh=(...args)=>{calls.push(args);refresh(...args);};
+ core.screenEventOwner='inbox';
+ core.refresh(true,false);
+ const olderBody=core.bodyRequest;
+ core.screenEventOwner='database';
+ core.screenEventRevision++;
+ core.refresh(false,true);
+ await olderBody;
+ assert.equal(context.document.title,'Inbox');
+ assert.deepEqual(logs,[]);
+ assert.deepEqual(requests,['/body?c=1','/body?c=1']);
+ assert.deepEqual(calls.at(-1),[true,false]);
+ assert.equal(core.pending,false);
+});
 test('a failed refresh component is logged while later accessibility hooks continue',()=>{const s=create();let later=0;s.core.onRefresh(()=>{throw Error('Controlled component failure');});s.core.onRefresh(()=>later++);s.core.runAfterRefresh();assert.equal(later,1);assert.equal(s.logs.length,1);assert.match(s.logs[0],/afterRefresh hook 0 failed: Controlled component failure/);});

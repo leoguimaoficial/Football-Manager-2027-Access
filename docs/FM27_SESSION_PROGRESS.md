@@ -1,5 +1,28 @@
 # FM27 Access session progress
 
+## Companion screen transitions — 2026-12-09
+
+The previous local build reproduced the reported refresh instruction when
+the player activated an old database control during an intentionally delayed
+Inbox transition. The broader navigation capture also showed an older
+Portal body arriving after the database event. The updated source validates
+the native owner before publishing streamed controls and rejects a delayed
+body in the Companion when a newer screen event has overtaken it.
+
+The Steam walkthrough opened and closed a message, applied a goalkeeper
+search, advanced to the Tenerife friendly and verified the 0–2 fixture
+result after Instant Result. The 1,658 C# tests, 100 Companion tests and
+fixture-schedule axe audit passed. Evidence is in
+`artifacts/companion-refresh`. The original Barcelona saves retain their
+hashes. The game returned to MainMenu through its discard action. The
+disposable copy was removed after verifying its original hash, and all 32
+local receipt files match.
+
+The local Release module is `3c1bf04b-399d-4710-a9b5-54c322fecee9` on game
+17316 with Companion 25524 and developer tools disabled. Steam returned
+`AppError_16` on a relaunch and a normal Steam restart recovered it. The
+working fix is a local source commit. See the [testing record](TESTING.md).
+
 ## Published 0.5.0 — 2026-12-09
 
 The maintainer authorized the 0.5.0 release. The trusted build produced the

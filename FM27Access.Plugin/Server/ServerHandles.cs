@@ -696,7 +696,7 @@ internal static class ServerHandles
     internal static string ValidateScreen(string expected)
         => !string.IsNullOrEmpty(expected)
             && !ActionScreen.Matches(expected, ServerText.ScreenToken(InteractivePanels.Current()))
-                ? "This screen changed. Refresh before trying again." : null;
+                ? "The screen changed before the action could run." : null;
 
     // --- Navigation (main thread) ---
 

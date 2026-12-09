@@ -8,6 +8,13 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- The Companion discards delayed updates from the previous screen during
+  navigation, searches and simulations. If the game changes screens before
+  a command can run, the Companion explains what happened and updates
+  automatically.
+
 ## [0.5.0] - 2026-12-09
 
 ### Football Manager 27.2

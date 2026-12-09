@@ -30,6 +30,8 @@ FM.core = {
   // Patch cycle bookkeeping.
   refreshing: false,
   bodyRequest: Promise.resolve(),
+  screenEventOwner: null,
+  screenEventRevision: 0,
   // FM26 0.2.17: an older body must not undo an optimistic checkbox press.
   // Retire the guard only after a body fetched after the activation reply lands.
   fetchSeq: 0,
@@ -478,6 +480,15 @@ FM.core = {
     if (FM.core.dd) { FM.core.ddpend = true; } else { FM.core.refresh(false, neutral); }
   },
 
+  drainPendingRefresh: function () {
+    if (!FM.core.pending) { return false; }
+    var hard = FM.core.pendingHard, neutral = FM.core.pendingNeutral;
+    FM.core.pending = false;
+    FM.core.pendingHard = false;
+    FM.core.refresh(hard, neutral);
+    return true;
+  },
+
   // Patch cycle: fetch the new body, remember which element had focus, swap the container
   // content, refocus the same stable id if it still exists.
   // hard: replace #fmroot's content outright instead of morphing - the in-page equivalent of the
@@ -519,6 +530,7 @@ FM.core = {
     var ac = new AbortController();
     var abortTimer = setTimeout(function () { ac.abort(); }, 20000);
     var seq = ++FM.core.fetchSeq;
+    var screenRevision = FM.core.screenEventRevision;
     FM.core.bodyRequest = fetch('/body?c=1', { signal: ac.signal }).then(function (r) {
       if (!r.ok) { throw new Error('HTTP ' + r.status); }
       var t = r.headers.get('X-FM-Token');
@@ -531,6 +543,15 @@ FM.core = {
       return r.text().then(function (h) { return { h: h, t: t, title: title, language: language, origin: origin, history: history === null ? null : parseInt(history, 10) }; });
     }).then(function (b) {
       clearTimeout(abortTimer);
+      // A native arrival can overtake a response already on the wire. Leave
+      // its older DOM, title and focus out of the transition and read again.
+      if (b.t && screenRevision !== FM.core.screenEventRevision
+          && FM.core.screenIdentity(b.t) !== FM.core.screenEventOwner) {
+        FM.core.refresh(hard, neutral);
+        FM.core.refreshing = false;
+        FM.core.drainPendingRefresh();
+        return;
+      }
       // A dropdown may open while /body is in flight. Idiomorph preserves the
       // focused select's options (ignoreActiveValue), but removes its data-loaded
       // and owner attributes from the older body, leaving an uncommittable list.
@@ -758,7 +779,7 @@ FM.core = {
         FM.core.historyWaiters = [];
         historyWaiters.forEach(function (finish) { finish(); });
       }
-      if (FM.core.pending) { FM.core.pending = false; var ph = FM.core.pendingHard; var pn = FM.core.pendingNeutral; FM.core.pendingHard = false; FM.core.refresh(ph, pn); }
+      FM.core.drainPendingRefresh();
     }).catch(function (err) {
       // A fetch failure is routine during a core reload; anything else is a real client bug that
       // was previously swallowed here with the page left stale and no trace. Report both - the
@@ -767,12 +788,13 @@ FM.core = {
       FM.core.clog('refresh failed: ' + (err && err.message ? err.message : err));
       FM.core.refreshing = false;
       FM.core.refreshFails++;
-      if (FM.core.pending) { FM.core.pending = false; var ph = FM.core.pendingHard; var pn = FM.core.pendingNeutral; FM.core.pendingHard = false; FM.core.refresh(ph, pn); }
       // No coalesced refresh to re-run: retry this one, bounded, so a transient failure heals
       // itself instead of leaving the page stale. Three strikes stops a dead server (a core
       // reload in progress) from looping - the SSE reconnect re-reads on its own once the
       // server is back.
-      else if (FM.core.refreshFails <= 3) { setTimeout(function () { FM.core.refresh(hard, neutral); }, 1500); }
+      if (!FM.core.drainPendingRefresh() && FM.core.refreshFails <= 3) {
+        setTimeout(function () { FM.core.refresh(hard, neutral); }, 1500);
+      }
     });
   },
 
@@ -5153,7 +5175,12 @@ FMES.addEventListener('screen', function (e) {
   // A reconnect re-sends the current token and must not tear down an option list the player is
   // still using. A different token, however, means the old control no longer belongs to the live
   // game screen; preserving that session would strand every later refresh behind ddpend.
-  var identityChanged = FM.core.screenIdentity(e.data) !== FM.core.screenIdentity(FMTOKEN);
+  var owner = FM.core.screenIdentity(e.data);
+  if (owner !== FM.core.screenEventOwner) {
+    FM.core.screenEventOwner = owner;
+    FM.core.screenEventRevision++;
+  }
+  var identityChanged = owner !== FM.core.screenIdentity(FMTOKEN);
   if (identityChanged) {
     // Also cover instant menu/message stash restores which adopt the token
     // before their background body refresh completes.

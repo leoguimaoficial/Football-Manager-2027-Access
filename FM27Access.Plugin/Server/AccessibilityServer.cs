@@ -1007,6 +1007,11 @@ internal static class AccessibilityServer
             // is harvested. Validate actual panel Pointers before registering
             // or returning that older body's controls/focus targets.
             var foreground = InteractivePanels.Current();
+            // Ordinary navigation and simulation can also replace or rebind
+            // the reporting panel mid-harvest. Do not publish the previous
+            // screen or overwrite its replacement's registered controls.
+            if (!ActionScreen.Matches(token, ServerText.ScreenToken(foreground)))
+                throw new ForegroundOpeningException();
             if (foreground.Count == 1 && foreground[0].IsOverlay
                 && (foreground.Count != sections.Count
                     || foreground.Where((view, i) => sections[i].Panel is not SI.Bindable.Panel prior

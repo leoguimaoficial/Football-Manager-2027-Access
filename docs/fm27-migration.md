@@ -1,3 +1,18 @@
+## Companion screen transitions
+
+A streamed body can start while the previous native report is still visible,
+then finish after the game has opened or rebound another report. Recheck the
+same action-screen identity on the Unity thread before the final render can
+register its controls. Reuse the bounded compose retry when that identity
+changes. The native panel checks and bindings remain authoritative.
+
+A response already sent by the server can still arrive after a newer native
+screen event. The Companion discards that body before updating the document
+or restoring focus. It carries the pending refresh options into a fresh
+read. The existing action guard still rejects a command from the departed
+screen and explains why. Recovery reads the screen without replaying the
+native command.
+
 ## Steam 27.2.0 interface review
 
 The follow-up found three native controls that were previously misidentified.

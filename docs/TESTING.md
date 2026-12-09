@@ -1,3 +1,35 @@
+## Companion screen transitions — 2026-12-09
+
+On Steam 27154886, the previous local build returned a streamed Portal body
+after the game announced the Player Database. Holding the database's next
+body read during a return to Messages also reproduced the spoken instruction
+to refresh. The old Edit Search button was still in the Companion, while its
+native owner had already left.
+
+The updated Release read and closed a native Inbox message, kept focus on its
+original row and opened Player Database without returning to Portal. Applying
+the goalkeeper position filter changed the live count from 16,215 to 1,756
+and rendered the first 50 rows. In the delayed-read test, the stale command
+was rejected once, the screen updated to Messages without F5 and the
+Companion reported that the action could not run. A separate test held a
+real database response in transit until the Inbox event. Only the Inbox
+body updated the document, and the game received one navigation command.
+
+On the disposable Barcelona career, the game advanced to 18 July. The
+Inbox returned focus to the training review after Escape. Once the Inbox
+was read, Continue moved the clock from midnight to the evening fixture
+and exposed the native Confirm Team command at 20:00. Instant Result against
+Tenerife accepted the staff's designated captain and ran the simulation from
+the native confirmation. The Companion reached the results screen with focus
+on its content heading at 21:45, with the next fixture now against Sabadell.
+The fixture schedule exposed Tenerife's 0–2 result and passed its axe audit.
+The simulation recorded no request failures or refresh instructions.
+
+The 1,658 C# tests and 100 Companion tests passed, including the regression
+for a response overtaken by a native screen event. The browser run records
+keyboard input, the live DOM and speech requests. Spoken NVDA and the remote
+player's installation remain outside this check.
+
 ## Published 0.5.0 installer qualification — 2026-12-09
 
 The hosted Release and all eight public downloads passed the distribution
