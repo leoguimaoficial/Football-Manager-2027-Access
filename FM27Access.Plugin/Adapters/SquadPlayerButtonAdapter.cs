@@ -213,12 +213,9 @@ internal class SquadPlayerButtonAdapter : ButtonAdapter
             var child = element.hierarchy[i];
             if (child.GetIl2CppType().Name == "SIDropdown")
                 return child;
-            // FM27's compact row wraps its own dropdown in one template.
-            // Require the actual open-descendant command and its optional
-            // native target, so unrelated nested card controls stay separate.
-            if (child.GetIl2CppType().Name != "TemplateContainer" || child.hierarchy.childCount != 1
-                || child.hierarchy[0].GetIl2CppType().Name != "SIDropdown") continue;
-            var dropdown = child.hierarchy[0];
+            var dropdown = WrappedDropdown(element, child);
+            if (dropdown == null) continue;
+            // The button's open-descendant event identifies the same native dropdown.
             var events = element.TryCast<SI.Bindable.SIButton>()?.Events;
             if (events == null) continue;
             for (int e = 0; e < events.Count; e++)
@@ -229,6 +226,23 @@ internal class SquadPlayerButtonAdapter : ButtonAdapter
             }
         }
         return null;
+    }
+
+    private static VisualElement WrappedDropdown(VisualElement button, VisualElement child)
+    {
+        if (child.hierarchy.childCount != 1) return null;
+        var wrapper = child.hierarchy[0];
+        if (child.GetIl2CppType().Name == "TemplateContainer" && wrapper.GetIl2CppType().Name == "SIDropdown")
+            return wrapper;
+
+        // The expanded match row binds its player options through this setter.
+        if (child.name != "OptionListSetter" || child.GetIl2CppType().Name != "BindingSetter"
+            || wrapper.GetIl2CppType().Name != "BindingRemapper" || wrapper.hierarchy.childCount != 1
+            || wrapper.hierarchy[0].GetIl2CppType().Name != "SIDropdown") return null;
+        var lane = button.hierarchy.parent;
+        var row = lane?.hierarchy.parent?.hierarchy.parent;
+        return lane?.name == "Horizontal" && row?.name == "BindingRoot_SquadOverviewPlayerBlock"
+            ? wrapper.hierarchy[0] : null;
     }
 
     private static VisualElement FindMoraleImage(VisualElement dataFrame)

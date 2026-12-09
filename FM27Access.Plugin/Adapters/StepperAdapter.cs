@@ -29,11 +29,36 @@ internal class StepperAdapter : PluginAdapterBase
     private string Caption()
     {
         if (Gauge() == null) return FindChildText() ?? Element.name;
-        return new FieldLabelReader(Element).GetLabel()
+        return OverallCaption()?.TryCast<TextElement>()?.text
+            ?? new FieldLabelReader(Element).GetLabel()
             ?? PairedCaption()?.TryCast<TextElement>()?.text
             ?? FindChildText()
             ?? Contexts.TableContext.ReadColumnLabel(Element)
             ?? Speech.Degrade.Value("Tactical effectiveness gauge caption is not ready");
+    }
+
+    private VisualElement OverallCaption()
+    {
+        if (!IsButton || !ElementBridge.IsInPanel(Element, "TacticalEffectivenessCard")) return null;
+        var current = Element;
+        for (int depth = 0; depth < 16; depth++)
+        {
+            var parent = current.hierarchy.parent;
+            if (parent == null || parent.GetIl2CppType().Name == "Panel") break;
+            // The report inserts its comparison slot before the actual gauge caption.
+            if (parent.GetIl2CppType().Name == "BindingRemapper" && parent.hierarchy.childCount == 4
+                && parent.hierarchy[0].Pointer == current.Pointer
+                && parent.hierarchy[1].GetIl2CppType().Name == "BindingRemapper"
+                && parent.hierarchy[2].GetIl2CppType().Name == "SIText"
+                && parent.hierarchy[3].GetIl2CppType().Name == "SIVisible")
+            {
+                var caption = parent.hierarchy[2];
+                if (ElementBridge.IsVisible(caption) && !string.IsNullOrWhiteSpace(caption.TryCast<TextElement>()?.text))
+                    return caption;
+            }
+            current = parent;
+        }
+        return null;
     }
 
     // The overall detail gauge places its caption BELOW a chain of unary
@@ -112,13 +137,15 @@ internal class StepperAdapter : PluginAdapterBase
             if (!IsButton && typed.CurrentFillMode == SI.Bindable.SIStepper.FillMode.SelectedOnly
                 && value == 0f && min == -1f && max == -1f)
             {
-                var unknown = new SI.Translation.TranslationID(1900, string.Empty).TranslatedString;
+                var unknown = new SI.Translation.TranslationID(1900, string.Empty).GetTranslatedString();
                 return !string.IsNullOrWhiteSpace(unknown) ? unknown
                     : Speech.Degrade.Value("Native unknown-value caption is not ready");
             }
             if (!float.IsFinite(value) || value < 0f || value > 100f)
                 return Speech.Degrade.Value("Tactical effectiveness gauge scale/value is not ready");
-            return value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " of 100";
+            var score = value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " of 100";
+            var descriptor = OverallCaption() == null ? null : ReadDescriptor();
+            return descriptor == null ? score : $"{score}, {descriptor}";
         }
         if (PrivateFieldCache.StepperSteps == null)
             return Speech.Degrade.Value($"[StepperAdapter] SIStepper.m_steps contract missing, cannot read \"{Element.name}\"");
@@ -133,6 +160,19 @@ internal class StepperAdapter : PluginAdapterBase
         int filledSteps = ButtonAdapter.CountFilledSteps(steps);
 
         return $"{filledSteps} of {totalSteps}";
+    }
+
+    private string ReadDescriptor()
+    {
+        foreach (var name in new[] { "ShouldShowDescriptorText", "ShouldShowDescriptorTextOnLeft" })
+        {
+            var branch = FindByName(Element, name);
+            if (branch == null || !ElementBridge.IsVisible(branch)) continue;
+            var label = ButtonAdapter.FindDescendant(branch, "SIText");
+            var text = Server.ServerText.Clean(label?.TryCast<TextElement>()?.text);
+            if (!string.IsNullOrWhiteSpace(text)) return text;
+        }
+        return null;
     }
 
     private VisualElement Gauge()

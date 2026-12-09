@@ -839,7 +839,8 @@ internal class DropdownAdapter : PluginAdapterBase
     {
         label = null;
         var texts = new List<string>();
-        CollectAllTexts(row, texts);
+        var tweak = FindTweakOption(row);
+        CollectAllTexts(tweak ?? row, texts, visibleOnly: tweak != null);
 
         var star = StarRatingHelper.FindDescendantByType(row, "FMStarRatingTemp");
         if (star != null)
@@ -857,6 +858,22 @@ internal class DropdownAdapter : PluginAdapterBase
         if (texts.Count == 0) return RowRead.Empty;
         label = string.Join(", ", texts);
         return RowRead.Ok;
+    }
+
+    private static VisualElement FindTweakOption(VisualElement row)
+    {
+        if (row.hierarchy.childCount < 2) return null;
+        var content = row.hierarchy[1];
+        if (content.GetIl2CppType().Name != "BindingRoot") return null;
+        for (int depth = 0; depth < 7 && content.hierarchy.childCount == 1; depth++)
+        {
+            var child = content.hierarchy[0];
+            if (content.name == "Tweaks" && child.name == "TweakRemapper"
+                && child.hierarchy.childCount == 1 && child.hierarchy[0].name == "tweak-row")
+                return child.hierarchy[0];
+            content = child;
+        }
+        return null;
     }
 
     /// <summary>
@@ -1016,9 +1033,10 @@ internal class DropdownAdapter : PluginAdapterBase
     // Budgeted mirror of PluginAdapterBase.CollectAllTexts. The base version is unbounded and stays
     // that way for callers reading a single known-small element; this path walks whatever the game
     // hands back, which after a substitution is not something the mod gets to assume the size of.
-    private static void CollectAllTexts(VisualElement root, List<string> texts)
+    private static void CollectAllTexts(VisualElement root, List<string> texts, bool visibleOnly = false)
     {
         WalkBudget.Charge();
+        if (visibleOnly && !ElementBridge.IsVisible(root)) return;
         try
         {
             var textEl = root.TryCast<TextElement>();
@@ -1032,7 +1050,7 @@ internal class DropdownAdapter : PluginAdapterBase
 
         int count = root.hierarchy.childCount;
         for (int i = 0; i < count; i++)
-            CollectAllTexts(root.hierarchy[i], texts);
+            CollectAllTexts(root.hierarchy[i], texts, visibleOnly);
     }
 
     // The per-choice row roots, in choice order (non-virtualized lists only). Shares the

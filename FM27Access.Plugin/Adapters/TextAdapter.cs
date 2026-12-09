@@ -14,7 +14,10 @@ internal class TextAdapter : PluginAdapterBase
         var text = Element.Cast<TextElement>().text;
         // FM27 prints only (+N) beside its native bookmark strip. Keep the
         // actual count and explain its owner instead of reading an orphan token.
-        return IsBookmarkOverflow ? "Additional native bookmarks: " + text : text;
+        if (IsBookmarkOverflow) return "Additional native bookmarks: " + text;
+        if (string.IsNullOrWhiteSpace(text) || !string.IsNullOrEmpty(Element.name)) return text;
+        var highlight = PlayerAttributeHighlights.ComparisonHighlight(Element);
+        return highlight == null ? text : $"{text}, {highlight}";
     }
 
     private bool IsBookmarkOverflow => Element.name == "BookmarksText"

@@ -3105,12 +3105,16 @@ internal static class HtmlRenderer
     // aria-sort carries the real state and nothing more. A non-button header is plain text.
     internal static void RenderHeader(StringBuilder sb, Contexts.TableHeader h, string tablePath, int index)
     {
+        var headerAdapter = h.HeaderButton == null ? null : new ColumnHeaderAdapter(h.HeaderButton);
+        bool actionable = headerAdapter != null && (headerAdapter.HasPrimaryClick || h.HasContextMenu);
+        bool described = !string.IsNullOrWhiteSpace(h.Description);
         sb.Append("<th scope=\"col\"");
         string aria = AriaSort(h.SortState);
         if (aria != null) sb.Append(" aria-sort=\"").Append(aria).Append("\"");
+        if (described && !actionable)
+            sb.Append(" aria-description=\"").Append(ServerText.Escape(h.Description)).Append('"');
         sb.Append(">");
-        var headerAdapter = h.HeaderButton == null ? null : new ColumnHeaderAdapter(h.HeaderButton);
-        if (headerAdapter != null && (headerAdapter.HasPrimaryClick || h.HasContextMenu))
+        if (actionable)
         {
             string id = ServerHandles.RegisterKey(
                 new ServerHandles.HeaderHandle { Header = headerAdapter },
@@ -3119,6 +3123,8 @@ internal static class HtmlRenderer
               .Append("\" onclick=\"").Append(headerAdapter.HasPrimaryClick ? "act('" : "FM.contextmenu.open('")
               .Append(id).Append("')\"");
             if (ServerText.IsDisabled(headerAdapter)) sb.Append(" disabled");
+            if (described)
+                sb.Append(" aria-description=\"").Append(ServerText.Escape(h.Description)).Append('"');
             // The game's per-column options menu (insert / remove / replace column, view management),
             // opened with Shift+F10 or the Applications key like any other menu-bearing control.
             // Left-click still sorts; the two gestures are separate paths in the game too.

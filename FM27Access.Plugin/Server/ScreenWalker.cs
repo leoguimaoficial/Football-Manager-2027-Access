@@ -1228,6 +1228,7 @@ internal static class ScreenWalker
                         s.Headers = NamedHeaders(s.Headers, one, two);
                         break;
                     case TableItem t when t.Headers != null:
+                        NameStreamedComparisonColumns(t, one, two);
                         for (int i = 0; i < t.Headers.Count; i++)
                         {
                             var header = t.Headers[i];
@@ -1244,6 +1245,21 @@ internal static class ScreenWalker
         {
             Log.Warn($"[AccessibilityServer] Comparison player naming failed, positional labels kept: {ex.Message}");
         }
+    }
+
+    private static void NameStreamedComparisonColumns(TableItem table, string one, string two)
+    {
+        if (table.Headers.Count != 4) return;
+        var ids = table.Table?.TryCast<SI.Bindable.StreamedTable>()?.m_columnIDs;
+        if (ids?.Count != 4 || ids[0] != "name" || ids[1] != "leftplayervalue"
+            || ids[2] != "difference" || ids[3] != "rightplayervalue") return;
+
+        var left = table.Headers[1];
+        var right = table.Headers[3];
+        left.Text = one;
+        right.Text = two;
+        table.Headers[1] = left;
+        table.Headers[3] = right;
     }
 
     // A fresh array whenever a name lands: a spec's Headers array is the STATIC declaration shared
@@ -1277,7 +1293,8 @@ internal static class ScreenWalker
     {
         one = null;
         two = null;
-        var header = FindDescendantNamed(panel, ComparisonHeaderFrame);
+        var header = FindDescendantNamed(panel, "OnThePitchComparisonTopBlock")
+            ?? FindDescendantNamed(panel, ComparisonHeaderFrame);
         if (header == null) return false;
         var left = FindDescendantNamed(header, ComparisonHeaderLeft);
         var right = FindDescendantNamed(header, ComparisonHeaderRight);

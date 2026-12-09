@@ -17,5 +17,12 @@
     "Assembly": "1152DF80DE0AE35BFF4945CB9196C58E5EC5B53DE2138A006C0597522B558303",
     "Metadata": "774DA150861300AA49FFC462F40B7798A82DA1AA664B647BABF32FAAB649D0ED",
     "Evidence": "Native API and actual Steam startup/main-menu commands passed with the byte-identical upstream-supported version.dll Doorstop proxy; see docs/NATIVE_COMPATIBILITY.md and current session progress for exact candidate and career-coverage limits."
+  },
+  {
+    "Store": "Steam",
+    "Version": "27154886",
+    "Assembly": "451A2B1DE7ECECEE94DB9031C1F607541C967D0876033F8BCAC907071C37A7CB",
+    "Metadata": "169A6769949FE20CCFD0DC82C22A665A5B9BD7F2BCE74B0B3801475992AF4068",
+    "Evidence": "Steam 27.2.0.2531741 startup, refreshed managed interop and scoped Companion checks are recorded in docs/TESTING.md."
   }
 ]

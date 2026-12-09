@@ -8,6 +8,19 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Football Manager 27.2
+
+- Restored startup on Steam build 27154886 after the game update.
+- Player comparison names both players' columns. The comparison and search
+  attribute picker announce the game's key and preferred attributes.
+- Tables read headers in the same order as their cells. Screen readers can
+  hear a column's full native tooltip, and the load dialog announces save
+  names when choosing a file.
+- The tactical effectiveness report reads the overall score with its native
+  caption and descriptive rating.
+- The live match shows the squad bar and exposes each player's individual
+  adjustments, including the current instruction state.
+
 ### Online career
 
 - The multiplayer menu and server setup use the game's titles and section

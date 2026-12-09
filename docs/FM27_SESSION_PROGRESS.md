@@ -1,5 +1,25 @@
 # FM27 Access session progress
 
+## Steam 27.2.0 — 2026-12-09
+
+Steam restarted normally and installed build 27154886. The game reports
+27.2.0.2531741. BepInEx regenerated interop and the previous managed contract
+refused the changed declarations. Updated source and the new private compiler
+pin build against that native version. The pinned Release contract and the
+local Steam contract match exactly.
+
+Local opt-in Debug qualified the interface changes through the Companion.
+Receipt-guarded reloads kept the same paused Tenerife–Barcelona match while
+restoring the squad bar and the real individual adjustment menu. A native
+quit ended the disposable in-memory session. Both existing career saves
+retained their exact bytes. The final local installation uses Release and
+its 32-file source receipt. The cold production run passed menu checks and
+opened the test Draft copy from the load browser. The copy was removed after
+returning to MainMenu. Game 7548 and its sole visible Companion 29468 remain
+at MainMenu. The production core is `8522bb27-99ac-4fb4-aca1-3c39cd858630`,
+with developer tools disabled. The captured screens and verification logs
+are under `artifacts/steam-27.2`. Local commit only.
+
 ## Public online career match attempts — F238 — 2026-12-08
 
 Game 26632 and Companion 28512 stayed active during the guest retries and

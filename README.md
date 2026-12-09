@@ -8,6 +8,10 @@ reader and keyboard navigation.
 negotiations and paged tables. In agent Quick Chats, hear the dialogue before
 the response choices. Meetings place responses before the participant list.
 
+The current development baseline targets Steam FM27 27.2.0, build 27154886.
+The published 0.4.0 package fails the native API check on that game build.
+See the [27.2 testing record](docs/TESTING.md).
+
 ## Download
 
 - [Download the universal Windows installer](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-Installer.exe) — recommended.

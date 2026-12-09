@@ -1,5 +1,26 @@
 # Native compatibility contract
 
+## Steam 27.2.0 — 2026-12-09
+
+Steam build 27154886 reports game version 27.2.0.2531741, x64, Unity
+6000.3.18f1 and IL2CPP metadata 39. BepInEx regenerated 178 local interop
+assemblies. The published 0.4.0 contract rejects 18 changed native types or
+member sets. The source now calls `TranslationID.GetTranslatedString`, reads
+applied classes from `SIStyleSetterCore`, checks the drawn chart marker's
+visibility and converts fractional highlight gaps to the corresponding
+minimum whole playback slice. The history manager takes a recorded index.
+The retained Inbox node uses the native node's own open command during a
+same-slot replay.
+
+The private compiler archive is pinned at
+`02ddec3d8cf8b03210b380998685f30b34f2a246` for build 27154886. Startup checks
+the loader, native binaries, interop freshness and exact required managed API.
+The final Release contract describes 469 types and 5,317 members. The contract
+from the pinned archive matches the installed local contract byte for byte
+and validates against the actual Steam interop.
+The new required native interfaces govern compatibility with other game
+builds and storefronts. See the [live coverage](TESTING.md).
+
 ## 0.4.0 reference validation — F231
 
 Steam 27.1.1.2511875, build 26797085, matches the pinned compiler input

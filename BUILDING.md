@@ -29,7 +29,8 @@ Use PowerShell 7 on Windows. The local SDK version is pinned by global.json.
 Use the actual Steam library path if the game is installed elsewhere. Explicit
 `-GamePath` and `FM27_GAME_DIR` also retain support for compatible Xbox installations;
 the scripts do not require an Xbox path. The current compiler baseline is Steam
-build 26577676, inspected locally with Unity 6000.3.18f1 and metadata 39.
+build 27154886 (27.2.0.2531741), inspected locally with Unity 6000.3.18f1 and
+metadata 39.
 
 The game must already have a compatible BepInEx installation and generated FM27
 interop assemblies. You can also set FM27_GAME_DIR or pass -p:FM27GameDir to dotnet.

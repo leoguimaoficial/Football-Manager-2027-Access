@@ -43,6 +43,19 @@ internal class ColumnHeaderAdapter : PluginAdapterBase
         return FindBestLabel() ?? Element.name;
     }
 
+    public override string GetDescription()
+    {
+        var description = Server.ServerText.Clean(FindNativeHeader(out _)?.HintLabel?.text);
+        return description == Server.ServerText.Clean(GetLabel()) ? null : description;
+    }
+
+    public override string GetAnnouncement()
+    {
+        var announcement = base.GetAnnouncement();
+        var description = GetDescription();
+        return string.IsNullOrWhiteSpace(description) ? announcement : $"{announcement}, {description}";
+    }
+
     public override string GetState()
     {
         // FM27's persisted native sort can be active with no visible SortIcon,
@@ -72,31 +85,46 @@ internal class ColumnHeaderAdapter : PluginAdapterBase
     private bool TryNativeSortState(out string state)
     {
         state = null;
+        var header = FindNativeHeader(out var table);
+        if (header == null) return false;
+        try
+        {
+            state = table.TryFindSortedColumn(header.ColumnID, out _, out bool ascending)
+                ? (ascending ? "sorted ascending" : "sorted descending") : "";
+            return true;
+        }
+        catch (System.Exception ex)
+        {
+            Speech.Log.Warn($"[ColumnHeader] Native sort state unavailable: {ex.GetType().Name}: {ex.Message}");
+            return false;
+        }
+    }
+
+    private SI.Bindable.StreamedTable.Header FindNativeHeader(out SI.Bindable.StreamedTable table)
+    {
+        table = null;
         try
         {
             for (var up = Element.hierarchy.parent; up != null; up = up.hierarchy.parent)
             {
-                var table = up.TryCast<SI.Bindable.StreamedTable>();
+                table = up.TryCast<SI.Bindable.StreamedTable>();
                 if (table == null) continue;
                 var ids = table.m_columnIDs;
                 var headers = table.m_headerLookup;
-                if (ids == null || headers == null) return false;
+                if (ids == null || headers == null) return null;
                 for (int i = 0; i < ids.Count; i++)
                 {
-                    if (!headers.TryGetValue(ids[i], out var header)
-                        || header?.m_button == null || header.m_button.Pointer != Element.Pointer) continue;
-                    state = table.TryFindSortedColumn(header.ColumnID, out _, out bool ascending)
-                        ? (ascending ? "sorted ascending" : "sorted descending") : "";
-                    return true;
+                    if (headers.TryGetValue(ids[i], out var header) && header?.m_button?.Pointer == Element.Pointer)
+                        return header;
                 }
-                return false;
+                return null;
             }
         }
         catch (System.Exception ex)
         {
-            Speech.Log.Warn($"[ColumnHeader] Native sort state unavailable; retaining icon fallback: {ex.GetType().Name}: {ex.Message}");
+            Speech.Log.Warn($"[ColumnHeader] Native header unavailable: {ex.GetType().Name}: {ex.Message}");
         }
-        return false;
+        return null;
     }
 
     public override void Activate()

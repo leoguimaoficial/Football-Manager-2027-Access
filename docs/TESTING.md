@@ -1,3 +1,61 @@
+## Steam 27.2.0 — 2026-12-09
+
+Steam 27154886 reported game version 27.2.0.2531741. The previous 0.4.0
+managed contract refused the newly generated interop. The adapted source
+compiled with the new declarations and opened the updated game. The two
+original Barcelona saves were hashed before the work and after qualification.
+
+- The detailed Display preferences checkbox for numeric staff attributes
+  changed from unchecked to checked and back through Space. The staff search
+  exposed the restored filters. The staff overview exposed the four
+  department and all-staff tabs.
+- The player search table aligned 14 native column IDs, header panes and cell
+  positions. The native full hint on `Inf` reached the button description.
+  Squad Registration aligned the `Sel.` and `Reg` controls with each player.
+  Activating `Reg` produced the native descending registration sort.
+- Player Search Conditions read the bound names of individual attributes.
+  Choosing both highlights for a goalkeeper exposed the native key and
+  preferred captions and checked state. Cancel returned to the unmodified
+  database query. In Player Comparison, Pedri and Hamza Abdelkarim retained
+  their own numeric columns. The Deep-Lying Forward role marked the same
+  rows as the game, including Finishing and Dribbling. Pedri's Career Stats
+  tile and full season table opened through the original link.
+- The fixture competition filter unchecked and restored Primera División.
+  The Tactics column menu displayed insert, replace, autosize and insert
+  divider. Escape returned focus to the exact column button. The preseason
+  message exposed a projected Tactical Understanding range, and the training
+  review and Tenerife report opened from the native Inbox.
+- A Barcelona test session progressed in memory to the Tenerife friendly.
+  The main tactic and the six set-piece steps completed with native controls.
+  Quick Pick with the senior filter produced ten available starters. Adding
+  the U19 filter and repeating Quick Pick let the game offer its actual
+  confirmation. Space submitted the affirmative team choice. The match
+  reached kickoff and paused at 2:09 with the score 0–0.
+- The paused match exposes the eleven player cards again. Fermín's own
+  keyboard menu displayed six individual adjustments. Selecting `Joga
+  simples` changed the native row to `A dar instruções`. Escape closed the
+  submenu and the player card with focus on Fermín. The clock remained 2:09.
+- The tactical effectiveness report associated the localized overall caption,
+  exact 0–100 score and description. The four comparison periods were
+  disabled by the game on 13 and 18 July. The live trend graphics require a
+  career with earlier comparison data.
+- The cold Release installation opened MainMenu, What's New, Preferences
+  and the load dialog. Each screen passed axe. The tested native return
+  commands restored the exact originating buttons. Developer endpoints
+  returned 404. The load dialog named all three rows, including the temporary
+  Draft QA copy, and the native preview displayed its seventh matchday.
+- The copied eight-club Draft opened on the tournament summary. Choosing
+  `Estatísticas de Equipas` from the tile menu displayed the native team
+  statistics. Its report opened with all clubs' possession figures. Space
+  selected the headers won metric and updated the leaderboard. The knockout
+  report showed two unresolved team names in one score row of the copied save.
+  The match tiles in that report displayed their team names.
+
+All 1,658 C# tests, 99 Companion unit tests and the loader, deployment and
+packaging checks in `scripts/test.ps1` passed. The Release build compiled
+against the exact pinned compiler archive and the local Steam interop. The
+95 captured axe audits reported zero violations.
+
 ## Online career match attempts — F238, 2026-12-08
 
 On Steam 26797085, the public guest joined two careers with real players.
@@ -6173,4 +6231,3 @@ Cold Release64472ae9/game23020 is now installed and live. Package validation,
 full current January route walk and remaining career actions are in progress;
 their actual reports must be retained before promotion. All23original saves
 matched exact size/mtime/hash before deployment; only3explicit owned extras.
-

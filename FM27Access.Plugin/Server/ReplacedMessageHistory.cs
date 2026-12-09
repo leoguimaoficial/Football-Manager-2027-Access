@@ -8,7 +8,7 @@ namespace FM27Access.Plugin.Server;
 
 // Main-thread native adapter for FM27's same-slot replacement. Native nodes are
 // value types: retain their official identifiers, never their boxed Pointers.
-// OpenPanel is a navigation command, not a replay of the offer/news business action.
+// Native history navigation restores the view without replaying the offer/news action.
 internal static class ReplacedMessageHistory
 {
     internal sealed class Entry
@@ -335,7 +335,16 @@ internal static class ReplacedMessageHistory
         replay.Callback = (Panel.TransitionCompleteCallback)(Action<Panel>)(panel => OnTransitionComplete(replay, panel));
         CallbackRoots.Add(replay);
         ActiveReplay = replay;
-        try { manager.m_ignoreEvents = true; manager.OpenPanel(target.Node, replay.Callback); }
+        try
+        {
+            manager.m_ignoreEvents = true;
+            // 27.2 opens a recorded destination by index. The original Inbox
+            // was replaced at that index, so its retained node opens directly.
+            if (ReferenceEquals(target, entry.Destination))
+                manager.OpenPanel(entry.Index, replay.Callback);
+            else
+                target.Node.Open(default, replay.Callback);
+        }
         catch
         {
             ReleaseReplay();

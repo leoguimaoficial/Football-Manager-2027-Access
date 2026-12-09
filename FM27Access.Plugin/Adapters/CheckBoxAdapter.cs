@@ -22,6 +22,8 @@ internal class CheckBoxAdapter : PluginAdapterBase
     public override string GetLabel()
     {
         if (Server.CompetitionFixtureTable.IsAttendanceCheckbox(Element)) return "Attend match";
+        var attribute = PlayerAttributeHighlights.PickerLabel(Element);
+        if (attribute != null) return attribute;
 
         // FM27's hybrid task card owns its title and explanation. The form's
         // question above the card group is not the name of every choice.

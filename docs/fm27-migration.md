@@ -1,3 +1,53 @@
+## Steam 27.2.0 interface review
+
+Sports Interactive's December update covers performance and stability,
+database and licensing, attacking and defensive decisions, officiating,
+match presentation, recruitment and contract balancing, tactical training,
+competition rules, online play and Shuffle Draft. The PC changelist also
+describes changes to menus, filters, reports and match commands.
+[Sports Interactive changelist](https://community.sports-interactive.com/forums/topic/613834-fm27-update-2720-official-patch-notes/)
+[Steam build 27154886](https://steamdb.info/patchnotes/27154886/)
+
+The new staff attribute checkbox comes from `NonPlayerAttributesAsNumbersPreferencesBlock`
+and uses the existing native Preference checkbox path. The search picker
+reads each live attribute caption from its checkbox. The comparison groups
+contain streamed rows. The attribute's style setter and the visible native
+legend supply the key or preferred status in both screens. The comparison
+uses the names in the actual left and right player slots for its value
+columns.
+
+Native streamed header children now follow paint order. The logical list of
+columns supplies the pane for each corresponding data column. The same order
+applies to table reading, header-to-cell cursor moves, sort handles and
+in-cell control names. The native header's hint is available as the header
+description. The main-menu load card uses `LoadGameBrowserFullscreen` and
+shares the same row-owned save names as `SaveGameBrowser`.
+
+The fixture competition controls are in the native filter dialog alongside
+venue filters. The staff search's contract and interest filters retain their
+native menu behavior. Registration uses the restored column alignment for
+its `Sel.` and `Reg` checkboxes and registration sort. Career Stats already
+has a readable club and season table with its original links. The tactical
+effectiveness card now associates the native overall caption and descriptor
+with the real gauge. The existing dropdown exposes the history periods and
+their native availability.
+
+During live play, `OverviewPrototype` is the active match body on a
+separate native layer. The render gate recognizes that specific active
+navigation owner as base match content. The expanded player's native
+open-descendant event points to the dropdown inside `OptionListSetter`.
+The Companion opens it through the shared inline player menu. In that
+menu's tactical adjustment rows, the visible pill describes the instruction
+state. The row title and the visible state travel with the native choice.
+
+The official list also includes table decoration and sizing, view import,
+additional tactics columns and Quick Pick rules, staff default views, squad
+number ordering, transfer response return, opposition naming, scout
+information, match tweaks and context-specific messages. Game-result,
+competition and gameplay adjustments continue to come from the game.
+The [testing record](TESTING.md) gives the observed scenarios and outstanding
+checks for patch items that depend on particular match or save states.
+
 ## Save browser and team-meeting choices — F238
 
 The native `SaveGameBrowser` shows three columns for recent saves and four

@@ -230,7 +230,12 @@ internal static class InteractivePanels
                 // mid-transition reads as "not the title bar", which only ever costs lead position.
                 bool isTitleBar = FM27PanelCatalog.IsTitleBar(panel);
 
-                string key = i + "|" + panel.PanelID.name;
+                // 27.2 mounts the live match body on a separate native layer.
+                // Its own navigation entry qualifies it as base match content.
+                int layer = i > InteractivePanelSet.LayerLoadingScreen && visible && interactive
+                    && panel.PanelID.name == "OverviewPrototype"
+                        ? InteractivePanelSet.LayerMenu : i;
+                string key = layer + "|" + panel.PanelID.name;
                 if (seen.TryGetValue(key, out int keptIdx))
                 {
                     var kept = raw[keptIdx];
@@ -238,7 +243,7 @@ internal static class InteractivePanels
                     int rank = (visible ? 2 : 0) + (interactive ? 1 : 0);
                     if (rank > keptRank)
                     {
-                        raw[keptIdx] = (panel, i, visible, interactive, bounds, isTitleBar);
+                        raw[keptIdx] = (panel, layer, visible, interactive, bounds, isTitleBar);
                         LogOnce(ref _lastDuplicateLogged, key,
                             $"[InteractivePanels] Duplicate panel \"{panel.PanelID.name}\" on layer {i}: "
                             + $"preferring the later instance (visible={visible} interactive={interactive}) "
@@ -252,7 +257,7 @@ internal static class InteractivePanels
                     continue;
                 }
                 seen[key] = raw.Count;
-                raw.Add((panel, i, visible, interactive, bounds, isTitleBar));
+                raw.Add((panel, layer, visible, interactive, bounds, isTitleBar));
             }
         }
 
