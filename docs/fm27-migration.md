@@ -1,3 +1,18 @@
+## Goal audio during offside reviews
+
+FM26 commit `9d7fc66` included `EventIllegalGoalScored` in the same goal
+scan as `EventGoalScored`. FM27 27.2 still classifies both as goals for sound.
+Arsenal–Coventry supplied an accepted and an overturned offside review. Each
+native goal event preceded the corresponding review and decision.
+
+At x10, the sampled clock advanced by 18 or 19 slices within some displayed
+highlights. That could trip the inferred skip and consume the goal bookmark
+silently. The goal cue now checks the native current commentary range for
+those batches. The first line can already be the same side's offside check;
+the goal still has to be closer to the playback clock than the native
+minimum gap. The native fast-forward flag still mutes the cue, and the
+existing goal classification, team attribution and replay bookmarks apply.
+
 ## Tactics player-swap navigation
 
 The FM27 name cell pairs a player profile link with a `SIDropdown` for

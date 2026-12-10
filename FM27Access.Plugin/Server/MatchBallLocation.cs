@@ -651,8 +651,10 @@ internal static class MatchBallLocation
         public readonly bool Crossed;
         public readonly bool ForRef;
         public readonly int Slice;   // engine time of the crossed goal, for ordering against restarts
+        public readonly bool InCurrentCommentary;
 
-        public GoalScan(bool ok, int lastEventIndex, bool inReplay, bool crossed, bool forRef, int slice)
+        public GoalScan(bool ok, int lastEventIndex, bool inReplay, bool crossed, bool forRef, int slice,
+            bool inCurrentCommentary)
         {
             Ok = ok;
             LastEventIndex = lastEventIndex;
@@ -660,6 +662,7 @@ internal static class MatchBallLocation
             Crossed = crossed;
             ForRef = forRef;
             Slice = slice;
+            InCurrentCommentary = inCurrentCommentary;
         }
     }
 
@@ -708,7 +711,7 @@ internal static class MatchBallLocation
         bool inReplay = ReadInReplay(mType, match);
         if (!CanReadEventWindow(afterIndex, last, inReplay)) return default;
 
-        bool crossed = false, forRef = false;
+        bool crossed = false, forRef = false, inCurrentCommentary = false;
         int goalSlice = 0;
         if (afterIndex >= 0)
         {
@@ -722,12 +725,26 @@ internal static class MatchBallLocation
                     crossed = true;
                     forRef = AttributeGoal(ev, refTeam);   // keep the most recent goal in this span
                     goalSlice = ev.TimeSlice;
+                    int first = match.CurrentFirstEventIndex;
+                    if (first >= 0 && first <= hi)
+                    {
+                        var current = list[first];
+                        // At high speed the live commentary can reach the same goal's offside check
+                        // in the batch that first delivered the ball-in-net event.
+                        inCurrentCommentary = i >= first || (current.Team == ev.Team &&
+                            (current.TimeSlice == goalSlice ||
+                             current.CommentaryEventID == SI.MatchTypes.CommentaryEventDefinitions.EventVarPreDecisionWasItOffside));
+                    }
+                    else
+                    {
+                        inCurrentCommentary = false;
+                    }
                 }
             }
         }
 
         _lastDegradeReason = null;   // a clean read clears the dedup latch
-        return new GoalScan(true, last, inReplay, crossed, forRef, goalSlice);
+        return new GoalScan(true, last, inReplay, crossed, forRef, goalSlice, inCurrentCommentary);
     }
 
     // Which side scored, relative to the reference team. The event's Team (Home=0/Away=1) is authoritative and
