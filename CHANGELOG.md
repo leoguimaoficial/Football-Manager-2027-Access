@@ -8,6 +8,8 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-10
+
 ### Fixed
 
 - News articles and their reactions read as continuous paragraphs. Player and
@@ -19,6 +21,11 @@ Version 0.1.0 is the first public release.
   available. Rapid repeat presses against the same action count as one press.
 - Holding Enter or Alt+Enter sends a single Continue command. Alt+Enter respects
   the active dialog. The Companion logs missing-control diagnostics silently.
+
+Close Football Manager and the Companion. In installer **1.0.4**, choose
+**Check for updates**, select **FM27 Access 0.6.1** and choose **Install** or
+**Update**. The installer downloads the mod and keeps your saves, bookmarks
+and settings. The fixes were exercised on Steam FM27 27.2.0.
 
 ## [0.6.0] - 2026-12-10
 
@@ -389,6 +396,7 @@ the same date. The mod package, its source archive and its 0.1.0 tag are unchang
   remains unresolved.
 
 [Unreleased]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/commits/main
+[0.6.1]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.6.1
 [0.6.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.6.0
 [0.5.1]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.5.1
 [0.5.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.5.0

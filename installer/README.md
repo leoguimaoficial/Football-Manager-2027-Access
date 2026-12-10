@@ -1,8 +1,9 @@
 # Universal installer and distribution
 
-FM27 Access 0.1.1 is distributed through GitHub Releases. This document describes implementation
-and build details; the [player guide](../docs/user/FM27Access-UserGuide.html)
-provides the installation and gameplay instructions.
+FM27 Access 0.6.1 is distributed through GitHub Releases. Installer 1.0.4
+downloads the mod when the player selects the release and chooses Install or
+Update. See the [player guide](../docs/user/FM27Access-UserGuide.html) for
+installation and gameplay instructions.
 The user-facing program is always `FM27Access-Installer.exe`.
 The mod version comes from `Directory.Build.props`; the independent installer
 engine version comes from `InstallerVersion.props`. Neither project changes the
