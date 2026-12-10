@@ -1,3 +1,21 @@
+## Published 0.6.1 installer qualification — 2026-12-10
+
+The trusted main build and all eight public downloads passed the distribution
+verifier. All 1,658 C# tests, 103 Companion tests, 64 installer tests, eight
+distribution checks and browser checks for all twenty guide editions passed.
+
+Official installer engine 1.0.4 listed 0.6.1 first in the public stable catalog,
+matched its manifest, retrieved the updated guide and verified the ZIP download.
+It ran a clean Steam installation and a 0.6.0 upgrade from the selected hosted
+package and repeated both from the public download. Each verified 259 receipt
+files. The upgrades preserved save, bookmark and settings markers and passed
+interop freshness. The production guard read the actual Steam installation
+and accepted its native API.
+
+The walkthroughs below cover the accessibility corrections on Steam 27154886.
+Cold startup of the published payload, spoken NVDA and fresh Xbox PC and Epic
+runtime checks remain open.
+
 ## External news reading — 2026-12-10
 
 The Portuguese `À Volta do Mundo` screen on Steam 27154886 opened two actual

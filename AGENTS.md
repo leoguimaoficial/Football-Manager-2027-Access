@@ -1,5 +1,16 @@
 # FM27 Access maintenance instructions
 
+## Published 0.6.1
+
+Stable v0.6.1 points to 7d164f4de0ef217f41f77e770565e4cf6e3924a5.
+Selected build 48675088347 passed required review in publication 48676128990.
+All eight public assets verify. Steam 27154886 uses compiler input
+02ddec3d8cf8b03210b380998685f30b34f2a246. Installer 1.0.4 discovers and
+downloads the release, retrieves the updated multilingual guide and verifies
+259 files for a clean Steam installation and an upgrade from 0.6.0.
+The three original saves and 35 local deployment files verify. See distribution
+and testing for runtime scope.
+
 ## Published 0.6.0
 
 Stable `v0.6.0` points to `50de496084bde24879d6b03beefa01ea92121271`.

@@ -1,5 +1,17 @@
 # FM27 Access session progress
 
+## Published 0.6.1 — 2026-12-10
+
+Stable v0.6.1 is source 7d164f4de0ef217f41f77e770565e4cf6e3924a5 from trusted
+build 48675088347 and reviewed publication 48676128990. All eight public files
+match the selected build. Installer 1.0.4 discovers and downloads 0.6.1 and
+retrieves the updated guide in all twenty languages. The clean and upgrade
+Steam fixtures each verify 259 files.
+
+The active local source deployment and all three original saves verify.
+The game and Companion are closed. Exact evidence is in the ignored
+artifacts/release-0.6.1 directory. [Distribution record](DISTRIBUTION.md)
+
 ## External news reading — 2026-12-10
 
 Two actual Portuguese articles in À Volta do Mundo reproduced the fragmented

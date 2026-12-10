@@ -1,5 +1,17 @@
 # Production release record
 
+## Published 0.6.1 — 2026-12-10
+
+The selected hosted Release passed the native API preflight against
+Steam 27.2.0.2531741. The exact installer engine 1.0.4 exercised a clean
+installation and an upgrade from 0.6.0 with the hosted and public packages.
+Each Steam installation verified all 259 receipt files. The public catalog
+downloaded the package and retrieved the updated twenty-language guide.
+
+Continue, media response order and the news reading walkthroughs used local
+builds on Steam. A cold launch of the public payload, spoken NVDA and fresh
+Xbox PC and Epic runtime checks remain open. [Distribution record](DISTRIBUTION.md)
+
 ## Published 0.6.0 — 2026-12-10
 
 The selected hosted Release passed the native API preflight against
