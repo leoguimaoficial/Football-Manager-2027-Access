@@ -1,5 +1,17 @@
 # FM27 Access session progress
 
+## Published 0.6.0 — 2026-12-10
+
+Stable `v0.6.0` is source `50de496084bde24879d6b03beefa01ea92121271` from
+build 48593845939 and reviewed publication 48595320551. All eight public
+downloads match the selected artifacts. The original installer 1.0.4
+engine discovered the release and passed a clean install and a 0.5.1
+upgrade in isolated Steam 27154886 fixtures.
+
+All 35 local source-deployment files and all three original saves match
+their verified hashes. The game and Companion remain closed. Evidence is
+in `artifacts/release-0.6.0`. [Distribution record](DISTRIBUTION.md)
+
 ## Tactics player-swap navigation — 2026-12-10
 
 Steam 27154886 reproduced the reported row move in the men's Arsenal QA

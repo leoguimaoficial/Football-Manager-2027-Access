@@ -1,3 +1,23 @@
+## Published 0.6.0 installer qualification — 2026-12-10
+
+The trusted main build and all eight public files passed the distribution
+verifier. The 1,658 C# tests, 100 Companion unit tests, 64 installer tests,
+eight distribution checks and the browser checks of all twenty guide
+editions passed.
+
+The engine assemblies from the official installer 1.0.4 listed 0.6.0 first
+in the public catalog, matched its manifest, retrieved the canonical guide
+and verified the mod ZIP download. The same assemblies installed the local
+hosted package and the public package in isolated Steam 27154886 fixtures.
+Both clean installation and upgrade from 0.5.1 verified 259 receipt files.
+The upgrades preserved the existing save, bookmarks and configuration
+markers and verified the existing Steam interop. The native API guard
+passed against the real Steam installation in a read-only preflight.
+
+The walkthroughs below cover the gameplay fixes in 0.6.0. The exact public
+package still needs a cold game launch. Spoken NVDA and fresh Xbox PC and
+Epic runtime checks remain open.
+
 ## Tactics player-swap navigation — 2026-12-10
 
 On Steam 27154886, the native shortcut handler reproduced the reported

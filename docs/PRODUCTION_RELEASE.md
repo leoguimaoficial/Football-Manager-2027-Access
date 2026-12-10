@@ -1,5 +1,18 @@
 # Production release record
 
+## Published 0.6.0 — 2026-12-10
+
+The selected hosted Release passed the native API preflight against
+Steam 27.2.0.2531741. The exact bundled 1.0.4 installer engine exercised a
+clean Steam installation and an upgrade from 0.5.1 using both the hosted
+package and the public catalog download. Each installation verified its
+259 receipt files.
+
+The team meeting, live squad card, substitution and lineup navigation
+walkthroughs used local builds of the release fixes. A cold launch of the
+published package, spoken NVDA and fresh Xbox PC and Epic runtime checks
+remain pending. [Distribution record](DISTRIBUTION.md)
+
 ## Published 0.5.1 — 2026-12-09
 
 The selected hosted Release passed the managed API preflight against the
