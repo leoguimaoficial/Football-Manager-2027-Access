@@ -1,3 +1,19 @@
+## Live squad cards and substitutions
+
+FM26's squad-card adapter read match status only when it found `Data frame`.
+FM27's expanded `BindingRoot_SquadOverviewPlayerBlock` has a `Player Info`
+branch and still binds goals and assists to its own `MatchPlayerReference`.
+Read status through the existing row adapter independently of the condition
+and body-language layout. The card keeps its ordinary live value updates.
+
+The immediate player menu identifies Substitute by the native `sub off`
+sprite in its `GenericIcon` slot. The submenu's disabled counter row is
+skipped when the select moves to the first eligible player. Name the
+substitution select with the live localized caption from
+`data_display-cell-subs` in that squad's own sidebar. The menu retains the
+game's choice order, availability and substitution command. Tactics already
+renders its own allowance and separate goal and assist columns.
+
 ## Team meeting response order
 
 `TeamSpeakToDynamicCard` renders the team dialogue and the `Players` wrapped

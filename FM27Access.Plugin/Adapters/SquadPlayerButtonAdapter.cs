@@ -57,7 +57,9 @@ internal class SquadPlayerButtonAdapter : ButtonAdapter
         if (conditionLabel != null)
             suffix += $", {conditionLabel} condition";
 
-        return dataFrame == null ? suffix : suffix + StatusSuffix();
+        // FM27's expanded card no longer has the old Data frame. Its goals,
+        // assists and other match status still belong to the same bound row.
+        return suffix + StatusSuffix();
     }
 
     // Goals, assists, cards and injury, from the row's binding node in a single read. The

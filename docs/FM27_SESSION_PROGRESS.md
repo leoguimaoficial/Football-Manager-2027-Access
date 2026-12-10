@@ -1,5 +1,22 @@
 # FM27 Access session progress
 
+## Live squad cards and substitutions — 2026-12-09
+
+Reproduced both reports during Arsenal–Coventry on Steam 27154886. The
+paused match verified the cards against Rice's goal and Saka's assist.
+The quick Substitute menu read the native 5/5 allowance. Selecting Mosquera
+for White and playing to the next stoppage changed it to 4/5. Tactics
+reported the same allowance and individual goal and assist values. Evidence
+is under `artifacts/match-substitution-details`.
+
+Receipt-guarded reloads kept game 29824 and reused the installed permanent
+assembly revision and SourceLink metadata. Final Debug Plugin
+`802b38ed-62d3-412f-b88b-5d49d1ba5e2b` verified all 35 deployment files.
+The initial launch returned `AppError_16`; a normal Steam restart recovered
+it. Native quit closed the game and Companion 35216. All three pre-existing
+saves matched their original hashes, and the disposable copy was removed
+after verifying its bytes. Local commit only.
+
 ## Team meeting response order — 2026-12-09
 
 Reproduced the bottom-of-list response in Arsenal's introductory team

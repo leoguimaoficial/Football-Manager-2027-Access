@@ -12,6 +12,8 @@ Version 0.1.0 is the first public release.
 
 - In team meetings, the Companion reads the dialogue and response choices
   before the player list, including when the game offers a new set of answers.
+- The in-match Substitute control reads the remaining substitutions. Live
+  squad cards read each player's goals and assists alongside their name.
 
 ## [0.5.1] - 2026-12-09
 

@@ -510,6 +510,28 @@ internal static class MatchSquadReadout
         return null;
     }
 
+    // The match squad's own sidebar binds the allowance. The popup's first
+    // disabled option also shows a count, but keyboard selection skips it.
+    internal static string ReadSubstitutionAllowance(VisualElement element)
+    {
+        for (var ancestor = FindRowRoot(element)?.hierarchy.parent; ancestor != null; ancestor = ancestor.hierarchy.parent)
+        {
+            if (ancestor.name == "BindingExpect_SquadOverview") break;
+            if (ancestor.name != "Content" || ancestor.hierarchy.parent?.name != "ExpandableContainer") continue;
+            for (int i = 0; i < ancestor.hierarchy.childCount; i++)
+            {
+                var sidebar = ancestor.hierarchy[i];
+                if (sidebar.name != "SquadOverviewSidebar" || !ElementBridge.IsVisible(sidebar)) continue;
+                var counter = Adapters.WalkBudget.FindByName(sidebar, "data_display-cell-subs");
+                var caption = counter == null ? null : Adapters.WalkBudget.FindByName(counter, "text");
+                if (caption != null && ElementBridge.IsVisibleInHierarchy(caption))
+                    return ServerText.Clean(ScreenWalker.ReadFirstText(caption));
+            }
+            break;
+        }
+        return null;
+    }
+
     // The collapsed match strip omits the written player name. Reuse the row's
     // existing identity boundary and verified native name subscription, never
     // a shirt number joined against another table or the human team's squad.

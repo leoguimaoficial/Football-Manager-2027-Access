@@ -1,3 +1,24 @@
+## Live squad cards and substitutions — 2026-12-09
+
+Used a disposable Arsenal career for the Premier League match against
+Coventry on Steam 27154886. Declan Rice scored in the 16th minute with an
+assist from Bukayo Saka. Both live row bindings recorded the incidents. The
+original cards omitted them while reading names, ratings, body language and
+condition. The quick Substitute field omitted the allowance from its name
+and selected the first eligible player past the disabled counter row.
+
+Reloaded the Plugin in the same paused match. Rice's card announced one goal
+and Saka's announced one assist. The quick Substitute field showed the
+original 5/5 allowance and retained it as its accessible name after opening
+the player list. Keyboard cancellation returned to the same player card.
+Selected Cristhian Mosquera for Benjamin White and resumed play. At the next
+stoppage Mosquera entered, and the native counter and reopened field both
+read 4/5. The Tactics table showed 4/5, a 1–0 goal/assist tally for Rice and
+0–1 for Saka.
+
+The 1,658 C# tests, 100 Companion unit tests, six axe audits and Release
+compilation passed. Spoken NVDA remains open.
+
 ## Team meeting response order — 2026-12-09
 
 On Steam build 27154886, Arsenal's introductory team meeting opened from

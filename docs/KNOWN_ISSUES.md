@@ -16,6 +16,10 @@ remain open.
 The Income and Expenditure breakdowns have unnamed lines when all categories
 are plotted. One category can be selected to read its dated amounts.
 
+The live squad card and quick Substitute fixes were exercised in an offline
+Premier League match. Spoken NVDA, other stores and competition-specific
+substitution limits remain open for this follow-up.
+
 ## Multiplayer guest — F236 to F238
 
 A Steam guest joined an Xbox-hosted public career with a second Xbox

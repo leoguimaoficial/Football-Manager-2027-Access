@@ -968,12 +968,15 @@ internal class DropdownAdapter : PluginAdapterBase
     /// read-only status indicator (body language, condition) rather than an actionable
     /// command. Classifies by which named status-icon slot the row populates, so it is
     /// independent of the level-dependent row text. Player-card menu use only (non-virtualized).
+    /// Also supplements the condition and substitution labels with their live squad values.
     /// </summary>
     public bool[] ReadPlayerInfoIndicators(List<string> labels)
     {
         var result = new List<bool>();
         var conditionIndex = -1;
         var conditionCount = 0;
+        var substitutionIndex = -1;
+        var substitutionCount = 0;
         bool labelsAligned = true;
         foreach (var row in GetRowRoots())
         {
@@ -986,14 +989,32 @@ internal class DropdownAdapter : PluginAdapterBase
                 conditionIndex = index;
                 conditionCount++;
             }
+            if (IsPlayerSubstitutionChoice(row))
+            {
+                substitutionIndex = index;
+                substitutionCount++;
+            }
             result.Add(isCondition || RowPopulatesIcon(row, BodyLanguageIndicatorIcon));
         }
-        // The condition words belong to the popup's own row. Pair them with
-        // the number read from the same player's owning squad row.
-        if (labelsAligned && result.Count == labels.Count && conditionCount == 1
-            && Server.MatchSquadReadout.ReadRowConditionPercentage(Element) is { } percent)
-            labels[conditionIndex] += ", " + percent;
+        if (labelsAligned && result.Count == labels.Count)
+        {
+            // Supplement only the matching menu row with data from its owning squad.
+            if (conditionCount == 1 && Server.MatchSquadReadout.ReadRowConditionPercentage(Element) is { } percent)
+                labels[conditionIndex] += ", " + percent;
+            if (substitutionCount == 1)
+            {
+                var allowance = Server.MatchSquadReadout.ReadSubstitutionAllowance(Element);
+                if (!string.IsNullOrWhiteSpace(allowance)) labels[substitutionIndex] += ", " + allowance;
+            }
+        }
         return result.ToArray();
+    }
+
+    private static bool IsPlayerSubstitutionChoice(VisualElement row)
+    {
+        var icon = WalkBudget.FindByName(row, "GenericIcon");
+        return icon != null && ElementBridge.IsVisible(icon) && icon.hierarchy.childCount == 1
+            && SpriteHelper.ReadSpriteName(icon.hierarchy[0]) is "sub off_small_2x" or "sub off_small";
     }
 
     /// <summary>
