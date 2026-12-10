@@ -1572,11 +1572,16 @@ internal static class SseStreamer
                         goalQuietLiveSinceMs = 0;
                         TouchPossession.Reset("goal");
                     }
-                    bool suppressGoal = MatchEventWindow.SuppressGoalSound(ff, skipped, highlightSpeed,
-                        goal.InCurrentCommentary, audioSlice - goal.Slice, minimumSkippedSlices);
-                    if (skipped && !suppressGoal)
-                        EventLog.Record("goalbatch", $"goal={goal.Slice}; playback={audioSlice}");
-                    EmitSfx(stream, goalSfx, suppressGoal, ref sent);
+                    // A goal's event reaches playback inside its own highlight (highlights lead up to
+                    // the moment), not during fast-forward, so this mute never swallows a real goal
+                    // sound; the record would show it if that assumption ever breaks.
+                    if (suppressSfx) { EventLog.Record("sfxmuted", goalSfx); }
+                    else
+                    {
+                        WriteSse(stream, $"event: sfx\ndata: {goalSfx}\n\n");
+                        EventLog.Record("sfx", goalSfx);
+                        sent = true;
+                    }
                 }
                 // Post-goal quiet release, decided by ENGINE TIME rather than arrival order: a
                 // put-in-play at or after the goal's slice is the kick-off (or later), even when

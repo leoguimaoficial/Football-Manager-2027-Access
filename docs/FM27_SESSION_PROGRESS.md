@@ -1,23 +1,5 @@
 # FM27 Access session progress
 
-## Goal audio during VAR reviews — 2026-12-10
-
-Arsenal–Coventry on Steam 27154886 verified the FM26 goal cue for both
-native goal event types and identified the high-speed skip heuristic that
-could silence a displayed goal. The corrected Lances Decisivos replay
-started the ordinary Arsenal cue for the offside incident before the
-native decision. The final score remained 5–1, and the Goals-only run
-still omitted the cue for the skipped passage.
-
-Evidence is in `artifacts/var-goal-audio`. The same game process used the
-receipt-guarded Debug Plugin `b38e1997-9713-4774-bdc9-4f0337cd4999`.
-The hot reload reused the installed permanent assemblies' recorded version,
-revision and SourceLink inputs. A normal Steam restart recovered the initial
-`AppError_16`. The original viewing preferences were restored before
-native quit. The game and Companion are closed, the disposable copy was
-removed, and all three original saves and 35 source-deployment files match
-their hashes. Local commit only.
-
 ## Published 0.6.0 — 2026-12-10
 
 Stable `v0.6.0` is source `50de496084bde24879d6b03beefa01ea92121271` from

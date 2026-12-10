@@ -8,11 +8,6 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
-### Fixed
-
-- At high highlight speeds, the goal sound plays when the ball goes in,
-  including when VAR later rules the goal out for offside.
-
 ## [0.6.0] - 2026-12-10
 
 ### Fixed

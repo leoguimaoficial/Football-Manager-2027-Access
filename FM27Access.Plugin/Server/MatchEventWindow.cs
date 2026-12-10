@@ -34,14 +34,6 @@ internal sealed class MatchEventWindow
     internal static bool CanRead(int afterIndex, int lastIndex, bool inReplay)
         => lastIndex >= 0 && (afterIndex < 0 || inReplay || lastIndex >= afterIndex);
 
-    // A high-speed batch can trip the rate heuristic while the goal is still being shown.
-    // The native commentary window confirms the incident and the native gap length bounds
-    // how far behind the playback clock the ball-in-net event may be.
-    internal static bool SuppressGoalSound(bool fastForward, bool skipped, float highlightSpeed,
-        bool inCurrentCommentary, int slicesAfterGoal, int minimumSkippedSlices)
-        => fastForward || (skipped && !(highlightSpeed > 4 && inCurrentCommentary &&
-            slicesAfterGoal >= 0 && slicesAfterGoal < minimumSkippedSlices));
-
     // FM27 offers highlights above the inherited 4x viewing-speed floor.
     // Keep that floor at ordinary speeds; above it, allow one integer slice
     // of sampling quantization. The native fast-forward flag is a separate gate.

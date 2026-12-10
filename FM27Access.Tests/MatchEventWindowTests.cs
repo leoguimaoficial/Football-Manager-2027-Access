@@ -42,22 +42,6 @@ public class MatchEventWindowTests
         int previous, int current, double seconds, float speed, bool skipped)
         => Assert.Equal(skipped, MatchEventWindow.CrossedSkippedGround(previous, current, seconds, speed));
 
-    [Theory]
-    [InlineData(false, true, 10, true, 13, 16, false)] // 23295 -> 23314, disallowed goal at 23301
-    [InlineData(false, true, 10, true, 6, 16, false)]  // 13368 -> 13387, goal at 13381
-    [InlineData(true, true, 10, true, 6, 16, true)]
-    [InlineData(true, false, 10, true, 6, 16, true)]
-    [InlineData(false, true, 10, false, 6, 16, true)]
-    [InlineData(false, true, 10, true, 16, 16, true)]
-    [InlineData(false, true, 10, true, -1, 16, true)]
-    [InlineData(false, true, 10, true, 6, 0, true)]
-    [InlineData(false, true, 4, true, 6, 16, true)]
-    [InlineData(false, false, 1, false, 0, 16, false)]
-    public void VisibleGoalCanPlayThroughAFalseBatchSkip(bool fastForward, bool skipped, float speed,
-        bool shown, int age, int minimumGap, bool suppressed)
-        => Assert.Equal(suppressed, MatchEventWindow.SuppressGoalSound(fastForward, skipped, speed,
-            shown, age, minimumGap));
-
     [Fact]
     public void BookmarksBelongToTheMatchRatherThanTheBrowserConnection()
     {

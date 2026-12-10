@@ -1,30 +1,3 @@
-## Goal audio during VAR reviews — 2026-12-10
-
-Steam 27154886 played Arsenal–Coventry from kick-off to the 5–1 final report
-in a disposable career copy. The native stream recorded a goal upheld after
-an offside review, a separate penalty review, and a goal overturned for
-offside in stoppage time. FM27's classifier recognized both goal anchors.
-The overturned goal left the score at 5–1.
-
-At x10, the archived Lances Decisivos playback muted goals that the game was
-showing. The instrumented baseline recorded two false skips, including an
-upheld VAR goal at slice 13381. In the corrected run, all six counted goals
-and the overturned goal started their usual Web Audio buffers. The
-overturned goal at slice 23301 reached the sound scan at 23314 in a batch
-that still tripped the skip heuristic. The goal cue played at that sample,
-33 engine slices before the native offside decision. Its buffer, sample
-count and peak match the other Arsenal goals. The real skipped passage in
-the Goals-only playback still suppressed the overturned goal's cue. At x1,
-the expanded replay started the same cue before the rendered VAR verdict.
-The commentary announcement for that verdict encountered the existing
-skip mute during that replay.
-
-The 1,668 C# tests, 100 Companion unit tests and Release build passed.
-The match traces and Web Audio capture are under
-`artifacts/var-goal-audio`. The audio check observed buffer playback and gain
-in the original Companion client code in Edge. Physical-device listening
-and other platform versions remain unqualified.
-
 ## Published 0.6.0 installer qualification — 2026-12-10
 
 The trusted main build and all eight public files passed the distribution
