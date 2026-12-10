@@ -28,6 +28,7 @@ public static class ContinueStatePatch
                 var prev = s_previousState;
                 s_previousState = newState;
                 IsProcessing = newState == ContinueManagerModule.ContinueFlowState.Processing;
+                if (prev != newState) Server.ContinueSurface.NativeActionChanged();
 
                 if (newState == ContinueManagerModule.ContinueFlowState.Processing &&
                     prev != ContinueManagerModule.ContinueFlowState.Processing)

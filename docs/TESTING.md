@@ -1,3 +1,26 @@
+## Continue across report transitions — 2026-12-10
+
+On Steam 27154886, the Portuguese Arsenal QA career reproduced the spoken
+stale-screen warning when a pending title-bar press reached the game after
+the Portal switched to Squad. The ribbon kept the same native action.
+`scripts/test-web.ps1 -ContinueTransition` repeats the race with the real
+Companion document. Start at the Arsenal Portal on 17 August 2026 at 09:00
+from a disposable save named `FM27 Continue Transition QA`.
+
+In the sole Companion WebView2, the same Enter press advanced to the native
+Messages command. A delayed Space press from the same observation completed
+silently. A fresh click opened Messages. A separate held press was refused
+while the native quit dialog covered the ribbon. Cancelling that dialog
+returned to Portal at the original game time.
+
+A disposable Barcelona copy reached 14 July at midnight through the native
+one-day holiday. Nine fresh keyboard and pointer presses handled the pending
+Messages flow, then the next Continue press advanced the game to 08:00.
+No false screen-change warning was requested during those presses.
+The 1,658 C# tests, 102 Companion unit tests and Release build passed.
+Evidence is in `artifacts/continue-transition`. Spoken NVDA and match-flow
+variants remain outside these live checks.
+
 ## Published 0.6.0 installer qualification — 2026-12-10
 
 The trusted main build and all eight public files passed the distribution

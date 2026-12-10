@@ -8,6 +8,11 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Continue works when the report changes while the same ribbon action is still
+  available. Rapid repeat presses against the same action count as one press.
+
 ## [0.6.0] - 2026-12-10
 
 ### Fixed

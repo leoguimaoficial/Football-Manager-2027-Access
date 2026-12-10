@@ -88,6 +88,18 @@ internal static class LiveValues
     private static string ReadValue(IAccessibleElement el)
     {
         string role = ServerText.SafeRole(el);
+        // The shared flow button can change its command while its DOM node stays in place.
+        // Publish the name, context and native availability in the same update.
+        if (ContinueSurface.RibbonOwner(el) is { } ribbon)
+        {
+            var text = HtmlRenderer.ButtonDisplay(el);
+            return System.Text.Json.JsonSerializer.Serialize(new
+            {
+                text,
+                context = ContinueSurface.RibbonContext(el, ribbon, text),
+                enabled = el.CanActivate && !ServerText.IsDisabled(el),
+            });
+        }
         // History commands can restore a toggle after the action's body render.
         // Push its checked state locally, keeping the inherited input and focus.
         if (role is "checkbox" or "toggle" or "radio button") return ServerText.State(el);

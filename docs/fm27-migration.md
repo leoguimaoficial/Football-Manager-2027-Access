@@ -1,3 +1,14 @@
+## Continue across report transitions
+
+The career title bar keeps its native `continue-button` when the report
+changes. The shared match flow strip also uses that native button. Dispatch
+these controls against their own panel, button and continue-flow revision.
+Confirm the displayed command and native availability on the Unity thread.
+Covering dialogs still prevent dispatch. An already dispatched press from the
+same observation completes silently, and a later gesture uses the refreshed
+command. The name, availability and command context use the same live-value
+revision so a delayed body cannot restore an obsolete action.
+
 ## Tactics player-swap navigation
 
 The FM27 name cell pairs a player profile link with a `SIDropdown` for

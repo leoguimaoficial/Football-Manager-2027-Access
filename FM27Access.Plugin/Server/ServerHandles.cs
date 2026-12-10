@@ -653,7 +653,8 @@ internal static class ServerHandles
         catch (Exception ex) { return ServerText.Failure("The adjusted value could not be confirmed. Refresh before trying again.", ex); }
     }
 
-    internal static string Run(string id, Func<Handle, string> action, string expectedScreen = null, string expectedContext = null)
+    internal static string Run(string id, Func<Handle, string> action, string expectedScreen = null,
+        string expectedContext = null, bool activating = false)
     {
 #if FM27_DEVELOPER_TOOLS
         var handleTiming = System.Diagnostics.Stopwatch.StartNew();
@@ -667,10 +668,16 @@ internal static class ServerHandles
             Handle deferred = null;
             var result = MainThreadDispatcher.Invoke(() =>
             {
-                var screenError = ValidateScreen(expectedScreen);
+                bool ribbonAction = activating && ContinueSurface.IsRibbonContext(expectedContext);
+                // Rapid gestures against the same displayed Continue action can arrive
+                // after the first dispatch. Do not run it again or speak a second result.
+                if (ribbonAction && ContinueSurface.WasRibbonActionDispatched(expectedContext)) return "";
+                var screenError = ribbonAction ? null : ValidateScreen(expectedScreen);
                 if (screenError != null) return screenError;
                 if (!_handles.TryGetValue(id, out var h))
-                    return "Unknown element. Refresh the screen.";
+                    return ribbonAction ? ContinueSurface.RibbonChanged : "Unknown element. Refresh the screen.";
+                if (ribbonAction && (h is not StopHandle ribbon || !ContinueSurface.IsCurrentRibbonAction(ribbon.El, expectedContext)))
+                    return ContinueSurface.RibbonChanged;
                 if (h is ConditionRowHandle condition && condition.ClientContext != expectedContext)
                     return "That search condition has changed. Refresh.";
                 if (!h.TryValidate(out var err))
@@ -1446,6 +1453,7 @@ internal static class ServerHandles
             if (!El.CanActivate) return ServerText.Clean(El.GetAnnouncement()) + " is not activatable.";
             var ann = ServerText.Clean(El.GetAnnouncement());
             MessageViewSurface.BeforeNativeContentAction(El);
+            ContinueSurface.RecordRibbonPress(El);
             El.Activate();
             return "Activated " + ann;
         }

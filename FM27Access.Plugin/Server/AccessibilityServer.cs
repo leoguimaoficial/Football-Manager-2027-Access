@@ -388,7 +388,7 @@ internal static class AccessibilityServer
                 // Serialize with an opening popup, then validate ownership and
                 // close it atomically with the native action on Unity's thread.
                 lock (DropdownSessionManager.SessionGate)
-                    return ServerHandles.Run(Query.Str(q, "id"), h => h.Activate(), Query.Str(q, "screen"), Query.Str(q, "context"));
+                    return ServerHandles.Run(Query.Str(q, "id"), h => h.Activate(), Query.Str(q, "screen"), Query.Str(q, "context"), activating: true);
             }),
             // Open the focused element's right-click context menu (the player's Shift+F10 / Applications
             // key in the companion). Opening it in-game makes the next body render surface the menu.

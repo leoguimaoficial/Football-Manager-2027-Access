@@ -1,5 +1,22 @@
 # FM27 Access session progress
 
+## Continue across report transitions — 2026-12-10
+
+Reproduced the stale-screen warning on Steam 27154886 by delaying the actual
+Portal ribbon button request while opening Squad. The corrected module passed
+the live regression in the sole Companion WebView2. The same press advanced
+the native flow, a second pending press was ignored, a fresh click opened
+Messages and the quit dialog blocked a covered ribbon press. A separate
+Barcelona copy advanced from midnight to 08:00 on 14 July using Continue.
+
+Steam initially returned `AppError_16`. A normal Steam restart recovered it.
+The live reload kept the previous permanent assembly version and SourceLink
+inputs. Debug Plugin `15bd95ee-6f9b-469d-a449-c7009eaefcd9` remains installed
+with developer tools enabled. Native quit closed game 21832 and its sole
+Companion. All 35 deployment files and all three original saves verified.
+The two disposable saves and temporary debugger are gone. Evidence is in
+`artifacts/continue-transition`. Local commit only.
+
 ## Published 0.6.0 — 2026-12-10
 
 Stable `v0.6.0` is source `50de496084bde24879d6b03beefa01ea92121271` from

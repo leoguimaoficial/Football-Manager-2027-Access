@@ -1855,10 +1855,12 @@ internal static class HtmlRenderer
     private static void AppendButton(StringBuilder sb, IAccessibleElement el, string labelOverride, bool? pressed = null)
     {
         bool disabled = ServerText.IsDisabled(el);
-        string id = disabled
+        string text = labelOverride ?? ButtonDisplay(el);
+        var ribbon = ContinueSurface.RibbonOwner(el);
+        string id = disabled && ribbon == null
             ? LiveValues.RegisterReadOnly(el)
             : ServerHandles.Register(new ServerHandles.StopHandle { El = el }, el);
-        if (!disabled) LiveValues.Track(id, el);
+        if (!disabled || ribbon != null) LiveValues.Track(id, el);
         // A news-event (email) button opens the reading pane: route it through FM.messages so
         // focus lands on the message body. Every other button keeps the plain act() path.
         bool isMessage = !disabled && ServerText.BackingNameOr(el, "") == "NewsItemButton";
@@ -1882,8 +1884,12 @@ internal static class HtmlRenderer
             && Adapters.NativeButtonCommand.IsCloseControl(close.BackingElement)))
             sb.Append(" data-dialog-close");
         if (disabled) sb.Append(" disabled");
-        else if (isMessage) sb.Append(" onclick=\"fmmsg('").Append(id).Append("')\"");
-        else sb.Append(" onclick=\"act('").Append(id).Append("')\"");
+        if (ribbon != null)
+            sb.Append(" data-fm-continue data-fm-value-at=\"").Append(NativeValueRevision.Next()).Append('"')
+                .Append(" data-fm-command-context=\"")
+                .Append(ServerText.Escape(ContinueSurface.RibbonContext(el, ribbon, text))).Append('"');
+        if (isMessage) sb.Append(" onclick=\"fmmsg('").Append(id).Append("')\"");
+        else if (!disabled || ribbon != null) sb.Append(" onclick=\"act('").Append(id).Append("')\"");
         if (!disabled) AppendContextMenuAttr(sb, el.HasContextMenu);
         // A button that expands or collapses something (a popup checkbox group's header) says which
         // it will do next.
@@ -1901,7 +1907,7 @@ internal static class HtmlRenderer
         // opens, so reading always starts from the same place.
         if (el is Adapters.MenuDataEntryAdapter menuEntry && menuEntry.IsMenuDismiss)
             sb.Append(" data-fm-menu-first");
-        sb.Append(">").Append(ServerText.Escape(labelOverride ?? ButtonDisplay(el))).Append("</button>");
+        sb.Append(">").Append(ServerText.Escape(text)).Append("</button>");
     }
 
     private static bool IsResponsibilityFooter(VisualElement element)

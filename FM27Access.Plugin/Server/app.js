@@ -294,6 +294,20 @@ FM.core = {
     }
     next.setAttribute('data-fm-value-at', observed);
   },
+  preserveContinueValue: function (previous, next) {
+    if (!previous || previous.id !== next.id || !previous.hasAttribute('data-fm-continue')
+        || !next.hasAttribute('data-fm-continue')) { return; }
+    var observed = Number(previous.getAttribute('data-fm-value-at')) || 0;
+    if (observed <= (Number(next.getAttribute('data-fm-value-at')) || 0)) { return; }
+    FM.core.writeContinueValue(next, previous.textContent,
+      previous.getAttribute('data-fm-command-context'), !previous.disabled, observed);
+  },
+  writeContinueValue: function (element, text, context, enabled, observed) {
+    element.setAttribute('data-fm-command-context', context);
+    element.setAttribute('data-fm-value-at', observed);
+    element.disabled = !enabled;
+    element.textContent = text;
+  },
   preserveDisabledButton: function (previous, next, owner) {
     if (!previous || !next || previous !== document.activeElement || !previous.id || previous.id !== next.id
         || previous.tagName !== 'BUTTON' || next.tagName !== 'BUTTON' || next.type !== 'button'
@@ -332,6 +346,9 @@ FM.core = {
       FM.core.preserveCheckedValue(previous, next, seq, token);
       var password = FM.core.localPasswordValue(previous, next, token);
       if (password !== null) { next.value = password; }
+    });
+    fragment.content.querySelectorAll('[data-fm-continue]').forEach(function (next) {
+      FM.core.preserveContinueValue(document.getElementById(next.id), next);
     });
     document.getElementById('fmroot').replaceChildren(fragment.content);
   },
@@ -683,6 +700,7 @@ FM.core = {
             callbacks: { beforeNodeMorphed: function (previous, next) {
               FM.core.preserveDisabledButton(previous, next, b.t || FMTOKEN);
               FM.core.preserveCheckedValue(previous, next, seq, b.t || FMTOKEN);
+              FM.core.preserveContinueValue(previous, next);
               var password = FM.core.localPasswordValue(previous, next, b.t || FMTOKEN);
               if (password !== null) { passwords.set(previous, password); }
             }, afterNodeMorphed: function (element) {
@@ -2178,8 +2196,8 @@ FM.matchchord = {
 
 // --- FM.continuebtn: the continue button, from anywhere (Alt+\ announce, Alt+Enter press) ---
 // The game's single context-sensitive action button ("Continue", the team-talk and match-flow
-// steps, ...) lives in the title bar or match HUD, not in the rendered panel, so the page has no
-// element for it. Alt+\ speaks its current label plus the game date and time beside it; Alt+Enter
+// steps, ...) lives in the title bar or match HUD. Alt+\ speaks its current label plus the game
+// date and time beside it; Alt+Enter
 // presses it. Mirrors the speech surface's Tab / Shift+Tab. Both are Alt chords because NVDA's
 // browse mode swallows bare printable keys before the page sees them (bare \ and ` were tried and
 // reached the page in only one mode). Success feedback for a press is the screen change itself
@@ -5354,6 +5372,14 @@ FMES.addEventListener('values', function (e) {
     // or mid-session) so a push never clobbers a half-typed filter. Every other tracked id is a
     // leaf-text node whose textContent IS the value.
     if (el.tagName === 'SELECT') { FM.dropdown.syncValue(el, m[id], valueAt); }
+    else if (el.hasAttribute('data-fm-continue')) {
+      if (valueAt < (Number(el.getAttribute('data-fm-value-at')) || 0)) { continue; }
+      try {
+        var flow = JSON.parse(m[id]);
+        if (!flow || typeof flow.text !== 'string' || typeof flow.context !== 'string' || typeof flow.enabled !== 'boolean') { continue; }
+        FM.core.writeContinueValue(el, flow.text, flow.context, flow.enabled, valueAt);
+      } catch (error) { FM.core.clog('Continue value update failed: ' + error.message); }
+    }
       else if (el.getAttribute('role') === 'progressbar') {
         // The native caption and value are semantic attributes as well as
         // visible text. Updating only textContent leaves screen readers on

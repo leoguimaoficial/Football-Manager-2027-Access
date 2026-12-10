@@ -50,3 +50,35 @@ test('a replacement body from another native owner never inherits the outgoing o
  s.core.preserveCheckedValue(checkbox(true),next,1,'Database');
  assert.equal(next.checked,false);assert.equal(s.core.toggleGuarded('row',1,'Database'),false);
 });
+
+function continueButton(text, context, enabled, at) {
+ const attributes = new Map([['data-fm-continue', ''], ['data-fm-command-context', context], ['data-fm-value-at', String(at)]]);
+ return {
+  id: 'continue', textContent: text, disabled: !enabled,
+  hasAttribute: name => attributes.has(name),
+  getAttribute: name => attributes.get(name) ?? null,
+  setAttribute: (name, value) => attributes.set(name, String(value)),
+ };
+}
+
+test('an older body cannot restore a previous Continue command or availability', () => {
+ const {core} = create();
+ const previous = continueButton('Processing', 'continue:processing', false, 12);
+ const next = continueButton('Continue', 'continue:advance', true, 11);
+ core.preserveContinueValue(previous, next);
+ assert.equal(next.textContent, 'Processing');
+ assert.equal(next.getAttribute('data-fm-command-context'), 'continue:processing');
+ assert.equal(next.getAttribute('data-fm-value-at'), '12');
+ assert.equal(next.disabled, true);
+});
+
+test('a newer body can replace a disabled Continue with its fresh command', () => {
+ const {core} = create();
+ const previous = continueButton('Processing', 'continue:processing', false, 12);
+ const next = continueButton('Messages', 'continue:messages', true, 13);
+ core.preserveContinueValue(previous, next);
+ assert.equal(next.textContent, 'Messages');
+ assert.equal(next.getAttribute('data-fm-command-context'), 'continue:messages');
+ assert.equal(next.getAttribute('data-fm-value-at'), '13');
+ assert.equal(next.disabled, false);
+});
