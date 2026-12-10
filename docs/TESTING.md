@@ -1,3 +1,28 @@
+## Media response order — 2026-12-10
+
+On Steam 27154886, Arsenal beat Coventry 1–0 in a disposable career. The
+post-match interview originally placed the journalist roster and report
+cards before five answers. The post-match press conference placed all
+14 journalists and both report cards before the manager's answers. Reloading
+the respective fixes in those same views preserved the accessible text and
+all 19 control IDs in each question snapshot. The linked press question and
+the native keyboard response still advanced to the next question.
+
+After the native 2–1 Instant Result against Aston Villa, the corrected press
+conference showed Start before the press officer's introduction. The
+keyboard started the session, reached all three native questions and focused
+each new question, then reached Finish before the press officer's closing
+remarks. Each turn kept the questions and responses ahead of all 14 attendees.
+The earlier Coventry press Finish returned to the Inbox. The pre-match
+interview and the pre-match, half-time and full-time team talks also exposed
+the prompt or response group before their related roster where present.
+
+Run `scripts/test-web.ps1 -ConversationOrder` with the native media view open
+for the read-only order check. The live script's `--answer` flag also submits
+keyboard answers in a disposable career. Scoped axe scans, 1,658 C# tests,
+103 Companion tests and the Release build passed. Evidence is in
+`artifacts/conversation-order`. Spoken NVDA remains outside this check.
+
 ## Continue shortcut and speech stress — 2026-12-10
 
 On Steam 27154886, holding Alt+Enter produced twelve requests on the previous

@@ -1,5 +1,22 @@
 # FM27 Access session progress
 
+## Media response order — 2026-12-10
+
+Arsenal–Coventry reproduced both the post-match interview and press response
+order on Steam 27154886. Reloads preserved the real questions and commands
+while moving the response sidebar before the journalists and reports. The
+second native press conference, after Aston Villa–Arsenal, verified the
+opening command, three responses, focus handoffs and the closing command
+through the final live regression.
+
+Game 27076 and sole normal Companion 35668 remain at the completed press
+conference in the disposable Arsenal career, with the native Finish button
+ready. Debug Plugin `e74078f2-91f0-4460-95f4-5fba810723b3` is installed.
+The normal WebView2 reported the corrected closing order. The original match
+highlights option was restored, all 35 deployment files and the three original
+saves verified, and the isolated test save was retained for the current session.
+Evidence is in `artifacts/conversation-order`. Local commit only.
+
 ## Continue shortcut and speech stress — 2026-12-10
 
 The previous module sent twelve shortcut commands for a held Alt+Enter,

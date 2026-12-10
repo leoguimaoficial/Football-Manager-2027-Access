@@ -178,7 +178,7 @@ internal static class ScreenWalker
         InsertFullTeamSelectionHeadings(items, panelObj);
         InsertTeamNewsHeadings(items, panelObj);
         RestructureTunnelInterview(items, panelObj);
-        RestructureQuickChat(items, panelObj);
+        PlaceConversationSidebarAfterDialogue(items, panelObj);
         PlaceTeamMeetingResponsesBeforePlayers(items, panelObj);
         InsertMatchSquadHeading(items, panelObj);
         InsertSelectedManagerHeading(items, panelObj);
@@ -542,15 +542,22 @@ internal static class ScreenWalker
         items.AddRange(sidebar);
     }
 
-    // Quick Chat puts its answer sidebar before the native dialogue card in the tree.
-    // Keep the FM26 question-before-answers order used by Tunnel Interview, with
-    // the answers directly after the dialogue and ahead of the report cards.
-    private static void RestructureQuickChat(List<RenderItem> items, object panelObj)
+    // The game's conversation sidebar can be walked before its dialogue (Quick
+    // Chat) or after the journalists and reports (media interviews). Keep the
+    // responses next to the actual dialogue and preserve those other branches.
+    private static void PlaceConversationSidebarAfterDialogue(List<RenderItem> items, object panelObj)
     {
-        if (NavigationManager.GetPanelName(panelObj) != "QuickChatDynamicCard") return;
+        string panelName = NavigationManager.GetPanelName(panelObj);
+        var dialogueOwner = panelName switch
+        {
+            "QuickChatDynamicCard" => "QuickChatHeader",
+            "PostMatchTunnelInterviewPanel" or "PressConferenceCard" => "SpeechBubbleList",
+            _ => null,
+        };
+        if (dialogueOwner == null) return;
 
         VisualElement sidebarOwner = null;
-        int first = -1, last = -1, dialogue = -1;
+        int first = -1, last = -1, dialogue = -1, meeting = -1;
         for (int i = 0; i < items.Count; i++)
         {
             var element = ConversationItemElement(items[i]);
@@ -564,15 +571,62 @@ internal static class ScreenWalker
                 if (first < 0) first = i;
                 last = i;
             }
-            else if (FindAncestorNamed(element, "speakto-body-message-default") != null
-                && FindAncestorNamed(element, "QuickChatHeader") != null)
-                dialogue = i;
+            else
+            {
+                if (meeting < 0 && FindAncestorNamed(element, "MeetingTypeDynamicItem") != null)
+                    meeting = i;
+                if (FindAncestorNamed(element, "speakto-body-message-default") != null
+                    && FindAncestorNamed(element, dialogueOwner) != null)
+                    dialogue = i;
+            }
         }
-        if (first < 0 || dialogue <= last) return;
+        if (first < 0 || dialogue < 0) return;
 
+        int sidebarCount = last - first + 1;
         var answers = items.GetRange(first, last - first + 1);
-        items.RemoveRange(first, answers.Count);
-        items.InsertRange(dialogue - answers.Count + 1, answers);
+        RenderItem pressAction = null;
+        if (panelName == "PressConferenceCard" && meeting >= 0 && meeting <= dialogue
+            && panelObj is VisualElement panel
+            && (FindDescendantNamed(panel, "PressConferenceInProgress") is not { } progress
+                || !ElementBridge.IsVisibleInHierarchy(progress)))
+            pressAction = TakePressConferenceAction(ref answers);
+        if (first == dialogue + 1 && pressAction == null) return;
+
+        items.RemoveRange(first, sidebarCount);
+        items.InsertRange(dialogue + 1 - (last < dialogue ? sidebarCount : 0), answers);
+        if (pressAction != null)
+            items.Insert(meeting - (last < meeting ? sidebarCount : 0), pressAction);
+    }
+
+    // Before the first question and after the last, the native optional-action
+    // list holds the one start/finish command. Move just that command ahead of
+    // the journalist and their introduction or closing remarks.
+    private static RenderItem TakePressConferenceAction(ref List<RenderItem> sidebar)
+    {
+        var expanded = sidebar;
+        if (sidebar.Count == 1 && sidebar[0] is StopItem collapsed
+            && ServerText.SafeRole(collapsed.Element) == "button"
+            && ConversationItemElement(collapsed) is { } container && IsSpeakToContainerElement(container))
+            expanded = WalkChildren(container);
+
+        RenderItem action = null;
+        foreach (var item in expanded)
+        {
+            var element = ConversationItemElement(item);
+            if (FindAncestorNamed(element, "SpeakToMeetingAnswerActionButton") != null) return null;
+            if (item is not StopItem stop || ServerText.SafeRole(stop.Element) != "button"
+                || FindAncestorNamed(element, "NewsResponseOptionalButtons") == null) continue;
+            // Finish uses the separate native exit list and a plain StandardButton.
+            if (FindAncestorNamed(element, "SpeakToOptionalActionButton") == null
+                && FindAncestorNamed(element, "ExitButtonsVisible") == null) continue;
+            if (action != null) return null;
+            action = item;
+        }
+
+        if (action == null) return null;
+        expanded.Remove(action);
+        sidebar = expanded;
+        return action;
     }
 
     // The team meeting's roster lives outside the SpeakTo sidebar. Keep the

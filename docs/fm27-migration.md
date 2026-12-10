@@ -1,3 +1,17 @@
+## Media conversation reading order
+
+FM26 expands the native SpeakTo sidebar into its ordinary text and buttons.
+In FM27, `PressConferenceCard` and `PostMatchTunnelInterviewPanel` walk their
+`SpeechBubbleList`, `Journalists` list and report cards before the separate
+`BindingExpect_SpeakToSidePanel`. Move the existing sidebar immediately after
+the dialogue. Quick Chat shares the placement rule with its own dialogue card.
+
+The press conference's opening command comes from `NewsResponseOptionalButtons`.
+Its closing command is in the same list type under `ExitButtonsVisible`.
+Before or after the active question phase, put that one native command before
+the meeting speaker. Keep the speaking journalist's header, linked question,
+the journalist roster, report controls and response order.
+
 ## Continue across report transitions
 
 The career title bar keeps its native `continue-button` when the report

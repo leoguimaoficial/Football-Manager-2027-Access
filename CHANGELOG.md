@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Press conferences and post-match interviews place the responses immediately
+  after the question, followed by the journalists. The press conference starts
+  and finishes with its own command ahead of the dialogue.
 - Continue works when the report changes while the same ribbon action is still
   available. Rapid repeat presses against the same action count as one press.
 - Holding Enter or Alt+Enter sends a single Continue command. Alt+Enter respects
