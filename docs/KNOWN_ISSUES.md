@@ -20,6 +20,10 @@ The live squad card and quick Substitute fixes were exercised in an offline
 Premier League match. Spoken NVDA, other stores and competition-specific
 substitution limits remain open for this follow-up.
 
+Tactics player-swap navigation was exercised in an offline men's lineup on
+Steam. The qualification covers the simulated native shortcut and the
+Companion's actual controls. Spoken NVDA remains open.
+
 ## Multiplayer guest — F236 to F238
 
 A Steam guest joined an Xbox-hosted public career with a second Xbox

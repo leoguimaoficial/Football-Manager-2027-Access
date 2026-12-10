@@ -1,3 +1,26 @@
+## Tactics player-swap navigation — 2026-12-10
+
+On Steam 27154886, the native shortcut handler reproduced the reported
+focus jump in Arsenal's Panorâmico lineup. `Ctrl+Alt+Down` from David Raya's
+selector stayed in the Name column but entered Ben White's profile action.
+With the corrected Plugin, the same handler stayed on the swap selectors
+through Raya, White and Ezri Konsa in both directions. Simulated Enter on
+the destination opened its ten native choices through the live handler
+stack, and Escape returned to White's selector.
+
+The sole Companion WebView2 kept all 27 rows, column contents and control
+IDs. The 20 enabled swap selectors moved ahead of the profiles in their
+cells. Seven disabled selectors kept their existing order and state.
+Tab and Shift+Tab moved between both actions. Enter opened White's native
+menu, and Escape returned to the exact selector. Selecting Cristhian
+Mosquera swapped the starter and bench player. Native Undo restored the
+lineup. The profile button opened Benjamin White's report, and Back returned
+to that exact button.
+
+The 1,658 C# tests, 100 Companion unit tests, one axe audit and Release build
+passed. Evidence is in `artifacts/squad-row-focus`. Spoken NVDA and other
+stores remain unverified.
+
 ## Live squad cards and substitutions — 2026-12-09
 
 Used a disposable Arsenal career for the Premier League match against

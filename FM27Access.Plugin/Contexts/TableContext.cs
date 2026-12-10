@@ -70,7 +70,7 @@ internal sealed class TableContext : IContainerContext
             return NavigateColumn(current, backing, direction);
 
         if (direction == NavigationDirection.Up || direction == NavigationDirection.Down)
-            return NavigateRow(backing, direction);
+            return NavigateRow(backing, direction, AsDropdown(current)?.IsTacticsPlayerSwap == true);
 
         return null;
     }
@@ -312,7 +312,7 @@ internal sealed class TableContext : IContainerContext
         return 0;
     }
 
-    private IAccessibleElement NavigateRow(VisualElement current, NavigationDirection direction)
+    private IAccessibleElement NavigateRow(VisualElement current, NavigationDirection direction, bool keepPlayerSwap)
     {
         var (dataIndex, rowContent) = FindVirtualisedItemInfo(current);
         if (rowContent == null)
@@ -366,7 +366,7 @@ internal sealed class TableContext : IContainerContext
         if (colIndex < targetColCount)
         {
             var cell = NthColumnChild(targetRow, colIndex);
-            return CreateCellElement(cell) ?? new EmptyCellAdapter(cell);
+            return CreateCellElement(cell, keepPlayerSwap) ?? new EmptyCellAdapter(cell);
         }
 
         return new EmptyCellAdapter(targetRow);
@@ -720,15 +720,21 @@ internal sealed class TableContext : IContainerContext
         }
     }
 
-    private IAccessibleElement CreateCellElement(VisualElement cell)
+    private IAccessibleElement CreateCellElement(VisualElement cell, bool preferPlayerSwap = false)
     {
         var stops = FindVisibleStops(cell);
         if (stops.Count == 0)
             return TryCreateSpriteAdapter(cell);
         if (stops.Count == 1)
             return stops[0];
+        if (preferPlayerSwap && HasPlayerSwapPair(stops))
+            return stops[1];
         return new CellAdapter(cell, _cache, stops[0]);
     }
+
+    private static bool HasPlayerSwapPair(List<IAccessibleElement> stops)
+        => stops.Count == 2 && stops[0] is TableRowTextAdapter
+            && stops[1] is DropdownAdapter { IsTacticsPlayerSwap: true };
 
     // The active panel profile's hide rules apply inside table cells exactly as they do to loose
     // stops, on both surfaces — without this, a hidden control stayed reachable whenever it sat
@@ -1255,6 +1261,7 @@ internal sealed class TableContext : IContainerContext
         bool soleControl = stops.Count(stop => stop.CanActivate) == 1;
         foreach (var stop in stops)
             model.Elements.Add(ToCellElement(stop, soleControl));
+        model.PlayerSwapFirst = HasPlayerSwapPair(stops) && !model.Elements[1].IsDisabled;
 
         // A form cell's button carries no text of its own — the ratings exist only as coloured
         // pips — so its element text is replaced with the ratings read from the pips' bindings
@@ -1704,11 +1711,11 @@ internal sealed class TableRow
 }
 
 // A cell can hold more than one interactive element (e.g. a name button beside a role dropdown),
-// matching what the cursor surface exposes via CellAdapter. Each element renders in document order
-// inside the one <td>, so the HTML cell is as rich as the game's.
+// matching what the cursor surface exposes via CellAdapter. Both actions remain in the same <td>.
 internal sealed class TableCell
 {
     public List<TableCellElement> Elements = new();
+    public bool PlayerSwapFirst;
     // The squad "Inf" column's status flags, read off the game's ExpandingList rather than walked:
     // it parents only its first badge into the tree and builds the rest in a hover popup. Null when
     // the cell holds no such widget (every other column). Unreadable means the widget was there but

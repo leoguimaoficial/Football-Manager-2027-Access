@@ -24,6 +24,24 @@ internal class DropdownAdapter : PluginAdapterBase
     public override bool CanActivate => true;
     internal bool IsCardOptions => Element.name == "swap-tile-dropdown";
 
+    internal bool IsTacticsPlayerSwap
+    {
+        get
+        {
+            if (Element.name != "dropdown-base-no-background") return false;
+            var variables = Element.hierarchy.parent?.hierarchy.parent;
+            if (variables?.GetIl2CppType().Name != "BindingVariables") return false;
+            var menuBranch = variables.hierarchy.parent?.hierarchy.parent;
+            var anchor = menuBranch?.hierarchy.parent;
+            if (anchor?.name != "parent-anchor" || anchor.hierarchy.childCount != 2) return false;
+
+            // The other branch of the tactics name cell owns the clickable player name.
+            var profileBranch = anchor.hierarchy[0];
+            if (profileBranch.Pointer == menuBranch.Pointer) profileBranch = anchor.hierarchy[1];
+            return FindByName(profileBranch, "playerValidSwitch") != null;
+        }
+    }
+
     public override string GetLabel()
     {
         var draftLabel = Server.ShuffleDraftSurface.DropdownLabel(Element);

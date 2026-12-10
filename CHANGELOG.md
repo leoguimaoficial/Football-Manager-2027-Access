@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Ctrl+Alt+Up and Ctrl+Alt+Down keep the player-swap dropdown selected when
+  moving between available lineup rows in Tactics. The player profile remains
+  a separate action in the same cell.
 - In team meetings, the Companion reads the dialogue and response choices
   before the player list, including when the game offers a new set of answers.
 - The in-match Substitute control reads the remaining substitutions. Live

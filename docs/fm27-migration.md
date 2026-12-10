@@ -1,3 +1,17 @@
+## Tactics player-swap navigation
+
+The FM27 name cell pairs a player profile link with a `SIDropdown` for
+changing the player in that position. The dropdown's `BindingVariables`
+branch shares `parent-anchor` with the profile's `playerValidSwitch`. On
+vertical native table moves from that selector, use the same selector in
+the destination cell when the pair is present. This retains the normal
+first-stop behavior for horizontal moves and ordinary cells.
+
+The Companion presents the enabled swap selector first in the paired name
+cell so it leads the cell's reading order. Each action keeps its original
+element index and row identity for dispatch. The profile remains reachable
+in the same cell and disabled selectors retain their native availability.
+
 ## Live squad cards and substitutions
 
 FM26's squad-card adapter read match status only when it found `Data frame`.

@@ -3191,7 +3191,7 @@ internal static class HtmlRenderer
         return false;
     }
 
-    // Every interactive element a cell holds, rendered in document order inside the one <td>: a
+    // Every interactive element a cell holds, rendered inside the one <td>: a
     // dropdown as a <select>, an actionable element as a <button>, anything else as text. Each
     // interactive element carries its own handle keyed by its position in the cell, so the action
     // dispatches to the right control even when a cell holds several.
@@ -3216,10 +3216,14 @@ internal static class HtmlRenderer
             return;
         }
 
-        for (int e = firstElement; e < cell.Elements.Count; e++)
+        // Screen-reader table navigation enters at the first control. In a tactics name cell,
+        // read the swap control first while keeping each handle keyed to its native stop index.
+        bool swapFirst = firstElement == 0 && cell.PlayerSwapFirst && cell.Elements.Count == 2;
+        for (int position = firstElement; position < cell.Elements.Count; position++)
         {
+            int e = swapFirst ? 1 - position : position;
             var elem = cell.Elements[e];
-            if (e > firstElement) sb.Append(' ');
+            if (position > firstElement) sb.Append(' ');
             if (elem.IsDropdown)
             {
                 // Mirror the standalone dropdown case: the value is the accessible name, the current

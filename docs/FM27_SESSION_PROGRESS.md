@@ -1,5 +1,21 @@
 # FM27 Access session progress
 
+## Tactics player-swap navigation — 2026-12-10
+
+Steam 27154886 reproduced the reported row move in the men's Arsenal QA
+career. The corrected Plugin kept the swap selector across rows and opened
+the matching native menu. The same session exercised a real lineup swap,
+Undo, and the separately reachable profile action. Evidence is in
+`artifacts/squad-row-focus`.
+
+Steam initially reported `AppError_16`. A normal Steam restart recovered it.
+The hot reload reused the installed permanent assemblies' revision and
+SourceLink inputs. Debug Plugin `33554d1f-7f38-49d5-ab3c-7d6f3f87ecad`
+remains installed with developer tools enabled. All 35 receipt files and all
+three existing saves verified. Native quit discarded the unsaved QA changes
+and closed game 33868, Companion 35636 and its temporary loopback debugger.
+Local commit only.
+
 ## Live squad cards and substitutions — 2026-12-09
 
 Reproduced both reports during Arsenal–Coventry on Steam 27154886. The
