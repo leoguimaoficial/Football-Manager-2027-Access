@@ -4,18 +4,19 @@ FM27 Access (Football Manager 2027 Access) is an unofficial accessibility mod
 that aims to help blind players manage their football clubs using a screen
 reader and keyboard navigation.
 
-**FM27 Access 0.5.1** fixes a Companion refresh prompt that could interrupt
-players while advancing time, searching for players or simulating a match.
-The Companion now discards delayed updates from the previous screen. This
-release targets Steam FM27 27.2.0, build 27154886. See the
+**FM27 Access 0.6.0** improves team meetings, lineup navigation and live match
+readouts. Meeting responses appear before the player list, vertical table
+navigation keeps focus on the player-swap dropdown, and live matches report
+player goals, assists and remaining substitutions. This release targets
+Steam FM27 27.2.0, build 27154886. See the
 [testing record](docs/TESTING.md) for the verified actions and platforms.
 
 ## Download
 
 - [Download the universal Windows installer](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-Installer.exe) — recommended.
-- [Download the complete 0.5.1 ZIP](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.5.1/FM27Access-v0.5.1.zip) — offline installation through **Install ZIP**.
+- [Download the complete 0.6.0 ZIP](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.6.0/FM27Access-v0.6.0.zip) — offline installation through **Install ZIP**.
 - [Download the multilingual user guide](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html).
-- [Release notes and all downloads](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.5.1).
+- [Release notes and all downloads](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.6.0).
 
 You need Windows 10 or 11 x64, Football Manager 2027, a screen reader such as
 NVDA, and Microsoft Edge WebView2, which normally comes with Microsoft Edge.
@@ -33,7 +34,7 @@ screen reader. You do not need to install .NET or BepInEx separately. The BepInE
 console stays closed.
 
 Already installed? Open installer **1.0.4**, choose **Check for updates**, select
-FM27 Access **0.5.1** and choose **Update**. Saves and settings are kept. The
+FM27 Access **0.6.0** and choose **Update**. Saves and settings are kept. The
 installer selects the appropriate files for the store where you own the game.
 Steam is the primary development target.
 See the [compatibility record](docs/NATIVE_COMPATIBILITY.md) for actual evidence

@@ -8,6 +8,8 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-10
+
 ### Fixed
 
 - Ctrl+Alt+Up and Ctrl+Alt+Down keep the player-swap dropdown selected when
@@ -16,7 +18,12 @@ Version 0.1.0 is the first public release.
 - In team meetings, the Companion reads the dialogue and response choices
   before the player list, including when the game offers a new set of answers.
 - The in-match Substitute control reads the remaining substitutions. Live
-  squad cards read each player's goals and assists alongside their name.
+  squad cards read each player's goals and assists when recorded in the match.
+
+Close Football Manager and the Companion before installing or updating. Open
+installer **1.0.4**, choose **Check for updates**, select **FM27 Access 0.6.0**
+and choose **Install** or **Update**. The installer keeps your saves, bookmarks
+and settings. The gameplay fixes were exercised on Steam FM27 27.2.0.
 
 ## [0.5.1] - 2026-12-09
 
@@ -370,6 +377,7 @@ the same date. The mod package, its source archive and its 0.1.0 tag are unchang
   remains unresolved.
 
 [Unreleased]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/commits/main
+[0.6.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.6.0
 [0.5.1]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.5.1
 [0.5.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.5.0
 [0.4.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.4.0
