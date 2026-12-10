@@ -1,3 +1,18 @@
+## External news reading — 2026-12-10
+
+The Portuguese `À Volta do Mundo` screen on Steam 27154886 opened two actual
+articles in the disposable Conversation Order QA career. The transfer and
+match articles originally exposed seven inline buttons apiece in their text.
+The Companion now exposes the complete body of each article and its reactions
+as ordinary paragraphs. The article bodies match the live story tile text,
+and the standalone entity and footer buttons remain available.
+
+Run `node tests/companion/live-news-reading.cjs` with that news list or one of
+the articles open in the local Debug runtime. The regression checks both
+actual stories, a linked social reaction and two axe audits. The 1,658 C# and
+103 Companion tests and the Release build passed. Spoken NVDA is outside the
+automated check. Evidence is in `artifacts/news-reading`.
+
 ## Media response order — 2026-12-10
 
 On Steam 27154886, Arsenal beat Coventry 1–0 in a disposable career. The

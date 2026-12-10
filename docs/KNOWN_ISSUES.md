@@ -31,6 +31,10 @@ Media response order was verified in the post-match interview and two
 post-match press conferences on Steam. Other press variants and spoken NVDA
 remain open.
 
+Continuous news reading was verified in the Companion accessibility tree for
+a transfer story, a match story and its social reactions. Spoken NVDA remains
+open for this follow-up.
+
 ## Multiplayer guest — F236 to F238
 
 A Steam guest joined an Xbox-hosted public career with a second Xbox

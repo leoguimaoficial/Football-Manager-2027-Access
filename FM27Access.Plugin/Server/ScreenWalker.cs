@@ -6121,13 +6121,14 @@ internal static class ScreenWalker
                 SuppressFoldedLabelStops(items, adapter);
                 if (IsTextFoldedByPrecedingControl(items, adapter))
                     return;
-                // Message prose retains FM26's readonly paragraph; useful
-                // entity rows and other contexts retain their native links.
+                // FM26 reads messages and external news prose as ordinary
+                // paragraphs. Entity rows and other contexts retain their links.
                 if (cls == ElementClassification.Text && elTypeName == "SIText"
                     && !MessageViewSurface.IsNarrativeText(el)
                     && adapter is not Adapters.InertLinkTextAdapter
                     && ServerText.HeadingLevel(adapter) == 0
-                    && Adapters.SITextLink.HasLink(el.TryCast<TextElement>()?.text))
+                    && Adapters.SITextLink.HasLink(el.TryCast<TextElement>()?.text)
+                    && !IsExternalNewsProse(el))
                 {
                     try
                     {
@@ -6208,6 +6209,18 @@ internal static class ScreenWalker
         }
 
         if (attributesBlock) EmitAttributeSummaries(el, items);
+    }
+
+    private static bool IsExternalNewsProse(VisualElement element)
+    {
+        var owner = element.name switch
+        {
+            "BodyText" => "Body",
+            "Description" => "ReactionsList",
+            _ => null,
+        };
+        return owner != null && FindAncestorNamed(element, owner) != null
+            && ElementBridge.IsInPanel(element, "ExternalNewsDynamicCard");
     }
 
     // Walks an element's children inside a labelled region landmark (RegionStart/RegionEnd), so

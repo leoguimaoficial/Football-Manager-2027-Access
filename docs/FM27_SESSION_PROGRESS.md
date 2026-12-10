@@ -1,5 +1,17 @@
 # FM27 Access session progress
 
+## External news reading — 2026-12-10
+
+Two actual Portuguese articles in À Volta do Mundo reproduced the fragmented
+reading in the disposable Arsenal career. A live reload restored the complete
+article paragraphs and linked reaction text. Both live article regressions and
+axe scans passed on Steam 27154886, with the standalone controls still present.
+
+Game 27076 and normal Companion 5176 are open on the match story. The local
+Debug Plugin is `33cce8a0-aafc-4880-b128-4756d2982036` with developer tools
+enabled. All three original save hashes and all 35 source deployment files
+verify. Evidence is in `artifacts/news-reading`. Local commit only.
+
 ## Media response order — 2026-12-10
 
 Arsenal–Coventry reproduced both the post-match interview and press response

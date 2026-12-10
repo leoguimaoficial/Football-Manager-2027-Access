@@ -1,3 +1,12 @@
+## External news reading
+
+FM26 exposes external news prose with the ordinary text adapter and paragraph
+renderer. In FM27, linked `SIText` in `ExternalNewsDynamicCard` previously
+split the story and reactions into inline buttons. Keep `BodyText` in the
+native `Body` and `Description` in `ReactionsList` on the ordinary paragraph
+path. Story tiles, standalone entity controls and footer actions keep their
+native commands.
+
 ## Media conversation reading order
 
 FM26 expands the native SpeakTo sidebar into its ordinary text and buttons.

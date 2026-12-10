@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- News articles and their reactions read as continuous paragraphs. Player and
+  club names in the text no longer interrupt reading with extra button stops.
 - Press conferences and post-match interviews place the responses immediately
   after the question, followed by the journalists. The press conference starts
   and finishes with its own command ahead of the dialogue.
