@@ -54,3 +54,20 @@ test('only the same native password field may keep locally typed text', () => {
  document.activeElement = old;
  assert.equal(keep(old, same, 'different'), null);
 });
+
+test('a missing handle goes to the log while game-action feedback still reaches speech', () => {
+ const start = source.indexOf('  say: function');
+ const method = source.slice(start, source.indexOf('  // Key dispatch:', start)).trim().replace(/,$/, '');
+ const logged = [], spoken = [];
+ const core = {
+  screenIdentity: token => token, speechGeneration: 0, speechNotice() {},
+  clog: line => logged.push(line),
+  requestText: url => { spoken.push(new URL(url, 'http://localhost').searchParams.get('text')); return Promise.resolve(); },
+ };
+ const {say} = vm.runInNewContext('({' + method + '})', {FM: {core}, FMTOKEN: 'current-screen'});
+ say('Unknown element. Refresh the screen.');
+ assert.equal(logged.length, 1);
+ assert.deepEqual(spoken, []);
+ say('Continue is unavailable.');
+ assert.deepEqual(spoken, ['Continue is unavailable.']);
+});

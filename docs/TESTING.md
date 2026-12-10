@@ -1,3 +1,28 @@
+## Continue shortcut and speech stress — 2026-12-10
+
+On Steam 27154886, holding Alt+Enter produced twelve requests on the previous
+build. The native quit confirmation stayed visible while the shortcut
+advanced the career command behind it. Alt+I on the screen-search field
+sent the missing-handle diagnostic to Prism.
+
+Run `scripts/test-web.ps1 -ContinueStress` at the Portuguese Arsenal Portal
+on 17 August 2026 at 09:00 with a disposable save named `FM27 Continue Stress
+QA`. The actual Companion WebView2 sent one request for twelve Alt+Enter
+keydowns and eight extra taps while that request was pending. The focused
+ribbon sent one request for twelve Enter keydowns. Each accepted press
+reached its next native action. A delayed copy from two actions earlier
+completed silently. Five deliberate Alt+Enter presses in the quit dialog
+produced one availability utterance and preserved the original clock and
+command after cancellation. The missing-handle response stayed in diagnostics.
+
+The Barcelona copy completed 24 fresh pointer or keyboard presses through
+the inbox and advanced twice, from 00:00 to 19:00 and then 20:00. The Prism
+trace recorded both elapsed times. The pre-match title bar kept the native
+`Ir para o Jogo` caption and command. The native lineup warning blocked
+the keyboard shortcut while the dialog was active. Evidence is in
+`artifacts/continue-stress`. The Release build, 1,658 C# tests and 103
+Companion unit tests passed.
+
 ## Continue across report transitions — 2026-12-10
 
 On Steam 27154886, the Portuguese Arsenal QA career reproduced the spoken

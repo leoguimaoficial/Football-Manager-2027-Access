@@ -447,7 +447,11 @@ internal static class AccessibilityServer
             ["/matchcrowdmood"] = Action(_ => MatchConditionsReadout.DescribeCrowdMood()),
             // "\" and Alt+Enter in the companion: announce / press the continue button.
             ["/continue"] = Action(_ => ContinueSurface.Announce()),
-            ["/continue/press"] = Action(_ => ContinueSurface.Press()),
+            ["/continue/press"] = Action(q =>
+            {
+                lock (DropdownSessionManager.SessionGate)
+                    return ContinueSurface.Press(Query.Str(q, "context"));
+            }),
             // Ctrl+S in the companion: the game's own quick-save shortcut, same handler.
             ["/save"] = Action(_ => SaveSurface.Trigger()),
             // Alt+H in the companion: the game's own Shift+Space go-on-vacation shortcut, same handler.

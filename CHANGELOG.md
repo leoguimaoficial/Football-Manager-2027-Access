@@ -12,6 +12,8 @@ Version 0.1.0 is the first public release.
 
 - Continue works when the report changes while the same ribbon action is still
   available. Rapid repeat presses against the same action count as one press.
+- Holding Enter or Alt+Enter sends a single Continue command. Alt+Enter respects
+  the active dialog. The Companion logs missing-control diagnostics silently.
 
 ## [0.6.0] - 2026-12-10
 

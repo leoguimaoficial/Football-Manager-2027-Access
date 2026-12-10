@@ -200,7 +200,7 @@ internal static class ArrivalReport
         {
             var hit = ContinueButtonLocator.Find();
             if (hit == null) return null;
-            var label = DisplayText.Of(hit.Value.Element);
+            var label = ContinueSurface.ReadLabel(hit.Value.Element);
             if (string.IsNullOrEmpty(label)) return null;
             if (string.Equals(label, "Continue", StringComparison.OrdinalIgnoreCase)) return null;
             return label;
@@ -218,7 +218,10 @@ internal static class ArrivalReport
     {
         try
         {
-            return NavigationManager.GetCurrentElement()?.GetAnnouncement();
+            var current = NavigationManager.GetCurrentElement();
+            if (current == null || current is Adapters.UnknownAdapter || ContinueSurface.ReadLabel(current) == null)
+                return null;
+            return current.GetAnnouncement();
         }
         catch (Exception ex)
         {
@@ -250,8 +253,8 @@ internal static class ArrivalReport
             var set = InteractivePanels.CurrentOrNull();
             if (set == null) return null;
             for (int i = set.Count - 1; i >= 0; i--)
-                if (!set[i].IsTitleBar && !string.IsNullOrEmpty(set[i].Title))
-                    return set[i].Title;
+                if (!set[i].IsTitleBar && ServerText.GetAnnouncementTitle(set[i].Panel) is { Length: > 0 } title)
+                    return title;
             return null;
         }
         catch (Exception ex)

@@ -22,20 +22,20 @@ internal static class ContinueButtonLocator
             var openPanels = layers[i].Open;
             for (int j = 0; j < openPanels.Count; j++)
             {
-                var panel = openPanels[j];
-                var btn = panel.Q<SI.Bindable.SIButton>("continue-button");
-                if (btn != null && ElementBridge.IsVisible(btn))
-                {
-                    var title = Server.ServerText.StripUnresolvedEntityTokens(panel.PanelID.Title.GetTranslatedString());
-                    if (string.IsNullOrEmpty(title))
-                        title = panel.PanelID.name ?? "unknown panel";
-                    var classification = ElementBridge.ClassifyElement(btn, null);
-                    if (!TreeWalker.NavigationStops.Contains(classification)) return null;
-                    var adapter = ElementBridge.CreateAdapter(btn, classification);
-                    return new ContinueButtonHit(adapter, panel, title);
-                }
+                if (FindIn(openPanels[j]) is { } hit) return hit;
             }
         }
         return null;
+    }
+
+    internal static ContinueButtonHit? FindIn(SI.Bindable.Panel panel)
+    {
+        var btn = panel?.Q<SIButton>("continue-button");
+        if (btn == null || !ElementBridge.IsVisibleInHierarchy(btn)) return null;
+        var classification = ElementBridge.ClassifyElement(btn, null);
+        if (!TreeWalker.NavigationStops.Contains(classification)) return null;
+        var adapter = ElementBridge.CreateAdapter(btn, classification);
+        var title = Server.ServerText.GetAnnouncementTitle(panel);
+        return new ContinueButtonHit(adapter, panel, title);
     }
 }

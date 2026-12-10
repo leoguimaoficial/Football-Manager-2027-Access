@@ -19,23 +19,24 @@ internal static class ContinueSurface
     private const string NotVisible = "continue button not visible on this screen";
     internal const string RibbonChanged = "The previous Continue action is no longer available.";
     private const string CommandPrefix = "continue:";
+    private const int RecentPressLimit = 64;
+    private static readonly Queue<string> _recentRibbonPresses = new();
     private static long _actionRevision;
-    private static string _lastRibbonPress;
 
     internal static void NativeActionChanged() => _actionRevision++;
 
     internal static bool IsRibbonContext(string context)
         => context?.StartsWith(CommandPrefix, StringComparison.Ordinal) == true;
 
-    internal static bool WasRibbonActionDispatched(string context) => context == _lastRibbonPress;
+    internal static bool WasRibbonActionDispatched(string context) => _recentRibbonPresses.Contains(context);
 
     internal static SI.Bindable.Panel RibbonOwner(IAccessibleElement element)
     {
         if (element is not Adapters.ButtonAdapter button || button.BackingElement.name != "continue-button")
             return null;
         for (var parent = button.BackingElement.hierarchy.parent; parent != null; parent = parent.hierarchy.parent)
-            if (parent.name is "OverviewTitleBar" or "ContinuePanel")
-                return parent.TryCast<SI.Bindable.Panel>();
+            if (parent.TryCast<SI.Bindable.Panel>() is { } panel)
+                return FM27PanelCatalog.IsTitleBar(panel) || panel.PanelID.name == "ContinuePanel" ? panel : null;
         return null;
     }
 
@@ -48,18 +49,41 @@ internal static class ContinueSurface
         if (owner == null || context != RibbonContext(element, owner, HtmlRenderer.ButtonDisplay(element)))
             return false;
         // Some modal surfaces hide the ribbon without replacing the native title panel.
-        if (InteractivePanels.IsCoveringForegroundLoading() || MessageViewSurface.IsOpen()
-            || BookmarkEditorSurface.IsOpen() || SoundCuesSurface.IsOpen() || NavigatorSurface.IsOpen()
-            || FilterPopupSurface.IsOpen() || ContextMenuSurface.TryGetMenu() != null)
-            return false;
-        return InteractivePanels.Current().Any(view => view.Panel.Pointer == owner.Pointer);
+        return !RibbonCovered() && InteractivePanels.Current().Any(view => view.Panel.Pointer == owner.Pointer);
     }
 
     internal static void RecordRibbonPress(IAccessibleElement element)
     {
         if (RibbonOwner(element) is not { } owner) return;
-        _lastRibbonPress = RibbonContext(element, owner, HtmlRenderer.ButtonDisplay(element));
+        if (_recentRibbonPresses.Count == RecentPressLimit) _recentRibbonPresses.Dequeue();
+        _recentRibbonPresses.Enqueue(RibbonContext(element, owner, HtmlRenderer.ButtonDisplay(element)));
         NativeActionChanged();
+    }
+
+    private static bool RibbonCovered()
+        => Patches.ContinueStatePatch.IsProcessing || InteractivePanels.IsCoveringForegroundLoading() || MessageViewSurface.IsOpen()
+            || BookmarkEditorSurface.IsOpen() || SoundCuesSurface.IsOpen() || NavigatorSurface.IsOpen()
+            || FilterPopupSurface.IsOpen() || ContextMenuSurface.TryGetMenu() != null;
+
+    private static ContinueButtonHit? FindInteractive(string context = null)
+    {
+        if (RibbonCovered()) return null;
+        var panels = InteractivePanels.Current();
+        for (int i = panels.Count - 1; i >= 0; i--)
+        {
+            if (ContinueButtonLocator.FindIn(panels[i].Panel) is not { } hit) continue;
+            if (string.IsNullOrEmpty(context)) return hit;
+            if (RibbonOwner(hit.Element) is { } owner
+                && context == RibbonContext(hit.Element, owner, HtmlRenderer.ButtonDisplay(hit.Element)))
+                return hit;
+        }
+        return null;
+    }
+
+    internal static string ReadLabel(IAccessibleElement element)
+    {
+        var label = DisplayText.Of(element);
+        return string.IsNullOrWhiteSpace(label) || AuditRules.IsDegradeMarker(label) ? null : label;
     }
 
     internal static string Announce()
@@ -69,11 +93,12 @@ internal static class ContinueSurface
             // Read-only, like Describe: never closes a dropdown session in flight.
             return MainThreadDispatcher.Invoke(() =>
             {
-                var hit = ContinueButtonLocator.Find();
+                var hit = FindInteractive();
                 if (hit == null) return NotVisible;
 
-                var label = DisplayText.Of(hit.Value.Element);
+                var label = ReadLabel(hit.Value.Element);
                 var dayText = ReadDayWidget((SI.Bindable.Panel)hit.Value.Panel);
+                if (label == null) return dayText;
                 return string.IsNullOrEmpty(dayText) ? label : label + ". " + dayText;
             });
         }
@@ -84,17 +109,18 @@ internal static class ContinueSurface
         }
     }
 
-    internal static string Press()
+    internal static string Press(string context = null)
     {
         try
         {
             return MainThreadDispatcher.Invoke(() =>
             {
-                DropdownSessionManager.CloseCurrentOnMainThread();
-                var hit = ContinueButtonLocator.Find();
-                if (hit == null) return NotVisible;
+                if (Patches.ContinueStatePatch.IsProcessing || WasRibbonActionDispatched(context)) return "";
+                var hit = FindInteractive(context);
+                if (hit == null) return string.IsNullOrEmpty(context) ? NotVisible : RibbonChanged;
                 if (ServerText.IsDisabled(hit.Value.Element) || !hit.Value.Element.CanActivate)
                     return "continue not available";
+                DropdownSessionManager.CloseCurrentOnMainThread();
                 RecordRibbonPress(hit.Value.Element);
                 hit.Value.Element.Activate();
                 return "";

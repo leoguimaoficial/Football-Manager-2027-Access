@@ -23,8 +23,9 @@ Tactics player-swap navigation was exercised in an offline men's lineup on
 Steam. The qualification covers the simulated native shortcut and the
 Companion's actual controls. Spoken NVDA remains open.
 
-The Continue transition fix was exercised in offline careers on Steam.
-Live match-flow variants, spoken NVDA and the other stores remain open.
+The Continue fixes were exercised in offline careers and the pre-match team
+selection on Steam. In-play match flow, spoken NVDA and the other stores
+remain open.
 
 ## Multiplayer guest — F236 to F238
 

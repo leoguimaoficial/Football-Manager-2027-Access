@@ -9,6 +9,16 @@ same observation completes silently, and a later gesture uses the refreshed
 command. The name, availability and command context use the same live-value
 revision so a delayed body cannot restore an obsolete action.
 
+The Alt+Enter path chooses Continue from the interactive panels and uses the
+same rendered command context when the ribbon is present. A pending shortcut
+or a held key generates one request. Covered commands preserve the modal and
+give one availability announcement for repeated attempts in that view. The
+Companion logs missing handles, and the simulation arrival report reads the
+native destination title and any recognized cursor content.
+The pre-match `TeamSelectionTitleBar` has the same native `continue-button`.
+Its title-region membership establishes ribbon ownership alongside the
+career title bar and the dedicated match flow panel.
+
 ## Tactics player-swap navigation
 
 The FM27 name cell pairs a player profile link with a `SIDropdown` for

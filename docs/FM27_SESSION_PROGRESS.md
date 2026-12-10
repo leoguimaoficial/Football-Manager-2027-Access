@@ -1,5 +1,26 @@
 # FM27 Access session progress
 
+## Continue shortcut and speech stress — 2026-12-10
+
+The previous module sent twelve shortcut commands for a held Alt+Enter,
+allowed the shortcut behind the native quit dialog and spoke the synthetic
+search field's missing-handle result. The final Steam WebView2 regression
+confirms one request per held key, one availability announcement for five
+attempts in the dialog, silent delayed duplicates and no spoken diagnostic.
+The earlier report-transition regression also passed on the final module.
+
+In a Barcelona copy, 24 real presses advanced through messages and two
+calendar steps to the Tenerife friendly. The native `TeamSelectionTitleBar`
+now carries the Continue command context. Its spoken `Ir para o Jogo` name
+and the lineup warning were verified. The game required a valid starting
+eleven before kickoff, so in-play match phases remain open.
+
+Debug Plugin `ea141fbe-9dee-42bf-9052-b801bfd031b2` is installed with developer
+tools enabled. Native quit closed game 16516 and its Companion. All 35 receipt
+files and the three original saves verified. The three disposable copies and
+the temporary debugger were removed. Evidence is in `artifacts/continue-stress`.
+Local commit only.
+
 ## Continue across report transitions — 2026-12-10
 
 Reproduced the stale-screen warning on Steam 27154886 by delaying the actual

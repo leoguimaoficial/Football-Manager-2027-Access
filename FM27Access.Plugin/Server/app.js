@@ -1046,6 +1046,10 @@ FM.core = {
   },
   say: function (t) {
     if (!t) { return; }
+    if (t === 'Unknown element. Refresh the screen.') {
+      FM.core.clog('A command or description target was absent from the current handle map.');
+      return;
+    }
     var owner = FM.core.screenIdentity(FMTOKEN), generation = ++FM.core.speechGeneration;
     FM.core.requestText('/speak?text=' + encodeURIComponent(t)).then(function () {
       if (generation === FM.core.speechGeneration && owner === FM.core.screenIdentity(FMTOKEN)) { FM.core.speechNotice(false); }
@@ -2113,10 +2117,12 @@ FM.describe = {
     e.preventDefault();
     var owner = FM.core.screenIdentity(FMTOKEN);
     FM.core.requestText('/describe?id=' + encodeURIComponent(el.id)).then(function (t) {
-      if (owner === FM.core.screenIdentity(FMTOKEN)) { FM.core.say(t); }
+      if (owner === FM.core.screenIdentity(FMTOKEN) && el === document.activeElement) { FM.core.say(t); }
     }).catch(function (err) {
       FM.core.clog('Description response failed: ' + err.message);
-      if (owner === FM.core.screenIdentity(FMTOKEN)) { FM.core.say('Additional information could not be read.'); }
+      if (owner === FM.core.screenIdentity(FMTOKEN) && el === document.activeElement) {
+        FM.core.say('Additional information could not be read.');
+      }
     });
     return true;
   },
@@ -2204,23 +2210,53 @@ FM.matchchord = {
 // (plus the mod's own "Simulating" announcements); only an honest failure is spoken. e.code is
 // used so layout/Shift never munge the keys.
 FM.continuebtn = {
+  pending: false,
+  refusal: null,
   key: function (e) {
+    if (e.repeat && !e.altKey && (e.code === 'Enter' || e.code === 'Space')
+        && e.target?.matches?.('button[data-fm-continue]')) {
+      e.preventDefault();
+      return true;
+    }
     if (!e.altKey || e.ctrlKey || e.metaKey) { return false; }
     if (e.code === 'Backslash') {
       e.preventDefault();
-      FM.core.requestText('/continue').then(function (t) { FM.core.say(t); }).catch(function (err) {
-        FM.core.clog('/continue response failed: ' + err.message); FM.core.say('Continue status could not be read.');
+      if (e.repeat) { return true; }
+      var owner = FM.core.screenIdentity(FMTOKEN);
+      FM.core.requestText('/continue').then(function (t) {
+        if (owner === FM.core.screenIdentity(FMTOKEN)) { FM.core.say(t); }
+      }).catch(function (err) {
+        FM.core.clog('/continue response failed: ' + err.message);
+        if (owner === FM.core.screenIdentity(FMTOKEN)) { FM.core.say('Continue status could not be read.'); }
       });
       return true;
     }
     if (e.code === 'Enter') {
       e.preventDefault();
-      // Continue closes native popup sessions; release their client deferral as
-      // well, including a same-panel advance whose screen identity stays put.
-      FM.core.abandonInteractionForScreenChange();
-      FM.core.command('/continue/press', function (t) {
-        if (t) { FM.core.say(t); }
+      if (e.repeat || FM.continuebtn.pending) { return true; }
+      var button = document.querySelector('button[data-fm-continue]');
+      var context = button && button.getAttribute('data-fm-command-context');
+      var from = FM.core.screenIdentity(FMTOKEN);
+      var revision = FM.core.screenEventRevision;
+      FM.continuebtn.pending = true;
+      FM.core.command('/continue/press' + (context ? '?context=' + encodeURIComponent(context) : ''), function (t) {
+        if (t) {
+          var previous = FM.continuebtn.refusal;
+          if (from === FM.core.screenIdentity(FMTOKEN) && revision === FM.core.screenEventRevision
+              && (!previous || previous.revision !== revision || previous.text !== t || previous.owner !== from)) {
+            FM.continuebtn.refusal = { revision: revision, text: t, owner: from };
+            FM.core.say(t);
+          }
+          if (context) { FM.core.refresh(); }
+          return;
+        }
+        // The native command has closed popup sessions. Release their client
+        // deferral even if the advance leaves the same report on screen.
+        FM.continuebtn.refusal = null;
+        FM.core.abandonInteractionForScreenChange();
         FM.core.refresh();
+      }).finally(function () {
+        FM.continuebtn.pending = false;
       });
       return true;
     }
