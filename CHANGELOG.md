@@ -8,6 +8,8 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-12
+
 ### Fixed
 
 - Inbox buttons keep their focus while the message list updates. A held
@@ -16,6 +18,10 @@ Version 0.1.0 is the first public release.
   unread count reaches zero.
 - Play and Pause keep focus through match updates. Live condition and ratings
   updates preserve the place where you are reading in the squad list.
+
+Close Football Manager and the Companion. In installer **1.0.4**, choose
+**Check for updates**, select **FM27 Access 0.7.0** and choose **Install** or
+**Update**. The installer keeps your saves, bookmarks and settings.
 
 ## [0.6.1] - 2026-12-10
 

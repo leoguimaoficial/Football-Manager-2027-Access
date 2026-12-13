@@ -4,18 +4,19 @@ FM27 Access (Football Manager 2027 Access) is an unofficial accessibility mod
 that aims to help blind players manage their football clubs using a screen
 reader and keyboard navigation.
 
-**FM27 Access 0.6.1** keeps Continue available as reports change, puts press
-conference and interview responses directly after the question, and presents
-news articles and reactions as continuous paragraphs. This release targets
-Steam FM27 27.2.0, build 27154886. See the
+**FM27 Access 0.7.0** keeps focus on inbox and match playback buttons while
+their screens update. A held key or repeated click during a pending command
+sends the command once. Live fitness and rating updates preserve your
+reading position in the squad list. This release targets Steam FM27 27.2.0,
+build 27154886. See the
 [testing record](docs/TESTING.md) for the verified actions and platforms.
 
 ## Download
 
 - [Download the universal Windows installer](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-Installer.exe) — recommended.
-- [Download the complete 0.6.1 ZIP](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.6.1/FM27Access-v0.6.1.zip) and its [matching manifest](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.6.1/FM27Access-Manifest.json) for offline installation through **Install ZIP**.
+- [Download the complete 0.7.0 ZIP](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.7.0/FM27Access-v0.7.0.zip) and its [matching manifest](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.7.0/FM27Access-Manifest.json) for offline installation through **Install ZIP**.
 - [Download the multilingual user guide](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html).
-- [Release notes and all downloads](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.6.1).
+- [Release notes and all downloads](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.7.0).
 
 You need Windows 10 or 11 x64, Football Manager 2027, a screen reader such as
 NVDA, and Microsoft Edge WebView2, which normally comes with Microsoft Edge.
@@ -33,7 +34,7 @@ screen reader. You do not need to install .NET or BepInEx separately. The BepInE
 console stays closed.
 
 Already installed? Open installer **1.0.4**, choose **Check for updates**, select
-FM27 Access **0.6.1** and choose **Update**. The installer downloads the mod and
+FM27 Access **0.7.0** and choose **Update**. The installer downloads the mod and
 keeps your saves, bookmarks and settings. It selects the appropriate files for
 the store where you own the game.
 Steam is the primary development target.
