@@ -1,3 +1,21 @@
+## Inbox commands and focus
+
+FM26 morphs its existing Companion document after an ordinary button command.
+The FM27 Continue value callback also receives text nodes from Idiomorph.
+Require the rendered button ID before reading the Continue attributes. A
+single inbox click previously fell into the full replacement path when a
+text node reached this callback, causing a blur and refocus on the same
+button.
+
+Ordinary button commands use the existing screen and control ID. A repeated
+activation is ignored until a body requested after the reply commits.
+Auto-repeat on Enter and Space is consumed before it can cancel the focus
+handoff. Tab and clicks on other controls still choose the focus destination.
+The native read button still becomes unavailable when the count reaches zero.
+While focused, it exposes its unavailable state and leaves the tab order.
+Its ordinary native disabled state returns when focus leaves. The inherited
+Continue, history, menu and form-input activation paths keep their own rules.
+
 ## External news reading
 
 FM26 exposes external news prose with the ordinary text adapter and paragraph

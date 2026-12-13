@@ -1,3 +1,32 @@
+## Inbox action stability — 2026-12-12
+
+Reproduced both symptoms in the actual Companion WebView2 on Steam 27154886,
+using a disposable Barcelona copy. One click on Tasks or Mark all as read
+sent one successful activation and caused focus to leave and re-enter the
+same control. The client log showed that a text-node callback threw during the
+body morph, triggering full DOM replacement. Six Enter keydown events from
+one held key sent six activations. Three pointer click events during a held
+native reply sent three activations.
+
+The corrected client passed six live command cases. A single click, repeated
+pointer and programmatic clicks during the held native reply, held Enter
+before and after the body settled, and a fresh Space press each sent one
+command and retained the same focused DOM node. Mark all as read reached zero
+unread, retained focus on the unavailable control, blocked later Enter and
+Space, and let Tab proceed to Message actions. During a held body reply,
+Shift+Tab chose Search messages, and the result kept that focus. Four separate
+native filter checks matched the game's selected index and style.
+
+The English Portal's Tasks and Mark All Read each sent a single command with
+no blur/refocus. The Portal, the full Inbox and all eleven message views
+available in this copy were inspected for the reported Follow control. That
+specific control remains unidentified. Search disclosure, typing, caret
+retention and both ways of closing a search result passed. All six axe audits,
+1,658 C# tests, 105 Companion tests and Release compilation passed. The Windows
+Computer Use helper returned `failed to activate captured window` twice, so
+the spoken NVDA check remains open. Evidence is in
+`artifacts/inbox-action-stability` and the existing live search report.
+
 ## Published 0.6.1 installer qualification — 2026-12-10
 
 The trusted main build and all eight public downloads passed the distribution

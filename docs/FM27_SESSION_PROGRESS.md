@@ -1,5 +1,26 @@
 # FM27 Access session progress
 
+## Inbox action stability — 2026-12-12
+
+On Steam 27154886, a single native Inbox command caused a full body replacement
+and a blur/refocus. Held Enter and repeated pointer events also produced
+separate native requests. The corrected Companion preserved the focused
+node, blocked repeated dispatch until the new body arrived and honored a
+newer Shift+Tab focus. The Portuguese Inbox, English Portal, all four native
+filters and both search-result dismiss paths passed. The reported Follow
+control did not appear in either list or the eleven inspected message bodies.
+The Windows helper could not activate the Companion for spoken NVDA testing.
+
+Game 19936 and its sole normal Companion 6480 are open at Mensagens in the
+disposable Barcelona copy. Debug Plugin `251c7984-3a77-47e8-85ba-8983bdcf9b8c`
+runs with developer tools enabled and the installed 0.5.1 permanent build
+metadata. The language test's first restore selected the wrong option. The
+native Portuguese setting and original Inbox labels were restored before
+repeating the final live regression. The temporary WebView debugger is closed.
+All 35 deployment files, four pre-existing saves and the disposable save
+verify. The session changed read flags in memory and did not advance the game.
+Evidence is in `artifacts/inbox-action-stability`. Local commit only.
+
 ## Published 0.6.1 — 2026-12-10
 
 Stable v0.6.1 is source 7d164f4de0ef217f41f77e770565e4cf6e3924a5 from trusted

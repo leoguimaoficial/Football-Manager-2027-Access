@@ -82,3 +82,9 @@ test('a newer body can replace a disabled Continue with its fresh command', () =
  assert.equal(next.getAttribute('data-fm-value-at'), '13');
  assert.equal(next.disabled, false);
 });
+
+test('text nodes in an ordinary body morph have no Continue state to preserve', () => {
+ const {core} = create();
+ assert.doesNotThrow(() => core.preserveContinueValue(
+  {nodeType: 3, nodeValue: 'Tasks (4)'}, {nodeType: 3, nodeValue: 'Tasks (0)'}));
+});

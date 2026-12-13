@@ -37,6 +37,45 @@ test('an activated button can keep its position when its native command becomes 
  assert.equal(next.hasAttribute('onclick'), false);
 });
 
+test('an ordinary button sends once through its reply and the first fresh body', async () => {
+ const {context, core} = create();
+ const tasks = {id: 'tasks', matches: () => true, hasAttribute: () => false};
+ const all = {...tasks, id: 'all'};
+ const calls = [];
+ context.document = {getElementById: id => id === tasks.id ? tasks : all, querySelector: () => null};
+ context.FMTOKEN = 'inbox';
+ core.rememberNativeAction = () => {};
+ core.command = (url, result, failure) => new Promise(resolve => {
+  calls.push({url, reply: () => { result('Activated filter'); resolve(); }, failure: () => { failure(); resolve(); }});
+ });
+
+ const action = core.act(tasks.id);
+ core.act(tasks.id);
+ const distinctAction = core.act(all.id);
+ assert.equal(calls.length, 2);
+ core.fetchSeq = 4;
+ calls[0].reply();
+ await action;
+ core.retireButtonActions(4);
+ core.act(tasks.id);
+ assert.equal(calls.length, 2, 'A body requested before the reply cannot release the button');
+ core.retireButtonActions(5);
+ const nextAction = core.act(tasks.id);
+ assert.equal(calls.length, 3, 'A later deliberate press is accepted after the fresh body');
+
+ calls[2].failure();
+ await nextAction;
+ core.retireButtonActions(6);
+ assert.equal(core.buttonActions.has(tasks.id), false);
+ assert.equal(core.buttonActions.has(all.id), true);
+ context.FMTOKEN = 'other screen';
+ core.retireButtonActions(7);
+ assert.equal(core.buttonActions.size, 0);
+ calls[1].reply();
+ await distinctAction;
+ assert.equal(core.buttonActions.size, 0, 'A late reply does not reserve a button on the new screen');
+});
+
 test('a removed ordinary button anchors to its section instead of an unrelated form field', () => {
  const { context, core } = create();
  const body = {};

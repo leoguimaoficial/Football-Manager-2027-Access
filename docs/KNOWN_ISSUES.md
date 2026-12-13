@@ -35,6 +35,11 @@ Continuous news reading was verified in the Companion accessibility tree for
 a transfer story, a match story and its social reactions. Spoken NVDA remains
 open for this follow-up.
 
+Inbox action and focus fixes were verified in the Steam Companion's Portuguese
+Inbox and English Portal. The reported Follow control was absent from the
+tested copy's Portal, Inbox and eleven available messages. Its exact context
+and the spoken NVDA result remain open.
+
 ## Multiplayer guest — F236 to F238
 
 A Steam guest joined an Xbox-hosted public career with a second Xbox

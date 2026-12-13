@@ -56,6 +56,24 @@ FM.core = {
       }
     });
   },
+  // Leave ordinary buttons focused and accept a new press once the response
+  // has been reflected in a fresh body. Each command has its own guard.
+  buttonActions: new Map(),
+  isOrdinaryButton: function (el) {
+    return !!el?.matches?.('button[onclick^="act("]:not([role]):not([data-fm-history]):not([data-fm-continue])');
+  },
+  pendingButtonAction: function (el) {
+    var action = el && FM.core.buttonActions.get(el.id);
+    return action && action.owner === FM.core.screenIdentity(FMTOKEN);
+  },
+  retireButtonActions: function (seq) {
+    var owner = FM.core.screenIdentity(FMTOKEN);
+    FM.core.buttonActions.forEach(function (action, id) {
+      if (action.owner !== owner || action.replySeq !== null && seq > action.replySeq) {
+        FM.core.buttonActions.delete(id);
+      }
+    });
+  },
   // A refresh requested while one is in flight is coalesced into a single follow-up
   // refresh, never dropped. pendingHard keeps a coalesced hard refresh hard: the flows that
   // need a full replace (pitch move, date pick) need it precisely because a morph leaves the
@@ -295,7 +313,8 @@ FM.core = {
     next.setAttribute('data-fm-value-at', observed);
   },
   preserveContinueValue: function (previous, next) {
-    if (!previous || previous.id !== next.id || !previous.hasAttribute('data-fm-continue')
+    // Idiomorph invokes this callback for text nodes as well as elements.
+    if (!previous || !previous.id || previous.id !== next.id || !previous.hasAttribute('data-fm-continue')
         || !next.hasAttribute('data-fm-continue')) { return; }
     var observed = Number(previous.getAttribute('data-fm-value-at')) || 0;
     if (observed <= (Number(next.getAttribute('data-fm-value-at')) || 0)) { return; }
@@ -725,6 +744,7 @@ FM.core = {
       }
       if (b.t) { FMTOKEN = b.t; }
       FM.core.retireToggles(seq);
+      FM.core.retireButtonActions(seq);
       if (FM.core.provisionalFocus && FM.core.provisionalFocus.owner !== FM.core.screenIdentity(FMTOKEN)) { FM.core.provisionalFocus = null; }
       FM.core.refreshFails = 0;
       // This DOM now reflects the server's latest compose; prior missing-id evidence is void.
@@ -812,6 +832,8 @@ FM.core = {
       // server is back.
       if (!FM.core.drainPendingRefresh() && FM.core.refreshFails <= 3) {
         setTimeout(function () { FM.core.refresh(hard, neutral); }, 1500);
+      } else if (!FM.core.refreshing) {
+        FM.core.retireButtonActions(seq);
       }
     });
   },
@@ -959,6 +981,7 @@ FM.core = {
 
   act: function (id) {
     var history = document.getElementById(id);
+    if (FM.core.pendingButtonAction(history)) { return; }
     var menuMove = null;
     if (FM.contextmenu && history &&
         (history.hasAttribute('data-fm-folder') || history.hasAttribute('data-fm-menu-back'))) {
@@ -969,6 +992,11 @@ FM.core = {
     if (FM.conversation) { FM.conversation.begin(history); }
     if (document.querySelector('table[data-takers]')) { return FM.takers.panelAct(id); }
     var send = function () {
+      var buttonAction = null;
+      if (FM.core.isOrdinaryButton(history)) {
+        buttonAction = { owner: FM.core.screenIdentity(FMTOKEN), replySeq: null };
+        FM.core.buttonActions.set(id, buttonAction);
+      }
       FM.core.rememberNativeAction(id);
       var checkbox = history && history.type === 'checkbox';
       if (checkbox) {
@@ -979,6 +1007,7 @@ FM.core = {
         guard.pending++;
       }
       return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
+        if (buttonAction) { buttonAction.replySeq = FM.core.fetchSeq; }
         if (checkbox) { FM.core.answerToggle(id, guard); }
         if (FM.core.actResult(t)) {
           if (menuMove) { FM.contextmenu.cancelMove(menuMove); }
@@ -988,6 +1017,7 @@ FM.core = {
         }
         FM.core.refresh(); return t;
       }, function () {
+        if (buttonAction) { buttonAction.replySeq = FM.core.fetchSeq; }
         if (menuMove) { FM.contextmenu.cancelMove(menuMove); }
         if (checkbox) { FM.core.answerToggle(id, guard); }
       });
@@ -4335,6 +4365,11 @@ document.addEventListener('keydown', function (e) {
   // Pressing the modifier of a history chord is not a new cursor choice. Keep
   // the preceding handoff intact until the actual key (Tab, bracket, etc.).
   if (e.key === 'Alt' || e.key === 'Control' || e.key === 'Shift' || e.key === 'Meta') { return; }
+  if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'Enter' || e.key === ' ')
+      && (FM.core.pendingButtonAction(e.target) || e.repeat && FM.core.isOrdinaryButton(e.target))) {
+    e.preventDefault();
+    return;
+  }
   FM.core.historyMove = null;
   FM.core.historyFocus = null;
   FM.core.nativeReturn = null;
@@ -4348,7 +4383,11 @@ document.addEventListener('keydown', function (e) {
   var hs = FM.core.keyHandlers;
   for (var i = 0; i < hs.length; i++) { if (hs[i](e)) { return; } }
 });
-document.addEventListener('pointerdown', function () { FM.core.historyMove = null; FM.core.historyFocus = null; FM.core.nativeReturn = null; FM.core.actionFocus = null; FM.core.provisionalFocus = null; FM.tablepager.pending = null; FM.dialog.actionOrigin = null; FM.msgview.returnFocus = null; FM.msgview.pendingOpen = null; FM.msgview.cancelSearchReturn(); }, true);
+document.addEventListener('pointerdown', function (e) {
+  var button = e.target.closest?.('button[id]');
+  if (button === document.activeElement && FM.core.pendingButtonAction(button)) { return; }
+  FM.core.historyMove = null; FM.core.historyFocus = null; FM.core.nativeReturn = null; FM.core.actionFocus = null; FM.core.provisionalFocus = null; FM.tablepager.pending = null; FM.dialog.actionOrigin = null; FM.msgview.returnFocus = null; FM.msgview.pendingOpen = null; FM.msgview.cancelSearchReturn();
+}, true);
 document.addEventListener('focusout', function (e) {
   var button = e.target;
   if (!button.hasAttribute('data-fm-focus-disabled')) { return; }

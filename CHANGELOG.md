@@ -8,6 +8,13 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Inbox buttons keep their focus while the message list updates. A held
+  activation key or repeated click while a command is pending sends it once.
+  Mark all as read keeps its place and reports that it is unavailable once the
+  unread count reaches zero.
+
 ## [0.6.1] - 2026-12-10
 
 ### Fixed
