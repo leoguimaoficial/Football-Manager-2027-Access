@@ -40,6 +40,11 @@ Inbox and English Portal. The reported Follow control was absent from the
 tested copy's Portal, Inbox and eleven available messages. Its exact context
 and the spoken NVDA result remain open.
 
+Match focus and reading-position fixes were verified in the Steam Companion's
+live squad and in-match Tactics table. Coverage includes browser keyboard
+events, DOM focus, reading ranges and updating native player values.
+Spoken NVDA and the other stores remain open.
+
 ## Multiplayer guest — F236 to F238
 
 A Steam guest joined an Xbox-hosted public career with a second Xbox

@@ -1,5 +1,24 @@
 # FM27 Access session progress
 
+## Match controls and squad reading position — 2026-12-12
+
+Arsenal–Coventry on Steam 27154886 reproduced Play/Pause blur and refocus
+with the published client, plus loss of the lower squad reading range. The
+Inbox correction removed the morph failure and duplicate ordinary button
+dispatch. It still restored remembered focus from an unfocused action and
+replaced changed player text. The shared refresh and live-value corrections
+passed the paused and active playback cases, lower-card updates and five
+Ctrl+Down presses through native Tactics table updates. Player details,
+Match Settings and Alt+P also verified their focus behavior. Spoken NVDA
+remains unverified after the Windows helper could not activate the window.
+
+The same game 19936 remains paused at 08:50 on Your Squad, with normal
+Companion 5080 and the temporary WebView debugger closed. The opt-in Debug
+Plugin is `e81182ea-c5f1-4a09-b921-7d1ec94ed5ae` and reuses the permanent
+0.5.1 build metadata. All 35 deployment files, five pre-existing saves and
+the disposable match copy verify. Only the test copy progressed in memory.
+Evidence is in `artifacts/match-focus-stability`. Local commit only.
+
 ## Inbox action stability — 2026-12-12
 
 On Steam 27154886, a single native Inbox command caused a full body replacement

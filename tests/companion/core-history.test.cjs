@@ -19,6 +19,28 @@ test('confirmed menu opens stay silent and failed menu opens remain audible',()=
  assert.deepEqual(s.feedback,['That menu is unavailable in the current context.']);
 });
 
+test('live condition updates keep the same text node and skip an unchanged value', () => {
+ const {core, context} = create();
+ context.Node = {TEXT_NODE: 3};
+ let text = 'Player, 92% condition';
+ const changes = [];
+ const node = {
+  nodeType: 3,
+  get data() { return text; },
+  set data(value) { changes.push(value); text = value; },
+ };
+ const card = {
+  firstChild: node,
+  lastChild: node,
+  get textContent() { return text; },
+  set textContent(_) { assert.fail('Replacing the card text would discard its reading anchor'); },
+ };
+ core.writeLiveText(card, 'Player, 91% condition');
+ core.writeLiveText(card, 'Player, 91% condition');
+ assert.equal(card.firstChild, node);
+ assert.deepEqual(changes, ['Player, 91% condition']);
+});
+
 test('an activated button can keep its position when its native command becomes unavailable', () => {
  const { context, core } = create();
  const attributes = new Map();
@@ -345,5 +367,39 @@ test('a body overtaken by a native screen event cannot replace the title or focu
  assert.deepEqual(requests,['/body?c=1','/body?c=1']);
  assert.deepEqual(calls.at(-1),[true,false]);
  assert.equal(core.pending,false);
+});
+test('an in-place body read does not revive a remembered control while the reader is browsing', async () => {
+ const {context, core, logs} = create(true);
+ const body = {id: '', matches: () => false};
+ const play = {id: 'play', focus() { context.document.activeElement = this; }};
+ const controls = {fmroot: {}, play};
+ context.AbortController = AbortController;
+ context.document = {
+  body,
+  activeElement: body,
+  getElementById: id => controls[id] || null,
+  querySelector: () => null,
+ };
+ context.Idiomorph = {morph() {}};
+ context.FM.dialog = {beforeRefresh() {}};
+ context.FM.conversation = {restore() {}};
+ context.FMTOKEN = 'match\x1fnames:1';
+ core.pos.match = play.id;
+ core.pos.destination = play.id;
+ let incoming = 'match\x1fnames:2';
+ context.fetch = async () => ({
+  ok: true,
+  headers: {get: name => name === 'X-FM-Token' ? encodeURIComponent(incoming) : null},
+  text: async () => '<button id="play">Pause</button>',
+ });
+ core.refresh();
+ await core.bodyRequest;
+ assert.equal(context.document.activeElement, body);
+ assert.equal(context.FMTOKEN, incoming);
+ incoming = 'destination';
+ core.refresh();
+ await core.bodyRequest;
+ assert.equal(context.document.activeElement, play, 'A real screen arrival retains focus memory');
+ assert.deepEqual(logs, []);
 });
 test('a failed refresh component is logged while later accessibility hooks continue',()=>{const s=create();let later=0;s.core.onRefresh(()=>{throw Error('Controlled component failure');});s.core.onRefresh(()=>later++);s.core.runAfterRefresh();assert.equal(later,1);assert.equal(s.logs.length,1);assert.match(s.logs[0],/afterRefresh hook 0 failed: Controlled component failure/);});

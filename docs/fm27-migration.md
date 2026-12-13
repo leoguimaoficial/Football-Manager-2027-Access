@@ -16,6 +16,26 @@ While focused, it exposes its unavailable state and leaves the tab order.
 Its ordinary native disabled state returns when focus leaves. The inherited
 Continue, history, menu and form-input activation paths keep their own rules.
 
+## Live match reading position
+
+Play and Pause are two captions on the native `playpause` command. Its
+ordinary button uses the same morph and activation coordination as the
+Inbox. A single click in the published client reproduced the shared
+text-node morph exception. The corrected morph retains the actual button
+and allows its caption to follow the playback sprite.
+
+A browse-mode activation can reach the Play command while the browser's
+DOM focus is on the body. A same-screen body read keeps that reading
+position. Only a screen arrival can restore a remembered position without
+an existing focused control, apart from explicit focus handoffs. Genuine
+control focus, modal arrivals and history still use their established rules.
+
+Live player card values include condition and ratings. Write updated
+leaf text into the existing text node so streamed changes preserve the
+reader's anchor in that card. The same update rule applies to the clock
+and other streamed leaf values. Ctrl+Down on the readable squad and
+tactics content remains available to the screen reader.
+
 ## External news reading
 
 FM26 exposes external news prose with the ordinary text adapter and paragraph

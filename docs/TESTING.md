@@ -1,3 +1,34 @@
+## Match controls and squad reading position — 2026-12-12
+
+Compared the published 0.6.1 client script, the Inbox correction and the
+new client in the same Steam 27154886 match, Arsenal–Coventry. The published
+client sent one command on a single Play or Pause click, then recreated the
+button and fired a blur and a focus event. Held Enter sent six commands.
+Three neutral body reads also detached the text at the lower squad reading
+position. The Inbox correction kept the ordinary playback button stable.
+It still restored the old Play focus and scrolled to the top when Play was
+invoked with the DOM focus on the body. A real streamed update from 96% to
+95% for Eze detached the card's original text node.
+
+The final WebView2 regression passed eight cases. Mouse, held Enter, Space
+and virtual button activation each changed the actual playback state once.
+The clock advanced and then stopped. The lower squad range stayed attached
+through real updates to Rice's condition and Saka's rating. Five Ctrl+Down
+presses during fresh native reads of the in-match Tactics table left the
+reader's range on the lower condition cell. Two axe audits, 107 Companion
+tests, 1,658 C# tests and Release compilation passed.
+
+In the paused match, closing a lower player's detail panel with Escape and
+closing Match Settings returned to the exact respective opener. Alt+P
+resumed and paused through its existing command while focus stayed on the
+lower player card.
+
+The browser tests use the actual native document, DOM focus, keyboard events
+and a reading range as the observable equivalent of browse position. The
+Windows helper returned `failed to activate captured window` twice when
+attempting the separate spoken NVDA check. Evidence is under
+`artifacts/match-focus-stability`.
+
 ## Inbox action stability — 2026-12-12
 
 Reproduced both symptoms in the actual Companion WebView2 on Steam 27154886,

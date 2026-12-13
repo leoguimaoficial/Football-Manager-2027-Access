@@ -325,7 +325,18 @@ FM.core = {
     element.setAttribute('data-fm-command-context', context);
     element.setAttribute('data-fm-value-at', observed);
     element.disabled = !enabled;
-    element.textContent = text;
+    FM.core.writeLiveText(element, text);
+  },
+  writeLiveText: function (element, text) {
+    // Keep the text node that the reader may be positioned on, especially
+    // while the match updates the squad's live condition and ratings.
+    if (element.textContent === text) { return; }
+    var node = element.firstChild;
+    if (node && node === element.lastChild && node.nodeType === Node.TEXT_NODE) {
+      node.data = text;
+    } else {
+      element.textContent = text;
+    }
   },
   preserveDisabledButton: function (previous, next, owner) {
     if (!previous || !next || previous !== document.activeElement || !previous.id || previous.id !== next.id
@@ -538,9 +549,9 @@ FM.core = {
   // remembered position" here does not restore anything - it yanks the reader onto the last
   // control they touched (the dropdown they just committed), out of nowhere. Neutral refreshes
   // therefore never INITIATE focus: the morph alone leaves the reading position alone. A
-  // genuinely focused element still keeps focus (the morph preserves it), and user-initiated
-  // refreshes and screen changes keep the full restore behavior. Coalescing keeps the stronger
-  // request: one non-neutral caller makes the replayed refresh non-neutral.
+  // genuinely focused element still keeps focus (the morph preserves it). Remembered positions
+  // are for arriving on another screen. A same-screen action may come from browse mode with
+  // no DOM focus; restoring the previous control there would interrupt the reader.
   refresh: function (hard, neutral) {
     // A same-screen refresh must not dismantle a live native dropdown. SSE already
     // defers its refresh requests; direct/action callers need the same contract.
@@ -737,7 +748,8 @@ FM.core = {
         var live = document.getElementById('fmlive');
         if (live) { live.textContent = ''; }
       }
-      if (b.t && FM.core.screenIdentity(b.t) !== FM.core.screenIdentity(FMTOKEN)) {
+      var changedOwner = b.t && FM.core.screenIdentity(b.t) !== FM.core.screenIdentity(FMTOKEN);
+      if (changedOwner) {
         // A late speech response belongs to the screen it was requested on.
         FM.core.speechGeneration++;
         FM.core.speechNotice(false);
@@ -762,10 +774,11 @@ FM.core = {
       var fa = FM.core.focusAfter;
       FM.core.focusAfter = null;
       var restoredPitch = !menuHandoff && fa && FM.pitch.focusCell(fa);
-      // A neutral refresh with nothing focused initiates no focus of its own.
+      // A routine same-screen refresh with nothing focused leaves the reader
+      // where they are, even when a control was activated through browse mode.
       // Completing an explicit pending Back/Forward handoff is still a restore:
       // its provisional body may have already lost the transitional focus.
-      if (!menuHandoff && !restoredPitch && (historyReturn && historyTarget || f || !neutral)) {
+      if (!menuHandoff && !restoredPitch && (historyReturn && historyTarget || f || FM.core.blur || changedOwner && !neutral)) {
         var original = FM.core.provisionalFocus;
         var ready = original && Date.now() <= original.until && FM.core.canFocus(document.getElementById(original.origin));
         var target = historyReturn ? historyTarget : ready ? original.origin
@@ -777,7 +790,8 @@ FM.core = {
             // Reuse the navigator's existing repair after its query/expansion
             // has been restored; focusing a hidden leaf here does nothing.
             if (FM.navigator && el.getAttribute('role') === 'treeitem') { FM.navigator.refreshFocus = target; }
-            el.focus(); if (FM.core.blur) { el.blur(); }
+            if (document.activeElement !== el) { el.focus(); }
+            if (FM.core.blur) { el.blur(); }
             if (ready && target === original.origin && document.activeElement === el) { FM.core.provisionalFocus = null; }
           } else if (historyReturn && historyTarget
               && (document.activeElement === document.body
@@ -5375,7 +5389,7 @@ FMES.addEventListener('commentary', function (e) {
 });
 FMES.addEventListener('score', function (e) {
   var n = document.getElementById('fmscore');
-  if (n) { n.textContent = e.data; }
+  if (n) { FM.core.writeLiveText(n, e.data); }
 });
 // Match audio cues: each zone drives its team's possession-tick metronome (silent surface update, no
 // live region). 'cue' is the reference team, 'oppcue' the opposition's parallel metronome.
@@ -5464,7 +5478,7 @@ FMES.addEventListener('values', function (e) {
           if (typeof progress.text !== 'string' || typeof progress.state !== 'string') { continue; }
           el.setAttribute('aria-label', progress.label || 'Progress');
           el.setAttribute('aria-valuetext', progress.state);
-          el.textContent = progress.text;
+          FM.core.writeLiveText(el, progress.text);
         } catch (error) { FM.core.clog('Progress value update failed: ' + error.message); }
       }
     else if (el.tagName === 'INPUT' && el.type === 'range') {
@@ -5489,7 +5503,7 @@ FMES.addEventListener('values', function (e) {
     else if (el.tagName === 'INPUT') {
       if (document.activeElement !== el && FM.core.dd !== el.id) { el.value = m[id]; }
     }
-    else { el.textContent = m[id]; }
+    else { FM.core.writeLiveText(el, m[id]); }
   }
   FM.core.staleSeen = missing;
   FM.conversation.restore();

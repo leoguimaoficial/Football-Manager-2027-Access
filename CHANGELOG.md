@@ -14,6 +14,8 @@ Version 0.1.0 is the first public release.
   activation key or repeated click while a command is pending sends it once.
   Mark all as read keeps its place and reports that it is unavailable once the
   unread count reaches zero.
+- Play and Pause keep focus through match updates. Live condition and ratings
+  updates preserve the place where you are reading in the squad list.
 
 ## [0.6.1] - 2026-12-10
 
