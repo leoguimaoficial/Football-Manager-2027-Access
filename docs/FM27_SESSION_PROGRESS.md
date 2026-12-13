@@ -1,5 +1,17 @@
 # FM27 Access session progress
 
+## Published 0.7.0 — 2026-12-12
+
+Stable v0.7.0 is source 422fcae50b38235cf0a85bb17aa217a003bc5f0b from trusted
+build 49049044824 and reviewed publication 49049600112. All eight public files
+match the selected build. Installer 1.0.4 discovers and downloads 0.7.0 and
+retrieves the existing guide in all twenty languages. The clean and upgrade
+Steam fixtures each verify 259 files.
+
+The active local source deployment and all six existing saves verify.
+The game and Companion are closed. Exact evidence is in the ignored
+artifacts/release-0.7.0 directory. [Distribution record](DISTRIBUTION.md)
+
 ## Match controls and squad reading position — 2026-12-12
 
 Arsenal–Coventry on Steam 27154886 reproduced Play/Pause blur and refocus

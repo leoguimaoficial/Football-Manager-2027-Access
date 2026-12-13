@@ -1,5 +1,15 @@
 # Native compatibility contract
 
+## Published 0.7.0 — 2026-12-12
+
+The exact hosted 0.7.0 production guard accepts the installed Steam
+27.2.0.2531741 binaries and their generated interop on build 27154886.
+The package uses private compiler input 02ddec3d8cf8b03210b380998685f30b34f2a246.
+The required managed API contract contains 469 types and 5317 members.
+Its SHA-256 is AFA27533C54CDACF8D33E9165BADD17B44543484E7DC1417B29D28062181D9AE.
+The contract matches the 0.6.1 contract byte for byte.
+[Testing record](TESTING.md)
+
 ## Published 0.6.1 — 2026-12-10
 
 The exact hosted 0.6.1 production guard accepts the installed Steam
