@@ -668,8 +668,8 @@ internal static class ScreenWalker
             ? body.BackingElement : SingleSourceItemElement(item);
 
     // FM27 walks the SpeakTo roster before the manager's contribution. Move
-    // the native participant block as a unit within this conversation. In Quick
-    // Chat the main dialogue card already supplies the agent's attribution.
+    // the native participant block as a unit within this conversation. Quick
+    // Chat also keeps its final action next to the conclusion in the dialogue.
     private static void MoveConversationParticipantsLast(List<RenderItem> items, int start, VisualElement area)
     {
         bool quickChat = FindAncestorNamed(area, "QuickChatDynamicCard") != null;
@@ -688,7 +688,10 @@ internal static class ScreenWalker
                 last = i;
             }
             else if (FindAncestorNamed(element, "SpeakToMeetingAnswerActionButton") != null
-                || FindAncestorNamed(element, "HumanBubbleFrame") != null)
+                || FindAncestorNamed(element, "HumanBubbleFrame") != null
+                || (quickChat && items[i] is StopItem action && ServerText.SafeRole(action.Element) == "button"
+                    && FindAncestorNamed(element, "ExitButtonsVisible") != null
+                    && FindAncestorNamed(element, "NewsResponseOptionalButtons") != null))
                 contribution = i;
         }
         if (first < 0 || last >= contribution) return;

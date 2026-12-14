@@ -1,5 +1,19 @@
 # FM27 Access session progress
 
+## One-to-one player conversation order — 2026-12-14
+
+Steam 27154886 reproduced the misplaced closing action in two Quick Chats
+with David Raya. The final Debug module `c319a700-7b23-49e4-a5b1-6aaa7430e17f`
+uses the installed 0.5.1 permanent build metadata and developer tools. It
+kept the game running through both reloads. Praise and criticism passed the
+live keyboard regression, including the native follow-up, both closing
+commands and five axe scans. See the [testing record](TESTING.md).
+
+Native quit discarded the test changes and closed game 11280 and Companion
+16704. All 35 source deployment files and all six original saves verify.
+The disposable save copy was removed. Evidence is in the ignored
+`artifacts/single-player-meeting` directory. Local commit only.
+
 ## Published 0.7.0 — 2026-12-12
 
 Stable v0.7.0 is source 422fcae50b38235cf0a85bb17aa217a003bc5f0b from trusted

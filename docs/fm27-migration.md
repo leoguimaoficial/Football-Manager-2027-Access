@@ -119,6 +119,14 @@ items ahead of the roster. The dialogue stays first, and the original
 group captions, availability and native command handles follow each turn.
 The other conversation layouts still use their own native branches.
 
+In `QuickChatDynamicCard`, the opening and follow-up responses already follow
+the player's dialogue. The concluding turn uses a standard button in
+`ExitButtonsVisible` → `NewsResponseOptionalButtons`. Treat that live button
+as the last conversation action when placing the `SpeakToHeaderExpect`
+participant details. The existing dialogue and command stay in their card.
+Quick Chat uses the team meeting's existing shape observation so the choice
+list can refresh after the dialogue, even when the normal settle window ends.
+
 ## Companion screen transitions
 
 A streamed body can start while the previous native report is still visible,

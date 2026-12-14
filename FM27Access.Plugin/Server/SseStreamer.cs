@@ -132,8 +132,8 @@ internal static class SseStreamer
     // Medical risk tabs likewise bind their empty/results branch after the
     // selected-tab state settles. Keep observing the actual foreground so an
     // official zero-player explanation cannot remain absent until F5.
-    // A team meeting can finish the speaker's line after the settle window,
-    // then replace the options for the manager's next answer on that card.
+    // A team meeting or Quick Chat can finish the speaker's line after the
+    // settle window and then replace the manager's next actions on that card.
     // These are treated like a loading screen: shape stays watched for the panel's
     // whole lifetime, so each asynchronous native change lands as
     // a restructure instead of waiting for the player to press F5.
@@ -142,7 +142,7 @@ internal static class SseStreamer
         for (int i = 0; i < set.Count; i++)
             if (set[i].Panel is VisualElement ve
                 && ve.name is PenaltyShootoutReader.PanelName or "OverviewPrototype" or "LoadGameBrowserFullscreen"
-                    or "MedicalCentreRiskAssessmentReport" or "TeamSpeakToDynamicCard")
+                    or "MedicalCentreRiskAssessmentReport" or "TeamSpeakToDynamicCard" or "QuickChatDynamicCard")
                 return true;
         return false;
     }

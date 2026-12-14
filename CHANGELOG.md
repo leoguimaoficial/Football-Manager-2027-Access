@@ -8,6 +8,11 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- In one-to-one player conversations, the closing action appears automatically
+  after the player's final reply and reads before the player details.
+
 ## [0.7.0] - 2026-12-12
 
 ### Fixed

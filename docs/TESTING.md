@@ -1,3 +1,22 @@
+## One-to-one player conversation order — 2026-12-14
+
+In a disposable Arsenal career on Steam 27154886, David Raya's opening and
+follow-up choices already followed his dialogue. The final action came after
+the secondary player details in both praise and criticism. Reloading on the
+same concluded criticism preserved the native tree exactly and moved only
+the finishing button in the Companion accessibility tree. The placement-only
+build could still miss the late arrival of that button while the page was open.
+
+From a fresh copy of the 17 August 2026 Arsenal meeting checkpoint, the live
+driver `node tests/companion/live-single-player-meeting.cjs` completed both
+conversations in Portuguese. It checked three opening choices in each path,
+four follow-up choices in the criticism, and both conclusions. Native replies
+received focus. From each final reply, Tab reached `Terminar conversa` and
+Enter returned to David Raya's report. All five axe scans passed. The client
+received each turn without a page reload and reported no script or request
+failures. Release compilation, 1,658 C# tests and 107 Companion unit tests
+passed. Spoken NVDA and other one-to-one meeting variants remain open.
+
 ## Published 0.7.0 installer qualification — 2026-12-12
 
 The trusted main build and all eight public downloads passed the distribution
