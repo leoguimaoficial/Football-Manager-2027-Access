@@ -1,3 +1,28 @@
+## Unread message ribbon — 2026-12-14
+
+In the Steam 27154886 Barcelona UI checkpoint, the native Unread filter
+showed two records. Next Message selected NewsItem 3 in the actual reading
+pane, and the native count dropped to one. The Companion stayed on the list
+and never delivered that already-open message. A separate initial Inbox entry
+also showed the game's own automatic selection of the oldest message.
+
+The live regression `node tests/companion/live-unread-message-count.cjs`
+starts in the full Inbox of a fresh disposable copy of that checkpoint named
+`FM27 Unread Count QA`. It confirms the 2 → 1 → 0 count, native NewsItem
+identities, a single command for click and Alt+Enter, body focus, and return
+to the same ribbon control through Escape and Close. Ordinary unread rows
+still return focus to the next subject. All retains both now-read records and
+restores the exact subject on each close. The final empty Unread view contains
+no table. The Portal's Unread filter showed all eleven native records and
+opening its oldest row focused that exact message. Escape returned focus to
+the first remaining unread subject in the full Inbox, with the count at ten.
+
+The existing live search regression also passed on the same module. It
+verified field and caret retention, exact search-result return with Close and
+Escape, and preservation of a newer Tab choice while a native body response
+was held. All eight axe audits, 1,658 C# tests, 107 Companion unit tests and
+Release compilation passed. Spoken NVDA remains open.
+
 ## One-to-one player conversation order — 2026-12-14
 
 In a disposable Arsenal career on Steam 27154886, David Raya's opening and

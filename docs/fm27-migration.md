@@ -16,6 +16,15 @@ While focused, it exposes its unavailable state and leaves the tab order.
 Its ordinary native disabled state returns when focus leaves. The inherited
 Continue, history, menu and form-input activation paths keep their own rules.
 
+The FM27 Continue ribbon can select an unread `NewsItem` in
+`PortalMessagesTool` and mark it read while the Companion still shows the
+list. Snapshot the previous active pane on the native unread flow. When the
+new active flip page delivers a different `NewsItem` in that tool, open it
+through the existing message view and history. The ribbon sends one native
+command. The game's unread count and list membership follow its own read
+state. An authoritative body or screen event can deliver the modal, using
+the same body-focus and close handling in either order.
+
 ## Live match reading position
 
 Play and Pause are two captions on the native `playpause` command. Its

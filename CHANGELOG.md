@@ -12,6 +12,8 @@ Version 0.1.0 is the first public release.
 
 - In one-to-one player conversations, the closing action appears automatically
   after the player's final reply and reads before the player details.
+- Next Message opens the unread message that the game selects. Closing it
+  returns focus to the ribbon so the next unread message can be opened.
 
 ## [0.7.0] - 2026-12-12
 

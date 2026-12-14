@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FM.UI;
 using FM27Access.Navigation;
 using FM27Access.Speech;
 using UnityEngine.UIElements;
@@ -58,10 +59,29 @@ internal static class ContinueSurface
         if (_recentRibbonPresses.Count == RecentPressLimit) _recentRibbonPresses.Dequeue();
         _recentRibbonPresses.Enqueue(RibbonContext(element, owner, HtmlRenderer.ButtonDisplay(element)));
         NativeActionChanged();
+        if (OpensUnreadMessage()) MessageViewSurface.ExpectNativeUnread();
+    }
+
+    // Read the native flow at dispatch, including after a Plugin reload. The
+    // same ribbon button also starts simulation and opens other destinations.
+    private static bool OpensUnreadMessage()
+    {
+        try
+        {
+            var modules = UnityEngine.Object.FindObjectOfType<GameModules>()?.m_modules;
+            if (modules == null) return false;
+            for (int i = 0; i < modules.Count; i++)
+                if (modules[i]?.TryCast<ContinueManagerModule>() is { } module)
+                    return module.m_continueState?.Value is ContinueManagerModule.ContinueFlowState.Messages
+                        or ContinueManagerModule.ContinueFlowState.NextUnreadMessage;
+        }
+        catch (Exception ex) { Degrade.Note($"Continue unread state unavailable: {ex.Message}"); }
+        return false;
     }
 
     private static bool RibbonCovered()
         => Patches.ContinueStatePatch.IsProcessing || InteractivePanels.IsCoveringForegroundLoading() || MessageViewSurface.IsOpen()
+            || MessageViewSurface.NativeUnreadPending
             || BookmarkEditorSurface.IsOpen() || SoundCuesSurface.IsOpen() || NavigatorSurface.IsOpen()
             || FilterPopupSurface.IsOpen() || ContextMenuSurface.TryGetMenu() != null;
 

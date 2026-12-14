@@ -44,6 +44,10 @@ Inbox and English Portal. The reported Follow control was absent from the
 tested copy's Portal, Inbox and eleven available messages. Its exact context
 and the spoken NVDA result remain open.
 
+Next Message was verified through the native two-unread sequence on Steam.
+The game can also change read state when it initially selects a message on
+entry to the full Inbox. The Companion's unread count follows the game.
+
 Match focus and reading-position fixes were verified in the Steam Companion's
 live squad and in-match Tactics table. Coverage includes browser keyboard
 events, DOM focus, reading ranges and updating native player values.

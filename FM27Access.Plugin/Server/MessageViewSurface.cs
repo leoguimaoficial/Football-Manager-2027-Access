@@ -74,8 +74,38 @@ internal static class MessageViewSurface
     private static string _firstDelivery;
     private static long _paneWaitUntil;
     private static MessageSearchReturn.Origin _searchOrigin;
+    private static (IntPtr Source, int? PreviousMessage, long Until)? _nativeUnread;
 
     internal static bool IsOpen() => _open;
+
+    internal static bool NativeUnreadPending => _nativeUnread is { } pending && Environment.TickCount64 < pending.Until;
+
+    internal static void ExpectNativeUnread()
+    {
+        var top = TopPanel();
+        if (top == null) return;
+        _nativeUnread = (top.Pointer, top.name == PanelName ? ReadPaneId(top) : null,
+            Environment.TickCount64 + OpenBudgetMs);
+    }
+
+    // The native Continue command has already read the next NewsItem. Adopt
+    // only its new active pane, through the same modal and history as a row
+    // open. No second native activation or change to the read flags is needed.
+    internal static void ObserveNativeUnread(VisualElement top)
+    {
+        if (_nativeUnread is not { } pending) return;
+        if (!NativeUnreadPending || (top != null && top.Pointer != pending.Source && top.name != PanelName))
+        {
+            _nativeUnread = null;
+            return;
+        }
+        if (top?.name != PanelName || ReadPane(top) is not { } pane || pane.Id is not int id
+            || id == pending.PreviousMessage) return;
+
+        _nativeUnread = null;
+        _searchOrigin = null;
+        OpenNow(top, id, pane.Subject);
+    }
 
     /// <summary>
     /// True when the view is open but no longer describes what is on screen — its panel is gone, or
@@ -165,6 +195,7 @@ internal static class MessageViewSurface
         _open = false;
         _firstDelivery = null;
         _paneWaitUntil = 0;
+        _nativeUnread = null;
     }
 
     internal static void BeforeNativeContentAction(IAccessibleElement element)
@@ -221,6 +252,7 @@ internal static class MessageViewSurface
                 initialTop = top != null ? PanelIdentity(top) : "";
                 searchOrigin = MessageSearchReturn.Capture(top?.TryCast<SI.Bindable.Panel>(), row.MessageId);
                 _searchOrigin = null;
+                _nativeUnread = null;
 #if FM27_DEVELOPER_TOOLS
                 Log.Debug($"[MessageTiming] captured={openTiming.ElapsedMilliseconds}ms");
 #endif

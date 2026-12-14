@@ -699,6 +699,7 @@ FM.core = {
           FM.core.menuStash = { base: stripMenu(FMTOKEN), html: document.getElementById('fmroot').innerHTML };
         }
       }
+      if (FM.msgview) { FM.msgview.observeToken(b.t, true); }
       FM.dialog.beforeRefresh(b.h, f, b.t || FMTOKEN);
       // Morph rather than replace: Idiomorph diffs b.h against the live #fmroot and changes only
       // what differs, so the screen reader's reading position over unchanged content is left
@@ -2709,6 +2710,20 @@ FM.msgview = {
   searchReturn: null,
 
   active: function () { return hasMsgView(FMTOKEN); },
+
+  observeToken: function (token, fromBody) {
+    if (!token) { return; }
+    if (FM.msgview.active()) {
+      // A committed close response can beat SSE to the freshly rendered inbox.
+      if (fromBody && !hasMsgView(token)) { FM.core.msgStash = null; }
+      return;
+    }
+    if (!hasMsgView(token)) { return; }
+    if (!FM.core.msgStash) {
+      FM.core.msgStash = { base: stripMsgView(FMTOKEN), html: document.getElementById('fmroot').innerHTML };
+    }
+    FM.msgview.wantBody = true;
+  },
 
   historyReturnState: function () {
     var search = FM.msgview.searchReturn;
@@ -5314,15 +5329,7 @@ FMES.addEventListener('screen', function (e) {
       return;
     }
   }
-  // The view opening without a stash (a refresh raced ahead, or the page reloaded mid-open):
-  // snapshot the list page before the modal render replaces #fmroot. Never overwrite one.
-  if (nowMsg && !wasMsg && !FM.core.msgStash) {
-    FM.core.msgStash = { base: stripMsgView(FMTOKEN), html: document.getElementById('fmroot').innerHTML };
-  }
-  // Any modal appearance lands focus on the message body, not just the one this client opened: a
-  // history back/forward reopens the view server-side, and a reload can too. Without this the
-  // restored message would render with focus stranded.
-  if (nowMsg && !wasMsg) { FM.msgview.wantBody = true; }
+  FM.msgview.observeToken(e.data);
   // Closing a menu over a screen we stashed: restore that screen instantly instead of paying a
   // full /body re-render (multi-second on a streamed table). The background refresh that follows
   // re-registers handles and morphs in anything that changed under the menu, behind the already-

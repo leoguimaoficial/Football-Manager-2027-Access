@@ -1,5 +1,19 @@
 # FM27 Access session progress
 
+## Unread message ribbon — 2026-12-14
+
+On Steam 27154886, clicking Next Message with two unread messages opened
+NewsItem 3 in the native pane while the Companion stayed on the Inbox list.
+The final Debug module `c13de984-1730-4076-8c4e-6e44f6b7a66d` exposes the
+native selection through the existing modal. The live two-message, Portal
+row and search-focus regressions passed. The session kept the installed
+0.5.1 permanent build metadata and the same game during reloads.
+
+Native quit closed game 18160 and Companion 36800. All six original saves
+and 35 deployment files verify. The disposable copy was removed. Evidence
+is in the ignored `artifacts/unread-message-count` directory. Local commit
+only. See the [testing record](TESTING.md).
+
 ## One-to-one player conversation order — 2026-12-14
 
 Steam 27154886 reproduced the misplaced closing action in two Quick Chats
