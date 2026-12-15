@@ -62,7 +62,6 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   checks.push('Native holiday cancellation restores the exact filtered menu leaf across content-name revisions; current real protocol restored before other actions');
   const top=page.locator('#fmnav-tree > [role=treeitem] > span');
   assert.deepEqual(await top.allTextContents(),['PORTAL','PLANTEL','TÁCTICAS','RECRUTAMENTO','TREINO','CLUBE']);
-  await c.openPortalCards();
   const headings=await page.locator('h3').allTextContents();
   for(const h of ['MENSAGENS','Agenda','Notícias','Estatísticas dos Jogadores','TREINO'])assert.ok(headings.includes(h),h);
   assert.equal(headings.filter(h=>h==='Classificação'||h==='Competição').length,1,'The actual league/competition tile retains its native heading');

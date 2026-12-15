@@ -10,7 +10,6 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   if(await page.title()!=='Calendário'){
    const entry=page.locator('#fmnav-tree [role=treeitem][data-uid="989379584"]').first(),search=page.getByRole('textbox',{name:'Search all screens',exact:true});
    await search.fill(await entry.locator(':scope > span').textContent());await entry.focus();const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/navigator/go');response.catch(()=>{});await page.keyboard.press('Enter');assert.match(await(await response).text(),/^Opening /);await poll(async()=>await page.title()==='Portal','actual Portal destination');await settled();await search.fill('');await settled();
-   await c.openPortalCards();
    await c.activate(page.getByRole('button',{name:'Agenda',exact:true}));await poll(async()=>await page.title()==='Calendário','actual fixture calendar');await settled();
   }
   assert.equal(await page.title(),'Calendário');

@@ -351,8 +351,6 @@ internal static class HtmlRenderer
         else if (item is ScreenWalker.RegionStartItem rs) RenderRegionStart(sb, rs);
         else if (item is ScreenWalker.RegionEndItem) sb.Append("</div>");
         else if (item is ScreenWalker.MessagesTableItem mt) RenderMessagesTable(sb, mt);
-        else if (item is ScreenWalker.PortalCardsBoundaryItem cards)
-            sb.Append(cards.Opens ? "<details id=\"fm-portal-cards\"><summary id=\"fm-portal-cards-toggle\">Portal cards</summary>" : "</details>");
         else if (item is ScreenWalker.BookmarksTableItem bt) RenderBookmarksTable(sb, bt);
     }
 
@@ -3497,9 +3495,7 @@ internal static class HtmlRenderer
         if (item.Rows.Count == 0) return;
         // The compact row template (small screens) shows the message body's first line where the
         // full template shows the subject; the column header must say which one the cells hold.
-        sb.Append("<table");
-        if (!string.IsNullOrEmpty(item.Label)) sb.Append(" aria-label=\"").Append(ServerText.Escape(item.Label)).Append('"');
-        sb.Append("><thead><tr>")
+        sb.Append("<table><thead><tr>")
           .Append("<th scope=\"col\">Status</th>")
           .Append("<th scope=\"col\">").Append(item.AnyPreview ? "Preview" : "Subject").Append("</th>")
           .Append("<th scope=\"col\">Sender</th>")

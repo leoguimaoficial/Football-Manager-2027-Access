@@ -1,12 +1,31 @@
-## Portal message table navigation — 2026-12-15
+## Native Portal layout restored — 2026-12-15
+
+On Steam 27154886, the Portal on the eve of Arsenal–Coventry exposed the
+message table first, with the opponent report, agenda and standings directly
+available in the same view. The live regression
+`node tests/companion/live-portal-message-tables.cjs` checks the Chromium
+accessibility tree and confirms that Back restores exact focus to the native
+opponent report action. A neutral refresh retains that focus. Opening a
+message and pressing Escape returns to its subject in the standalone Inbox,
+which exposes a single table.
+
+The calendar regression opened Agenda from the Portal and verified all 45
+fixture rows, the native disabled season selector and exact fixture-link
+focus after refresh. All three axe audits, 1,658 C# tests and 107 Companion
+unit tests passed. Release compiled. The NVDA T key was not exercised
+directly in this run.
+
+## Portal card disclosure trial — 2026-12-15
+
+This trial was superseded by the restoration of the native Portal layout.
 
 On Steam 27154886, the Portal on the eve of Arsenal–Chelsea exposed the
 message table, agenda and standings in one reading order. The opponent card
 followed the inbox and the populated player-statistics card listed key and
 completed passes. The standalone Inbox exposed only the message table.
 
-`node tests/companion/live-portal-message-tables.cjs` verifies the Chromium
-accessibility tree in the disposable eve-of-match career. With Portal cards
+The trial verified the Chromium accessibility tree in the disposable
+eve-of-match career. With Portal cards
 collapsed, the native `MENSAGENS` table is the sole exposed table. Enter opens
 the disclosure and Space closes it. All dashboard table values remain intact.
 A neutral body refresh preserves the focused report action. The native team

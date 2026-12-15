@@ -6172,7 +6172,6 @@ internal static class ScreenWalker
         // keep walking normally. HTML-only; the speech cursor keeps the raw structure. A table
         // build failure degrades to the region-wrapped button list, so the inbox never disappears.
         if (elName == "MessagesToolBlockMessageContent") return;
-        if (elName == "GridLayoutElementContent" && TryWalkPortalMessageGrid(el, cls, items)) return;
         if (elName == "MessagesStreamedObjectList" || elTypeName == "MessagesStreamedObjectList")
         {
             // The list is virtualised: the paging chrome (ListWindowSurface) stays ahead of the
@@ -6283,36 +6282,6 @@ internal static class ScreenWalker
             Degrade.Note($"messages table build failed, keeping list rendering: {ex.GetType().Name}: {ex.Message}");
             return false;
         }
-    }
-
-    // The Portal puts its inbox and auxiliary cards in sibling grid items.
-    // Keep the inbox on the dashboard's default table-navigation path. The
-    // other cards keep their tables and native actions inside a disclosure.
-    private static bool TryWalkPortalMessageGrid(VisualElement grid, ElementClassification? cls, List<RenderItem> items)
-    {
-        if (FindAncestorNamed(grid, "PortalScreen") == null) return false;
-
-        int count = grid.hierarchy.childCount;
-        int index = 0;
-        while (index < count && !ElementBridge.IsVisible(grid.hierarchy[index])) index++;
-        if (index >= count) return false;
-        var messages = grid.hierarchy[index];
-        if (messages.name != "Messages" || messages.GetIl2CppType().Name != "BindableVariableSizedGridElement") return false;
-
-        int start = items.Count;
-        WalkRec(messages, cls, items);
-        string title = CleanOrNull(ReadFirstTextUnder(messages, "Heading"));
-        for (int i = start; i < items.Count; i++)
-            if (items[i] is MessagesTableItem inbox) inbox.Label = title;
-
-        int firstCard = items.Count;
-        for (int i = index + 1; i < count; i++) WalkRec(grid.hierarchy[i], cls, items);
-        if (items.Count > firstCard)
-        {
-            items.Insert(firstCard, new PortalCardsBoundaryItem { Opens = true });
-            items.Add(new PortalCardsBoundaryItem());
-        }
-        return true;
     }
 
     // The named ancestor chain of the walked inbox list, outermost first ("PortalScreen/.../
@@ -9234,7 +9203,6 @@ internal static class ScreenWalker
     internal sealed class MessagesTableItem : RenderItem
     {
         public VisualElement Host;
-        public string Label;
         public List<MessageRow> Rows = new();
         // A row's subject was not readable at walk time. The inbox rows bind asynchronously
         // (AsyncBindingRoot) and the composed headline/sender strings land last, so on a slow
@@ -9245,11 +9213,6 @@ internal static class ScreenWalker
         // Any row's text came from the compact template's body preview (no subject element on
         // small screens); the renderer then titles the column "Preview" instead of "Subject".
         public bool AnyPreview;
-    }
-
-    internal sealed class PortalCardsBoundaryItem : RenderItem
-    {
-        public bool Opens;
     }
 
     internal static void RefreshMessagesTable(MessagesTableItem item)

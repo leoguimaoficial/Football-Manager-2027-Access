@@ -1,4 +1,4 @@
-// Start in the Portal on the eve of Arsenal–Chelsea in a disposable Arsenal career.
+// Start in the Portal on the eve of a fixture in a disposable Arsenal career.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,22 +7,19 @@ const {default: AxeBuilder} = require('@axe-core/playwright');
 (async () => {
   const c = await require('./original-client.cjs')();
   const {page, poll, settled, activate, fetchText} = c;
-  const output = path.resolve(__dirname, '../../artifacts/portal-message-table-navigation');
+  const output = path.resolve(__dirname, '../../artifacts/portal-native-layout');
   fs.mkdirSync(output, {recursive: true});
-  const cards = page.locator('#fm-portal-cards');
-  const summary = cards.locator('summary');
   const unread = page.locator('[data-fm-msg-unread-filter]');
   const button = name => page.getByRole('button', {name, exact: true});
   const report = button('RELATÓRIO DO PRÓXIMO ADVERSÁRIO');
   const selector = 'tr[data-fm-message-id] button[onclick^="FM.msgview.open"]';
   const observations = {audits: []};
   const focused = locator => locator.evaluate(el => el === document.activeElement);
-  const isOpen = () => cards.evaluate(el => el.open);
   const ax = await page.context().newCDPSession(page);
 
-  async function tableNames() {
+  async function tableCount() {
     const {nodes} = await ax.send('Accessibility.getFullAXTree');
-    return nodes.filter(n => !n.ignored && n.role?.value === 'table').map(n => n.name?.value ?? '');
+    return nodes.filter(n => !n.ignored && n.role?.value === 'table').length;
   }
 
   async function audit(label) {
@@ -38,45 +35,35 @@ const {default: AxeBuilder} = require('@axe-core/playwright');
 
   try {
     assert.equal(await page.title(), 'Portal');
-    await page.getByRole('button', {name: /4\/9\/2026, Chelsea, Amanhã/}).waitFor();
+    await page.getByRole('button', {name: /(?:Coventry|Chelsea), Amanhã/}).waitFor();
     await settled();
-    assert.equal(await isOpen(), false);
-    assert.deepEqual(await tableNames(), ['MENSAGENS']);
-    assert.equal(await report.count(), 0);
-    const boardTables = await cards.locator('table').evaluateAll(tables => tables.map(t => t.textContent.trim()));
-    assert.ok(boardTables.length >= 2, 'agenda and standings remain in the native Portal');
-    assert.match(await cards.textContent(), /Passes (?:Decisivos|Completos)/i);
-    await audit('Collapsed Portal exposes the message table alone');
-
-    await summary.press('Enter');
-    await poll(isOpen, 'Portal cards open with Enter');
-    assert.equal(await focused(summary), true);
-    assert.equal((await tableNames()).length, boardTables.length + 1);
-    assert.deepEqual(await cards.locator('table').evaluateAll(tables => tables.map(t => t.textContent.trim())), boardTables);
-    await audit('Open Portal retains the native report tables');
+    assert.equal(await page.locator('#fm-portal-cards').count(), 0);
+    const tables = page.getByRole('table');
+    const portalTableCount = await tableCount();
+    assert.ok(portalTableCount >= 3, 'the message, agenda and standings tables are directly accessible');
+    assert.deepEqual(await tables.first().getByRole('columnheader').allTextContents(), ['Status', 'Subject', 'Sender', 'Sent']);
+    await button('Agenda').waitFor();
+    await report.waitFor();
     const reportId = await report.getAttribute('id');
+    assert.ok(await tables.first().evaluate((table, id) => Boolean(
+      table.compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING), reportId));
+    await audit('Portal shows the messages and native cards together');
     await report.focus();
     await page.evaluate(() => FM.core.refresh(false, true));
     await settled();
-    assert.equal(await isOpen(), true);
     assert.equal(await focused(report), true);
     await activate(report);
     await poll(async () => await page.title() !== 'Portal', 'native opposition report');
     observations.reportTitle = await page.title();
     await page.keyboard.press('Alt+[');
-    await poll(async () => await page.title() === 'Portal' && await isOpen() && await focused(report), 'open cards and exact report focus on return');
-    assert.equal(await report.getAttribute('id'), reportId);
-
-    await summary.press('Space');
-    await poll(async () => !await isOpen(), 'Portal cards close with Space');
-    assert.equal(await focused(summary), true);
-    assert.deepEqual(await tableNames(), ['MENSAGENS']);
-    await page.evaluate(() => FM.core.refresh(true, true));
+    await poll(async () => await page.title() === 'Portal' && await focused(report), 'exact report focus on return');
     await settled();
-    assert.equal(await focused(summary), true, 'full body replacement retains the disclosure focus');
-    assert.equal(await isOpen(), false);
+    assert.equal(await report.getAttribute('id'), reportId);
+    assert.equal(await tableCount(), portalTableCount);
+
     await visibleTab(unread);
-    assert.deepEqual(await tableNames(), ['MENSAGENS']);
+    assert.equal(await report.isVisible(), true);
+    assert.equal(await tableCount(), portalTableCount);
     const first = page.locator(selector).first();
     const id = await first.evaluate(e => e.closest('tr').dataset.fmMessageId);
     await first.press('Enter');
@@ -87,8 +74,8 @@ const {default: AxeBuilder} = require('@axe-core/playwright');
     const next = await unread.getAttribute('aria-pressed') === 'true'
       ? page.locator(selector).first() : page.locator(`tr[data-fm-message-id="${id}"] button[onclick^="FM.msgview.open"]`);
     await poll(() => focused(next), 'native Inbox subject focus');
-    assert.equal(await cards.count(), 0);
-    assert.deepEqual(await tableNames(), ['']);
+    assert.equal(await report.count(), 0);
+    assert.equal(await tableCount(), 1);
     await audit('Inbox message and Escape retain their existing focus path');
     assert.deepEqual(c.errors, []);
     assert.deepEqual(c.requestFailures, []);

@@ -16,7 +16,6 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   const file=page.getByRole('textbox',{name:'File name',exact:true});await poll(()=>file.count(),'QA identity');
   const ownedSave=await file.inputValue();assert.match(ownedSave,/^FM27Access QA /);
   await c.activate(page.getByRole('button',{name:'Cancelar',exact:true}));await settled();
-  await c.openPortalCards();
   const original='Customize card: CENTRAL DE DADOS',medical='Customize card: DEPARTAMENTO MÉDICO';
   const id=await page.getByRole('combobox',{name:original,exact:true}).getAttribute('id');
   const dd=await c.dropdown(original),options=await dd.locator('option').allTextContents();

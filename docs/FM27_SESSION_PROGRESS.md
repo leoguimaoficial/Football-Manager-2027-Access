@@ -1,6 +1,22 @@
 # FM27 Access session progress
 
-## Portal message table navigation — 2026-12-15
+## Native Portal layout restored — 2026-12-15
+
+The Portal again presents its messages and dashboard cards in the game's
+own order. Steam 27154886 passed the live Portal, native report, Inbox and
+Calendar checks on the eve of Arsenal–Coventry. The Debug module
+`c13de984-1730-4076-8c4e-6e44f6b7a66d` was reloaded in the same game with
+the existing permanent 0.5.1 build metadata and developer tools. See the
+[testing record](TESTING.md).
+
+Native quit discarded the disposable session and closed game 32088 and
+Companion 33052. All six original saves and 35 source deployment files
+verify. The disposable copy was removed. Local evidence is under
+`artifacts/portal-native-layout`. Local commit only.
+
+## Portal card disclosure trial — 2026-12-15
+
+The maintainer superseded this trial by asking to retain the native layout.
 
 In the disposable Arsenal career on Steam 27154886, the Portal showed the
 opponent card, agenda, standings and passing statistics below the inbox before

@@ -13,7 +13,6 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
  try{
   mvid=JSON.parse(await c.fetchText('/health')).coreMvid;
   assert.equal(await page.getByRole('heading',{name:'Portal',exact:true}).count(),1,'Start in the actual owned QA Portal');
-  await c.openPortalCards();
   await c.dropdown('FM Menu');await c.choose('Gravar Jogo Como');
   const file=page.getByRole('textbox',{name:'File name',exact:true});await poll(()=>file.count(),'owned save identity');
   const ownedSave=await file.inputValue();assert.match(ownedSave,/^FM27Access QA /);
