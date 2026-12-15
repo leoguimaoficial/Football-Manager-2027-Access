@@ -1,5 +1,21 @@
 # FM27 Access session progress
 
+## Portal message table navigation — 2026-12-15
+
+In the disposable Arsenal career on Steam 27154886, the Portal showed the
+opponent card, agenda, standings and passing statistics below the inbox before
+the Chelsea match. Debug `906d64d3-c710-4c8a-88b6-4a17912d1aa6` leaves the
+named inbox table as the only exposed table with Portal cards collapsed.
+Expanded cards, opponent report history return, calendar, customization,
+empty Unread and exact focus passed their scoped checks. An additional older
+Portal search-result case also failed on the previous module. See the
+[testing record](TESTING.md) for the Chromium and NVDA boundary.
+
+The day advanced only in the disposable career. Native quit closed game
+38012 and Companion 7728. The six original saves and all 35 source deployment
+files verify. The disposable copy was removed. Local evidence is under
+`artifacts/portal-message-table-navigation`. Local commit only.
+
 ## Unread message ribbon — 2026-12-14
 
 On Steam 27154886, clicking Next Message with two unread messages opened

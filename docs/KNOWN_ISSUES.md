@@ -48,6 +48,9 @@ Next Message was verified through the native two-unread sequence on Steam.
 The game can also change read state when it initially selects a message on
 entry to the full Inbox. The Companion's unread count follows the game.
 
+The Portal's message-only table navigation was verified in the Chromium
+accessibility tree. Direct NVDA quick-navigation verification remains open.
+
 Match focus and reading-position fixes were verified in the Steam Companion's
 live squad and in-match Tactics table. Coverage includes browser keyboard
 events, DOM focus, reading ranges and updating native player values.

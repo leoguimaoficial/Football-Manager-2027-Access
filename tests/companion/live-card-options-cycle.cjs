@@ -28,6 +28,7 @@ const{default:AxeBuilder}=require('@axe-core/playwright');
   mvid=JSON.parse(await c.fetchText('/health')).coreMvid;
   assert.equal(await page.getByRole('heading',{name:'Portal',exact:true}).count(),1,'Actual native Portal');
   await c.dropdown('FM Menu');await c.choose('Gravar Jogo Como');const file=page.getByRole('textbox',{name:'File name',exact:true});await poll(()=>file.count(),'owned QA identity');observations.ownedSave=await file.inputValue();assert.match(observations.ownedSave,/^FM27Access QA Dialog Regression /);await activate(page.getByRole('button',{name:'Cancelar',exact:true}));
+  await c.openPortalCards();
   id=await page.getByRole('combobox',{name:'Customize card: CENTRAL DE DADOS',exact:true}).getAttribute('id');assert.match(id,/^[a-z0-9]+$/i);
   const initial=await open();observations.options=await initial.locator('option').evaluateAll(es=>es.map(e=>({label:e.textContent,disabled:e.disabled,selected:e.selected})));
   assert.ok(observations.options.length>1);assert.equal(new Set(observations.options.map(x=>x.label)).size,observations.options.length);

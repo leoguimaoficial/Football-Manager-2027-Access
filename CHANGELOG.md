@@ -14,6 +14,9 @@ Version 0.1.0 is the first public release.
   after the player's final reply and reads before the player details.
 - Next Message opens the unread message that the game selects. Closing it
   returns focus to the ribbon so the next unread message can be opened.
+- On the Portal, quick table navigation finds the message list while Portal
+  cards are collapsed. Expand Portal cards to browse the opponent report,
+  fixtures, standings and player statistics.
 
 ## [0.7.0] - 2026-12-12
 

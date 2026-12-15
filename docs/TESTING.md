@@ -1,3 +1,33 @@
+## Portal message table navigation — 2026-12-15
+
+On Steam 27154886, the Portal on the eve of Arsenal–Chelsea exposed the
+message table, agenda and standings in one reading order. The opponent card
+followed the inbox and the populated player-statistics card listed key and
+completed passes. The standalone Inbox exposed only the message table.
+
+`node tests/companion/live-portal-message-tables.cjs` verifies the Chromium
+accessibility tree in the disposable eve-of-match career. With Portal cards
+collapsed, the native `MENSAGENS` table is the sole exposed table. Enter opens
+the disclosure and Space closes it. All dashboard table values remain intact.
+A neutral body refresh preserves the focused report action. The native team
+report opens from the Portal, and Back restores the open disclosure and the
+exact report action. Opening a message and pressing Escape restores the
+native Inbox focus. The expanded Portal also opens the real Calendar, where
+the actual disabled season selector and all 50 fixture rows survived a refresh
+with exact fixture-link focus. All four axe audits passed.
+
+The native card-customization dropdown opens and Escape returns to its exact
+control. After marking the disposable Inbox read, the empty Unread filter
+exposes zero tables while the two secondary tables remain inside Portal cards.
+All restores the named message table and retains filter focus. The additional
+Portal search check for a `Política de Contratações` result returned to the
+Portal heading on both the old and new modules. This search-origin focus case
+remains open. Release compilation, 1,658 C# tests and 107 Companion unit tests
+passed.
+
+The Windows helper returned `failed to activate captured window` twice for
+the Companion. NVDA's actual T key and spoken output remain unverified.
+
 ## Unread message ribbon — 2026-12-14
 
 In the Steam 27154886 Barcelona UI checkpoint, the native Unread filter

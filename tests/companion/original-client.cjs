@@ -90,6 +90,12 @@ module.exports=async(options={})=>{
  async function dropdown(name){await settled();const control=page.getByRole('combobox',{name,exact:true});await control.focus();const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/dropdown/open');await page.keyboard.press('Enter');const r=await response;assert.equal(r.status(),200);const body=await r.text();assert.ok(body.startsWith('<'),body);await poll(()=>control.getAttribute('data-loaded'),'original options');return control;}
  async function choose(label){const control=page.locator('select[data-dd][data-loaded]').last();await control.selectOption({label});const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/dropdown/select');await page.keyboard.press('Enter');const r=await response;assert.equal(r.status(),200);const body=await r.text();assert.match(body,/ (?:selected|checked|unchecked)$/,'Native dropdown acknowledgement: '+body);await poll(()=>page.evaluate(()=>!FM.core.dd&&!FM.dropdown.pending),'completed original commit');await settled();return body;}
  async function cancelDropdown(){const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/dropdown/close');await page.keyboard.press('Escape');assert.equal((await response).status(),200);await poll(()=>page.evaluate(()=>!FM.core.dd&&!FM.dropdown.pending),'closed original popup');await settled();}
+ async function openPortalCards(){
+  const cards=page.locator('#fm-portal-cards');
+  if(!await cards.count()||await cards.evaluate(el=>el.open))return;
+  await cards.locator('summary').press('Enter');
+  await poll(()=>cards.evaluate(el=>el.open),'Portal cards disclosure');
+ }
  // A cold native boot legitimately serves the inherited waiting document before
  // the interactive root exists. Observe its recovery instead of applying the
  // normal 15s action timeout to the game's initial loading sequence.
@@ -113,5 +119,5 @@ module.exports=async(options={})=>{
   const native=await fetchText('/gui');
   return[...new Set([...native.matchAll(/SIText name="EmptyText" visible=True text="([^"\r\n]+)"/g)].map(m=>m[1]))];
  }
- return{browser,page,browserLaunchProfile:launch?.profile??null,errors,requestFailures,requests,requestInfo:r=>startedRequests.get(r),network,transportTrace,poll,settled,fetchText,activate,dropdown,choose,cancelDropdown,newestMessages,visibleEmptyTexts};
+ return{browser,page,browserLaunchProfile:launch?.profile??null,errors,requestFailures,requests,requestInfo:r=>startedRequests.get(r),network,transportTrace,poll,settled,fetchText,activate,dropdown,choose,cancelDropdown,openPortalCards,newestMessages,visibleEmptyTexts};
 };

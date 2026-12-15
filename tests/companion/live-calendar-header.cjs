@@ -10,6 +10,7 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   if(await page.title()!=='Calendário'){
    const entry=page.locator('#fmnav-tree [role=treeitem][data-uid="989379584"]').first(),search=page.getByRole('textbox',{name:'Search all screens',exact:true});
    await search.fill(await entry.locator(':scope > span').textContent());await entry.focus();const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/navigator/go');response.catch(()=>{});await page.keyboard.press('Enter');assert.match(await(await response).text(),/^Opening /);await poll(async()=>await page.title()==='Portal','actual Portal destination');await settled();await search.fill('');await settled();
+   await c.openPortalCards();
    await c.activate(page.getByRole('button',{name:'Agenda',exact:true}));await poll(async()=>await page.title()==='Calendário','actual fixture calendar');await settled();
   }
   assert.equal(await page.title(),'Calendário');
@@ -25,8 +26,17 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   assert.ok(caption,'Read the actual localized native selected-season caption');
   const season=page.getByRole('combobox',{name:'Season',exact:true});
   assert.equal(await season.locator('option').first().textContent(),caption);
-  const id=await season.getAttribute('id');
-  const code='foreach(var a in System.AppDomain.CurrentDomain.GetAssemblies())if(a.ManifestModule.ModuleVersionId.ToString()=="'+mvid+'") {var f=System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.Instance;var sources=(System.Collections.IDictionary)a.GetType("FM27Access.Plugin.Server.LiveValues").GetField("_sources",f).GetValue(null);var ad=sources["'+id+'"];var el=ad.GetType().GetProperty("BackingElement",f).GetValue(ad,null);System.Console.WriteLine("ENABLED|"+el.GetType().GetProperty("enabledInHierarchy").GetValue(el,null));}';
+  // A calendar whose season is fixed can render this selector without a
+  // live-value registration. Read the already located native field directly.
+  const code=`var root=(UnityEngine.UIElements.VisualElement)FM27Access.Navigation.NavigationManager.GetActivePanel();
+    var nodes=new System.Collections.Generic.Stack<UnityEngine.UIElements.VisualElement>();
+    nodes.Push(root);
+    while(nodes.Count>0){var node=nodes.Pop();
+      if(node.name=="SeasonDropdown"&&node.GetIl2CppType().Name=="SIDropdown"){
+        System.Console.WriteLine("ENABLED|"+node.enabledInHierarchy); break;
+      }
+      for(int i=node.hierarchy.childCount-1;i>=0;i--)nodes.Push(node.hierarchy[i]);
+    }`;
   const availability=await page.evaluate(async code=>(await fetch('/eval',{method:'POST',body:code})).text(),code);
   assert.match(availability,/^ENABLED\|(True|False)/);assert.equal(await season.isDisabled(),availability.includes('ENABLED|False'));
   if(await season.isDisabled())assert.equal(await season.getAttribute('data-dd'),null);

@@ -80,6 +80,7 @@ FM.core = {
   // focused element's text stale, so the follow-up must not downgrade to a morph.
   pending: false,
   pendingHard: false,
+  portalCardsOpen: false,
   // pendingNeutral keeps a coalesced refresh neutral ONLY if every coalesced request was: a
   // user-initiated request folded into a background one must still restore position.
   pendingNeutral: false,
@@ -698,6 +699,11 @@ FM.core = {
         if (!FM.core.menuStash) {
           FM.core.menuStash = { base: stripMenu(FMTOKEN), html: document.getElementById('fmroot').innerHTML };
         }
+      }
+      // Keep an expanded Portal disclosure through both a morph and a full
+      // replacement, before either operation can hide its focused control.
+      if (FM.core.portalCardsOpen) {
+        b.h = b.h.replace('<details id="fm-portal-cards">', '<details id="fm-portal-cards" open>');
       }
       if (FM.msgview) { FM.msgview.observeToken(b.t, true); }
       FM.dialog.beforeRefresh(b.h, f, b.t || FMTOKEN);
@@ -4387,6 +4393,12 @@ FM.navigator = {
     return false;
   },
 };
+
+document.addEventListener('toggle', function (e) {
+  if (e.target.id === 'fm-portal-cards' && e.target.isConnected) {
+    FM.core.portalCardsOpen = e.target.open;
+  }
+}, true);
 
 // Single keydown listener dispatches to registered handlers; dropdown before nav preserves the
 // old early-return precedence.

@@ -25,6 +25,14 @@ command. The game's unread count and list membership follow its own read
 state. An authoritative body or screen event can deliver the modal, using
 the same body-focus and close handling in either order.
 
+The Portal's native `Messages` grid item leads the overview and shares its
+scroll content with the opponent report, agenda, standings and other cards.
+Their table roles compete with the inbox during screen-reader table navigation.
+Name the inbox table from its native widget heading and place the following
+cards in one collapsed HTML disclosure. The cards retain their native render
+items and commands. Preserve the disclosure's open state during Companion body
+updates so a report action or returning focus can still reach its control.
+
 ## Live match reading position
 
 Play and Pause are two captions on the native `playpause` command. Its
