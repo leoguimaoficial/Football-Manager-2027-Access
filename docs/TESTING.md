@@ -1,3 +1,25 @@
+## Played fixture outcomes — 2026-12-15
+
+On FM27 27.2.1.2536568 (Steam 27314995), the Arsenal career's Calendar
+fixture tab and Portal's Agenda opened the same 45-row schedule. Both
+presented only the score for all seven played fixtures. Each score control
+was matched to its own native fixture reference. Six rows had the game's
+win glyph and one had its draw glyph. The Community Shield row against
+Manchester City had the win glyph beside `0 - 0 p`. The Companion exposed
+only `0 - 0 p` for that row.
+
+The native `FixturesTable` is a `StreamedTable`. The FM26 renderer at
+`4d38a025` and the FM27 adaptation in F152 add the outcome beside the score
+through the dedicated fixture list reader. The generic streamed-table
+reader used here omits the score button's native outcome glyph. The screen
+was verified through the local Debug Companion document and its Chromium
+accessibility tree. This case covers wins and a draw. Defeats, spoken NVDA
+and the published package on this build remain unverified.
+
+The in-memory career stayed on 17 August 2026. The game and Companion
+closed, and all six original saves and 35 source deployment files retained
+their hashes. Local evidence is under `artifacts/fixture-outcome-investigation`.
+
 ## Native Portal layout restored — 2026-12-15
 
 On Steam 27154886, the Portal on the eve of Arsenal–Coventry exposed the

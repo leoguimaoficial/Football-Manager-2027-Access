@@ -5,6 +5,13 @@ For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Played fixture outcomes
+
+In the Calendar fixture tab on Steam 27314995, the Companion reads played
+fixtures as scores alone. The game still displays an outcome glyph alongside
+each score in this table, including the winner of the tested penalty
+shootout. [Live verification](TESTING.md#played-fixture-outcomes--2026-12-15)
+
 ## Steam 27.2.0
 
 FM27 Access 0.7.0 targets Steam build 27154886. The [testing record](TESTING.md)
