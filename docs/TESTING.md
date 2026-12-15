@@ -1,3 +1,27 @@
+## Accessible fixture schedule — 2026-12-15
+
+The Steam 27314995 fixtures tab uses the game's generic streamed table.
+`tests/companion/live-streamed-fixture-schedule.cjs` exercises all eight
+columns and 45 Arsenal fixtures on 17 August 2026. It checks the eleven
+native month groups, TV markers, score and team actions, exact selection
+and focus on Back, the neutral filter and its inverse, and cancellation
+of the arrange-friendly form. The original season selector and header
+availability follow the native controls. The Valência fixture exposes its
+scorers, named attendance and previous-meeting outcome. The Manchester City
+score remains `0 - 0 p` with the game's win indicator.
+
+The adjacent-team controls use the native `previoussibling` and
+`nextsibling` commands. Aston Villa's UEFA Super Cup row against PSG
+exposes the game's defeat indicator with its original `1 - 2` score.
+The reverse command returned to Arsenal through the native
+`CalendarToolFixturesTab` panel. The fixture test passed six functional
+groups and five axe scans against the Companion document and Chromium
+accessibility tree. The English Fixture Schedule exposed the same seven
+scores with `Win` and `Draw`. The original Portuguese preference was
+restored. The Release build, 1,658 C# tests, 107 Companion unit
+tests and the distribution fixtures passed. Spoken NVDA, other stores
+and the published package on this build are outside this verification.
+
 ## Played fixture outcomes — 2026-12-15
 
 On FM27 27.2.1.2536568 (Steam 27314995), the Arsenal career's Calendar

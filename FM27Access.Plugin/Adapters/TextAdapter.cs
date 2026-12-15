@@ -15,6 +15,7 @@ internal class TextAdapter : PluginAdapterBase
         // FM27 prints only (+N) beside its native bookmark strip. Keep the
         // actual count and explain its owner instead of reading an orphan token.
         if (IsBookmarkOverflow) return "Additional native bookmarks: " + text;
+        if (CalendarFixturePresentation.DetailText(Element, text) is { } fixture) return fixture;
         if (string.IsNullOrWhiteSpace(text) || !string.IsNullOrEmpty(Element.name)) return text;
         var highlight = PlayerAttributeHighlights.ComparisonHighlight(Element);
         return highlight == null ? text : $"{text}, {highlight}";

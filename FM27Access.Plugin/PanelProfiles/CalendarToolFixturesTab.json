@@ -1,0 +1,23 @@
+{
+  "panelName": "CalendarToolFixturesTab",
+  "headings": [
+    {
+      "match": { "name": "Date", "typeName": "SIText", "pathContains": "HasData" },
+      "level": 2
+    },
+    {
+      "match": { "name": "ContextTeamNews" },
+      "level": 3
+    },
+    {
+      "match": { "name": "OpponentTeamNews" },
+      "level": 3
+    }
+  ],
+  "renames": [
+    {
+      "match": { "name": "SeasonDropdown" },
+      "label": "Season"
+    }
+  ]
+}

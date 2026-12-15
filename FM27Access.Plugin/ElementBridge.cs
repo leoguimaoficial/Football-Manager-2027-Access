@@ -20,6 +20,11 @@ internal static class ElementBridge
             return ElementClassification.InternalChild;
         if (descriptor.TypeName == "FMSearchableCombobox")
             return ElementClassification.Dropdown;
+        if (descriptor.TypeName == "SIButton"
+            && descriptor.ElementName is "ControllerNavigationBlocker" or "QuickFlickUp" or "QuickFlickDown"
+            && CalendarFixturePresentation.IsTeamSwitcher(element))
+            return descriptor.ElementName == "ControllerNavigationBlocker"
+                ? ElementClassification.LayoutWrapper : ElementClassification.Button;
         // The native standings direction is painted by a style setter rather
         // than SIImage. Reuse the existing informative-image stop on both
         // surfaces; ordinary style wrappers and decorative chevrons stay layout.

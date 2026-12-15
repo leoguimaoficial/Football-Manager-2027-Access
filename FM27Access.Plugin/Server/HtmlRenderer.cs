@@ -2830,7 +2830,7 @@ internal static class HtmlRenderer
         sb.Append(BuildPager(t, tablePath, "t"));
         AppendSelectionButtons(sb, t, tablePath);
         sb.Append("<table");
-        if (ShuffleDraftSurface.GroupTableName(t.Table) is { } groupName)
+        if ((t.Caption ?? ShuffleDraftSurface.GroupTableName(t.Table)) is { } groupName)
             sb.Append(" aria-label=\"").Append(ServerText.Escape(groupName)).Append("\"");
         sb.Append('>');
         var toggleCols = ToggleColumns(t.Rows);
@@ -2879,10 +2879,16 @@ internal static class HtmlRenderer
             }
             sb.Append("</tr></thead>");
         }
-        sb.Append("<tbody>");
+        bool openedRows = false;
         foreach (var row in t.Rows)
         {
             if (row == null) continue; // a row that recycled between settle and read
+            if (!openedRows || !string.IsNullOrEmpty(row.GroupLabel))
+            {
+                if (openedRows) sb.Append("</tbody>");
+                sb.Append("<tbody").Append(AriaLabelAttr(row.GroupLabel)).Append('>');
+                openedRows = true;
+            }
             string rowLabel = RowLabel(row);
             string rowIdentity = isGrid ? RowIdentity(row) : null;
             sb.Append("<tr>");
@@ -2915,7 +2921,7 @@ internal static class HtmlRenderer
             }
             sb.Append("</tr>");
         }
-        sb.Append("</tbody>");
+        sb.Append(openedRows ? "</tbody>" : "<tbody></tbody>");
         if(t.FooterPending)sb.Append(ProvisionalComment);
         if(t.Footer!=null)
         {

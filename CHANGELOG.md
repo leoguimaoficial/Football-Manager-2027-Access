@@ -14,6 +14,10 @@ Version 0.1.0 is the first public release.
   after the player's final reply and reads before the player details.
 - Next Message opens the unread message that the game selects. Closing it
   returns focus to the ribbon so the next unread message can be opened.
+- Calendar fixtures announce wins, draws and defeats alongside the original
+  scores, including penalty shootouts. The schedule includes month groups,
+  TV markers, named fixture selectors and the previous and next team controls.
+  Returning from a report restores the selected fixture and originating control.
 
 ## [0.7.0] - 2026-12-12
 

@@ -1,5 +1,24 @@
 # FM27 Access session progress
 
+## Accessible fixture schedule — 2026-12-15
+
+On Steam 27314995, the Agenda now reads the game's win, draw and defeat
+indicators beside the original scores. The fixture list retains its native
+commands and exposes TV, month groups, named row selectors and the adjacent
+team actions. The selected fixture and focus survive a report or entity
+round trip. The native Arsenal and Aston Villa schedules passed six live
+groups and five axe scans. The English Fixture Schedule exposed all seven
+original Arsenal scores with localized outcomes. Portuguese was restored.
+See the [testing record](TESTING.md#accessible-fixture-schedule--2026-12-15).
+
+Debug module `9e40b026-a729-4ab5-98f9-4488bb79f24b` reloaded in game 34860
+with developer tools and the installed permanent 0.5.1 assemblies. The
+reload used the pinned compiler references to reproduce those permanent
+hashes. Release also built against the current local Steam interop.
+Native quit closed the game and Companion. All six original saves and
+35 source deployment files verify. The disposable copy was removed.
+Local evidence is under `artifacts/fixture-schedule-accessibility`.
+
 ## Native Portal layout restored — 2026-12-15
 
 The Portal again presents its messages and dashboard cards in the game's

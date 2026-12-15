@@ -368,6 +368,7 @@ internal static class ReadingView
         foreach (var row in t.Rows)
         {
             if (row == null) continue; // a row that recycled between settle and read
+            if (!string.IsNullOrEmpty(row.GroupLabel)) sb.Append("  ").Append(Clean(row.GroupLabel)).Append('\n');
             int slots = order == null ? row.Cells.Count : Math.Max(order.Length, row.Cells.Count);
             var cells = new List<string>(slots);
             for (int i = 0; i < slots; i++)
@@ -400,7 +401,8 @@ internal static class ReadingView
         {
             if (elem.IsSegmented) parts.Add(SegmentText(elem));
             else if (elem.IsDropdown) parts.Add(Clean(elem.DropdownLabel) + "=" + Clean(elem.DropdownState));
-            else if (elem.IsToggle) parts.Add((elem.IsChecked ? "[x] " : "[ ] ") + Clean(elem.Text));
+            else if (elem.IsToggle || elem.IsSelectionDisclosure)
+                parts.Add((elem.IsChecked ? "[x] " : "[ ] ") + Clean(elem.ToggleLabel ?? elem.Text));
             else if (elem.CanActivate) parts.Add(Clean(elem.Text) + " [button]");
             else parts.Add(Clean(elem.Text));
         }

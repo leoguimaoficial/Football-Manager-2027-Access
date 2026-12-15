@@ -449,7 +449,9 @@ internal class ButtonAdapter : PluginAdapterBase
         return texts.Count > 0 ? texts[0] : GetLabel();
     }
 
-    private string ScopedNativeLabel() => Server.ShuffleDraftSurface.ButtonLabel(Element)
+    private string ScopedNativeLabel() => (Element.name == "CellButton" ? CalendarFixturePresentation.ResultButtonLabel(Element) : null)
+        ?? (Element.name is "QuickFlickUp" or "QuickFlickDown" ? CalendarFixturePresentation.TeamSwitcherLabel(Element) : null)
+        ?? Server.ShuffleDraftSurface.ButtonLabel(Element)
         ?? Server.AdvancedTeamSelection.NationRandomLabel(Element)
         ?? Server.OnlineLobbySurface.PendingManagersLabel(Element);
 

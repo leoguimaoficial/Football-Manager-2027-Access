@@ -1056,6 +1056,12 @@ internal sealed class TableContext : IContainerContext
             if (!boundary.IsReady) notReady++;
         }
         if (!ElementBridge.IsVisible(el)) return;
+        if (type == "SIStyleSetter" && el.name == "IconStyleSetter"
+            && CalendarFixturePresentation.ResultBadgePending(el) is { } pendingResult)
+        {
+            bound++;
+            if (pendingResult) notReady++;
+        }
         if (type is "FMLineChart" or "SILineChart"
             && CompactLineChartAdapter.TryCreate(el) is { } chart && !NavigationManager.IsHidden(chart))
         {
@@ -1102,7 +1108,13 @@ internal sealed class TableContext : IContainerContext
         foreach (var cell in columnCells)
             rowModel.Cells.Add(BuildCellModel(cell));
         rowModel.SelectionLabel = BuildSelectionLabel(columnCells, rowModel);
-        if (Server.OnlineLobbySurface.IsServerTable(_container))
+        if (CalendarFixturePresentation.IsTable(_container))
+        {
+            rowModel.GroupLabel = CalendarFixturePresentation.RowMonth(row);
+            if (rowModel.Cells.Count > 0 && rowModel.Cells[0].Elements.Count == 1)
+                rowModel.SelectionLabel = rowModel.Cells[0].Elements[0].ToggleLabel ?? rowModel.SelectionLabel;
+        }
+        else if (Server.OnlineLobbySurface.IsServerTable(_container))
             Server.OnlineLobbySurface.DescribeServer(columnCells, rowModel);
         else if (Server.OnlineLobbySurface.IsDraftManagerTable(_container))
             Server.OnlineLobbySurface.DescribeManager(columnCells, rowModel, draft: true);
@@ -1165,6 +1177,24 @@ internal sealed class TableContext : IContainerContext
     // rows must still name the record captured by the renderer.
     internal bool MatchesRowIdentity(int dataIndex, string expected)
         => expected == null || ReadRowIdentity(FindRowByDataIndex(dataIndex)) == expected;
+
+    internal string ReadFixtureReference(int dataIndex)
+    {
+        var row = FindRowByDataIndex(dataIndex);
+        if (row == null) return null;
+        var record = Server.BindingRecords.RecordAbove(row, "binding", 6, 0);
+        if (record == null) return null;
+        var fixture = Server.BindingRecords.Field(Server.BindingRecords.Fields(record), "Fixture");
+        return Server.BindingRecords.ReferenceIdentity(fixture?.Get()?.TryCast<FM.UI.FixtureReference>());
+    }
+
+    internal int SingleSelectedIndex()
+    {
+        if (GetVirtualisedList() is not Il2CppSystem.Object list) return -1;
+        var native = new SI.UI.VirtualisedList(list.Pointer);
+        return native.SelectionMode == SI.UI.VirtualisedList.SelectionModes.ExactlyOne
+            && native.SelectionInternal is { Count: 1 } selected ? selected[0] : -1;
+    }
 
     // The row's column cells in NthColumnChild's order: same loop, same IsColumnCell test, collected
     // once so per-column consumers index the list instead of rescanning the children.
@@ -1301,6 +1331,8 @@ internal sealed class TableContext : IContainerContext
         // state ("selected" on the one row the list has on), which the renderer needs for its
         // native radio input.
         bool isDisclosure = el is ToggleAdapter ta && ta.IsSingleSelectDisclosure;
+        var fixtureLabel = isDisclosure && el is ToggleAdapter selector
+            ? CalendarFixturePresentation.SelectionLabel(selector.BackingElement) : null;
         string state = isToggle || isDisclosure ? (el.GetState() ?? "") : "";
         var segmented = el as SegmentedToggleAdapter;
         return new TableCellElement
@@ -1311,7 +1343,8 @@ internal sealed class TableContext : IContainerContext
             // Visible text uses the HTML surface's single source of truth, which strips the role
             // suffix (the <td>/<button>/<select> carries the role): a player button reads "Name",
             // not "Name, button". GetAnnouncement is the speech-cursor string and must not leak here.
-            Text = DisplayText.Of(el) ?? "",
+            Text = fixtureLabel ?? DisplayText.Of(el) ?? "",
+            ToggleLabel = fixtureLabel,
             CanActivate = el.CanActivate,
             IsDropdown = dd != null,
             IsDisabled = Server.ServerText.IsDisabled(el),
@@ -1610,6 +1643,8 @@ internal sealed class TableContext : IContainerContext
 
     private static IAccessibleElement TryCreateSpriteAdapter(VisualElement cell)
     {
+        if (CalendarFixturePresentation.BroadcastIcon(cell) is { } broadcast)
+            return new SpriteImageAdapter(broadcast, "TV");
         var image = FindSpriteImage(cell, 0);
         if (image == null)
             return null;
@@ -1704,6 +1739,7 @@ internal sealed class TableRow
 {
     public int DataIndex;
     public string NativeIdentity;
+    public string GroupLabel;
     public List<TableCell> Cells = new();
     // The row's selection-checkbox name ("<entity>, <position>"), or null on rows with no name cell
     // so the HTML surface falls back to joining plain-text cells. Computed once at row-model build.

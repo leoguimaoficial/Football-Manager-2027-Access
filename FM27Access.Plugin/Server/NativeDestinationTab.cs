@@ -241,7 +241,7 @@ internal sealed class NativeDestinationTab
         private readonly HashSet<string> _issued = new(StringComparer.Ordinal);
         private readonly FixtureHistorySelection _fixture;
         internal bool Issued => _issued.Count != 0 || _fixture?.Issued == true;
-        internal bool HasFixture => _fixture != null;
+        internal object FixtureReadLock => _fixture?.ReadLock;
 
         private HistorySelection(RememberedTabs snapshot)
         {
@@ -313,9 +313,14 @@ internal sealed class NativeDestinationTab
         {
             var groups = new Dictionary<string, ButtonGroup>(StringComparer.Ordinal);
             if (fixtureLists != null)
+            {
                 foreach (var list in NativeTreeQuery.All<StreamedObjectList>(panel, "FixturesList"))
                     if (ElementBridge.IsVisibleInHierarchy(list) && list.GetIl2CppType().Name == "StreamedObjectList")
                         fixtureLists.Add(list);
+                foreach (var table in NativeTreeQuery.All<StreamedTable>(panel, "FixturesTable"))
+                    if (CalendarFixturePresentation.IsTable(table) && ElementBridge.IsVisibleInHierarchy(table))
+                        fixtureLists.Add(table);
+            }
             foreach (var grid in NativeTreeQuery.All<TabbedGridLayoutElement>(panel))
             {
                 if (!ElementBridge.IsVisibleInHierarchy(grid)) continue;
@@ -342,13 +347,14 @@ internal sealed class NativeDestinationTab
         if (request == null) return;
         string baseline = SseStreamer.CaptureShapeBaseline();
         bool fixtureLease = false;
+        var fixtureReadLock = request.FixtureReadLock;
         try
         {
-            if (request.HasFixture)
+            if (fixtureReadLock != null)
             {
                 long left = deadline - Environment.TickCount64;
                 if (left <= 0 || !(fixtureLease = System.Threading.Monitor.TryEnter(
-                    FixtureScheduleLoader.ReadLock, (int)Math.Min(left, int.MaxValue))))
+                    fixtureReadLock, (int)Math.Min(left, int.MaxValue))))
                     throw new TimeoutException("The history fixture list is still updating.");
             }
             while (!superseded() && Environment.TickCount64 < deadline)
@@ -362,7 +368,7 @@ internal sealed class NativeDestinationTab
         }
         finally
         {
-            if (fixtureLease) System.Threading.Monitor.Exit(FixtureScheduleLoader.ReadLock);
+            if (fixtureLease) System.Threading.Monitor.Exit(fixtureReadLock);
             // Local tabs can replace their content without changing panel ID.
             // Reuse the original bounded follow-up, never reissue a command.
             if (request.Issued) SseStreamer.ArmSettleAfterAction(baseline);

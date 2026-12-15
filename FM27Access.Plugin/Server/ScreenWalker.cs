@@ -5948,6 +5948,7 @@ internal static class ScreenWalker
                     Table = el,
                     Context = ctx,
                     Headers = ctx.GetHeaders(),
+                    Caption = Adapters.CalendarFixturePresentation.TableCaption(el),
                     // Walked here (on the main thread) because the loader that needs it to look up
                     // this table's page runs on the request thread.
                     Path = ServerHandles.IdentityPath(el),
@@ -9835,6 +9836,7 @@ internal static class ScreenWalker
     internal sealed class TableItem : RenderItem
     {
         public VisualElement Table;
+        public string Caption;
         public Contexts.TableContext Context;
         public List<Contexts.TableHeader> Headers;
         public List<Contexts.TableRow> Rows;

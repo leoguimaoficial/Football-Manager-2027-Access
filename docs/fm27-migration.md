@@ -1227,11 +1227,17 @@ The actual generic penalty glyph is misspelled penelities_small_3x. MatchInciden
 
 ## Standings direction and fixture outcomes — F151/F152
 
-The later Steam 27314995 investigation found a separate native schedule
-shape. Calendar's `FixturesTable` uses the shared `StreamedTable` path
-and retains `IconStyleSetter` inside each played score button. The reader
-described below handles the earlier named fixture list. See the
-[live reproduction](TESTING.md#played-fixture-outcomes--2026-12-15).
+Steam 27314995 uses a `StreamedTable` named `FixturesTable` in the
+Calendar and the club's Agenda subtab. Its result button keeps a bound
+`IconStyleSetter`. The shared table waits for the result class to settle
+and the ordinary button adapter reads the localized result alongside the
+original score. The table uses the native month boundaries and TV glyph
+visibility, and names each selection with the opponent and date from its
+own row. The score and entity actions keep their reference-bound handles.
+History uses the current selected index and the Calendar's native fixture
+reference to restore the same fixture after returning. The adjacent-team
+arrows keep their original conditional team navigation events. The reader
+described below handles the earlier named fixture list.
 
 F151 reuses the original informative-image/table stop for the actual ArrowStateIcon/BindingExpect/SIStyleSetter. Native LeagueTableArrowState and actual chevron/line assets independently match every32senior/14full-stage/14youth position cell; no positions gained/lost are invented. Maintained competition regression on67fd passes4groups/8clean WCAG checks, retaining all original values, controls and exact heading-link Back focus.
 

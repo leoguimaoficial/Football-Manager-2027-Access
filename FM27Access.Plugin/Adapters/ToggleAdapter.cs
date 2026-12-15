@@ -72,6 +72,7 @@ internal class ToggleAdapter : PluginAdapterBase
 
     public override string GetLabel()
     {
+        if (CalendarFixturePresentation.SelectionLabel(Element) is { } fixture) return fixture;
         // A Select checkbox inside a table SelectionCell identifies the ROW it toggles, not a
         // settings field. Scope its name to its own row's text (the role name in the role table)
         // so each row's checkbox reads its own role, instead of the field-label resolver

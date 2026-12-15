@@ -70,6 +70,7 @@ internal static class StreamedTableLoader
     // Held only by background request threads (never the main thread, which keeps pumping Invokes), so
     // a waiting reader just queues behind the active one and then reads fresh.
     private static readonly object _readLock = new object();
+    internal static object ReadLock => _readLock;
 
     // FM27 table handles retain the actual bound record identity. A Many-mode
     // checkbox may need to realize that record before using FM26's index-native
