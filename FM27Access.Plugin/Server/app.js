@@ -1053,9 +1053,12 @@ FM.core = {
   // refresh - that refresh/refocus was what made radios feel stuck. If the choice changes the
   // screen, the SSE screen event refreshes on its own. Only an error (the element vanished) is
   // surfaced and resynced, so a checked radio the game rejected can never be left showing.
-  actradio: function (id) {
+  actradio: function (id, refreshResult) {
     return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
       if (FM.core.actResult(t)) { FM.core.refresh(); }
+      // Competition metrics replace a same-screen ranking. Read it in this
+      // document as well as through the server's native settle notifications.
+      else if (refreshResult) { FM.core.refreshOrDefer(true); }
     });
   },
   settext: function (id, v, protectedValue) {
@@ -3898,7 +3901,7 @@ FM.core.onRefresh(FM.spmove.afterRefresh);
 function refresh() { return FM.core.refresh(); }
 function fmtaker(id) { return FM.takers.act(id); }
 function act(id) { return FM.core.act(id); }
-function actradio(id) { return FM.core.actradio(id); }
+function actradio(id, refreshResult) { return FM.core.actradio(id, refreshResult); }
 FM.keycapture = {
   queue: Promise.resolve(),
   press: function (event, input) {

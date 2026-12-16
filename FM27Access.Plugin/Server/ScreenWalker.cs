@@ -86,7 +86,16 @@ internal static class ScreenWalker
         // window does not invalidate content captured by that earlier walk.
         // Full SSE shape observation still includes them; only the cross-frame
         // walk/render boundary excludes them. The loader validates its schema.
-        if (excludeStreamedRows && typeName == "StreamedTable") return;
+        if (excludeStreamedRows && typeName == "StreamedTable")
+        {
+            // The results title can bind before the new stat column when
+            // this card reuses its table. Keep the actual column header in
+            // the compose check while excluding the rows the harvest moves.
+            if (Adapters.CompetitionStatsCategoryAdapter.IsResultsTable(el)
+                && FindChildNamed(el, "ScrollView_Headers") is { } headers)
+                CollectShape(headers, nodes, foldedContent: true, streamedContent: true);
+            return;
+        }
         streamedContent |= typeName == "StreamedTable";
         // Live match charts draw their series as geometry, without adding a
         // text leaf per sample. Reuse the structural update gate for actual
@@ -153,7 +162,7 @@ internal static class ScreenWalker
         // the original radio update/focus contract without extra body refreshes.
         // Table headers are also captured rather than live text nodes. A tab
         // can rebind its columns in place while retaining the same row count.
-        if (foldedContent && typeName == "SIText")
+        if (typeName == "SIText" && (foldedContent || Adapters.CompetitionStatsCategoryAdapter.IsResultsTitle(el)))
             nodes.Add(("folded-label:" + (el.TryCast<TextElement>()?.text ?? ""), 0));
         for (int i = 0; i < childCount; i++)
             CollectShape(el.hierarchy[i], nodes, foldedContent, excludeStreamedRows, columnSummary, streamedContent);
@@ -5525,6 +5534,7 @@ internal static class ScreenWalker
 
                 if (radios.Count > 0)
                 {
+                    var statsCategory = Adapters.CompetitionStatsCategoryAdapter.GroupLabel(el);
                     items.Add(new RadioGroupItem
                     {
                         Group = el,
@@ -5536,7 +5546,9 @@ internal static class ScreenWalker
                         // path, including its duplicate-stop suppression.
                         Label = Adapters.RecommendationsDeliveryRadioButtonAdapter.GetGroupLabel(el)
                                 ?? ShuffleDraftSurface.RadioLabel(el)
+                                ?? statsCategory
                                 ?? FoldGroupLabel(el, elName, items),
+                        RefreshOnChange = statsCategory != null,
                     });
                     return;
                 }
@@ -5950,7 +5962,8 @@ internal static class ScreenWalker
                     Table = el,
                     Context = ctx,
                     Headers = ctx.GetHeaders(),
-                    Caption = Adapters.CalendarFixturePresentation.TableCaption(el),
+                    Caption = Adapters.CalendarFixturePresentation.TableCaption(el)
+                        ?? Adapters.CompetitionStatsCategoryAdapter.ResultsTableLabel(el),
                     // Walked here (on the main thread) because the loader that needs it to look up
                     // this table's page runs on the request thread.
                     Path = ServerHandles.IdentityPath(el),
@@ -6151,7 +6164,13 @@ internal static class ScreenWalker
                     }
                     catch (Exception ex) { Log.Warn($"[AccessibilityServer] Inline links not ready; keeping complete text: {ex.Message}"); }
                 }
-                items.Add(new StopItem { Element = adapter });
+                // The heading and named table arrive in the same body so an
+                // independent live value cannot relabel an older ranking.
+                if (cls == ElementClassification.Text
+                    && Adapters.CompetitionStatsCategoryAdapter.ResultsTitle(el) is { } metric)
+                    items.Add(new HeadingItem { Text = metric, Level = 3 });
+                else
+                    items.Add(new StopItem { Element = adapter });
                 if (adapter is Adapters.SearchableDropdownAdapter search && search.FullListChooser() is { } fullList)
                     items.Add(new StopItem { Element = fullList });
                 if (adapter is Adapters.SearchBoxAdapter)
@@ -9816,6 +9835,7 @@ internal static class ScreenWalker
         // controls (the "Mode"/"Text Scaling" rows); null for an SIRadioGroup, which carries no
         // separate row label.
         public string Label;
+        public bool RefreshOnChange;
     }
 
     // The native column footer is outside the virtualised row list. Read it

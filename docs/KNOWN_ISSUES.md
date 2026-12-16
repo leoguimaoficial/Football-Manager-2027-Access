@@ -5,6 +5,16 @@ For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## League player statistics in 0.7.0
+
+The category control can announce the metrics it contains as its own label
+or lose its name when expanded. The result title can also update while the
+previous ranking stays on screen. The unreleased fix exposes named category
+buttons and refreshes the named results table when the metric changes.
+Before a competition has results, the game can display its own
+“No data available” message.
+[Live reproduction](TESTING.md#league-player-statistics--2026-12-16)
+
 ## Tactical roles in the post-match formation
 
 The published Companion's post-match pitch grids omit the game's tactical

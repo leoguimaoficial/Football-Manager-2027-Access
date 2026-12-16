@@ -646,7 +646,7 @@ internal static class ElementBridge
         return classification switch
         {
             ElementClassification.Button => CreateButtonAdapter(element),
-            ElementClassification.Checkbox => new CheckBoxAdapter(element),
+            ElementClassification.Checkbox => CompetitionStatsCategoryAdapter.TryCreate(element) ?? new CheckBoxAdapter(element),
             ElementClassification.Slider => new SliderAdapter(element),
             ElementClassification.Dropdown => CreateDropdownAdapter(element),
             ElementClassification.Text => CreateTextAdapter(element),

@@ -1,3 +1,18 @@
+## Competition player statistics
+
+In `CompetitionSitePlayerStatsCard`, the checkbox in each
+`CategoriesList` row opens the sibling `SIRadioGroup_PlayerStatsType`.
+Its own `LableText` names the native disclosure button and the radio group.
+The checkbox still dispatches its original command. Its checked state is
+exposed as expanded, and each radio retains the game's summary and command.
+
+The caption in the right-hand `TitleFrame` supplies the results heading and
+the name for the adjacent streamed table. A metric selection refreshes the
+ranking in the initiating document through the ordinary radio action and
+neutral body refresh. The cross-frame compose check observes the native
+header as well as the result title while excluding recycled table rows.
+The native empty-season message and the shared table pager remain available.
+
 ## Competition standings and hub
 
 Steam 27314995 uses different native columns in the Premier League overview

@@ -1,3 +1,32 @@
+## League player statistics — 2026-12-16
+
+Steam 27314995 opened the native Premier League `CompetitionSitePlayerStatsCard`
+from the Portal's player statistics card. Before the first matchday the game
+displayed “Sem dados disponíveis.” After the assistant manager played the
+first match in a disposable Arsenal career, the Companion exposed the league
+rankings. The previous module folded the General metrics into the disclosure
+name, lost the Attacking name on expansion and left the old table on the page
+after the native result title changed.
+
+The corrected Companion opens and closes the four named categories with
+Enter and Space. The Portuguese live regression changes Average Rating to
+Goals and back, retaining control focus and updating the headings and table
+columns. Goals returned 31 results and the 100-player Average Rating results
+paged in both directions. The first Goals player opened the correct report
+and Back returned to the same player link. Escape dismissed the position
+filter and restored focus to its button. Three WCAG-tagged axe scans passed.
+Run `node tests/companion/live-competition-player-stats.cjs` with Portuguese
+Premier League Player Stats open after the first matchday.
+
+In English, both Portal → Player Stats and Premier League → Stats →
+Player Stats opened the same native card. Attacking → Goals updated the
+named table and its Gls column. One further axe scan passed and the
+original Portuguese preference was restored.
+
+The Release Plugin compiled. All 1,658 C# tests and 107 Companion unit tests
+passed. The live checks used the actual game document in Chromium. Spoken
+NVDA remains unverified.
+
 ## Match report roles, full standings and Competitions Hub — 2026-12-15
 
 On Steam 27314995, the post-match report for Arsenal–Coventry displayed native

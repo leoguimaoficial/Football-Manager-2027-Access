@@ -24,6 +24,9 @@ Version 0.1.0 is the first public release.
   position whenever the game supplies a role. The role follows the formation's
   in-possession or out-of-possession view.
 - Competition Overview standings include goals against alongside goals for.
+- League player stats announce the category name and whether it is expanded.
+  The selected statistic names its results heading and table, and changing it
+  refreshes the ranking while keeping focus on the statistic.
 
 ## [0.7.0] - 2026-12-12
 

@@ -2639,7 +2639,8 @@ internal static class HtmlRenderer
               .Append("\" id=\"").Append(id).Append("\"")
               .Append(on ? " checked" : "");
             if (disabled) sb.Append(" disabled");
-            else sb.Append(" onchange=\"actradio('").Append(id).Append("')\"");
+            else sb.Append(" onchange=\"actradio('").Append(id)
+                .Append(item.RefreshOnChange ? "',true)\"" : "')\"");
             sb.Append("> ");
             string text = DisplayText.Of(radio);
             sb.Append(ServerText.Escape(text));

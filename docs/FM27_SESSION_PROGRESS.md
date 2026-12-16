@@ -1,5 +1,20 @@
 # FM27 Access session progress
 
+## League player statistics — 2026-12-16
+
+The Premier League's player stats now announce named category disclosure
+buttons and update the named ranking after keyboard metric selection.
+Average Rating and Goals, pagination, player report return and the filter
+passed on Steam 27314995. English Portal and competition menu routes also
+passed. See the [testing record](TESTING.md#league-player-statistics--2026-12-16).
+
+The final Debug module `91a48e2e-f424-44b4-a8f7-52b1a4b4aea7` reloaded in
+game 20412 with developer tools and the installed permanent assemblies.
+Native quit closed the game and Companion and discarded the disposable
+session. All six original saves and 35 deployment files verified. The
+disposable copy was removed. Evidence is under `artifacts/league-player-stats`.
+Local commit only.
+
 ## Played and upcoming fixture headings — 2026-12-15
 
 The streamed Calendar schedule again has separate tables headed by played
