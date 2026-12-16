@@ -8,6 +8,12 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-16
+
+### Compatibility
+
+- Updated the Steam build target to Football Manager 27.2.1, build 27314995.
+
 ### Fixed
 
 - In one-to-one player conversations, the closing action appears automatically
@@ -27,6 +33,10 @@ Version 0.1.0 is the first public release.
 - League player stats announce the category name and whether it is expanded.
   The selected statistic names its results heading and table, and changing it
   refreshes the ranking while keeping focus on the statistic.
+
+Close Football Manager and the Companion. In installer **1.0.4**, choose
+**Check for updates**, select **FM27 Access 0.8.0** and choose **Install** or
+**Update**. The installer keeps your saves, bookmarks and settings.
 
 ## [0.7.0] - 2026-12-12
 
@@ -431,6 +441,8 @@ the same date. The mod package, its source archive and its 0.1.0 tag are unchang
   remains unresolved.
 
 [Unreleased]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/commits/main
+[0.8.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.0
+[0.7.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.7.0
 [0.6.1]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.6.1
 [0.6.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.6.0
 [0.5.1]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.5.1

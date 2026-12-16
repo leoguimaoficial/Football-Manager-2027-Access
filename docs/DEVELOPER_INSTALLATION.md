@@ -1,6 +1,6 @@
 # Developer deployment and removal
 
-The primary development profile is FM27 Steam build 27154886 (27.2.0.2531741) with Unity
+The primary development profile is FM27 Steam build 27314995 (27.2.1.2536568) with Unity
 6000.3.18f1, metadata 39 and BepInEx 6.0.0-be.793. Compatible build/store variants are accepted by the
 required API contract, x64/Unity6000.3.x/metadata39 checks, exact loader hashes and
 fresh local interop. Reference game hashes record qualification rather than impose

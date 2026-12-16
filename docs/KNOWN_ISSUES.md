@@ -5,38 +5,32 @@ For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
-## League player statistics in 0.7.0
+## League player statistics
 
-The category control can announce the metrics it contains as its own label
-or lose its name when expanded. The result title can also update while the
-previous ranking stays on screen. The unreleased fix exposes named category
-buttons and refreshes the named results table when the metric changes.
-Before a competition has results, the game can display its own
-“No data available” message.
-[Live reproduction](TESTING.md#league-player-statistics--2026-12-16)
+Before a competition has results, the game can display “No data available.”
+After the first matchday, 0.8.0 exposes the named category buttons and updates
+the ranking when you select a metric.
+[Live verification](TESTING.md#league-player-statistics--2026-12-16)
 
 ## Tactical roles in the post-match formation
 
-The published Companion's post-match pitch grids omit the game's tactical
-role badges. The unreleased adapter adds the game's role text to each occupied
-slot when the match report provides it. On Steam 27314995, the Arsenal–Coventry
-report exposes roles for both teams and updates the affected pitch when its
-in-possession or out-of-possession view changes.
-[Live reproduction](TESTING.md#match-report-roles-full-standings-and-competitions-hub--2026-12-15)
+FM27 Access 0.8.0 reads the role for each occupied slot when the match report
+supplies one. Some reports show a dash in the game's role badge. This was
+observed in the Arsenal–Man City Community Shield report on Steam.
+[Live verification](TESTING.md#match-report-roles-full-standings-and-competitions-hub--2026-12-15)
 
-## Played fixture outcomes in 0.7.0
+## Calendar fixture outcomes
 
-In the Calendar fixture tab on Steam 27314995, the Companion reads played
-fixtures as scores alone. The game still displays an outcome glyph alongside
-each score in this table, including the winner of the tested penalty
-shootout. The unreleased adapter reads the game's result badge and
-restores separate headings for played and upcoming fixtures in this table.
-[Live reproduction](TESTING.md#played-fixture-outcomes--2026-12-15)
+FM27 Access 0.8.0 reads the game's win, draw and defeat indicators, including
+the tested penalty shootout. The Calendar has separate headings for played
+and upcoming fixtures. These checks covered the Arsenal and Aston Villa
+schedules on Steam.
+[Live verification](TESTING.md#accessible-fixture-schedule--2026-12-15)
 
-## Steam 27.2.0
+## Steam 27.2
 
-FM27 Access 0.7.0 targets Steam build 27154886. The [testing record](TESTING.md)
-lists the screens and actions qualified on the new baseline. Tactical
+FM27 Access 0.8.0 targets Steam 27.2.1, build 27314995. The
+[testing record](TESTING.md) lists the screens and actions verified on Steam. Tactical
 comparisons for the previous two weeks and month were exercised. Longer
 periods, broader online and Draft scenarios, spoken NVDA, Xbox PC and Epic
 remain open.
