@@ -1,21 +1,31 @@
 ## Match report roles, full standings and Competitions Hub — 2026-12-15
 
 On Steam 27314995, the post-match report for Arsenal–Coventry displayed native
-role badges for all 22 players. Raya's role changed from `GRC` in possession
-to `GR` out of possession. The Companion labelled Raya `Goalkeeper, Raya, 1`
-in both views. The earlier Arsenal–Man City Community Shield report used
-dashes in the same native role slot. The league match was completed by the
-assistant manager during a one-day holiday in a disposable save.
+role badges for all 22 players. The original Companion read Raya as
+`Goalkeeper, Raya, 1` in both formations. The corrected grid and reading view
+match the native role badge for every occupied slot, including Raya's change
+from `GRC` in possession to `GR` out of possession. Arrow-key focus and the
+formation dropdown round trip were verified. The test also covers the earlier
+Arsenal–Man City Community Shield report, which used dashes in the role slot.
+Run `node tests/companion/live-match-report-roles.cjs` with the Portuguese
+Arsenal–Coventry report open, or add `--unavailable` for the Community Shield
+report. The league match was delegated to the assistant manager in a
+disposable save. Four axe scans passed across the formations and their return.
 
 In the English Companion, `Alt+M` focused the Menu browser. Typing
 `Competitions Hub` and activating the matching result opened the actual hub.
-The Premier League card led to its Overview, where the native standings
-include `For` and `GD`. Choosing `Stages` in the `Stages` menu exposed both
-`For` and `Ag` in the 20-team table. The same controls and columns were
-verified in Portuguese. The original Portuguese preference was restored.
-This investigation compared the live game UI and the Companion document.
-Native quit closed both processes and discarded the disposable session. All
-six original saves and 35 local deployment files matched their recorded hashes.
+The menu tree also opened it through `Portal`, `News`, `Competitions Hub`
+without the shortcut. The updated Overview places `Goals against` beside
+`For`. Choosing `Stages` in the `Stages` menu opens the complete native table
+with `For` and `Ag`. Goals for and against match for all 20 Premier League and
+24 Sky Bet Championship teams, including nonzero totals. Native goals-for
+sorting keeps the values with the same club. Five axe scans passed across the
+two standings views and the hub. The original Portuguese preference was
+restored and its Overview read `Golos sofridos`. The Release plugin compiled,
+and the 1,658 C# and 107 Companion checks passed. Live checks used the game's
+actual document in Chromium.
+Native quit closed the game and the Companion. All six original saves and 35
+local deployment files verified after discarding the temporary career.
 
 ## Played and upcoming fixture headings — 2026-12-15
 

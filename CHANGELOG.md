@@ -20,6 +20,10 @@ Version 0.1.0 is the first public release.
   Returning from a report restores the selected fixture and originating control.
 - The Calendar separates played and upcoming fixtures under their own
   headings, so players can jump directly to either table.
+- Post-match formations read each player's tactical role alongside their pitch
+  position whenever the game supplies a role. The role follows the formation's
+  in-possession or out-of-possession view.
+- Competition Overview standings include goals against alongside goals for.
 
 ## [0.7.0] - 2026-12-12
 

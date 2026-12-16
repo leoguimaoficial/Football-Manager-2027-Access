@@ -2,9 +2,13 @@
 
 Steam 27314995 uses different native columns in the Premier League overview
 and the full Stages table. Overview includes goals for and goal difference.
-Stages includes goals for and against as separate columns. The Competitions
-Hub also has its own compact tables. Keep the native column sets when adapting
-these views.
+Stages already includes goals for and against as separate columns. The
+Overview's `CompetitionResultsAndTableBlock` streams the `LeagueGoalsAgainst`
+value in the same row record as `Team` and `LeagueGoalsFor`. The Companion
+reads the extra value with that row, then displays it beside goals for after
+the page is harvested. This keeps the game's column indices for sort and cell
+actions. An incomplete page or one with a native goals-against column keeps
+its native layout. The Competitions Hub has its own compact tables.
 
 The Competitions Hub has a native destination under Portal, News. It can open
 on demand through the searchable Companion Menu browser outside a match.
@@ -18,8 +22,9 @@ localized role abbreviation in the visible text inside `PositionContainer`.
 Switching Arsenal's card from in possession to out of possession changes
 these role values, even for an unchanged pitch slot. The Companion's report
 uses the shared pitch grid, whose role reader looks for tactics role buttons
-and scouting overview text. That reader misses the post-match role slot. In
-the earlier Community Shield report, the native role slot contained a dash.
+and scouting overview text. The same reader now reads the visible role text
+in the report's `RatingAndPositionBlock`. In the earlier Community Shield
+report, the native role slot contained a dash, so no role is announced.
 
 ## Inbox commands and focus
 

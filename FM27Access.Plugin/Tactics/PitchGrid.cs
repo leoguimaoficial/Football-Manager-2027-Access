@@ -183,15 +183,21 @@ internal static class PitchGrid
         return textEl != null && !string.IsNullOrEmpty(textEl.text) ? textEl.text : null;
     }
 
-    // The role badge: the RoleButton's "text" leaf (e.g. "CFD"). Null when the slot has no role
-    // shown (a read-only card that omits roles), which Describe folds out rather than degrading.
+    // Editable tactics, a completed match and a scouting overview each draw their own slot text.
     private static string ReadRole(VisualElement indicator)
     {
         var roleButton = FindByName(indicator, "RoleButton");
-        if (roleButton == null) return NamedOverviewText(indicator, 1);
-        var roleText = FindByName(roleButton, "text");
-        var textEl = roleText?.TryCast<TextElement>();
-        return textEl != null && !string.IsNullOrEmpty(textEl.text) ? textEl.text : null;
+        if (roleButton != null) return TextOf(FindByName(roleButton, "text"));
+
+        var reportBadge = FindByName(indicator, "RatingAndPositionBlock");
+        var role = reportBadge == null ? null : FindByName(reportBadge, "PositionContainer");
+        if (role == null) return NamedOverviewText(indicator, 1);
+        if (!ElementBridge.IsVisibleInHierarchy(role)) return null;
+
+        var texts = new List<TextElement>();
+        CollectVisibleTexts(role, texts);
+        string caption = texts.Count == 1 ? Clean(texts[0].text)?.Trim() : null;
+        return caption is "" or "-" or "–" or "—" ? null : caption;
     }
 
     // The shirt number leaf. Null when the slot shows no number.
@@ -209,17 +215,17 @@ internal static class PitchGrid
         var kit = FindByName(indicator, "data_display-tactics-kit-squad-outfield");
         if (kit == null) return null;
         var texts = new List<TextElement>();
-        CollectKitTexts(kit, texts);
+        CollectVisibleTexts(kit, texts);
         return texts.Count == 1 && int.TryParse(texts[0].text, out _) ? texts[0] : null;
     }
 
-    private static void CollectKitTexts(VisualElement element, List<TextElement> texts)
+    private static void CollectVisibleTexts(VisualElement element, List<TextElement> texts)
     {
         if (!ElementBridge.IsVisible(element)) return;
         var text = element.TryCast<TextElement>();
         if (text != null && !string.IsNullOrWhiteSpace(text.text)) texts.Add(text);
         for (int i = 0; i < element.hierarchy.childCount; i++)
-            CollectKitTexts(element.hierarchy[i], texts);
+            CollectVisibleTexts(element.hierarchy[i], texts);
     }
 
     private static string Clean(string s)

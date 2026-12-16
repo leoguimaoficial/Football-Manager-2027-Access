@@ -7,10 +7,11 @@ package references below describe their own test sessions, not separate download
 
 ## Tactical roles in the post-match formation
 
-The Companion's post-match pitch grids omit the game's tactical role badges.
-On Steam 27314995, the Arsenal–Coventry report shows the omission for both
-teams in possession and for the Arsenal out-of-possession view. The Companion
-still exposes each player's pitch slot, name and shirt number.
+The published Companion's post-match pitch grids omit the game's tactical
+role badges. The unreleased adapter adds the game's role text to each occupied
+slot when the match report provides it. On Steam 27314995, the Arsenal–Coventry
+report exposes roles for both teams and updates the affected pitch when its
+in-possession or out-of-possession view changes.
 [Live reproduction](TESTING.md#match-report-roles-full-standings-and-competitions-hub--2026-12-15)
 
 ## Played fixture outcomes in 0.7.0

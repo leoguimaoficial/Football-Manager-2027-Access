@@ -1108,6 +1108,8 @@ internal sealed class TableContext : IContainerContext
         foreach (var cell in columnCells)
             rowModel.Cells.Add(BuildCellModel(cell));
         rowModel.SelectionLabel = BuildSelectionLabel(columnCells, rowModel);
+        if (Server.Features.CompetitionStandings.IsOverviewTable(_container))
+            rowModel.GoalsAgainst = Server.Features.CompetitionStandings.ReadGoalsAgainst(row);
         if (CalendarFixturePresentation.IsTable(_container))
         {
             rowModel.GroupLabel = CalendarFixturePresentation.RowMonth(row);
@@ -1742,6 +1744,7 @@ internal sealed class TableRow
     public string NativeIdentity;
     public string GroupLabel;
     public bool? FixturePlayed;
+    public int? GoalsAgainst;
     public List<TableCell> Cells = new();
     // The row's selection-checkbox name ("<entity>, <position>"), or null on rows with no name cell
     // so the HTML surface falls back to joining plain-text cells. Computed once at row-model build.

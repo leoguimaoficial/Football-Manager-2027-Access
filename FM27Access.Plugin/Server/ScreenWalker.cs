@@ -1937,6 +1937,8 @@ internal static class ScreenWalker
     {
         try
         {
+            foreach (var table in items.OfType<TableItem>())
+                Features.CompetitionStandings.CompleteOverview(table);
             MergeComparisonPositionRoles(items, panelObj);
             // Back to front, so each folded table lands in its neighbour before that neighbour is
             // itself folded onwards — a run of them collapses into the first.
