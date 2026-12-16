@@ -41,9 +41,11 @@ The live squad card and quick Substitute fixes were exercised in an offline
 Premier League match. Spoken NVDA, other stores and competition-specific
 substitution limits remain open for this follow-up.
 
-Tactics player-swap navigation was exercised in an offline men's lineup on
-Steam. The qualification covers the simulated native shortcut and the
-Companion's actual controls. Spoken NVDA remains open.
+Tactics player-swap navigation was exercised in an offline men's lineup and
+during a live match on Steam. The qualification covers the simulated native
+shortcut and the Companion's actual controls, including the lineup after a
+substitution. Spoken NVDA remains open.
+[Live verification](TESTING.md#player-swap-focus-during-a-match--2026-12-16)
 
 The Continue fixes were exercised in offline careers and the pre-match team
 selection on Steam. In-play match flow, spoken NVDA and the other stores

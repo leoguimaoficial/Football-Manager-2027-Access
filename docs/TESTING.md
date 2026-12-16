@@ -1,3 +1,48 @@
+## Player-swap focus during a match — 2026-12-16
+
+On Steam 27314995, paused Arsenal–Coventry and opened `MatchTactics` in the
+0.8.0 source runtime. Ctrl+Alt+Down from David Raya's native selector kept
+the Name column and entered Benjamin White's profile action. The Companion
+also placed the profile before the selector in each of the 20 name cells.
+
+Reloaded the corrected Plugin in the same paused match. The native shortcut
+handler kept the selector through Raya, White and Ezri Konsa in both
+directions. Enter opened White's seven choices and Escape returned to his
+selector. The Companion retained all 20 pairs of control IDs, names and
+availability, with each enabled selector before its profile. The live
+`tests/companion/live-tactics-table-focus.cjs` check opened and cancelled
+three real menus with exact focus return, exercised Tab and Shift+Tab between
+the two controls and passed an axe audit. Spoken NVDA was unavailable because
+the desktop helper could not activate the Companion window.
+
+The native dropdown substituted Cristhian Mosquera for White. After playback
+applied the change, the native allowance was 4/5. Reopened Tactics, moved down
+nine rows and back up nine rows in the Name column, and observed Mosquera's
+selector in the new lineup.
+
+In Opposition Instructions, the same native keys moved through the Tight
+Marking dropdowns in rows one to three. Enter exposed the destination's three
+native choices and Escape returned to that row. No instruction was changed.
+The opponent's player report opened from its row and exposed seven tables,
+with at most one control per cell in the captured report.
+
+In the 27-row first-team Squad table, the Player column moved from David Raya
+to Illan Meslier and back. Enter on the native disabled `Escolhido` dropdown
+kept the same row without opening a popup. The 50-row Player Database check
+moved from Michael Olise to Ousmane Dembélé and back in the Player column.
+Neither table exposed multiple interactive controls in a single cell.
+
+On the career Tactics screen, the same native row and popup round trip passed.
+The Companion check with `--planner` found 20 enabled and seven disabled
+selectors, ran three popup and focus round trips, and passed axe.
+The final opt-in Debug module `237fd1f8-7cc8-4cbf-bc59-9894b0d8de00` also
+passed the native and Companion checks in a fresh Arsenal–Coventry match.
+
+The 1,658 C# tests, 107 Companion unit tests and Release build passed. The
+game and Companion are closed. All six original saves and the 35 files in
+the local source deployment receipt matched their expected hashes. Evidence
+is in `artifacts/match-table-focus`.
+
 ## Published 0.8.0 installer qualification — 2026-12-16
 
 The trusted main build and all eight public downloads passed the distribution

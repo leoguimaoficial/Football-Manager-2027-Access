@@ -264,6 +264,11 @@ internal class DefaultScreenHandler : IInputHandler
     {
         var current = NavigationManager.GetCurrentElement();
         if (current == null || !current.CanActivate) return;
+        if (Contexts.TableContext.AsDropdown(current)?.IsDisabled() == true)
+        {
+            NavigationManager.Speak(Speech.Degrade.Unavailable);
+            return;
+        }
 
         if (current.Role == "text field" || current.Role == "number field")
         {

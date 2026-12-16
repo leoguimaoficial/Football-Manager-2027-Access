@@ -70,7 +70,7 @@ internal sealed class TableContext : IContainerContext
             return NavigateColumn(current, backing, direction);
 
         if (direction == NavigationDirection.Up || direction == NavigationDirection.Down)
-            return NavigateRow(backing, direction, AsDropdown(current)?.IsTacticsPlayerSwap == true);
+            return NavigateRow((PluginAdapterBase)current, direction);
 
         return null;
     }
@@ -312,20 +312,18 @@ internal sealed class TableContext : IContainerContext
         return 0;
     }
 
-    private IAccessibleElement NavigateRow(VisualElement current, NavigationDirection direction, bool keepPlayerSwap)
+    private IAccessibleElement NavigateRow(PluginAdapterBase current, NavigationDirection direction)
     {
-        var (dataIndex, rowContent) = FindVirtualisedItemInfo(current);
+        var backing = current.BackingElement;
+        var (dataIndex, rowContent) = FindVirtualisedItemInfo(backing);
         if (rowContent == null)
         {
             Speech.Log.Warn("[Table] Could not find row element for row navigation.");
             return null;
         }
 
-        int colIndex = FindColumnIndex(rowContent, current);
+        int colIndex = FindColumnIndex(rowContent, backing);
         Speech.Log.Info($"[Table] NavigateRow: dataIndex={dataIndex}, colIndex={colIndex}, direction={direction}");
-        if (colIndex < 0)
-            colIndex = 0;
-
         int currentDataIndex = dataIndex;
         if (currentDataIndex < 0)
         {
@@ -342,9 +340,10 @@ internal sealed class TableContext : IContainerContext
         if (targetIndex < 0)
         {
             var panes = OrderedHeaderPanes(GetColumnHeaders());
-            if (panes.Count > colIndex)
+            int paneIndex = System.Math.Max(0, colIndex);
+            if (panes.Count > paneIndex)
             {
-                var pane = panes[colIndex];
+                var pane = panes[paneIndex];
                 var stop = TreeWalker.FindFirstStopInContainer(pane, _cache);
                 if (stop != null)
                     return stop;
@@ -352,6 +351,11 @@ internal sealed class TableContext : IContainerContext
             return null;
         }
 
+        // Read the control's identity while the source row still owns its visual elements.
+        var control = colIndex >= 0 && current is not CellAdapter && current.CanActivate
+            && NthColumnChild(rowContent, colIndex) is { } sourceCell ? ReadCellControl(current, sourceCell) : null;
+
+        colIndex = System.Math.Max(0, colIndex);
         ScrollTo(virtList, targetIndex);
 
         var targetRow = FindRowByDataIndex(targetIndex);
@@ -366,7 +370,7 @@ internal sealed class TableContext : IContainerContext
         if (colIndex < targetColCount)
         {
             var cell = NthColumnChild(targetRow, colIndex);
-            return CreateCellElement(cell, keepPlayerSwap) ?? new EmptyCellAdapter(cell);
+            return CreateCellElement(cell, control) ?? new EmptyCellAdapter(cell);
         }
 
         return new EmptyCellAdapter(targetRow);
@@ -720,21 +724,63 @@ internal sealed class TableContext : IContainerContext
         }
     }
 
-    private IAccessibleElement CreateCellElement(VisualElement cell, bool preferPlayerSwap = false)
+    private readonly record struct CellControl(System.Type AdapterType, string NativeType, string Name)
+    {
+        public static CellControl From(PluginAdapterBase adapter)
+            => new(adapter.GetType(), adapter.BackingElement.GetIl2CppType().Name, adapter.BackingElement.name);
+    }
+
+    private CellControl? ReadCellControl(PluginAdapterBase current, VisualElement cell)
+    {
+        var control = CellControl.From(current);
+        var match = FindUniqueControl(FindVisibleStops(cell), control);
+        return match?.BackingElement.Pointer == current.BackingElement.Pointer ? control : null;
+    }
+
+    private static PluginAdapterBase FindUniqueControl(List<IAccessibleElement> stops, CellControl control)
+    {
+        PluginAdapterBase match = null;
+        foreach (var stop in stops)
+        {
+            if (stop is not PluginAdapterBase adapter || !adapter.CanActivate
+                || adapter.GetType() != control.AdapterType || CellControl.From(adapter) != control) continue;
+            if (match != null) return null;
+            match = adapter;
+        }
+        return match;
+    }
+
+    private IAccessibleElement CreateCellElement(VisualElement cell, CellControl? control = null)
     {
         var stops = FindVisibleStops(cell);
         if (stops.Count == 0)
             return TryCreateSpriteAdapter(cell);
         if (stops.Count == 1)
             return stops[0];
-        if (preferPlayerSwap && HasPlayerSwapPair(stops))
-            return stops[1];
+        if (control is { } key && FindUniqueControl(stops, key) is { } match)
+            return match;
         return new CellAdapter(cell, _cache, stops[0]);
     }
 
-    private static bool HasPlayerSwapPair(List<IAccessibleElement> stops)
-        => stops.Count == 2 && stops[0] is TableRowTextAdapter
-            && stops[1] is DropdownAdapter { IsTacticsPlayerSwap: true };
+    private static bool HasPlayerSwapPair(VisualElement cell, List<IAccessibleElement> stops)
+    {
+        if (stops.Count != 2 || stops[0] is not TableRowTextAdapter profile || stops[1] is not DropdownAdapter picker
+            || picker.BackingElement.name != "dropdown-base-no-background") return false;
+
+        // Both templates keep the picker and its profile in separate branches of the same anchor.
+        for (var branch = picker.BackingElement; branch.hierarchy.parent is { } parent && parent.Pointer != cell.Pointer; branch = parent)
+        {
+            if (parent.name != "parent-anchor" || parent.hierarchy.childCount != 2) continue;
+            for (var node = profile.BackingElement; node != null && node.Pointer != parent.Pointer; node = node.hierarchy.parent)
+            {
+                if (node.name == "playerValidSwitch")
+                    return node.Pointer != branch.Pointer && TreeWalker.IsDescendantOf(node, parent)
+                        && !TreeWalker.IsDescendantOf(node, branch);
+            }
+            return false;
+        }
+        return false;
+    }
 
     // The active panel profile's hide rules apply inside table cells exactly as they do to loose
     // stops, on both surfaces — without this, a hidden control stayed reachable whenever it sat
@@ -1294,7 +1340,7 @@ internal sealed class TableContext : IContainerContext
         bool soleControl = stops.Count(stop => stop.CanActivate) == 1;
         foreach (var stop in stops)
             model.Elements.Add(ToCellElement(stop, soleControl));
-        model.PlayerSwapFirst = HasPlayerSwapPair(stops) && !model.Elements[1].IsDisabled;
+        model.PlayerSwapFirst = HasPlayerSwapPair(cell, stops) && !model.Elements[1].IsDisabled;
 
         // A form cell's button carries no text of its own — the ratings exist only as coloured
         // pips — so its element text is replaced with the ratings read from the pips' bindings

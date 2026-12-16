@@ -8,6 +8,14 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Ctrl+Alt+Up and Ctrl+Alt+Down keep the player-swap selector in focus across
+  rows during a match. The in-match Tactics table reads the enabled selector
+  before the player profile, as the career Tactics table does.
+- Vertical table navigation keeps the same control when it has a unique
+  native counterpart in the next row.
+
 ## [0.8.0] - 2026-12-16
 
 ### Compatibility
