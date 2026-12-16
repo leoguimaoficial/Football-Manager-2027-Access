@@ -5,6 +5,14 @@ For installation and normal use,
 see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
 package references below describe their own test sessions, not separate downloads.
 
+## Tactical roles in the post-match formation
+
+The Companion's post-match pitch grids omit the game's tactical role badges.
+On Steam 27314995, the Arsenal–Coventry report shows the omission for both
+teams in possession and for the Arsenal out-of-possession view. The Companion
+still exposes each player's pitch slot, name and shirt number.
+[Live reproduction](TESTING.md#match-report-roles-full-standings-and-competitions-hub--2026-12-15)
+
 ## Played fixture outcomes in 0.7.0
 
 In the Calendar fixture tab on Steam 27314995, the Companion reads played

@@ -1,3 +1,22 @@
+## Match report roles, full standings and Competitions Hub — 2026-12-15
+
+On Steam 27314995, the post-match report for Arsenal–Coventry displayed native
+role badges for all 22 players. Raya's role changed from `GRC` in possession
+to `GR` out of possession. The Companion labelled Raya `Goalkeeper, Raya, 1`
+in both views. The earlier Arsenal–Man City Community Shield report used
+dashes in the same native role slot. The league match was completed by the
+assistant manager during a one-day holiday in a disposable save.
+
+In the English Companion, `Alt+M` focused the Menu browser. Typing
+`Competitions Hub` and activating the matching result opened the actual hub.
+The Premier League card led to its Overview, where the native standings
+include `For` and `GD`. Choosing `Stages` in the `Stages` menu exposed both
+`For` and `Ag` in the 20-team table. The same controls and columns were
+verified in Portuguese. The original Portuguese preference was restored.
+This investigation compared the live game UI and the Companion document.
+Native quit closed both processes and discarded the disposable session. All
+six original saves and 35 local deployment files matched their recorded hashes.
+
 ## Played and upcoming fixture headings — 2026-12-15
 
 On Steam 27314995, the Calendar's Companion document exposed the seven

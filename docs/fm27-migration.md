@@ -1,3 +1,26 @@
+## Competition standings and hub
+
+Steam 27314995 uses different native columns in the Premier League overview
+and the full Stages table. Overview includes goals for and goal difference.
+Stages includes goals for and against as separate columns. The Competitions
+Hub also has its own compact tables. Keep the native column sets when adapting
+these views.
+
+The Competitions Hub has a native destination under Portal, News. It can open
+on demand through the searchable Companion Menu browser outside a match.
+The live English entry is `Competitions Hub`. Portuguese uses
+`Centro de Competições`.
+
+## Post-match formation roles
+
+In the Arsenal–Coventry report, each populated pitch indicator has a
+localized role abbreviation in the visible text inside `PositionContainer`.
+Switching Arsenal's card from in possession to out of possession changes
+these role values, even for an unchanged pitch slot. The Companion's report
+uses the shared pitch grid, whose role reader looks for tactics role buttons
+and scouting overview text. That reader misses the post-match role slot. In
+the earlier Community Shield report, the native role slot contained a dash.
+
 ## Inbox commands and focus
 
 FM26 morphs its existing Companion document after an ordinary button command.
