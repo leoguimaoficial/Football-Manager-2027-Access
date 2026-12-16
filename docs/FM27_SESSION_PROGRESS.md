@@ -1,5 +1,20 @@
 # FM27 Access session progress
 
+## Played and upcoming fixture headings — 2026-12-15
+
+The streamed Calendar schedule again has separate tables headed by played
+and upcoming fixtures. Steam 27314995 passed seven functional groups and
+five axe scans for the 45 Arsenal fixtures, including filters, selection
+and return focus. The English Fixture Schedule also exposed both headings
+with the same row counts. The original Portuguese preference was restored.
+See the [testing record](TESTING.md#played-and-upcoming-fixture-headings--2026-12-15).
+
+Debug module `90542aaa-b1ec-4a18-8544-9fb6a9b232e1` reloaded in game 31176
+using the existing permanent assemblies. Native quit closed the game and
+Companion. All six original saves and 35 deployment files verify. The
+disposable copy was removed. Local evidence is under
+`artifacts/fixture-schedule-headings`.
+
 ## Accessible fixture schedule — 2026-12-15
 
 On Steam 27314995, the Agenda now reads the game's win, draw and defeat

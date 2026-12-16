@@ -2829,16 +2829,47 @@ internal static class HtmlRenderer
         // unique — so the two are separate controls driving the same page change.
         sb.Append(BuildPager(t, tablePath, "t"));
         AppendSelectionButtons(sb, t, tablePath);
-        sb.Append("<table");
-        if ((t.Caption ?? ShuffleDraftSurface.GroupTableName(t.Table)) is { } groupName)
-            sb.Append(" aria-label=\"").Append(ServerText.Escape(groupName)).Append("\"");
-        sb.Append('>');
-        var toggleCols = ToggleColumns(t.Rows);
+        var sections = FixtureScheduleSections.Build(t);
+        if (sections == null)
+            RenderTableGrid(sb, t, tablePath);
+        else
+            foreach (var section in sections)
+                RenderTableGrid(sb, t, tablePath, section);
+
+        // Only a page the loader could not finish reaches here: "there are more rows" is the pager's
+        // job, and saying "truncated" about an ordinary next page would report a defect where there
+        // is none. An incomplete page IS a gap in what the player can read, so it still says so.
+        if (t.Truncated)
+            sb.Append("<p>").Append(ServerText.Escape(Speech.Degrade.Unreadable))
+              .Append(" all of this page, showing ").Append(t.Rows.Count).Append(" rows.</p>");
+        sb.Append(BuildPager(t, tablePath, "b"));
+    }
+
+    private static void RenderTableGrid(StringBuilder sb, ScreenWalker.TableItem t, string tablePath,
+        FixtureScheduleSections.Section section = null)
+    {
+        var rows = section?.Rows ?? t.Rows;
+        string headerPath = tablePath;
+        if (section != null)
+        {
+            headerPath += "|" + section.Key;
+            var heading = LiveValues.AllocateId(headerPath + "|heading");
+            sb.Append("<h3 id=\"").Append(heading).Append("\">").Append(ServerText.EscapeText(section.Title))
+              .Append("</h3><table aria-labelledby=\"").Append(heading).Append("\">");
+        }
+        else
+        {
+            sb.Append("<table");
+            if ((t.Caption ?? ShuffleDraftSurface.GroupTableName(t.Table)) is { } groupName)
+                sb.Append(" aria-label=\"").Append(ServerText.Escape(groupName)).Append("\"");
+            sb.Append('>');
+        }
+        var toggleCols = ToggleColumns(rows);
         // Exactly one toggle column is a row-selection column ("Sel."); several are an assignment
         // grid (e.g. Coach Assignments), where every column is a real category whose header must
         // stay and whose toggles are named per cell below.
         bool isGrid = toggleCols.Count > 1;
-        int selCol = toggleCols.Count == 1 ? toggleCols[0] : DisclosureColumnIndex(t.Rows);
+        int selCol = toggleCols.Count == 1 ? toggleCols[0] : DisclosureColumnIndex(rows);
         // A table whose every header is blank (the Debts And Loans totals strip — a visual
         // continuation of the table above it) renders with no thead at all: a row of empty
         // column headers tells the reader nothing.
@@ -2854,7 +2885,7 @@ internal static class HtmlRenderer
         // real, so render them, but mark the compose provisional: the re-read serves the finished
         // table, headers and late-binding cell values both. Distinct from the deliberate headerless
         // render below, where headers EXIST but are all blank (the Debts And Loans totals strip).
-        if (t.Headers.Count == 0 && t.Rows.Count > 0)
+        if (t.Headers.Count == 0 && rows.Count > 0)
         {
             ServerText.LogBackground("[HtmlRenderer] table rendered rows with no headers; compose marked provisional");
             sb.Append(ProvisionalComment);
@@ -2875,18 +2906,19 @@ internal static class HtmlRenderer
                 // column is a real data column, not the selection column.
                 if (hc == selCol && IsBlankHeader(h.Text))
                     h.Text = "Selection";
-                RenderHeader(sb, h, tablePath, hc);
+                RenderHeader(sb, h, headerPath, hc);
             }
             sb.Append("</tr></thead>");
         }
         bool openedRows = false;
-        foreach (var row in t.Rows)
+        foreach (var row in rows)
         {
             if (row == null) continue; // a row that recycled between settle and read
-            if (!openedRows || !string.IsNullOrEmpty(row.GroupLabel))
+            string month = section == null ? row.GroupLabel : section.MonthStart(row);
+            if (!openedRows || !string.IsNullOrEmpty(month))
             {
                 if (openedRows) sb.Append("</tbody>");
-                sb.Append("<tbody").Append(AriaLabelAttr(row.GroupLabel)).Append('>');
+                sb.Append("<tbody").Append(AriaLabelAttr(month)).Append('>');
                 openedRows = true;
             }
             string rowLabel = RowLabel(row);
@@ -2949,13 +2981,6 @@ internal static class HtmlRenderer
             sb.Append("</tr></tfoot>");
         }
         sb.Append("</table>");
-        // Only a page the loader could not finish reaches here: "there are more rows" is the pager's
-        // job, and saying "truncated" about an ordinary next page would report a defect where there
-        // is none. An incomplete page IS a gap in what the player can read, so it still says so.
-        if (t.Truncated)
-            sb.Append("<p>").Append(ServerText.Escape(Speech.Degrade.Unreadable))
-              .Append(" all of this page, showing ").Append(t.Rows.Count).Append(" rows.</p>");
-        sb.Append(BuildPager(t, tablePath, "b"));
     }
 
     // A multi-select table (the game's Many selection mode - the databases' per-row checkbox

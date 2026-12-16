@@ -1239,6 +1239,13 @@ reference to restore the same fixture after returning. The adjacent-team
 arrows keep their original conditional team navigation events. The reader
 described below handles the earlier named fixture list.
 
+The streamed schedule restores FM26 Access's played and upcoming headings
+and separate tables. The result column's settled native visibility binding
+supplies the status for each row, including hidden slots that have yet to
+clone their contents. Sections share the existing page loader, native
+indices, selection and action handles. Each retains its native month
+captions, including when a month spans both sections.
+
 F151 reuses the original informative-image/table stop for the actual ArrowStateIcon/BindingExpect/SIStyleSetter. Native LeagueTableArrowState and actual chevron/line assets independently match every32senior/14full-stage/14youth position cell; no positions gained/lost are invented. Maintained competition regression on67fd passes4groups/8clean WCAG checks, retaining all original values, controls and exact heading-link Back focus.
 
 F152 actual native schedule renamed its result style setter to IconStyleSetter and exposes m_addedClasses rather than the inherited single m_addedClass. All seven old score cells omitted native win/draw/defeat indicators. StyleSetterClasses reads legacy/current metadata through one adapter; FixtureScheduleContext keeps both native template names and reuses TeamFormReader official localized abbreviations. No home/away-score or colour inference. Baseline seven native identities/assets/classes are retained; corrected Debug13512/Plugin3dca94da driver passes3 groups/4clean WCAG checks, independently verifying all seven outcomes, exact original scores/buttons, full36fixture season/header/other-cell/control preservation, actual opposition club destination/Back focus and monthly/schedule inverse. No Save, simulation, match playback or fixture selection was submitted by this outcome driver.

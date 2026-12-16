@@ -1,3 +1,22 @@
+## Played and upcoming fixture headings — 2026-12-15
+
+On Steam 27314995, the Calendar's Companion document exposed the seven
+played Arsenal fixtures and 38 upcoming fixtures as separately named
+tables under real headings. Both tables carried all eight native columns
+and shared one selection group. August retained its native month label
+in each section. The reading output used the same boundaries.
+
+The native competition filters produced a played-only table and an
+upcoming-only table, then restored both. The existing report, opponent,
+competition, arrange-friendly and adjacent-team actions also passed,
+including exact focus and selected-fixture restoration. The live driver
+passed seven functional groups and five axe scans. Release compiled and
+the 1,658 C# and 107 Companion cases passed. The live accessibility checks
+used Chromium and the Companion's actual document.
+The English Fixture Schedule exposed the same seven and 38 rows under
+`Played fixtures` and `Upcoming fixtures`. The original Portuguese
+preference was restored.
+
 ## Accessible fixture schedule — 2026-12-15
 
 The Steam 27314995 fixtures tab uses the game's generic streamed table.

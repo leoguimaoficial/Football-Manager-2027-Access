@@ -59,6 +59,27 @@ internal static class CalendarFixturePresentation
         return ReadText(VisibleChild(month, "Month")?.TryCast<SIText>());
     }
 
+    internal static bool? HasPlayed(VisualElement table, IReadOnlyList<VisualElement> cells)
+    {
+        var columns = table.TryCast<StreamedTable>()?.m_columnIDs;
+        if (columns == null || columns.Count != cells.Count) return null;
+        int result = columns.IndexOf("result");
+        if (result < 0 || cells[result].hierarchy.childCount != 1) return null;
+        var content = cells[result].hierarchy[0];
+        if (content.hierarchy.childCount != 1
+            || content.hierarchy[0].TryCast<SIVisible>() is not { } hasResult
+            || hasResult.m_binder is not { IsReady: true }) return null;
+        // The first unplayed fixture in a virtual row may never have cloned
+        // the contents of the hidden result slot.
+        if (hasResult.hierarchy.childCount != 0
+            && (hasResult.hierarchy.childCount != 1
+                || hasResult.hierarchy[0].name != "SIEnabledIsNotDuringMatch")) return null;
+        // The result slot remains mounted when a row is recycled. Its native
+        // condition, rather than the score or the presence of a button, tells
+        // us whether this fixture has been played.
+        return hasResult.m_value;
+    }
+
     internal static string SelectionLabel(VisualElement toggle)
     {
         var cell = toggle.parent?.parent;

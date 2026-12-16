@@ -18,6 +18,8 @@ Version 0.1.0 is the first public release.
   scores, including penalty shootouts. The schedule includes month groups,
   TV markers, named fixture selectors and the previous and next team controls.
   Returning from a report restores the selected fixture and originating control.
+- The Calendar separates played and upcoming fixtures under their own
+  headings, so players can jump directly to either table.
 
 ## [0.7.0] - 2026-12-12
 

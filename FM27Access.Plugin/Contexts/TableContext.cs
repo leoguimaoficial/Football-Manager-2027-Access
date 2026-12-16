@@ -1111,6 +1111,7 @@ internal sealed class TableContext : IContainerContext
         if (CalendarFixturePresentation.IsTable(_container))
         {
             rowModel.GroupLabel = CalendarFixturePresentation.RowMonth(row);
+            rowModel.FixturePlayed = CalendarFixturePresentation.HasPlayed(_container, columnCells);
             if (rowModel.Cells.Count > 0 && rowModel.Cells[0].Elements.Count == 1)
                 rowModel.SelectionLabel = rowModel.Cells[0].Elements[0].ToggleLabel ?? rowModel.SelectionLabel;
         }
@@ -1740,6 +1741,7 @@ internal sealed class TableRow
     public int DataIndex;
     public string NativeIdentity;
     public string GroupLabel;
+    public bool? FixturePlayed;
     public List<TableCell> Cells = new();
     // The row's selection-checkbox name ("<entity>, <position>"), or null on rows with no name cell
     // so the HTML surface falls back to joining plain-text cells. Computed once at row-model build.

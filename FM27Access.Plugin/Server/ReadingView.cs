@@ -355,6 +355,23 @@ internal static class ReadingView
         // describe different rows. Silent for a single-page table, like the pager itself.
         if (t.PageCount > 1)
             sb.Append("  ").Append(TablePaging.Label(t.Page, t.PageCount)).Append('\n');
+        var sections = FixtureScheduleSections.Build(t);
+        if (sections == null)
+            RenderTableRows(sb, t);
+        else
+            foreach (var section in sections)
+            {
+                sb.Append(section.Title).Append(":\n");
+                RenderTableRows(sb, t, section);
+            }
+        if (t.Truncated)
+            sb.Append("  ... (").Append(Speech.Degrade.Unreadable).Append(" all of this page, showing ")
+              .Append(t.Rows.Count).Append(" rows)\n");
+    }
+
+    private static void RenderTableRows(StringBuilder sb, ScreenWalker.TableItem t,
+        FixtureScheduleSections.Section section = null)
+    {
         // Mirrors the HTML surface's column display order so an audit reads what the player reads.
         var order = t.DisplayOrder;
         if (t.Headers.Count > 0)
@@ -365,10 +382,11 @@ internal static class ReadingView
             sb.Append("  Columns: ").Append(string.Join(" | ", headers)).Append('\n');
         }
 
-        foreach (var row in t.Rows)
+        foreach (var row in section?.Rows ?? t.Rows)
         {
             if (row == null) continue; // a row that recycled between settle and read
-            if (!string.IsNullOrEmpty(row.GroupLabel)) sb.Append("  ").Append(Clean(row.GroupLabel)).Append('\n');
+            string month = section == null ? row.GroupLabel : section.MonthStart(row);
+            if (!string.IsNullOrEmpty(month)) sb.Append("  ").Append(Clean(month)).Append('\n');
             int slots = order == null ? row.Cells.Count : Math.Max(order.Length, row.Cells.Count);
             var cells = new List<string>(slots);
             for (int i = 0; i < slots; i++)
@@ -381,9 +399,6 @@ internal static class ReadingView
         if (t.Footer is { Count: > 0 } footer)
             sb.Append("  Row: ").Append(string.Join(" | ", (order ?? Enumerable.Range(0, footer.Count).ToArray())
                 .Select(column => column < footer.Count ? RenderCellItems(footer[column]) : ""))).Append('\n');
-        if (t.Truncated)
-            sb.Append("  ... (").Append(Speech.Degrade.Unreadable).Append(" all of this page, showing ")
-              .Append(t.Rows.Count).Append(" rows)\n");
     }
 
     // A cell's elements joined into one plain-text field: a dropdown as label=value, a two-option

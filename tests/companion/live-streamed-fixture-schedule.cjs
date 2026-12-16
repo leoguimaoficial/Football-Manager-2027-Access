@@ -10,7 +10,11 @@ const client = require('./original-client.cjs');
   const c = await client({networkDiagnostics: true});
   const {page, poll, settled, activate, fetchText} = c;
   const button = name => page.getByRole('button', {name, exact: typeof name === 'string'});
-  const table = page.getByRole('table', {name: 'Agenda', exact: true});
+  const playedTitle = 'Jogos disputados';
+  const upcomingTitle = 'Próximos jogos';
+  const played = page.getByRole('table', {name: playedTitle, exact: true});
+  const upcoming = page.getByRole('table', {name: upcomingTitle, exact: true});
+  const table = played.or(upcoming);
   const fixtureTab = page.getByRole('tab', {name: 'Calendário', exact: true});
   const row = opponent => table.locator('tbody tr').filter({
     has: button(opponent)
@@ -24,7 +28,7 @@ const client = require('./original-client.cjs');
     assert.deepEqual(result.violations, [], stage);
   }
   async function waitForTable() {
-    await table.waitFor();
+    await table.first().waitFor();
     await settled();
   }
   async function selectFixture(opponent, heading) {
@@ -52,14 +56,27 @@ const client = require('./original-client.cjs');
     if (await fixtureTab.getAttribute('aria-selected') !== 'true') await activate(fixtureTab);
     await waitForTable();
     const headers = ['Sel.', 'TV', 'Data', 'Hora', 'Oposição', 'Local', 'Resultado', 'Competição'];
-    assert.deepEqual(await table.getByRole('columnheader').allTextContents(), headers);
+    assert.deepEqual(await played.getByRole('columnheader').allTextContents(), headers);
+    assert.deepEqual(await upcoming.getByRole('columnheader').allTextContents(), headers);
+    const headings = page.getByRole('heading', {name: /^(Jogos disputados|Próximos jogos)$/, level: 3});
+    assert.deepEqual(await headings.allTextContents(), [playedTitle, upcomingTitle]);
+    assert.equal(await played.locator('tbody tr').count(), 7);
+    assert.equal(await upcoming.locator('tbody tr').count(), 38);
+    assert.equal(await upcoming.locator('tbody tr').evaluateAll(rows => rows.every(row => !row.cells[6].innerText.trim())), true);
+    const selectorGroups = await table.getByRole('radio').evaluateAll(radios => [...new Set(radios.map(radio => radio.name))]);
+    assert.equal(selectorGroups.length, 1, 'both tables share the native single selection');
     assert.equal(await table.locator('thead button').count(), 0, 'native sorting is disabled');
     assert.equal(await page.getByRole('combobox', {name: 'Season', exact: true}).isDisabled(), true);
     assert.equal(await table.locator('tbody tr').count(), 45);
     report.months = await table.locator('tbody[aria-label]').evaluateAll(groups => groups.map(g => g.getAttribute('aria-label')));
-    assert.equal(report.months.length, 11);
+    assert.equal(new Set(report.months).size, 11);
     assert.equal(report.months[0], 'Julho de 2026');
     assert.equal(report.months.at(-1), 'Maio de 2027');
+    assert.deepEqual(await played.locator('tbody[aria-label]').evaluateAll(groups => groups.map(g => g.getAttribute('aria-label'))),
+      ['Julho de 2026', 'Agosto de 2026']);
+    assert.equal(await upcoming.locator('tbody').first().getAttribute('aria-label'), 'Agosto de 2026');
+    const readable = await fetchText('/read');
+    assert.match(readable, /Jogos disputados:[\s\S]*0 - 0 p[\s\S]*Próximos jogos:[\s\S]*Coventry/);
     const expected = ['Vitória, 0 - 1', 'Vitória, 5 - 0', 'Vitória, 3 - 0', 'Vitória, 0 - 3',
       'Vitória, 1 - 2', 'Empate, 1 - 1', 'Vitória, 0 - 0 p'];
     assert.deepEqual(await scores(), expected);
@@ -67,8 +84,8 @@ const client = require('./original-client.cjs');
     const broadcast = await table.locator('tbody tr').evaluateAll(rows => rows.map(r => r.cells[1].innerText));
     assert.ok(broadcast.includes('TV') && broadcast.includes(''));
     report.broadcastCount = broadcast.filter(text => text === 'TV').length;
-    await audit('Complete fixture table and named groups');
-    report.checks.push('All eight native columns, 45 fixtures, month groups, TV, disabled controls and seven played scores');
+    await audit('Separate played and upcoming fixture tables');
+    report.checks.push('Two headings, one native selection, all eight columns, 45 fixtures, month groups and seven played scores');
 
     await selectFixture('Valência', 'Sábado 8 de Agosto de 2026');
     assert.equal(await page.getByRole('table').filter({has: page.getByRole('columnheader', {name: 'Event'})})
@@ -127,6 +144,24 @@ const client = require('./original-client.cjs');
     assert.equal(await table.locator('tbody tr').count(), 45);
     assert.deepEqual(await scores(), expected);
     report.checks.push('Competition and venue filter controls, neutral inverse and exact return focus');
+
+    async function toggleCompetitions(names) {
+      await activate(filter);
+      for (const name of names)
+        await activate(page.getByRole('checkbox', {name, exact: true}), 'Space');
+      await activate(button('Close'));
+      await waitForTable();
+    }
+    await toggleCompetitions(['Premier League']);
+    assert.deepEqual(await headings.allTextContents(), [playedTitle]);
+    assert.equal(await played.locator('tbody tr').count(), 7);
+    await toggleCompetitions(['Premier League', 'Sem Competição', 'Supertaça Inglesa']);
+    assert.deepEqual(await headings.allTextContents(), [upcomingTitle]);
+    assert.equal(await upcoming.locator('tbody tr').count(), 38);
+    await toggleCompetitions(['Sem Competição', 'Supertaça Inglesa']);
+    assert.deepEqual(await headings.allTextContents(), [playedTitle, upcomingTitle]);
+    assert.deepEqual(await scores(), expected);
+    report.checks.push('Filters can leave either section on its own, and restoring the filters restores both');
 
     const friendly = button('Marcar Amigável');
     const friendlyId = await friendly.getAttribute('id');

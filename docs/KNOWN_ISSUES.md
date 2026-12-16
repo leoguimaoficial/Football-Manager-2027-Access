@@ -10,7 +10,8 @@ package references below describe their own test sessions, not separate download
 In the Calendar fixture tab on Steam 27314995, the Companion reads played
 fixtures as scores alone. The game still displays an outcome glyph alongside
 each score in this table, including the winner of the tested penalty
-shootout. The unreleased adapter reads the game's result badge in this table.
+shootout. The unreleased adapter reads the game's result badge and
+restores separate headings for played and upcoming fixtures in this table.
 [Live reproduction](TESTING.md#played-fixture-outcomes--2026-12-15)
 
 ## Steam 27.2.0
