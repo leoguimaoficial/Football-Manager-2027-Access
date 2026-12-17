@@ -1,9 +1,12 @@
 # Known issues and testing boundaries
 
-This page records known issues and the scope of FM27 Access verification.
-For installation and normal use,
-see the [player guide](user/FM27Access-UserGuide.html). Historical runtime and
-package references below describe their own test sessions, not separate downloads.
+The maintainer has played through a full career with a screen reader. Steam
+FM27 27.2.1, build 27314995, is the primary target for 0.8.1. Fresh Xbox PC
+and Epic launch checks and some multiplayer and Draft scenarios are pending.
+[Testing record](TESTING.md) · [Player guide](user/FM27Access-UserGuide.html)
+
+The entries below record known issues and what each test session covered.
+References to spoken NVDA in individual entries describe that specific session.
 
 ## League player statistics
 
@@ -29,7 +32,7 @@ schedules on Steam.
 
 ## Steam 27.2
 
-FM27 Access 0.8.0 targets Steam 27.2.1, build 27314995. The
+FM27 Access 0.8.1 targets Steam 27.2.1, build 27314995. The
 [testing record](TESTING.md) lists the screens and actions verified on Steam. Tactical
 comparisons for the previous two weeks and month were exercised. Longer
 periods, broader online and Draft scenarios, spoken NVDA, Xbox PC and Epic

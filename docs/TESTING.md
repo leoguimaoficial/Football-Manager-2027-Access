@@ -1,3 +1,14 @@
+# FM27 Access testing
+
+## Screen-reader career playthrough
+
+The maintainer reported on 2026-12-16 that they played through a full
+Football Manager 2027 career using FM27 Access with a screen reader. This
+confirms practical career play in the maintainer's setup. The walkthroughs
+below identify the game builds, scenarios and verification methods used for
+individual changes. The [known issues](KNOWN_ISSUES.md) record the outstanding
+store and mode checks.
+
 ## Player-swap focus during a match — 2026-12-16
 
 On Steam 27314995, paused Arsenal–Coventry and opened `MatchTactics` in the

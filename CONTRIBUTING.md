@@ -1,7 +1,7 @@
 # Contributing
 
-FM27 Access is in early development. Help with accessibility reports, bug reports,
-suggestions, screen reader testing, documentation and code is welcome.
+FM27 Access welcomes accessibility reports, bug reports, suggestions,
+screen-reader testing, documentation and code contributions.
 
 ## Reporting a problem
 

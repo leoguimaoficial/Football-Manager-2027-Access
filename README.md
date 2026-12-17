@@ -1,132 +1,88 @@
 # FM27 Access
 
-FM27 Access (Football Manager 2027 Access) is an unofficial accessibility mod
-that aims to help blind players manage their football clubs using a screen
-reader and keyboard navigation.
+Play Football Manager 2027 with your keyboard and screen reader. FM27 Access
+is a free, open-source Windows mod for blind and low-vision players. Its
+Companion window gives you access to the game's menus, reports and controls
+through familiar headings, links, forms and tables.
 
-**FM27 Access 0.8.0** gives played and upcoming fixtures their own Calendar
-headings and reads the outcome beside each completed score. Post-match
-formations read tactical roles, league standings include goals against, and
-player rankings update when you choose a statistic. The release also improves
-unread-message navigation and one-to-one player conversations. It targets
-Steam FM27 27.2.1, build 27314995. See the
-[testing record](docs/TESTING.md) for the verified actions and platforms.
+**Stable release 0.8.1** · **Windows 10 or 11, 64-bit** · **Steam FM27 27.2.1 (build 27314995)**
 
-## Download
+[Download the Windows installer](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-Installer.exe) · [Read the user guide](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html) · [See the 0.8.1 release notes](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.1)
 
-- [Download the universal Windows installer](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-Installer.exe) — recommended.
-- [Download the complete 0.8.0 ZIP](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.8.0/FM27Access-v0.8.0.zip) and its [matching manifest](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.8.0/FM27Access-Manifest.json) for offline installation through **Install ZIP**.
-- [Download the multilingual user guide](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html).
-- [Release notes and all downloads](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.0).
+## Play a career with a screen reader
 
-You need Windows 10 or 11 x64, Football Manager 2027, a screen reader such as
-NVDA, and Microsoft Edge WebView2, which normally comes with Microsoft Edge.
+The project maintainer has played through a full career with a screen reader.
+You can set up your manager and club, make day-to-day decisions, play matches
+and carry your save forward across seasons.
+
+- Read the Inbox, respond to decisions and advance your career.
+- Compare players, manage your squad, plan training and work through transfers
+  and contracts.
+- Set your lineup, formation and tactical instructions by keyboard.
+- Follow live commentary and scores, pause play, make substitutions and read
+  post-match reports.
+- Check fixtures, standings and player statistics, or jump to a screen with
+  searchable navigation, shortcuts and bookmarks.
+
+Steam is the primary supported store. The installer also detects Xbox PC
+(Microsoft Store) and Epic installations. Fresh launch checks on those two
+stores are pending for 0.8.1. Multiplayer and Shuffle Draft have their own
+tested scenarios and limitations. [Known issues and compatibility](docs/KNOWN_ISSUES.md) · [Testing record](docs/TESTING.md)
 
 ## Install and start playing
 
-Open `FM27Access-Installer.exe`, choose your language and Football Manager 2027
-installation, select the mod version and choose **Install**. If you have the ZIP
-package, keep it beside `FM27Access-Manifest.json` and choose **Install ZIP**.
-Close the game and Companion before installing, updating or removing the mod.
+You need the full Windows PC edition of Football Manager 2027, a screen reader
+such as NVDA, and Microsoft Edge WebView2. The mod package includes BepInEx and
+the .NET runtime it needs.
 
-Start Football Manager normally after installation. The first launch can take a
-few minutes without speech; wait for the Companion window, then use it with your
-screen reader. You do not need to install .NET or BepInEx separately. The BepInEx
-console stays closed.
+1. Close Football Manager and the Companion if either is open.
+2. Open `FM27Access-Installer.exe`, choose your language and select your game
+   installation. If the installer needs a path, browse to the folder containing
+   `fm.exe`.
+3. Select **FM27 Access 0.8.1** and choose **Install**.
+4. Start Football Manager normally. On the first launch, allow a few minutes for
+   the Companion to open. Once it appears, use your screen reader and keyboard in
+   that window.
 
-Already installed? Open installer **1.0.4**, choose **Check for updates**, select
-FM27 Access **0.8.0** and choose **Update**. The installer downloads the mod and
-keeps your saves, bookmarks and settings. It selects the appropriate files for
-the store where you own the game.
-Steam is the primary development target.
-See the [compatibility record](docs/NATIVE_COMPATIBILITY.md) for actual evidence
-and the remaining fresh Xbox/Epic live-test limits.
+**Updating from an earlier version?** Open installer **1.0.4** and choose
+**Check for updates**, then select **FM27 Access 0.8.1** and choose **Update**.
+The installer keeps your saves, bookmarks and settings.
 
-Use the same installer to update, repair or uninstall. Your saves, bookmarks and
-settings are kept. See [installation help](INSTALL.md) and the
-[player guide](docs/user/FM27Access-UserGuide.html) for keyboard shortcuts,
-messages, squad management, tactics and matches.
+**Installing offline?** Put the complete ZIP and matching manifest in the same
+folder. Choose **Install ZIP** in the installer and select the manifest.
+[Download the 0.8.1 ZIP](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.8.1/FM27Access-v0.8.1.zip) · [Download the 0.8.1 manifest](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.8.1/FM27Access-Manifest.json)
 
-## About the project
+The same installer handles updates, repair and removal. The installer and
+offline user guide are available in 20 languages. [Installation help](INSTALL.md)
 
-Football Manager brings together a great deal of information, from messages and
-player reports to tactics and match events. FM27 Access is adapting that
-experience so blind players can read information, navigate screens and use the
-game's controls independently, without relying on its visual interface.
+## What's new in 0.8.1
 
-## How it works
+- The career ribbon announces when it will open Messages or Next Message. When
+  the game requires a response, it opens the message the game has selected.
+- In live Tactics, Ctrl+Alt+Up and Ctrl+Alt+Down keep focus on the player-swap
+  selector as you move between lineup rows.
 
-The Companion Web interface presents the current game's information and controls
-as an accessible page. Players can explore headings, lists and tables with their
-screen reader, navigate with the keyboard and interact with the game through
-the companion. Spoken feedback supports navigation and actions.
+[Full changelog](CHANGELOG.md)
 
-This approach builds on the established FM26 Access experience. FM27's own text,
-choices and rules remain the source of the information presented to players.
+## Help and feedback
 
-## What you can do
+The user guide covers the first launch, career setup, keyboard shortcuts,
+matches and troubleshooting. [Open the user guide](docs/user/FM27Access-UserGuide.html)
 
-- Read the current screen with familiar headings, lists, tables and form controls.
-- Navigate messages, player information, squad selection, tactics and training.
-- Use a searchable menu, keyboard shortcuts and your own saved bookmarks.
-- Read match information, statistics, team talks and preferences through the Companion.
-- Install, update, repair and remove the mod with a native Windows installer.
-- Choose from 20 installer and user-guide languages, including Brazilian Portuguese.
+If a screen or action gives you trouble, tell us what you were trying to do,
+which game store and version you use, your mod version and screen reader, and
+what the Companion announced. Keep personal information and save files out of
+public reports. [Report an issue](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues)
 
-The installer detects Steam, Epic and Xbox PC installations and checks whether
-the selected package can be installed. Current evidence includes targeted Steam
-screens and historical Xbox PC scenarios. The Xbox 0.1.1 correction is checked
-against preserved real Xbox compiler/API inputs; a fresh Xbox launch remains
-pending. See [known issues](docs/KNOWN_ISSUES.md) for specific
-limitations and [the changelog](CHANGELOG.md) for the changes in this release.
+## Contributing and credits
 
-The [universal installer](installer/README.md) uses the same
-`FM27Access-Installer.exe` to discover official mod versions and manage each game
-installation, with safe update, repair and removal. English and nineteen other
-language resources, including Brazilian Portuguese, are included with an
-[offline HTML user guide](docs/user/FM27Access-UserGuide.html).
-The installer opens quietly and keeps status and errors in a read-only messages
-field you can reach with Tab. Windows dialogs confirm completed operations.
+FM27 Access builds on [Football Manager 2026 Access](https://github.com/DnDeezNuts/Football-Manager-2026-Access),
+created by DnDeezNuts. It carries forward the original project's accessibility
+work with the author's permission. [Credits and third-party notices](CREDITS.md)
 
-## Accessibility goals
-
-- Screen reader compatibility and keyboard-first interaction.
-- Clearly named menus and controls, with consistent navigation and focus.
-- Useful headings, lists and tables that preserve the game's information.
-- Reuse of proven FM26 Access interaction patterns, adapted to FM27's interface.
-- Independent gameplay for blind players.
-
-These are continuing project goals; FM27 Access does not yet provide complete
-accessibility across the game.
-
-## Project origins
-
-FM27 Access builds upon the original
-[Football Manager 2026 Access project created by DnDeezNuts](https://github.com/DnDeezNuts/Football-Manager-2026-Access).
-With the original developer's permission, it carries forward FM26 Access's
-accessibility foundations while adapting them to Football Manager 2027 and its
-redesigned interface. See [credits and dependency acknowledgments](CREDITS.md).
-
-## Following development and contributing
-
-Follow this repository and its [changelog](CHANGELOG.md) for development updates.
-Use [GitHub Issues](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues)
-to report problems, share accessibility feedback or suggest improvements. Please
-avoid including private information or game saves in public reports.
-
-Contributions to testing, documentation and code are welcome. Start with the
-[contribution guide](CONTRIBUTING.md). Developers can find the existing source in
-the `FM27Access.*` directories and prerequisites in [Building FM27 Access](BUILDING.md).
-The `main` branch contains current development. To build the published version,
-use its matching release tag and source archive. The
-[distribution guide](docs/DISTRIBUTION.md) explains builds and release approval.
-
-## License and disclaimer
+Player feedback, screen-reader testing, documentation and code contributions are
+welcome. [Contribution guide](CONTRIBUTING.md) · [Build instructions](BUILDING.md) · [Developer documentation](docs/README.md)
 
 FM27 Access is licensed under the [GNU General Public License v3.0](LICENSE).
-Original authors' notices and [third-party licenses](packaging/THIRD-PARTY-LICENSES.txt)
-are preserved. Proprietary game files are not included.
-
-This is an unofficial community project, not affiliated with or endorsed by
-Sports Interactive or SEGA. Football Manager and related trademarks belong to
-their respective owners.
+It is an unofficial community project independent of Sports Interactive and
+SEGA. Football Manager and related trademarks belong to their respective owners.

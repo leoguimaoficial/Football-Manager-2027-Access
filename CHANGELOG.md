@@ -8,6 +8,8 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-16
+
 ### Fixed
 
 - The career ribbon says Messages or Next Message when it opens the inbox.
@@ -19,6 +21,16 @@ Version 0.1.0 is the first public release.
   before the player profile, as the career Tactics table does.
 - Vertical table navigation keeps the same control when it has a unique
   native counterpart in the next row.
+
+### Documentation
+
+- Rebuilt the README around downloading, installing and playing with a screen
+  reader. Updated the 20-language guide to reflect the maintainer's completed
+  screen-reader career and the current compatibility guidance.
+
+Close Football Manager and the Companion. In installer **1.0.4**, choose
+**Check for updates**, select **FM27 Access 0.8.1** and choose **Install** or
+**Update**. The installer keeps your saves, bookmarks and settings.
 
 ## [0.8.0] - 2026-12-16
 
@@ -453,6 +465,7 @@ the same date. The mod package, its source archive and its 0.1.0 tag are unchang
   remains unresolved.
 
 [Unreleased]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/commits/main
+[0.8.1]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.1
 [0.8.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.0
 [0.7.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.7.0
 [0.6.1]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.6.1

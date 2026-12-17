@@ -43,11 +43,11 @@ These are game-feature references, not evidence that each feature is accessible:
 - [Delegation advice for FM26](https://www.footballmanager.com/the-dugout/delegating-success-football-manager-26): staff responsibilities as a learning aid, rather than automatic approval of every decision.
 - [SI player reference for FM24](https://community.sports-interactive.com/sigames-manual/football-manager-2024/players-r4958/): background terminology only, not current FM27 screen paths.
 
-The maintained compatibility/known-issues/testing records supply mod-specific
-limits. Current Steam evidence covers startup and selected native menus;
-historical men's-career checks do not establish a full Steam career or every
-match, store, editor or multiplayer variant. Device audibility and manual NVDA
-remain outside these HTML checks. Do not advertise unproved total accessibility.
+The maintainer reported a full screen-reader career playthrough on 2026-12-16.
+The [testing record](../TESTING.md) describes individual Steam walkthroughs
+and their verification methods. The [known issues](../KNOWN_ISSUES.md) track
+remaining store and mode checks. Guide browser tests verify the manual's HTML,
+language switching and navigation.
 
 ## Editing and rendering
 

@@ -1,6 +1,6 @@
 # Universal installer and distribution
 
-FM27 Access 0.6.1 is distributed through GitHub Releases. Installer 1.0.4
+FM27 Access stable versions are distributed through GitHub Releases. Installer 1.0.4
 downloads the mod when the player selects the release and chooses Install or
 Update. See the [player guide](../docs/user/FM27Access-UserGuide.html) for
 installation and gameplay instructions.
