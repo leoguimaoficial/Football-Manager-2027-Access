@@ -1,0 +1,23 @@
+name: Help or question
+description: Ask about installation, compatibility, keyboard commands or how to use the Companion.
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: How can we help?
+      description: Describe your question, what you are trying to do, and where you got stuck, if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: If you have already tried a shortcut, installation step or workaround, tell us how it went.
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: >
+        If relevant, include your game platform or store, full game or demo, game and mod versions,
+        Windows version and screen reader. This issue will be public. Keep personal information and saves out.

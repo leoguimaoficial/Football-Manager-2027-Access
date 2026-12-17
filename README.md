@@ -118,11 +118,10 @@ If the Companion does not appear on first launch, give the game a few minutes.
 Check that WebView2 is installed, then try **Repair** in the installer if the
 problem persists. [Installation troubleshooting](INSTALL.md)
 
-When reporting an issue, include the game store and version, the FM27 Access
-version, your screen reader, and the screen and steps that reproduce the
-problem. If an announcement was missing or incorrect, include what you heard.
-Keep game saves and personal information out of public reports.
-[Report an issue on GitHub](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues)
+Use the GitHub forms to report a bug or accessibility problem, suggest an
+improvement, or ask for help. Start with what you were trying to do and what
+happened. Keep game saves and personal information out of public reports.
+[Open an issue on GitHub](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues/new/choose)
 
 ## Contributing
 

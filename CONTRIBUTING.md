@@ -3,13 +3,15 @@
 FM27 Access welcomes accessibility reports, bug reports, suggestions,
 screen-reader testing, documentation and code contributions.
 
-## Reporting a problem
+## Reporting a problem or giving feedback
 
-Open a [GitHub Issue](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues)
-with the game version, relevant screen, steps to reproduce, expected result and
-what happened. For accessibility problems, include your screen reader and input
-method when relevant. Remove private information from reports; do not upload
-game saves, credentials or proprietary files.
+Choose a [GitHub issue form](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues/new/choose)
+for a bug or accessibility problem, a suggestion, or a question. For a bug,
+describe what you were trying to do, what you expected and what happened.
+Include the screen and the keys or actions that lead to the problem. For an
+accessibility problem, include what your screen reader announced if you can.
+Keep private information, game saves, credentials and proprietary files out of
+public reports.
 
 Start with the current [public release](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest)
 when reporting a player-facing problem. Include the installed mod version.

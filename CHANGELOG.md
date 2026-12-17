@@ -8,6 +8,12 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Documentation
+
+- Added GitHub forms for bug and accessibility reports, feature suggestions and
+  questions. The bug form asks for the player's account of what happened, steps
+  to reproduce it, the game store and edition, and the game and mod versions.
+
 ## [0.8.1] - 2026-12-16
 
 ### Fixed

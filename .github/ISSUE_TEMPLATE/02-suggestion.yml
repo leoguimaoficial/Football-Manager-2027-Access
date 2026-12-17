@@ -1,0 +1,27 @@
+name: Feature or accessibility suggestion
+description: Suggest a new feature or a change that would make FM27 Access easier to use.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Describe where you are in the game, how you do the task today, and what makes it difficult.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would you like to change?
+      description: >
+        Describe what you would like to be able to do. If helpful, explain how you would reach the control,
+        use it with the keyboard, and know the action worked. A description of the outcome you need is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: >
+        If relevant, include your game platform or store, edition, FM27 Access version, screen reader,
+        game language and any workaround you use. This issue will be public. Keep personal information and saves out.

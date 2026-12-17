@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: FM27 Access user guide
+    url: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html
+    about: Find installation steps, keyboard shortcuts and instructions for starting a career.
+  - name: Known issues and testing boundaries
+    url: https://github.com/leoguimaoficial/Football-Manager-2027-Access/blob/main/docs/KNOWN_ISSUES.md
+    about: Check supported versions and areas that are still being tested.
