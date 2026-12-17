@@ -1,5 +1,17 @@
 # FM27 Access session progress
 
+## Published 0.8.1 — 2026-12-16
+
+Stable v0.8.1 is source 1c271f07f0bd97aa7f9fbce2b21507c49b6a1ed8 from trusted
+build 49951196985 and reviewed publication 49952537481. All eight public files
+match the selected build. Installer 1.0.4 discovers and downloads 0.8.1 and
+retrieves the updated guide in all twenty languages. The clean and upgrade
+Steam fixtures each verify 259 files.
+
+The active local source deployment and all six existing saves verify.
+The game and Companion are closed. Exact evidence is in the ignored
+artifacts/release-0.8.1 directory. [Distribution record](DISTRIBUTION.md)
+
 ## Continue with unread messages — 2026-12-16
 
 On Steam 27314995 the Companion now names the native Messages action

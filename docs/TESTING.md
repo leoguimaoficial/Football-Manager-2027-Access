@@ -1,5 +1,25 @@
 # FM27 Access testing
 
+## Published 0.8.1 installer qualification — 2026-12-16
+
+The trusted main build and all eight public downloads passed the distribution
+verifier. All 1,658 C# tests, 107 Companion tests, 64 installer tests, eight
+distribution checks and browser checks for all twenty guide editions passed.
+
+Official installer engine 1.0.4 listed 0.8.1 first in the public stable catalog,
+matched its manifest, retrieved the updated guide and verified the ZIP download.
+It ran a clean Steam installation and an upgrade from 0.8.0 with the selected hosted
+package and repeated both from the public download. Each verified 259 receipt
+files. The upgrades preserved save, bookmark and settings markers and passed
+interop freshness. The production guard read the actual Steam installation
+and accepted its native API.
+
+The live Tactics and career ribbon walkthroughs below used Steam 27314995.
+They exercised the native keyboard handler and Companion controls. See the
+screen-reader career playthrough below for the maintainer's broader coverage.
+Cold startup of the exact public payload and fresh Xbox PC and Epic runtime
+checks remain pending.
+
 ## Screen-reader career playthrough
 
 The maintainer reported on 2026-12-16 that they played through a full

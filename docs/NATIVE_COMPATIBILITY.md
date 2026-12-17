@@ -1,5 +1,16 @@
 # Native compatibility contract
 
+## Published 0.8.1 — 2026-12-16
+
+The exact hosted 0.8.1 production guard accepts the installed Steam
+27.2.1.2536568 binaries and their generated interop on build 27314995.
+The package uses private compiler input 8959d417ddeef7abfe2e32c03edf3da8757de68b.
+The game uses Unity 6000.3.18f1 and IL2CPP metadata 39.
+The required managed API contract contains 468 types and 5,312 members.
+Its SHA-256 is 99DFF609317FC3A572BB5F42A40AE1C7A32D262FDBAA227EB90B1EE717905688.
+The hosted package defines the required signatures for this release.
+[Testing record](TESTING.md)
+
 ## Published 0.8.0 — 2026-12-16
 
 The exact hosted 0.8.0 production guard accepts the installed Steam

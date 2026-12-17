@@ -7,7 +7,7 @@ through familiar headings, links, forms and tables.
 
 **Stable release 0.8.1** · **Windows 10 or 11, 64-bit** · **Steam FM27 27.2.1 (build 27314995)**
 
-[Download the Windows installer](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-Installer.exe) · [Read the user guide](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html) · [See the 0.8.1 release notes](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.1)
+[Download the Windows installer](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-Installer.exe) · [Download the user guide](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html) · [See the 0.8.1 release notes](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.1)
 
 ## Play a career with a screen reader
 
@@ -67,7 +67,7 @@ offline user guide are available in 20 languages. [Installation help](INSTALL.md
 ## Help and feedback
 
 The user guide covers the first launch, career setup, keyboard shortcuts,
-matches and troubleshooting. [Open the user guide](docs/user/FM27Access-UserGuide.html)
+matches and troubleshooting. [Download the offline HTML guide](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html)
 
 If a screen or action gives you trouble, tell us what you were trying to do,
 which game store and version you use, your mod version and screen reader, and

@@ -1,5 +1,18 @@
 # Production release record
 
+## Published 0.8.1 — 2026-12-16
+
+The selected hosted Release passed the native API preflight against
+Steam 27.2.1.2536568. The exact installer engine 1.0.4 exercised a clean
+installation and an upgrade from 0.8.0 with the hosted and public packages.
+Each Steam installation verified all 259 receipt files. The public catalog
+downloaded the package and retrieved the updated twenty-language guide.
+
+The live Tactics and career ribbon fixes were exercised on Steam 27314995.
+The maintainer reported a full career playthrough with a screen reader.
+A cold launch of the exact public payload and fresh Xbox PC and Epic
+runtime checks remain pending. [Distribution record](DISTRIBUTION.md)
+
 ## Published 0.8.0 — 2026-12-16
 
 The selected hosted Release passed the native API preflight against
