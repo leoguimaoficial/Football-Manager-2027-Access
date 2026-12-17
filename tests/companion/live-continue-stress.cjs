@@ -134,16 +134,26 @@ async function run() {
     report.afterShortcut = await status();
 
     if (!baseline) {
-      await poll(async () => await ribbon.innerText() === 'Continuar, Mensagens', 'fresh native Messages command');
+      await poll(async () => await ribbon.innerText() === 'Mensagens', 'fresh native Messages command');
+      assert.equal(await status(), 'Mensagens. SEG, 17/8/2026, 09:00');
       const focused = await holdCommands('/activate', async () => {
         await ribbon.focus();
         for (let i = 0; i < 12; i++) await page.keyboard.down('Enter');
         await page.keyboard.up('Enter');
       });
       report.heldRibbonRequests = focused.count;
-      assert.match(focused.reply, /^Activated Continuar, Mensagens/);
-      await poll(async () => await page.title() === 'Mensagens', 'one real Messages arrival');
+      assert.match(focused.reply, /^Activated Mensagens\b/);
+      const message = page.locator('[data-fm-message-view-id]');
+      await poll(async () => await message.count() || await page.title() === 'Mensagens', 'one real Messages arrival');
+      if (await message.count()) {
+        assert.equal(await message.getAttribute('data-fm-message-view-id'), '2');
+        await page.keyboard.press('Escape');
+        await poll(async () => await page.title() === 'Mensagens', 'return to the native Messages report');
+      }
       await settled();
+      assert.match(await page.locator('[data-fm-msg-unread-filter]').innerText(), /^Por Ler \((9|10)\)$/,
+        'Holding the action can read at most one message');
+      assert.match(await status(), /SEG, 17\/8\/2026, 09:00$/);
       report.replacedShortcut = await page.evaluate(async context => {
         const response = await fetch('/continue/press?context=' + encodeURIComponent(context), {method: 'POST'});
         return response.text();

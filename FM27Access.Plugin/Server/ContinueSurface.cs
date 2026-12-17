@@ -59,29 +59,54 @@ internal static class ContinueSurface
         if (_recentRibbonPresses.Count == RecentPressLimit) _recentRibbonPresses.Dequeue();
         _recentRibbonPresses.Enqueue(RibbonContext(element, owner, HtmlRenderer.ButtonDisplay(element)));
         NativeActionChanged();
-        if (OpensUnreadMessage()) MessageViewSurface.ExpectNativeUnread();
+        ExpectMessageSelection();
     }
 
     // Read the native flow at dispatch, including after a Plugin reload. The
     // same ribbon button also starts simulation and opens other destinations.
-    private static bool OpensUnreadMessage()
+    private static void ExpectMessageSelection()
     {
         try
         {
             var modules = UnityEngine.Object.FindObjectOfType<GameModules>()?.m_modules;
-            if (modules == null) return false;
+            if (modules == null) return;
             for (int i = 0; i < modules.Count; i++)
-                if (modules[i]?.TryCast<ContinueManagerModule>() is { } module)
-                    return module.m_continueState?.Value is ContinueManagerModule.ContinueFlowState.Messages
-                        or ContinueManagerModule.ContinueFlowState.NextUnreadMessage;
+            {
+                if (modules[i]?.TryCast<ContinueManagerModule>() is not { } module) continue;
+                switch (module.m_continueState?.Value)
+                {
+                    case ContinueManagerModule.ContinueFlowState.Messages:
+                    case ContinueManagerModule.ContinueFlowState.NextUnreadMessage:
+                        MessageViewSurface.ExpectNativeSelection();
+                        break;
+                    case ContinueManagerModule.ContinueFlowState.NeedAction:
+                        if (RequiredMessage(module.m_currentAction) is int id)
+                            MessageViewSurface.ExpectNativeSelection(id);
+                        break;
+                }
+                return;
+            }
         }
-        catch (Exception ex) { Degrade.Note($"Continue unread state unavailable: {ex.Message}"); }
-        return false;
+        catch (Exception ex) { Degrade.Note($"Continue message state unavailable: {ex.Message}"); }
+    }
+
+    private static int? RequiredMessage(SI.Bindable.DynamicReference action)
+    {
+        if (action == null) return null;
+        var fields = BindingRecords.Fields(action);
+        if (BindingRecords.FlagOf(BindingRecords.Field(fields, "IsValid")) != true
+            || BindingRecords.FlagOf(BindingRecords.Field(fields, "HasTask")) != true
+            || BindingRecords.FlagOf(BindingRecords.Field(fields, "IsPortalScreenRequired")) != true)
+            return null;
+        // UIRecordID identifies the NewsItem in the pane. The task's numeric
+        // NewsItemId and the message's UniqueId can have different values.
+        var reference = BindingRecords.Field(fields, "UIRecordID")?.Get()?.TryCast<NewsItemReference>();
+        return NativeMessageIdentity.ReadReference(reference);
     }
 
     private static bool RibbonCovered()
         => Patches.ContinueStatePatch.IsProcessing || InteractivePanels.IsCoveringForegroundLoading() || MessageViewSurface.IsOpen()
-            || MessageViewSurface.NativeUnreadPending
+            || MessageViewSurface.NativeSelectionPending
             || BookmarkEditorSurface.IsOpen() || SoundCuesSurface.IsOpen() || NavigatorSurface.IsOpen()
             || FilterPopupSurface.IsOpen() || ContextMenuSurface.TryGetMenu() != null;
 

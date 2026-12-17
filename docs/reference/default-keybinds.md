@@ -148,6 +148,13 @@ in only one NVDA mode, hence the Alt chord.
 | `Alt+Enter` | Press the continue button, wherever it currently lives. Mirrors the speech surface's Shift+Tab jump plus Enter. Success is silent (the screen change and the mod's "Simulating" announcements are the feedback); a missing or disabled button is spoken honestly | `FM.continuebtn` |
 | `Alt+S` | Quick save (S for Save; moved off `Ctrl+S` 2026-07-24 per user — Ctrl is the bookmark tier and headed for user-defined shortcuts, Alt is the mod tier). Calls the very handler the game's own in-game Ctrl+S runs (`SaveGameHandlerModule.OnSaveGameInput` via `/save`), so the flow is identical to saving in-game: overwrite the current career file (the game keeps its own overwrite backup), or the game's own no-file handling when there is none. Speaks "Saving" on trigger; "saving not available right now" when the game's CanSave gate is off, and refused while a sim is processing (the direct call would bypass the game's own action-map block) | `FM.save` |
 
+To advance with unread messages, open **FM Menu → Preferences → Detailed →
+Gameplay → Continue Button**, select **Continue Processing** and confirm.
+Choose **Read Messages** when you want the button to work through the inbox.
+The game can still stop at an inbox visit it already scheduled or for
+a response you need to submit. `Alt+\` reads the current action and `Alt+1`
+opens the inbox whenever you want to read it.
+
 `Alt+I` acts on the element with DOM focus (reached via **Tab**), not the NVDA browse cursor: a
 screen reader's browse position (B / arrow navigation) is not exposed to JavaScript, so it cannot
 be targeted. See `docs/archive/alt-i-browse-probe.html` for the experiment that established this.

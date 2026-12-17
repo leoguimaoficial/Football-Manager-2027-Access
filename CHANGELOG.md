@@ -10,6 +10,10 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- The career ribbon says Messages or Next Message when it opens the inbox.
+  The button and the Alt+\ status shortcut use the game's current action name.
+- Response Required opens the exact message selected by the game, including
+  when that message is already selected and the unread count is zero.
 - Ctrl+Alt+Up and Ctrl+Alt+Down keep the player-swap selector in focus across
   rows during a match. The in-match Tactics table reads the enabled selector
   before the player profile, as the career Tactics table does.

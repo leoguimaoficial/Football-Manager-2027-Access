@@ -22,6 +22,7 @@ const {default: AxeBuilder} = require('@axe-core/playwright');
   })));
   const focused = () => page.evaluate(() => document.activeElement.id);
   const count = async () => Number((await unread.textContent()).match(/\((\d+)\)/)?.[1]);
+  const clock = async () => (await fetchText('/continue')).split('. ').at(-1);
 
   async function select(filter) {
     const id = await filter.getAttribute('id');
@@ -55,6 +56,8 @@ const {default: AxeBuilder} = require('@axe-core/playwright');
     await ribbon.focus();
     const origin = await ribbon.getAttribute('id');
     assert.equal(await ribbon.textContent(), 'Próxima mensagem');
+    assert.match(await fetchText('/continue'), /^Próxima mensagem\. /);
+    const beforeClock = await clock();
     const was = c.requests.at(-1)?.id ?? 0;
     if (key === 'click') await ribbon.click();
     else await page.keyboard.press(key);
@@ -62,9 +65,28 @@ const {default: AxeBuilder} = require('@axe-core/playwright');
     assert.equal(c.requests.filter(r => r.id > was && r.method === 'POST'
       && ['/activate', '/continue/press', '/message/open'].includes(r.path)).length, 1, 'one native command');
     assert.equal(c.requests.some(r => r.id > was && r.path === '/message/open'), false, 'selected pane opens without activating its row again');
+    assert.equal(await ribbon.count(), 0, 'the reading view covers the ribbon');
     await audit(`Native ${key} opens NewsItem ${expected.id}`);
     await close(expectedCount === 0 ? 'Enter' : 'Escape', expectedCount);
     await poll(async () => await focused() === origin, 'return to the exact ribbon control');
+    assert.equal(await clock(), beforeClock, 'reading a single message leaves the clock unchanged');
+  }
+
+  async function required(expected, key) {
+    const origin = await ribbon.getAttribute('id');
+    assert.equal(await ribbon.textContent(), 'Resposta necessária');
+    const beforeClock = await clock();
+    const was = c.requests.at(-1)?.id ?? 0;
+    if (key === 'click') await ribbon.click();
+    else await ribbon.press(key);
+    await arrive(expected);
+    assert.equal(c.requests.filter(r => r.id > was && r.method === 'POST'
+      && ['/activate', '/continue/press', '/message/open'].includes(r.path)).length, 1, 'one required action');
+    assert.equal(c.requests.some(r => r.id > was && r.path === '/message/open'), false, 'the required item is selected by the game');
+    await close('Escape', 0);
+    await poll(async () => await focused() === origin, 'return to the required action');
+    assert.equal(await clock(), beforeClock);
+    assert.equal(await button('Tarefas (4)').count(), 1, 'opening the task leaves its decision pending');
   }
 
   try {
@@ -121,6 +143,12 @@ const {default: AxeBuilder} = require('@axe-core/playwright');
       await close('Escape', 0);
       await poll(async () => await focused() === origin, 'return to the exact All row');
     }
+
+    const board = (await rows()).find(row => row.subject === 'Reunião de visão e expectativas do clube');
+    assert.ok(board, 'The fixture has a pending board response');
+    await required(board, 'Space');
+    await required(board, 'click');
+    await audit('Required response can reopen the same NewsItem with zero unread');
     assert.deepEqual(c.errors, []);
     assert.deepEqual(c.requestFailures, []);
     console.log(JSON.stringify({steps, health: JSON.parse(await fetchText('/health'))}, null, 2));

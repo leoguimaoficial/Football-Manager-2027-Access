@@ -851,7 +851,7 @@ internal static class AccessibilityServer
             // render, so a broken view never traps the player.
             try
             {
-                MessageViewSurface.ObserveNativeUnread(FM27PanelCatalog.GetForegroundPanel());
+                MessageViewSurface.ObserveNativeSelection(FM27PanelCatalog.GetForegroundPanel());
                 if (MessageViewSurface.IsOpen())
                 {
                     ActivateProfileFor(MessageViewSurface.PanelForProfile());

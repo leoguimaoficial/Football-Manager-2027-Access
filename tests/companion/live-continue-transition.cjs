@@ -16,7 +16,7 @@ async function run() {
     if (url.pathname === '/speak') spoken.push(url.searchParams.get('text'));
   });
   const screen = () => page.evaluate(() => FM.core.screenIdentity(FMTOKEN));
-  const ribbon = page.locator('#fmroot > h1:first-child + p > button');
+  const ribbon = page.locator('button[data-fm-continue]');
   const clock = async () => (await fetchText('/continue')).split('. ').at(-1);
   const screenChanged = 'The screen changed before the action could run.';
   const ribbonChanged = 'The previous Continue action is no longer available.';
@@ -121,7 +121,7 @@ async function run() {
         assert.equal(await send(1), '', 'The already-dispatched action stays silent');
         report.transition.after = await poll(async () => {
           const status = await fetchText('/continue');
-          return /^Continuar, Mensagens\./.test(status) && status;
+          return /^Mensagens\./.test(status) && status;
         }, 'native flow advances to the Messages command');
         await settled();
         assert.equal(await fetchText('/continue'), report.transition.after);
@@ -133,15 +133,28 @@ async function run() {
     });
 
     if (!baseline) {
-      assert.equal(await ribbon.innerText(), 'Continuar, Mensagens');
+      assert.equal(await ribbon.innerText(), 'Mensagens');
+      assert.equal(await ribbon.and(page.getByRole('button', {name: 'Mensagens', exact: true})).count(), 1);
+      assert.equal(await clock(), initialClock);
+      await page.keyboard.press('Alt+Backslash');
+      await poll(() => spoken.includes(`Mensagens. ${initialClock}`), 'status shortcut speaks the same native caption');
       const response = page.waitForResponse(r => new URL(r.url()).pathname === '/activate');
       response.catch(() => {});
       await ribbon.click();
-      assert.match(await (await response).text(), /^Activated Continuar, Mensagens\b/);
-      await poll(async () => await page.title() === 'Mensagens', 'native Messages report after a fresh click');
+      assert.match(await (await response).text(), /^Activated Mensagens\b/);
+      const message = page.locator('[data-fm-message-view-id]');
+      await poll(async () => await message.count() || await page.title() === 'Mensagens', 'native Messages after a fresh click');
+      if (await message.count()) {
+        assert.equal(await message.getAttribute('data-fm-message-view-id'), '2');
+        await page.keyboard.press('Escape');
+        await poll(async () => await page.title() === 'Mensagens', 'native Messages report after closing the message');
+      }
       await settled();
+      assert.equal(await clock(), initialClock);
+      assert.match(await page.locator('[data-fm-msg-unread-filter]').innerText(), /^Por Ler \((9|10)\)$/,
+        'Inbox arrival can read at most one message');
       assert.ok(!spoken.includes(screenChanged));
-      report.freshClickReachedMessages = true;
+      report.freshClickReachedInboxWithoutAdvancing = true;
     }
     assert.deepEqual(c.errors, []);
     assert.deepEqual(c.requestFailures, []);

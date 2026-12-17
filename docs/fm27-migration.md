@@ -73,6 +73,27 @@ report, agenda, standings and other cards. They remain directly visible in
 the game's reading order. The separate Messages tool exposes the inbox on its
 own screen.
 
+The career ribbon uses the visible label from its native button. In
+`ContinueFlowState.Messages`, the visible text is Messages while
+`ContinueButtonMainString` still says Continue. A press in that state can
+open the selected unread message at the same game time. The Companion now
+uses Messages for the button and its status shortcut. The same caption is
+used by the speech cursor. The game's own Continue and Next Message
+captions follow their respective states.
+
+FM27 exposes two separate gameplay preferences. Continue Button selects
+Read Messages or Continue Processing. Messages controls how often the
+game schedules an inbox stop. A Messages stop that the game already
+scheduled can still open the inbox after changing the button preference.
+Once the button offers Continue, it advances while keeping unread items.
+
+In the native NeedAction flow, a valid task that requires the Portal can
+carry a NewsItemReference in `UIRecordID`. Match that record's UniqueId
+to the active reading pane before opening it in the Companion. The numeric
+`NewsItemId` in the task is a different identifier in the live board
+meeting. A confirmed match can re-open a required item that the game
+already selected. Opening the message leaves its response pending.
+
 ## Live match reading position
 
 Play and Pause are two captions on the native `playpause` command. Its
@@ -585,7 +606,7 @@ leave the first request reporting failure over the second message. The ordinary
 FM26-style list, reading view, focus return, filters and history continue to
 use their existing paths. The game receives one native command per open.
 
-## Continue in the Messages state — F217
+## Continue in the Messages state — F217 (historical)
 
 FM27's `OverviewTitleBar` uses the same `continue-button` when the native
 `ContinueFlowState` is `Messages`. Its visible text then names the destination
@@ -594,6 +615,9 @@ announce it before the live destination. Both strings are supplied by the
 game in the current language. Share this label between the Companion and
 the speech path. Keep the original native command and the FM26 wording for
 other continue states.
+
+The later Inbox correction above restores the native visible label for this
+state.
 
 ## Competition fixture list — F216
 

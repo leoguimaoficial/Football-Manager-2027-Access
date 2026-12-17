@@ -199,9 +199,12 @@ were outside this run.
 
 ## Continue in the Messages state — F217
 
-The combined Continue and Messages label is live-verified in Portuguese on
-Steam. The native command was inspected without submitting it. Other languages
-and manual NVDA were outside this live check.
+The combined Continue and Messages label was superseded by the native
+Messages caption. A Messages stop already scheduled by the game can still
+open the inbox after the Continue Button preference changes. Once the
+button says Continue under Continue Processing, unread messages can stay
+in the inbox during simulation. A save can restore its own Continue Button
+preference when loaded. See the current [testing record](TESTING.md).
 
 ## Competition fixture list — F216
 

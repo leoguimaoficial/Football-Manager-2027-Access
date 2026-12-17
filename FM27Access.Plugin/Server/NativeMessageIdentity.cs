@@ -29,20 +29,25 @@ internal static class NativeMessageIdentity
                 {
                     if (child.Name != "NewsItem") continue;
                     var reference = BindingRecords.ValueOf(child)?.Get()?.TryCast<FM.UI.NewsItemReference>();
-                    if (reference?.m_id == null) continue;
-                    var properties = SI.Bindable.Reference.Core.PropertyIdentifierSet.Instance;
-                    for (int i = 0; i < reference.m_id.Count; i++)
-                    {
-                        var pair = reference.m_id[i];
-                        // Interop references also contain context identifiers,
-                        // which are not entries in the property-name registry.
-                        if (properties.HasID(pair.ID) && properties.GetInfo(pair.ID).Name == "UniqueId" && pair.Value > 0)
-                            return pair.Value;
-                    }
+                    if (ReadReference(reference) is int id) return id;
                 }
             }
         }
         catch (Exception ex) { Speech.Log.Warn($"[MessageIdentity] Native message identifier unavailable: {ex.GetType().Name}: {ex.Message}"); }
+        return null;
+    }
+
+    internal static int? ReadReference(FM.UI.NewsItemReference reference)
+    {
+        if (reference?.m_id == null) return null;
+        var properties = SI.Bindable.Reference.Core.PropertyIdentifierSet.Instance;
+        for (int i = 0; i < reference.m_id.Count; i++)
+        {
+            var pair = reference.m_id[i];
+            // Context identifiers do not belong to the property-name registry.
+            if (properties.HasID(pair.ID) && properties.GetInfo(pair.ID).Name == "UniqueId" && pair.Value > 0)
+                return pair.Value;
+        }
         return null;
     }
 }

@@ -1,5 +1,22 @@
 # FM27 Access session progress
 
+## Continue with unread messages — 2026-12-16
+
+On Steam 27314995 the Companion now names the native Messages action
+directly and opens the exact message selected by Response Required. In
+the Barcelona disposable career, Continue Processing advanced from
+00:00 to 08:00 with all eleven prior items still unread. The game stopped
+for its next required response. The Arsenal ribbon transition and
+keyboard-repeat regressions also passed. See the
+[testing record](TESTING.md#continue-with-unread-messages--2026-12-16).
+
+Debug Plugin `3c9d7e87-cd19-4b5b-a2aa-88152f110562` reloaded in Steam game
+11804 with the active permanent assemblies. Native quit closed the game
+and Companion. The native Continue Button preference was left at Continue
+Processing and verified after exit. All six original saves and 35 source
+deployment files match, and five disposable copies were removed. Evidence
+is under `artifacts/continue-message-flow`. Local commit only.
+
 ## Published 0.8.0 — 2026-12-16
 
 Stable v0.8.0 is source 2c8b4835deb4d0a67d83a23d3d2195234b28e9a4 from trusted

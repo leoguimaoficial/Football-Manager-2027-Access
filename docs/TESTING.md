@@ -236,6 +236,42 @@ passed.
 The Windows helper returned `failed to activate captured window` twice for
 the Companion. NVDA's actual T key and spoken output remain unverified.
 
+## Continue with unread messages — 2026-12-16
+
+Steam 27314995 reproduced the misleading `Continuar, Mensagens` caption.
+On the Arsenal checkpoint at 09:00, that press reached the inbox at 09:00.
+The same native control now reads `Mensagens`. The caption is shared by
+the Companion, the status shortcut and the speech cursor.
+
+`live-continue-with-unread.cjs` tests the native Continue Button preference
+in the Portuguese Barcelona career. Start on the Portal in the disposable
+`FM27 Continue Messages QA` save after a one-day holiday from the 13 July
+UI checkpoint. The driver checks a cancelled setting, an applied setting
+read back on reopening, and a subsequent Continue press that advances
+from 00:00 to 08:00. All eleven unread NewsItem IDs remain unread and two
+new records arrive. The destination's required response remains pending.
+In this checkpoint the game can already have scheduled a Messages visit
+before the preference is applied. A stock stop can still enter the Inbox,
+including with the ordinary Messages frequency set to Never.
+
+The Barcelona unread regression checks the 2 → 1 → 0 native countdown,
+exact record identities, mouse and keyboard, the covered ribbon and return
+focus. At zero unread, Space and click re-open the required Barcelona board
+message on the same date and leave all four tasks pending. The board
+task's numeric `NewsItemId` is 582 in this checkpoint. The native reading
+pane and its task's `UIRecordID` both identify NewsItem 5.
+
+The Arsenal transition regression confirms the same action after a Portal
+to Squad navigation, a single arrival at the Inbox and an unchanged clock.
+The stress regression accepts one shortcut request for twelve held
+keydowns and eight extra taps while the request is pending. Twelve focused
+ribbon keydowns also send one request. Old requests are ignored and the
+native quit confirmation blocks the ribbon.
+
+The original Companion document in Chromium against the live Steam game
+passed six axe scans. All 1,658 C# cases, 107 Companion unit cases and
+Release compilation passed. Spoken NVDA and other stores remain unqualified.
+
 ## Unread message ribbon — 2026-12-14
 
 In the Steam 27154886 Barcelona UI checkpoint, the native Unread filter

@@ -214,7 +214,7 @@ internal static class ServerText
     internal static string ScreenToken(IReadOnlyList<InteractivePanels.PanelView> set)
     {
         ReplacedMessageHistory.Observe();
-        MessageViewSurface.ObserveNativeUnread(set.Count > 0 ? set[set.Count - 1].Panel : null);
+        MessageViewSurface.ObserveNativeSelection(set.Count > 0 ? set[set.Count - 1].Panel : null);
         var parts = new List<string>(set.Count + 1);
         foreach (var pv in set)
             parts.Add(ScreenToken(pv.Panel));
