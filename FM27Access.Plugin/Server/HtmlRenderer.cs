@@ -1988,6 +1988,11 @@ internal static class HtmlRenderer
             sb.Append(ProvisionalComment);
             return;
         }
+        if (el is Adapters.CheckBoxAdapter { RetainRuleCaptionPending: true })
+        {
+            sb.Append(ProvisionalComment);
+            return;
+        }
         if ((headingTag != null || ServerText.IsHeading(el)) && ServerText.SafeRole(el) != "button")
         {
             // One level below the content section's <h2>, so the outline stays well-formed

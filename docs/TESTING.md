@@ -1,5 +1,32 @@
 # FM27 Access testing
 
+## Custom database player estimates — 2026-12-19
+
+Steam 27314995 used the official Football Manager 27 database and the existing
+advanced setup with four active nations. The initial medium estimate was
+39,320. Adding Spain, Liechtenstein and England to Custom Setup with every
+nation rule unchecked kept that estimate. The same three countries had 35
+available women's division checkboxes (25, 1 and 9). With all 35 checked and
+the nation rules unchecked, the estimate reached 41,780 and survived Confirm
+and reopening. The game discarded the three nation groups whose rules were
+all unchecked.
+
+On the original runtime, adding the Spanish women's group briefly exposed 11
+correct names and 14 checkboxes labelled with an aggregate of their neighbours.
+With the fix, the live Companion DOM exposed 11 correctly named choices while
+the remaining rows bound and then all 25 correctly named choices. The count
+used the native caption and value on one line. Space set the rule for players
+based in Spain. The estimate reached 50,680. Cancel restored 41,780 and the
+same 35 selected divisions. Repeating the edit and confirming preserved the
+Spanish rule and 50,680 after reopening.
+
+The setup dialog reported 12 active championships in four nations. The native
+Load Database command reached Choose Team after generation, with no career
+started or saved. The reported 20-player estimate and failure to proceed were
+unobserved with this database. The player's editor data and spoken NVDA remain
+untested. Two axe scans reported zero violations. All 1,658 C# and 107 Companion
+unit tests passed and the Release Plugin built.
+
 ## Published 0.8.1 installer qualification — 2026-12-16
 
 The trusted main build and all eight public downloads passed the distribution

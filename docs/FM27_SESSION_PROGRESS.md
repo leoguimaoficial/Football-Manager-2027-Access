@@ -1,5 +1,19 @@
 # FM27 Access session progress
 
+## Custom database player estimates — 2026-12-19
+
+The standard Steam database loaded through Choose Team with the confirmed
+50,680 estimate. All 35 women's division selections and the Spanish
+player-retention rule survived reopening. The Companion reads the count
+with its native caption and waits for each rule's own caption as its row
+loads. See the [testing record](TESTING.md#custom-database-player-estimates--2026-12-19).
+
+Debug Plugin `5b1cb656-e1e9-47bc-87c3-b7031775690d` was reloaded in game
+15540 with the existing 0.8.0 permanent assemblies. The normal Companion
+2488 and the disposable setup remain at Choose Team, before starting the
+career. All six original saves and 35 deployment files verify. Evidence
+is under `artifacts/custom-database-report`. Local commit only.
+
 ## Published 0.8.1 — 2026-12-16
 
 Stable v0.8.1 is source 1c271f07f0bd97aa7f9fbce2b21507c49b6a1ed8 from trusted

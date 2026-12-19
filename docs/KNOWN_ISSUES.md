@@ -8,6 +8,15 @@ and Epic launch checks and some multiplayer and Draft scenarios are pending.
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
 
+## Custom databases and player estimates
+
+Adding nations in Custom Setup exposes player-retention rules. In the official
+Steam database the estimate stayed the same with these rules unchecked and
+increased after adding players based in Spain or England. Enabling an individual
+division also left the estimate unchanged in some cases. The reported 20-player
+estimate and blocked setup remain unverified on the player's database and
+editor files. [Live verification](TESTING.md#custom-database-player-estimates--2026-12-19)
+
 ## League player statistics
 
 Before a competition has results, the game can display “No data available.”

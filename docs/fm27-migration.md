@@ -3355,6 +3355,13 @@ proprietary assets. Name informative icons and ignore decorative ones.
 - Screen title extraction recognizes native notification captions and setup
   panels. Profile rules remove duplicate title text, without hiding instructions,
   league summaries or custom-database player counts in nested frames.
+- The Custom Setup editor's `player-count` frame holds the native estimate and
+  caption as two sibling texts. The Companion reads them together and tracks the
+  native number for live updates. Its retain-player checkboxes use the text in
+  their own binding root. During streaming a checkbox can arrive before its text.
+  The existing provisional refresh publishes the choice once its caption binds.
+  The native selection, player-count calculation and confirmation commands
+  retain their existing paths.
 - Keep the original SSE/LiveValues refresh path. Defer body morphing while a
   dropdown session opens or remains active, including responses already in flight.
   Otherwise an older body strips session attributes while preserving its options,

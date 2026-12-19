@@ -8,6 +8,11 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Custom Setup reads the approximate player count with its label and gives each
+  player-retention checkbox its own name as division rows load.
+
 ### Documentation
 
 - Added GitHub forms for bug and accessibility reports, feature suggestions and

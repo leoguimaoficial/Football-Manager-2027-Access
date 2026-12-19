@@ -7,7 +7,10 @@ internal class CheckBoxAdapter : PluginAdapterBase
     public CheckBoxAdapter(VisualElement element) : base(element) { }
 
     public override string Role => "checkbox";
-    public override bool CanActivate => true;
+    public override bool CanActivate => !RetainRuleCaptionPending;
+
+    internal bool RetainRuleCaptionPending =>
+        TryReadRetainRuleCaption(out var caption) && caption == null;
 
     // Sibling widgets are their own controls: their internals (a value stepper's "15, -, +", a
     // comparator dropdown's selection) must not fold into this checkbox's name. The player search
@@ -24,6 +27,7 @@ internal class CheckBoxAdapter : PluginAdapterBase
         if (Server.CompetitionFixtureTable.IsAttendanceCheckbox(Element)) return "Attend match";
         var attribute = PlayerAttributeHighlights.PickerLabel(Element);
         if (attribute != null) return attribute;
+        if (TryReadRetainRuleCaption(out var ruleCaption)) return ruleCaption;
 
         // FM27's hybrid task card owns its title and explanation. The form's
         // question above the card group is not the name of every choice.
@@ -134,6 +138,31 @@ internal class CheckBoxAdapter : PluginAdapterBase
         return caption;
     }
 
+    private bool TryReadRetainRuleCaption(out string caption)
+    {
+        caption = null;
+        if (Element.name != "CheckboxDefault") return false;
+        var frame = Element.hierarchy.parent;
+        var template = frame?.hierarchy.parent;
+        var row = template?.hierarchy.parent;
+        if (frame?.name != "inputs-switch-checkbox-default"
+            || template?.name != "inputs-switch-checkbox-default-0"
+            || row?.GetIl2CppType().Name != "BindingRoot"
+            || row.hierarchy.childCount is < 1 or > 2
+            || row.hierarchy[0].Pointer != template.Pointer
+            || !ElementBridge.IsInPanel(row, "GameCreationCustomLeagueSetup")) return false;
+
+        // A virtualized retain-player row can realize its box before its own
+        // caption binds. The generic fallback would then read neighbouring rows.
+        if (row.hierarchy.childCount == 2)
+        {
+            var text = row.hierarchy[1];
+            if (text.name != "text" || text.GetIl2CppType().Name != "SIText") return false;
+            if (ElementBridge.IsVisible(text)) caption = FindWrappedRowText();
+        }
+        return true;
+    }
+
     // An on/off switch (the game names them "inputs-switch-toggle-…": Preferences' "Match Sounds",
     // Match Day's "Dynamic Mode") shows its own state beside it, "On"/"Off". The text beside its
     // wrapper is that state, not its name, so the wrapped-row label is for checkboxes only (the Data
@@ -151,6 +180,8 @@ internal class CheckBoxAdapter : PluginAdapterBase
 
     internal override System.Collections.Generic.IReadOnlyList<string> FoldedTexts()
     {
+        if (TryReadRetainRuleCaption(out var caption))
+            return caption == null ? Array.Empty<string>() : new[] { caption };
         var list = new System.Collections.Generic.List<string>();
         void Add(string s) { if (!string.IsNullOrEmpty(s) && !list.Contains(s)) list.Add(s); }
         Add(GetLabel());                    // the row label, folded as the accessible name
@@ -164,6 +195,7 @@ internal class CheckBoxAdapter : PluginAdapterBase
 
     public override void Activate()
     {
+        if (RetainRuleCaptionPending) return;
         var checkbox = Element.Cast<SI.Bindable.SICheckBox>();
         if (ManagerStyleSelection.TryRead(checkbox, out var selected) && checkbox.Value != selected)
             // Value synchronizes the widget without Checked/Unchecked events.

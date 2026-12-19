@@ -203,6 +203,7 @@ internal static class ScreenWalker
         JoinCaptionedTotals(items);
         GameCreationSummary.Restructure(items, panelObj);
         RestructureAdvancedSetup(items, panelObj);
+        FoldCustomDatabasePlayerCount(items, panelObj);
         RestructureContractNegotiation(items, panelObj);
         RestructureTransferOffer(items, panelObj);
         RestructureTransferActivity(items, panelObj);
@@ -3206,6 +3207,30 @@ internal static class ScreenWalker
             if (name == null || CleanOrNull(DisplayText.Of(value.Element)) == null) continue;
             items[i] = new LabelValueItem { Label = name, Value = value.Element };
             items.RemoveAt(i + 1);
+        }
+    }
+
+    private static void FoldCustomDatabasePlayerCount(List<RenderItem> items, object panelObj)
+    {
+        if (NavigationManager.GetPanelName(panelObj) != "GameCreationCustomLeagueSetup") return;
+
+        for (int i = 0; i < items.Count - 1; i++)
+        {
+            if (items[i] is not StopItem { Element: Adapters.TextAdapter value }
+                || items[i + 1] is not StopItem { Element: Adapters.TextAdapter caption }) continue;
+            var frame = value.BackingElement.hierarchy.parent;
+            if (frame?.name != "frame" || frame.hierarchy.parent?.name != "player-count"
+                || frame.hierarchy.childCount != 2
+                || frame.hierarchy[0].Pointer != value.BackingElement.Pointer
+                || frame.hierarchy[1].Pointer != caption.BackingElement.Pointer
+                || frame.hierarchy[0].GetIl2CppType().Name != "SIText"
+                || frame.hierarchy[1].GetIl2CppType().Name != "SIText") continue;
+            string label = CleanOrNull(DisplayText.Of(caption));
+            if (label == null) return;
+
+            items[i] = new LabelValueItem { Label = label, Value = value };
+            items.RemoveAt(i + 1);
+            return;
         }
     }
 
