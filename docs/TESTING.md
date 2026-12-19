@@ -1,5 +1,43 @@
 # FM27 Access testing
 
+## Dropdown selection order — 2026-12-19
+
+On Steam 27314995, the real Preferences wage field accepted Monthly and Yearly
+with Enter or Space to open and Enter to apply. A controlled delay held the
+real selection request before dispatch. On the preceding core, repeated Enter
+sent three requests. Moving focus to Confirm, pressing Escape, or activating
+Confirm during that delay closed the native list first and left Monthly in place.
+This reproduces one possible cause of the reversion in issue #2.
+
+On the corrected core, eight normal keyboard selections and five delayed
+cases passed. The delayed cases covered repeated Enter, moving focus, Escape
+after Enter, immediate Confirm and opening the adjacent Temperature dropdown.
+All thirteen selections matched the native field and the Companion value. The
+server recorded a native value readback for each. Confirm and reopening
+preserved Yearly. Escape before Enter still cancelled browsing. The original
+Weekly preference was applied again and verified after reopening.
+
+The median Enter-to-reply time in the eight ordinary selections was 199 ms
+before and 192 ms after. The test measured the real local requests and used
+the added delay only for the overlap cases. It did not measure game frame rate.
+The native graphics dropdown regression also passed. A blocked request and a
+lost success response both reported uncertainty, preserved Escape recovery and
+did not replay the selection. The test now releases the held body after observing
+the queued popup, in the order used by the existing body-first guard.
+
+In a disposable men's Arsenal career, the native tactic wizard reached the
+planner. Four Mentality selections alternated between Very Defensive and
+Positive. Reopening the native picker reported the chosen option each time.
+Add Tactic, Quick Pick and Selection Information also opened and cancelled,
+with 3, 7 and 10 options and exact return focus. The planner's axe scan had
+zero violations. The career returned to MainMenu without saving. The six
+original saves and 35 deployed files verified. Live substitutions, opposition
+instructions and contract clauses were outside this regression.
+
+The Release build, 1,658 C# tests and 107 Companion unit tests passed.
+Spoken NVDA and JAWS, physical Alt+Tab, and the player's installation remain
+untested. Local evidence is in `artifacts/dropdown-commit-order`.
+
 ## Press conference question count — 2026-12-19
 
 After Arsenal–Coventry on Steam 27314995, the native press conference

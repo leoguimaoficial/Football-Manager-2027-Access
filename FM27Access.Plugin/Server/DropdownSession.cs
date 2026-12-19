@@ -317,6 +317,8 @@ internal static class DropdownSessionManager
             var preparation = PrepareRequestedChoice(path, index);
             if (preparation != null) return preparation;
             bool deferredHide = false;
+            DropdownAdapter valueAdapter = null;
+            ulong valueKey = 0;
             var result = MainThreadDispatcher.Invoke(() =>
             {
                 var conditionError = _conditionGuard?.Invoke();
@@ -342,7 +344,10 @@ internal static class DropdownSessionManager
                     ? !level.Checked[index] : null;
                 if (_levels.Count == 1)
                 {
-                    bool committed = level.Adapter.ConfirmSelection(index);
+                    var valueChoices = !level.ScrollMode && level.Checked == null && Array.IndexOf(level.HasChildren, true) < 0
+                        ? level.Choices : null;
+                    bool committed = level.Adapter.ConfirmSelection(index, valueChoices, out valueKey);
+                    if (valueKey != 0) valueAdapter = level.Adapter;
                     // A refused commit never reached the code that hides the popup, so the session
                     // must stand it down itself before forgetting about it. Otherwise the popup is
                     // left open and unbound with no session pointing at it, and the NEXT open puts a
@@ -396,8 +401,23 @@ internal static class DropdownSessionManager
             // refreshing earlier re-renders the OLD value. ~9 frames covers the typical few-frame
             // propagation; a straggler self-corrects within one values tick (LiveValues pushes
             // the select's live value over SSE).
-            Thread.Sleep(SelectionSettleMs);
-            Log("select" + (deferredHide ? " (leaf)" : "") + ": " + result.Label);
+            // Use the last frame of the existing settle window for a single
+            // native readback on plain value controls. No retry or body walk.
+            Thread.Sleep(valueAdapter == null ? SelectionSettleMs : SelectionSettleMs - FrameMs);
+            if (valueAdapter != null)
+            {
+                var observed = MainThreadDispatcher.Invoke(() => valueAdapter.ReadValueBinding(valueKey));
+                if (observed.Index != index || observed.Caption != result.Label)
+                {
+                    Log($"select: requested index {index}, native index {observed.Index} after selection");
+                    return string.IsNullOrEmpty(observed.Caption)
+                        ? "The dropdown selection could not be confirmed."
+                        : "The dropdown selection could not be confirmed. Current value: "
+                            + DropdownHtml.StripRichText(observed.Caption) + ".";
+                }
+            }
+            Log("select" + (deferredHide ? " (leaf)" : valueAdapter != null ? " (value verified)" : "")
+                + ": " + result.Label);
             string outcome = result.Now switch { true => " checked", false => " unchecked", _ => " selected" };
             return DropdownHtml.StripRichText(result.Label) + outcome;
         }

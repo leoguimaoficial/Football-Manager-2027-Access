@@ -23,12 +23,17 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    ready=true;await gate;await route.fulfill({response,headers});
   });
   await page.evaluate(()=>FM.core.refresh());await poll(()=>ready,'captured production body');
-  // Reproduce the race with a real native dropdown while the older body is held.
+  // Queue a real native dropdown while the older body is held. The client
+  // deliberately finishes that compose before dispatching the native open.
   await quality.focus();const opened=page.waitForResponse(r=>new URL(r.url()).pathname==='/dropdown/open');
-  await page.keyboard.press('Enter');assert.equal((await opened).status(),200);
+  await page.keyboard.press('Enter');
+  const qualityId=await quality.getAttribute('id');
+  await poll(()=>page.evaluate(id=>FM.core.refreshing && FM.dropdown.pending?.id===id,qualityId),'pending dropdown during the older body');
+  assert.ok(!c.requests.some(r=>r.path==='/dropdown/open'),'The native open waits for the outstanding compose');
+  release();assert.equal((await opened).status(),200);
   await poll(()=>quality.getAttribute('data-loaded'),'populated choices');
   const options=await quality.locator('option').allTextContents();assert.ok(options.length>1);
-  release();await poll(()=>page.evaluate(()=>!FM.core.refreshing),'deferred old body');
+  await poll(()=>page.evaluate(()=>!FM.core.refreshing),'deferred old body');
   assert.equal(await quality.getAttribute('data-loaded'),'1');
   assert.deepEqual(await quality.locator('option').allTextContents(),options);
   assert.equal(await page.evaluate(()=>FM.core.dd),await quality.getAttribute('id'));

@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- A dropdown choice made with Enter stays in progress when you move focus or
+  immediately activate Confirm. Repeated Enter presses send one choice, and
+  standard value dropdowns check what the game shows before announcing success.
 - Custom Setup reads the approximate player count with its label and gives each
   player-retention checkbox its own name as division rows load.
 - Press conferences show the current question and total, for example

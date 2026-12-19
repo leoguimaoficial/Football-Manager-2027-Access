@@ -446,6 +446,29 @@ internal class DropdownAdapter : PluginAdapterBase
         return (int)SIDropdownReflection.SelectedIndex.GetValue(dropdown);
     }
 
+    // A value-only widget can be checked after the event. Confirm that its
+    // closed native caption already agrees with its index and the actual popup
+    // labels. Menu commands and controls with ambiguous captions stay on their
+    // own action paths.
+    private ulong CaptureValueBinding(SI.Bindable.SIDropdown dropdown, int selected, int requested,
+        IReadOnlyList<string> choices)
+    {
+        if (selected < 0 || selected >= choices.Count) return 0;
+        if (dropdown.SelectionEvents?.Events?.Count > 0) return 0;
+        ulong key = dropdown.m_selectionValueBindingKey.m_key;
+        if (key == 0) return 0;
+        return Server.ChoiceCaptionMatch.Unique(FindAllChildText(), choices) == selected
+            && Server.ChoiceCaptionMatch.Unique(choices[requested], choices) == requested ? key : 0;
+    }
+
+    internal (int Index, string Caption) ReadValueBinding(ulong key)
+    {
+        var dropdown = Element.TryCast<SI.Bindable.SIDropdown>();
+        if (dropdown == null || dropdown.panel == null || dropdown.m_selectionValueBindingKey.m_key != key
+            || !ElementBridge.IsVisibleInHierarchy(dropdown)) return (-1, null);
+        return (dropdown.SelectedIndex, FindAllChildText());
+    }
+
     // Split-timed because this is where a substitution-time freeze has been measured landing, and the
     // two halves mean opposite things: the wrap builds an IL2CPP handle from the element's raw
     // pointer (slow or hung => the dropdown this session holds is no longer a live object), while the
@@ -496,15 +519,20 @@ internal class DropdownAdapter : PluginAdapterBase
     /// Commits the choice at <paramref name="index"/>. False means nothing was committed, and the
     /// caller must say so rather than announce the label it asked for.
     /// </summary>
-    public bool ConfirmSelection(int index)
+    public bool ConfirmSelection(int index) => ConfirmSelection(index, null, out _);
+
+    internal bool ConfirmSelection(int index, IReadOnlyList<string> valueChoices, out ulong valueKey)
     {
         var dropdown = GetDropdown();
         var indexBefore = (int)SIDropdownReflection.SelectedIndex.GetValue(dropdown);
         Speech.Log.Info($"[Dropdown] ConfirmSelection: requesting index {index}, current SelectedIndex={indexBefore}");
 
+        valueKey = 0;
         if (IsContractDecisionDropdown() || HasExplicitPanelCommand(dropdown, index))
             return ConfirmByRowCommand(dropdown, index);
 
+        if (valueChoices != null)
+            valueKey = CaptureValueBinding((SI.Bindable.SIDropdown)dropdown, indexBefore, index, valueChoices);
         SIDropdownReflection.TriggerSelectionEvent.Invoke(dropdown, new object[] { index });
         Speech.Log.Info($"[Dropdown] ConfirmSelection: called TriggerSelectionEvent for index {index}");
 

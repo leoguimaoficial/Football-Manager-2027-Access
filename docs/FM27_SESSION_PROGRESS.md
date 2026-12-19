@@ -1,5 +1,19 @@
 # FM27 Access session progress
 
+## Dropdown selection order — 2026-12-19
+
+Issue #2's wage reversion was reproduced with a controlled delay before the
+native selection request. The Companion now lets an explicit Enter finish
+when focus moves or Confirm is activated. Regular bound values are read back
+within the existing settle window. Thirteen Preferences selections and the
+disposable Arsenal Tactics checks passed. The original wage preference and all
+six original saves were verified. [Testing record](TESTING.md#dropdown-selection-order--2026-12-19)
+
+Debug Plugin `7742d61b-d329-4de1-b002-12753432fed8` was reloaded in the same
+Steam game 24320. The normal Companion is back at MainMenu. All 35 files in
+the local source deployment verify. Evidence is under
+`artifacts/dropdown-commit-order`. Local commit only.
+
 ## Press conference question count — 2026-12-19
 
 The same native question after Arsenal–Coventry now reads `Pergunta 1 de 7`

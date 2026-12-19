@@ -515,6 +515,7 @@ FM.core = {
       FM.dropdown.pending = null;
       FM.dropdown.gen++;
     }
+    if (FM.dropdown) { FM.dropdown.committing = null; }
     FM.core.dd = null;
     FM.core.ddpend = false;
     FM.core.player = null;
@@ -723,7 +724,9 @@ FM.core = {
           // Checked controls are native state, not an unfinished text edit.
           // Skipping their property sync can leave a focused radio unchecked
           // even though the incoming native body correctly contains checked.
-          var preserveEdit = !!(activeEdit && (activeEdit.matches('input:not([type=radio]):not([type=checkbox]), textarea, select') || activeEdit.isContentEditable));
+          // An open native dropdown is already protected by the session gate
+          // above. Its closed value must follow the game even while focused.
+          var preserveEdit = !!(activeEdit && (activeEdit.matches('input:not([type=radio]):not([type=checkbox]), textarea, select:not([data-dd])') || activeEdit.isContentEditable));
           if (preserveEdit && activeEdit.type === 'password'
               && FM.core.screenIdentity(b.t || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)) { preserveEdit = false; }
           var passwords = new WeakMap();
@@ -868,6 +871,19 @@ FM.core = {
       var match = /[?&]id=([^&]*)/.exec(u), control = match && document.getElementById(decodeURIComponent(match[1]));
       var context = control && control.getAttribute('data-fm-command-context');
       if (context) { u += '&context=' + encodeURIComponent(context); }
+    }
+    // A command or a new popup can close the native list. Let an explicit
+    // Enter finish first even when the later request would reach Unity first.
+    var selection = FM.dropdown && FM.dropdown.committing;
+    if (selection && /^\/(?:activate|dropdown\/open|searchdropdown\/open|player\/panel|date\/cal)(\?|$)/.test(u)) {
+      var selectionScreen = FM.core.screenIdentity(FMTOKEN);
+      return selection.promise.then(function () {
+        if (selectionScreen !== FM.core.screenIdentity(FMTOKEN)) { return 'The current screen changed. Try again.'; }
+        if (!selection.accepted && /^\/activate(\?|$)/.test(u)) {
+          return 'The dropdown selection could not be confirmed. Check the current game state before trying again.';
+        }
+        return FM.core.requestText(u, options, timeout);
+      });
     }
     // A body already harvesting native rows can scroll away this popup's
     // anchor, then BeginBody closes its session. Finish that actual compose
@@ -1187,8 +1203,8 @@ document.addEventListener('pointerdown', function () { FM.conversation.waiting =
 // Closed dropdowns are real selects holding only the current value; the first interaction
 // populates the live options. Browsing is completely local: nothing reaches the game until the
 // user presses ENTER on an option - leaf = commit, data-sub = chain a new select for the submenu
-// level, data-more = continue a capped harvest. Leaving the select any other way (Escape, Tab,
-// quick-nav) cancels: the display reverts to what the game is showing, and nothing is committed.
+// level, data-more = continue a capped harvest. Leaving the select while browsing cancels and
+// restores the game's value. Once Enter sends a choice, the reply settles that interaction.
 // Server responses starting with '<' are fragments; anything else is status text.
 //
 // The open round trip takes ~300ms, so a load window exists between the priming keypress and
@@ -1205,6 +1221,7 @@ FM.dropdown = {
   // unset, which the server treats as "act on whatever is open" (the dev-driver contract).
   own: function () { return encodeURIComponent(FM.core.dd || ''); },
   uncertainOwner: null,
+  committing: null,
 
   // A lost response does not establish whether a native command ran. Keep the
   // current session cancellable and report uncertainty; never repeat a commit.
@@ -1344,7 +1361,7 @@ FM.dropdown = {
   // keepFocus: Escape cancels in place and focus stays on the (rebuilt) combobox; a focusout
   // cancel (Tab/quick-nav away) leaves focus wherever it already moved.
   cancel: function (keepFocus) {
-    if (!FM.core.dd) { return; }
+    if (!FM.core.dd || FM.dropdown.committing) { return; }
     var id = FM.core.dd; FM.core.dd = null;
     var uncertain = FM.dropdown.uncertainOwner === id;
     if (uncertain) { FM.dropdown.uncertainOwner = null; }
@@ -1388,6 +1405,7 @@ FM.dropdown = {
   },
 
   resolve: function (s) {
+    if (FM.dropdown.committing) { return; }
     var o = s.options[s.selectedIndex];
     if (!o) { return; }
     var owner = FM.dropdown.own();
@@ -1434,7 +1452,12 @@ FM.dropdown = {
     // chained select has no stable id; retain the verified owning root before
     // teardown/transport, using the same native history handoff as buttons.
     FM.core.rememberNativeAction(FM.core.dd, true);
-    FM.core.requestText('/dropdown/select?path=' + path + '&index=' + i + '&id=' + FM.dropdown.own()).then(function (t) {
+    var selection = { accepted: false, promise: null };
+    FM.dropdown.committing = selection;
+    selection.promise = FM.core.requestText('/dropdown/select?path=' + path + '&index=' + i + '&id=' + owner).then(function (t) {
+      selection.accepted = / (selected|checked|unchecked)$/.test(t);
+      if (FM.dropdown.committing !== selection) { return; }
+      FM.dropdown.committing = null;
       if (owner !== FM.dropdown.own()) { return; }
       FM.dropdown.uncertainOwner = null;
       // Confirm the choice through Prism ("<option> selected"), the spoken counterpart to the
@@ -1451,14 +1474,14 @@ FM.dropdown = {
       }
       var id = FM.core.dd; FM.core.dd = null; FM.core.ddpend = false;
       var rb = id ? document.getElementById(id) : null;
+      var ownsFocus = document.activeElement === rb || document.activeElement === s;
       if (FM.takers.addCommit(rb)) { return; }
       // A native card swap replaces the content around this same control.
       // Reuse the normal dropdown teardown and position memory, but retain
       // focus so the new card has a meaningful keyboard origin after refresh.
       if (rb && rb.hasAttribute('data-card-options')) {
         FM.dropdown.teardown();
-        FM.core.pos[FM.core.screenIdentity(FMTOKEN)] = id;
-        FM.core.blur = false;
+        if (ownsFocus) { FM.core.pos[FM.core.screenIdentity(FMTOKEN)] = id; FM.core.blur = false; }
         FM.core.refresh();
         return;
       }
@@ -1487,13 +1510,11 @@ FM.dropdown = {
         // reconciles it from the game's committed value; restore focus afterwards via the remembered
         // position.
         FM.dropdown.teardown();
-        FM.core.pos[FM.core.screenIdentity(FMTOKEN)] = id; FM.core.blur = true;
-      } else if (rb) {
-        // Flat dropdown outside a table: the owning select IS the one just browsed to the committed
-        // value and nothing around it changes, so focus it before the refresh (the morph keeps a
-        // focused select's value) to restore position beside it, then blur after restore so the user
-        // isn't left inside the combo box.
-        rb.focus(); FM.core.blur = true;
+        if (ownsFocus) { FM.core.pos[FM.core.screenIdentity(FMTOKEN)] = id; FM.core.blur = true; }
+      } else if (rb && ownsFocus) {
+        // The morph reads the closed value from Unity. Keep the inherited
+        // browse-mode blur only if the player is still at this field.
+        FM.core.blur = true;
       }
       FM.core.refresh();
       if (tableCommit && !inMatchTable) {
@@ -1517,7 +1538,15 @@ FM.dropdown = {
           FM.core.refresh(false, true);
         }, 2000);
       }
-    }).catch(function (err) { FM.dropdown.failed(owner, 'The dropdown selection', err, true); });
+    }).catch(function (err) {
+      if (FM.dropdown.committing !== selection) {
+        FM.core.clog('The dropdown selection response failed: ' + (err && err.message ? err.message : err));
+        return;
+      }
+      FM.dropdown.committing = null;
+      FM.dropdown.failed(owner, 'The dropdown selection', err, true);
+      if (document.activeElement !== s && FM.dropdown.uncertainOwner === FM.core.dd) { FM.dropdown.cancel(); }
+    });
   },
 
   // Left arrow: dig out one submenu level. Focus the parent BEFORE removing the chained select
@@ -1606,6 +1635,9 @@ FM.dropdown = {
     // (leaf commit, submenu chain, or load-more). Escape cancels the whole session without
     // committing, reverting the display to what the game is showing.
     if (FM.dropdown.is(e.target) && e.target.getAttribute('data-loaded')) {
+      if (FM.dropdown.committing && /^(Enter|Space|Escape|Home|End|Arrow(Up|Down|Left|Right))$/.test(e.code)) {
+        e.preventDefault(); return true;
+      }
       if (e.code === 'Enter') { e.preventDefault(); FM.dropdown.resolve(e.target); return true; }
       if (e.code === 'Escape') { e.preventDefault(); FM.dropdown.cancel(true); return true; }
       // Right digs into a submenu option, Left digs out one level. Both are suppressed

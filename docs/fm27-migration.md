@@ -1,3 +1,20 @@
+## Native dropdown selection and focus
+
+The Companion's regular dropdown keeps one in-flight leaf selection after
+Enter. Leaving the control can still cancel browsing. Once the selection is
+sent, focus changes and repeated selection keys leave the request in place.
+Native button activation and opening another popup await that response when
+they would otherwise race it. The updated dropdown reflects the native body
+even if it still has focus, and the reply respects focus moved in the meantime.
+
+The server can verify a single-level value-only `SIDropdown` when its binding
+key, selected index, visible caption and uniquely named popup choices agree
+before the action. One read on the Unity thread observes the same binding during
+the existing settle window. Success requires the requested index and caption.
+An unsettled or different observed value produces uncertainty feedback. Row
+commands, submenu leaves, toggle lists and virtualized choices retain their
+existing dispatch. [Issue #2](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues/2)
+
 ## Competition player statistics
 
 In `CompetitionSitePlayerStatsCard`, the checkbox in each
