@@ -20,6 +20,13 @@ function journalistNames(tree) {
   return names;
 }
 
+function nativeQuestionCount(tree) {
+  const lines = tree.split(/\r?\n/);
+  const active = lines.findIndex(line => /VisualElement name="PressConferenceInProgress" visible=True$/.test(line));
+  if (active < 0 || !lines[active + 1]?.includes('SIRadialGauge name="ProgressIndicator"')) return;
+  return lines[active + 2]?.match(/SIText name="FinishedText" visible=True text="([^"]+)"$/)?.[1];
+}
+
 async function run() {
   const client = await originalClient();
   const {page, activate, poll, settled, fetchText} = client;
@@ -29,10 +36,25 @@ async function run() {
   const finish = page.getByRole('button', {name: /^Finalizar Conferência de Imprensa$/i});
   const submit = process.argv.includes('--answer');
   const observations = [];
+  let previousProgress;
 
   async function checkOrder(lifecycle) {
     const tree = await fetchText('/gui');
     assert.match(tree.split('\n')[0], /Panel name="(?:PressConferenceCard|PostMatchTunnelInterviewPanel)"/);
+    const progress = nativeQuestionCount(tree);
+    if (tree.startsWith('[0] Panel name="PressConferenceCard"') && !lifecycle) {
+      assert.ok(progress, 'The active question has a native localized count');
+      assert.notEqual(progress, previousProgress, 'The native question count advances');
+      const count = page.locator('#fmroot').getByText(progress, {exact: true});
+      assert.equal(await count.count(), 1, 'The Companion exposes the native question count once');
+      assert.equal(await count.evaluate(element => element.closest('p')?.textContent.trim()), progress,
+        'The count is readable as its own paragraph');
+    }
+    if (previousProgress) {
+      assert.equal(await page.locator('#fmroot').getByText(previousProgress, {exact: true}).count(), 0,
+        'The previous question count is gone');
+    }
+    previousProgress = progress;
     const names = journalistNames(tree);
     const result = await page.evaluate(({names, lifecycle}) => {
       const root = document.getElementById('fmroot');
@@ -55,7 +77,7 @@ async function run() {
     assert.ok(result.question && result.answers.length, 'Real question and actions are visible');
     assert.ok(result.beforeAudience, 'Every native journalist follows the dialogue and answers');
     assert.ok(result.actionOrder, 'Start/finish precedes the dialogue and the replies follow their question');
-    observations.push({attendees: names.length, ...result});
+    observations.push({attendees: names.length, progress, ...result});
     return result;
   }
 

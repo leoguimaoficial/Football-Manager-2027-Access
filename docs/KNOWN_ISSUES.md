@@ -64,8 +64,9 @@ selection on Steam. In-play match flow, spoken NVDA and the other stores
 remain open.
 
 Media response order was verified in the post-match interview and two
-post-match press conferences on Steam. Other press variants and spoken NVDA
-remain open.
+post-match press conferences on Steam. The native question count was verified
+through an additional Portuguese post-match conference, including a change in
+the total. Other press variants and spoken NVDA remain open.
 
 One-to-one conversation order was verified for praising and criticizing
 conduct in the Steam Quick Chat. Other one-to-one meeting variants and spoken

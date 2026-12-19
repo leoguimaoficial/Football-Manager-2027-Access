@@ -137,6 +137,13 @@ Before or after the active question phase, put that one native command before
 the meeting speaker. Keep the speaking journalist's header, linked question,
 the journalist roster, report controls and response order.
 
+During a press conference, `PressConferenceInProgress` places the native
+localized question count in `FinishedText` beside `ProgressIndicator`. FM27's
+radial adapter folded that caption into the gauge, where the panel's generic
+Progress rename masked it. Hide this ring in the panel profile so the shared
+text adapter exposes the count on both surfaces. The finished branch keeps
+its own native `FinishedText`.
+
 ## Continue across report transitions
 
 The career title bar keeps its native `continue-button` when the report

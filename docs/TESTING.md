@@ -1,5 +1,21 @@
 # FM27 Access testing
 
+## Press conference question count — 2026-12-19
+
+After Arsenal–Coventry on Steam 27314995, the native press conference
+displayed `Pergunta 1 de 7` while the Companion read `Progress`. Reloading
+the panel profile during the same question replaced that one paragraph in
+the accessibility tree. The in-game speech cursor also read `Pergunta 1 de 7`.
+
+The live media regression answered all eight questions by keyboard and
+matched the Companion paragraph to the native caption at each turn. The
+game increased the total from seven to eight, and the Companion followed
+that change. Each new question received focus. The final question count
+disappeared at completion, the native Finish command worked and the axe
+scan was clean. The Release build, 1,658 C# cases and 107 Companion unit cases
+passed. Manual NVDA, other languages and other press formats were outside
+this walkthrough. Local evidence is in `artifacts/press-conference-progress`.
+
 ## Custom database player estimates — 2026-12-19
 
 Steam 27314995 used the official Football Manager 27 database and the existing

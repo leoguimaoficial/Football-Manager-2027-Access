@@ -1,5 +1,18 @@
 # FM27 Access session progress
 
+## Press conference question count — 2026-12-19
+
+The same native question after Arsenal–Coventry now reads `Pergunta 1 de 7`
+in the Companion and speech cursor. The keyboard completed all eight native
+questions, including the change from a seven-question total to eight. Finish
+returned to Messages. See the [testing record](TESTING.md#press-conference-question-count--2026-12-19).
+
+Debug Plugin `7f0415a2-b1b2-4728-a518-40cd1a5b8753` reloaded in game 7628
+with the existing 0.8.0 permanent assemblies. Native quit discarded the
+disposable career. The game and Companion are closed, the test copy was
+removed, and all six original saves and 35 deployment files verify. Evidence
+is under `artifacts/press-conference-progress`. Local commit only.
+
 ## Custom database player estimates — 2026-12-19
 
 The standard Steam database loaded through Choose Team with the confirmed

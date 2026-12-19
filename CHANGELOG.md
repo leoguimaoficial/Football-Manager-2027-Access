@@ -12,6 +12,8 @@ Version 0.1.0 is the first public release.
 
 - Custom Setup reads the approximate player count with its label and gives each
   player-retention checkbox its own name as division rows load.
+- Press conferences show the current question and total, for example
+  “Question 3 of 7”, and update the count after each answer.
 
 ### Documentation
 
