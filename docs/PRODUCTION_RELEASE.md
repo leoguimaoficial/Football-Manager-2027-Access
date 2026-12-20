@@ -1,5 +1,17 @@
 # Production release record
 
+## Published 0.9.0 — 2026-12-20
+
+The hosted Release passed the production guard against Steam 27.2.1,
+build 27314995. The exact installer 1.0.4 completed clean Steam
+installation and upgrade from 0.8.1 with the selected and public packages.
+Both paths verified 259 files per installation. The public
+catalog also returned the canonical twenty-language guide.
+
+The live dropdown, Custom Setup and press conference checks used local builds.
+A cold launch of this published package and fresh Xbox PC and Epic runtime
+checks remain pending. [Distribution record](DISTRIBUTION.md)
+
 ## Published 0.8.1 — 2026-12-16
 
 The selected hosted Release passed the native API preflight against

@@ -12,7 +12,7 @@ References to spoken NVDA in individual entries describe that specific session.
 
 A controlled delay on Steam reproduced the wage-display reversion in issue #2.
 The next focus change or Confirm request could close the native popup before
-its pending selection arrived. The Unreleased fix orders those actions and
+its pending selection arrived. The 0.9.0 fix orders those actions and
 reads back ordinary native values where the control exposes a stable binding.
 The player's setup, spoken NVDA and JAWS, and physical Alt+Tab remain open.
 [Live verification](TESTING.md#dropdown-selection-order--2026-12-19)

@@ -1,5 +1,14 @@
 # FM27 Access maintenance instructions
 
+## Published 0.9.0 — 2026-12-20
+
+Stable v0.9.0 points to 9f87ad0716c1f466d02db6c4d356a0c7827bce51.
+Selected build 50634737468 passed required review in publication 50635458786.
+All eight public assets verify. Installer 1.0.4 discovers and downloads 0.9.0
+and verifies 259 files for clean Steam installation and upgrade from 0.8.1.
+All six existing saves and 35 local deployment files verify. Issue #2 was
+notified after the public installer checks. See distribution and testing.
+
 ## Published 0.8.1
 
 Stable v0.8.1 points to 1c271f07f0bd97aa7f9fbce2b21507c49b6a1ed8.

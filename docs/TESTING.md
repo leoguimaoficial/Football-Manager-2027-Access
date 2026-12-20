@@ -1,5 +1,22 @@
 # FM27 Access testing
 
+## Published 0.9.0 installer qualification — 2026-12-20
+
+Trusted main build 50634737468 and reviewed publication 50635458786
+passed. All eight unauthenticated downloads matched the selected build.
+The exact installer engine 1.0.4 listed 0.9.0 first in the stable catalog,
+downloaded the mod and retrieved the canonical twenty-language guide.
+A fresh Steam install and an upgrade from 0.8.1 each verified
+259 receipt files. The upgrade preserved fixture saves,
+bookmarks and settings. All six real saves and 35 local deployment files
+verified.
+
+The production guard accepted the current Steam files and the isolated
+upgrade passed the interop freshness check. A cold launch of the exact
+published payload, fresh Xbox PC and Epic checks, and manual NVDA and JAWS
+checks for the reported dropdown regression remain pending.
+[Distribution record](DISTRIBUTION.md)
+
 ## Dropdown selection order — 2026-12-19
 
 On Steam 27314995, the real Preferences wage field accepted Monthly and Yearly

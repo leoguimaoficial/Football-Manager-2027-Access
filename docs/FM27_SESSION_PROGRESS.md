@@ -1,5 +1,13 @@
 # FM27 Access session progress
 
+## Published 0.9.0 — 2026-12-20
+
+The reviewed release points to 9f87ad0716c1f466d02db6c4d356a0c7827bce51.
+The eight public downloads match build 50634737468. Official installer
+1.0.4 discovered the stable release and completed an isolated clean install
+and upgrade from 0.8.1. All six original saves and 35 local source-deployment
+files verify. [Distribution record](DISTRIBUTION.md) · [Issue #2 notification](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues/2#issuecomment-7888192826)
+
 ## Dropdown selection order — 2026-12-19
 
 Issue #2's wage reversion was reproduced with a controlled delay before the
