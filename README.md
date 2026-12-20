@@ -18,18 +18,18 @@ headings, tables, links and forms.
 
 ## Download
 
-**Current stable release · FM27 Access 0.8.1**
+**Current stable release · FM27 Access 0.9.0**
 
 **[Download the Windows installer](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-Installer.exe)**
 
 The Windows installer downloads the mod and handles installation, updates,
 repair and removal. The installer and standalone HTML user guide are available
-in 20 languages. [Download the user guide](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html) · [Browse all 0.8.1 release files](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.1)
+in 20 languages. [Download the user guide](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html) · [Browse all 0.9.0 release files](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.9.0)
 
 ### Offline package
 
 Download both files for the same version and keep them in one folder.
-[FM27 Access 0.8.1 ZIP](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.8.1/FM27Access-v0.8.1.zip) · [Matching 0.8.1 manifest](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.8.1/FM27Access-Manifest.json)
+[FM27 Access 0.9.0 ZIP](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.9.0/FM27Access-v0.9.0.zip) · [Matching 0.9.0 manifest](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.9.0/FM27Access-Manifest.json)
 
 ## Requirements and compatibility
 
@@ -39,7 +39,7 @@ Download both files for the same version and keep them in one folder.
 
 The mod package includes BepInEx and the required .NET runtime.
 
-| Game store | Compatibility with FM27 Access 0.8.1 |
+| Game store | Compatibility with FM27 Access 0.9.0 |
 | --- | --- |
 | Steam | Primary supported store. This release targets Football Manager 27.2.1, build 27314995. |
 | Xbox PC / Microsoft Store | The installer detects the game. A fresh launch check for this release is pending. |
@@ -56,7 +56,7 @@ and the outstanding cases in [known issues](docs/KNOWN_ISSUES.md).
 2. Run `FM27Access-Installer.exe` and choose your language and game installation.
    If the installer needs a location, use **Browse** and select the folder
    containing `fm.exe`.
-3. Select **FM27 Access 0.8.1** and choose **Install**.
+3. Select **FM27 Access 0.9.0** and choose **Install**.
 4. When installation finishes, launch Football Manager as usual. The Companion
    opens automatically. Allow a few minutes on the first launch while the mod
    prepares the game integration.
@@ -107,9 +107,10 @@ full shortcut reference. [Download the user guide](https://github.com/leoguimaof
 
 ## Release notes
 
-Version 0.8.1 gives the career ribbon clearer **Messages**, **Next Message**
-and **Response Required** behavior. In live Tactics, vertical table navigation
-keeps focus on the player-swap selector when moving between lineup rows.
+Version 0.9.0 fixes dropdown choices that could revert after pressing Enter
+and quickly moving focus or confirming. Custom Setup reads the approximate
+player count and player-retention options. Press conferences announce the
+current question and total.
 [Read the full changelog](CHANGELOG.md)
 
 ## Help and support

@@ -8,6 +8,8 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-20
+
 ### Fixed
 
 - A dropdown choice made with Enter stays in progress when you move focus or
@@ -23,6 +25,10 @@ Version 0.1.0 is the first public release.
 - Added GitHub forms for bug and accessibility reports, feature suggestions and
   questions. The bug form asks for the player's account of what happened, steps
   to reproduce it, the game store and edition, and the game and mod versions.
+
+Close Football Manager and the Companion. In installer **1.0.4**, choose
+**Check for updates**, select **FM27 Access 0.9.0** and choose **Install** or
+**Update**. The installer keeps your saves, bookmarks and settings.
 
 ## [0.8.1] - 2026-12-16
 
@@ -481,6 +487,7 @@ the same date. The mod package, its source archive and its 0.1.0 tag are unchang
   remains unresolved.
 
 [Unreleased]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/commits/main
+[0.9.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.9.0
 [0.8.1]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.1
 [0.8.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.0
 [0.7.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.7.0

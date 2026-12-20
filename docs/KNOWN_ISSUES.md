@@ -1,7 +1,7 @@
 # Known issues and testing boundaries
 
 The maintainer has played through a full career with a screen reader. Steam
-FM27 27.2.1, build 27314995, is the primary target for 0.8.1. Fresh Xbox PC
+FM27 27.2.1, build 27314995, is the primary target for 0.9.0. Fresh Xbox PC
 and Epic launch checks and some multiplayer and Draft scenarios are pending.
 [Testing record](TESTING.md) · [Player guide](user/FM27Access-UserGuide.html)
 
@@ -50,7 +50,7 @@ schedules on Steam.
 
 ## Steam 27.2
 
-FM27 Access 0.8.1 targets Steam 27.2.1, build 27314995. The
+FM27 Access 0.9.0 targets Steam 27.2.1, build 27314995. The
 [testing record](TESTING.md) lists the screens and actions verified on Steam. Tactical
 comparisons for the previous two weeks and month were exercised. Longer
 periods, broader online and Draft scenarios, spoken NVDA, Xbox PC and Epic
