@@ -1,5 +1,15 @@
 # FM27 Access session progress
 
+## Press conference invitation — 2026-12-25
+
+The ribbon now opens the native post-match invitation from Portal and
+Messages. The local Debug plugin `071da6a8-bb97-46cf-9b34-e58afc84a0dc`
+was reloaded in Steam game 25496 with the existing 0.8.0 permanent assemblies.
+The game and Companion closed after discarding the disposable career.
+All six original saves and 35 deployment files verified. The test copy was
+removed. See [testing](TESTING.md#press-conference-invitation--2026-12-25)
+and local evidence in `artifacts/press-ribbon`.
+
 ## Published 0.9.0 — 2026-12-20
 
 The reviewed release points to 9f87ad0716c1f466d02db6c4d356a0c7827bce51.

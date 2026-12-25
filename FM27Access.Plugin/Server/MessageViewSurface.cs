@@ -94,6 +94,10 @@ internal static class MessageViewSurface
     internal static void ObserveNativeSelection(VisualElement top)
     {
         if (_nativeSelection is not { } pending) return;
+        // During a report change the foreground lookup can briefly see only
+        // the shared title bar. It is neither a destination nor a navigation away.
+        if (top is SI.Bindable.Panel panel && FM27PanelCatalog.IsTitleBar(panel))
+            top = null;
         if (!NativeSelectionPending || (top != null && top.Pointer != pending.Source && top.name != PanelName))
         {
             _nativeSelection = null;

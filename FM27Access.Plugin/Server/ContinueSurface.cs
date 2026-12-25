@@ -80,6 +80,9 @@ internal static class ContinueSurface
                         MessageViewSurface.ExpectNativeSelection();
                         break;
                     case ContinueManagerModule.ContinueFlowState.NeedAction:
+                    case ContinueManagerModule.ContinueFlowState.PressConference:
+                        // The ribbon selects the invitation in Messages. The
+                        // invitation's own button takes the manager to the room.
                         if (RequiredMessage(module.m_currentAction) is int id)
                             MessageViewSurface.ExpectNativeSelection(id);
                         break;

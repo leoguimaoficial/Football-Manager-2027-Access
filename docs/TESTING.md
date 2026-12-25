@@ -55,6 +55,28 @@ The Release build, 1,658 C# tests and 107 Companion unit tests passed.
 Spoken NVDA and JAWS, physical Alt+Tab, and the player's installation remain
 untested. Local evidence is in `artifacts/dropdown-commit-order`.
 
+## Press conference invitation — 2026-12-25
+
+On Steam 27314995, a disposable Portuguese Arsenal career reached the
+post-match invitation against Coventry. Before the fix, two ribbon presses
+selected the invitation in the native reading pane while the Companion
+showed the list. The Portal transition also briefly exposed only the title
+bar, cancelling the pending selection.
+
+Run `node tests/companion/live-press-invitation.cjs` from the Portal with
+the invitation pending. Enter from Portal and Space, click and Alt+Enter
+from Messages each opened the same native item with one command and body
+focus. Escape restored the inbox and the original button for inbox presses.
+The game clock stayed fixed. Opening the row directly and attending reached
+the press room. An answer moved the count from 1 of 8 to 2 of 8. Leaving,
+opening the invitation from the ribbon and choosing the native return action
+resumed question 2. Axe checks passed on the invitation, first question and
+resumed conference.
+
+Release compilation, 1,658 C# tests and 107 Companion tests passed. Live
+checks used the local Debug plugin. Pre-match invitations, other stores and
+spoken NVDA remain unverified.
+
 ## Press conference question count — 2026-12-19
 
 After Arsenal–Coventry on Steam 27314995, the native press conference

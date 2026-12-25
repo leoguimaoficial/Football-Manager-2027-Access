@@ -8,6 +8,11 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- The top press conference button now opens the invitation when the game
+  selects it in Messages. You can attend or resume the conference from there.
+
 ## [0.9.0] - 2026-12-20
 
 ### Fixed

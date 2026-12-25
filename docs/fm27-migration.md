@@ -161,6 +161,19 @@ Progress rename masked it. Hide this ring in the panel profile so the shared
 text adapter exposes the count on both surfaces. The finished branch keeps
 its own native `FinishedText`.
 
+## Press conference invitations
+
+On Steam 27314995 the post-match ribbon uses `ContinueFlowState.PressConference`
+even when its task requires the Portal. The game selects the invitation in
+`PortalMessagesTool`. Use the same valid task and `UIRecordID` checks as
+`NeedAction` to open the selected message, including when it is already
+read. The invitation owns the command to attend or resume the conference.
+
+During the change from Portal to Messages the foreground lookup can briefly
+return only `OverviewTitleBar`. Keep the pending selection through that
+observation. A different report still cancels it, and the existing timeout
+and active-page identity checks still apply.
+
 ## Continue across report transitions
 
 The career title bar keeps its native `continue-button` when the report
