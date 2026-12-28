@@ -886,6 +886,11 @@ Keep existing native actions, checked-value revisions and radio-group ownership.
 
 ## Covering overlays retain identity without a main landmark — F201
 
+ArrangeFriendlyCard has a specific exception when it alone covers the page.
+Its unnamed main element carries the existing overlay identity and contains
+the native heading, calendar and controls. This preserves the heading as
+the sole source of the title. Other overlays retain their original wrapper.
+
 FM27's overlay metadata is required for foreground focus/return and background
 suppression, but its added main tag is not. Reuse a neutral div and FM26's actual
 title-only section presentation. Real answer dialogs keep role=dialog/aria-modal;

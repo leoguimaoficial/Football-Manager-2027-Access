@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- The Arrange Friendly form now exposes a main landmark for screen reader
+  navigation and keeps the native title as its only level-one heading.
+
 - Calendar selections in friendly fixtures, holiday planning and other date
   fields now follow the game's live month and date updates. A delayed selection
   finishes before a subsequent button activation.

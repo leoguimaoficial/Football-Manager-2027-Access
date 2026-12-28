@@ -1273,12 +1273,12 @@ internal static class AccessibilityServer
                     && !string.Equals(caption, secTitle, StringComparison.OrdinalIgnoreCase))
                     as ScreenWalker.StopItem
                 : null;
+            // The friendly form is the entire page while open. Leave its main
+            // landmark unnamed so the native heading supplies the title once.
+            bool friendlyForm = covering && !nativeDialogOnly && panelName == "ArrangeFriendlyCard";
             if (nativeDialogOnly || covering)
             {
-                // Keep the native overlay's focus/return identity without an
-                // extra main landmark. FM26 uses the actual section heading
-                // alone; a landmark repeats that stop in screen-reader reading.
-                sb.Append("<div ");
+                sb.Append(friendlyForm ? "<main " : "<div ");
                 if (nativeDialogOnly)
                 {
                     sb.Append("role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"fmsec").Append(index).Append("-h\" ");
@@ -1293,7 +1293,7 @@ internal static class AccessibilityServer
             HtmlRenderer.RenderSection(sb, secTitle, items, index, level, showBack, isLoading, headerPlayback,
                 dialogDescription);
             if(isLoading)sb.Append("</div>");
-            if (nativeDialogOnly || covering) sb.Append("</div>");
+            if (nativeDialogOnly || covering) sb.Append(friendlyForm ? "</main>" : "</div>");
             index++;
         }
         ActivateProfileFor(active);

@@ -1,5 +1,16 @@
 # FM27 Access testing
 
+## Arrange Friendly landmark
+
+On Steam 27314995, Portuguese Debug, live-date-field.cjs passed the full
+axe audit with the calendar closed and open. The accessibility tree showed
+one unnamed main landmark, one native heading and the original controls.
+Keyboard focus reached the title, returned to the date after a selection
+and returned to the exact Agenda opener after Cancel. The holiday card
+retained its div wrapper and heading focus. No fixture was submitted.
+The 1,669 C# and 126 JavaScript cases and Release build passed. Spoken
+NVDA output remains unverified because audio capture was unavailable.
+
 ## Calendar response time
 
 Steam 27314995, Portuguese Debug, disposable Arsenal career on 17 August 2026.
