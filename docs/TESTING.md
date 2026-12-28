@@ -1,5 +1,24 @@
 # FM27 Access testing
 
+## Calendar response time
+
+Steam 27314995, Portuguese Debug, disposable Arsenal career on 17 August 2026.
+On Arrange Friendly, eight alternating selections of 18 and 19 August took
+a median of 652 ms before the change and 169 ms after it. The two month
+changes between August and September took 727 and 741 ms before, 205 and
+209 ms after. Timing runs from Enter to the completed /date/set response.
+
+The final module passed live-date-field.cjs and live-holiday-date.cjs.
+The friendly draft covered keyboard navigation, inverse selection, stale
+owner refusal, a lost reply and a 1.2 s delayed reply with Escape, Enter
+and one queued Cancel. The holiday draft selected 1 August 2027 and
+18 August 2026. FM27 retained the custom date after cancellation. The
+test restored the next-week option. No fixture or holiday was submitted.
+The full axe report recorded the existing region and landmark-one-main
+advisories for the covering card. Manual screen reader checks remain open.
+The 1,669 C# and 126 JavaScript cases passed. Six saves and 35 deployment
+files verified after closing the game and removing the disposable copy.
+
 ## Dropdown response time
 
 On Steam 27314995 with the Portuguese Debug runtime, eight alternating wage

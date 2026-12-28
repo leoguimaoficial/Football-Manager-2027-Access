@@ -34,7 +34,7 @@ function setup({ card = true, change = true } = {}) {
     }
   };
   vm.createContext(context);
-  for (const name of ['core', 'dropdown', 'player', 'search']) {
+  for (const name of ['core', 'dropdown', 'player', 'search', 'date']) {
     const start = source.indexOf('FM.' + name + ' = {');
     const end = source.indexOf('\n};', start);
     assert.ok(start >= 0 && end > start);
@@ -49,6 +49,42 @@ function setup({ card = true, change = true } = {}) {
     say: text => speech.push(text), clog() {}, refresh: () => refreshes.push(true)
   });
   return { context, core, dropdown, player, field, button, document, panel, calls, speech, refreshes };
+}
+
+for (const outcome of ['confirmed', 'refused', 'lost', 'navigation']) {
+  test('calendar protects a subsequent activation after a ' + outcome + ' date change', async () => {
+    const s = setup();
+    const { date } = s.context.FM;
+    date.openId = 'card';
+    s.button.getAttribute = () => null;
+    s.button.matches = () => false;
+    s.panel.contains = element => element === s.field;
+    s.field.matches = () => false;
+    const pick = date.pick('card', '18/08/2026');
+    date.close('card');
+    date.pick('card', '19/08/2026');
+    date.fetchMonth('card', 2026, 9);
+    const activation = s.core.command('/activate?id=card', () => {});
+    assert.equal(s.calls.length, 1);
+    assert.match(s.calls[0].url, /^\/date\/set/);
+    if (outcome === 'navigation') {
+      s.context.FMTOKEN = '43';
+      date.teardown();
+    }
+    if (outcome === 'lost') s.calls[0].reject(new Error('Lost response'));
+    else s.calls[0].reply(outcome === 'refused' ? 'That date is not available.' : 'Set to 18/8/2026');
+    await pick;
+    assert.equal(date.committing, null);
+    assert.equal(date.picking, false);
+    assert.equal(date.openId, outcome === 'refused' ? 'card' : null);
+    if (outcome === 'confirmed') {
+      assert.match(s.calls[1].url, /^\/activate/);
+      s.calls[1].reply('OK');
+    } else {
+      assert.equal(s.calls.length, 1);
+    }
+    await activation;
+  });
 }
 
 for (const outcome of ['success', 'refusal', 'lost', 'navigation']) {

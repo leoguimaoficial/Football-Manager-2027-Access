@@ -1,3 +1,14 @@
+## Calendar readiness
+
+The friendly controller exposes only August through October in the tested
+career. Its date collection moves to September before the day captions
+repaint. The holiday controller instead starts with an unset date and a lazy
+collection. Use the middle date of the populated grid and the current native
+dropdown positions to follow each move. Wait for the expected position before
+another click. The highlighted cell can still refer to the previous date
+after a day press, so retain the short day delay. Confirm once and check the
+closed popup and the structured date under the original owner guards.
+
 ## Native dropdown selection and focus
 
 The Companion's regular dropdown keeps one in-flight leaf selection after

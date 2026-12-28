@@ -22,11 +22,8 @@ internal static class DateSelectorSession
 {
     private const int VisibleTimeoutMs = 1000; // speech handler: 30 frames
     private const int FrameMs = 16;
-    private const int PopupSettleMs = 120;     // popup visible -> fields readable
-    private const int YearSettleMs = 120;      // year change refilters the month set
-    private const int MonthStepSettleMs = 60;  // one next/prev-month click
     private const int DaySettleMs = 60;        // day grid press registers
-    private const int ConfirmSettleMs = 200;   // confirm propagates into the bound value
+    private const int ValueTimeoutMs = 2500;
 
     internal static string PrepareCalendar(string id, out DateSelectorAdapter adapter, out bool opened, out Func<string> validation, string expectedScreen = null, string expectedContext = null)
     {
@@ -60,10 +57,13 @@ internal static class DateSelectorSession
         opened = needsOpen;
         validation = guard;
         if (error != null || !needsOpen) return error;
-        if (!WaitFor(() => resolved.IsPopupVisible(), VisibleTimeoutMs))
-            return "The date picker did not open.";
-        Thread.Sleep(PopupSettleMs);
-        return null;
+        bool ready = WaitFor(() =>
+        {
+            error = ServerHandles.ValidateScreen(expectedScreen) ?? guard?.Invoke();
+            return error != null || (resolved.IsPopupVisible() && !resolved.NeedsCalendarInitialization
+                && resolved.TryGetCalendarView(out _, out _, out _));
+        }, VisibleTimeoutMs);
+        return ready ? error : "The date picker did not open.";
     }
 
     internal static void ClosePreparedCalendar(DateSelectorAdapter adapter, string expectedScreen = null, Func<string> validation = null)
@@ -128,53 +128,27 @@ internal static class DateSelectorSession
             } while (true);
             if (err != null) return err;
 
-            if (!WaitFor(() => adapter.IsPopupVisible(), VisibleTimeoutMs))
-                return FailAndClose(adapter, "The date picker did not open.", expectedScreen, conditionGuard);
-            Thread.Sleep(PopupSettleMs);
-
-            err = MainThreadDispatcher.Invoke<string>(() =>
+            var progress = new DateGridProgress(year, month);
+            bool selected = WaitFor(() =>
             {
-                var stale = ServerHandles.ValidateScreen(expectedScreen) ?? conditionGuard?.Invoke();
-                if (stale != null) return stale;
-                var years = adapter.ReadControllerYears();
-                if (years.Count == 0) return null; // unconstrained: leave the year dropdown as-is
-                int idx = years.IndexOf(year);
-                if (idx < 0) return $"{year} is not selectable here.";
-                adapter.SetYearDropdown(idx);
-                return null;
-            });
-            if (err != null) return FailAndClose(adapter, err, expectedScreen, conditionGuard);
-            Thread.Sleep(YearSettleMs);
-
-            // Month is stepped by POSITION in the month dropdown, which holds only the months the
-            // controller allows for the year just selected — a friendly window covering June to
-            // August is a three-item list. Read it here, after the year settle, because changing
-            // the year refilters the set. Mirrors the speech apply phase (DatePickerHandler).
-            int steps = 0;
-            err = MainThreadDispatcher.Invoke<string>(() =>
-                ServerHandles.ValidateScreen(expectedScreen)
-                    ?? conditionGuard?.Invoke()
-                    ?? (adapter.TryGetMonthStepDelta(month, out steps) ? null : "That month is not selectable here."));
-            if (err != null) return FailAndClose(adapter, err, expectedScreen, conditionGuard);
-
-            bool forward = steps > 0;
-            for (int i = 0; i < Math.Abs(steps); i++)
-            {
-                err = MainThreadDispatcher.Invoke<string>(() =>
+                err = ServerHandles.ValidateScreen(expectedScreen) ?? conditionGuard?.Invoke();
+                if (err != null) return true;
+                if (!adapter.IsPopupVisible()) return false;
+                switch (adapter.ObserveGrid(progress, out int yearIndex))
                 {
-                    var stale = ServerHandles.ValidateScreen(expectedScreen) ?? conditionGuard?.Invoke();
-                    if (stale != null) return stale;
-                    if (forward) adapter.ClickNextMonth(); else adapter.ClickPreviousMonth();
-                    return null;
-                });
-                if (err != null) return FailAndClose(adapter, err, expectedScreen, conditionGuard);
-                Thread.Sleep(MonthStepSettleMs);
-            }
-
-            err = MainThreadDispatcher.Invoke<string>(() =>
-                ServerHandles.ValidateScreen(expectedScreen)
-                    ?? conditionGuard?.Invoke()
-                    ?? (adapter.SelectDate(year, month, day) ? null : "That date is not available."));
+                    case DateGridProgress.Action.SetYear: adapter.SetYearDropdown(yearIndex); break;
+                    case DateGridProgress.Action.Next: adapter.ClickNextMonth(); break;
+                    case DateGridProgress.Action.Previous: adapter.ClickPreviousMonth(); break;
+                    case DateGridProgress.Action.Select:
+                        if (!adapter.SelectDate(year, month, day)) err = "That date is not available.";
+                        return true;
+                    case DateGridProgress.Action.Unavailable:
+                        err = "That date is not available.";
+                        return true;
+                }
+                return false;
+            }, ValueTimeoutMs);
+            if (!selected) err = "The date picker did not reach that month.";
             if (err != null) return FailAndClose(adapter, err, expectedScreen, conditionGuard);
             Thread.Sleep(DaySettleMs);
 
@@ -185,24 +159,27 @@ internal static class DateSelectorSession
                 adapter.ClickConfirm(); return null;
             });
             if (err != null) return FailAndClose(adapter, err, expectedScreen, conditionGuard);
-            Thread.Sleep(ConfirmSettleMs);
-
-            return MainThreadDispatcher.Invoke<string>(() =>
+            string result = null;
+            WaitFor(() =>
             {
                 if (ServerHandles.ValidateScreen(expectedScreen) != null)
-                    return "The screen changed before the date change could be confirmed. Check the current game state.";
-                var changed = valueGuard?.Invoke();
-                if (changed != null) return changed;
-                bool read = adapter.TryGetSelectedDateTime(out int gd, out int gm, out int gy);
-                bool ok = read && gd == day && gm == month && gy == year;
-                if (!ok)
                 {
-                    string shown = read ? DateFieldText.ToIso(gy, gm, gd) : "an unreadable value";
-                    Speech.Log.Warn($"[DateField] Apply mismatch: wanted {DateFieldText.ToIso(year, month, day)}, picker shows {shown}.");
+                    result = "The screen changed before the date change could be confirmed. Check the current game state.";
+                    return true;
                 }
-                if (adapter.IsPopupVisible()) adapter.HidePopup();
-                return ok ? "Set to " + adapter.GetLabel() : "Could not set that date.";
-            });
+                var changed = valueGuard?.Invoke();
+                if (changed != null)
+                {
+                    result = changed;
+                    return true;
+                }
+                if (adapter.IsPopupVisible() || adapter.IsUnset ||
+                    !adapter.TryGetSelectedDateTime(out int gd, out int gm, out int gy) ||
+                    gd != day || gm != month || gy != year) return false;
+                result = "Set to " + adapter.GetLabel();
+                return true;
+            }, ValueTimeoutMs);
+            return result ?? FailAndClose(adapter, "Could not set that date.", expectedScreen, conditionGuard);
         }
         catch (Exception ex)
         {

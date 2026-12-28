@@ -225,6 +225,18 @@ internal class DateSelectorAdapter : PluginAdapterBase
         Speech.Log.Info($"[DateSelector] SetYearDropdown: afterIdx={afterIdx}");
     }
 
+    internal Server.DateGridProgress.Action ObserveGrid(Server.DateGridProgress progress, out int yearIndex)
+    {
+        yearIndex = -1;
+        var widget = (FM.UI.Widgets.DateSelectorWidget)GetWidget();
+        var dates = widget.m_controller?.DateTimeCollection;
+        if (dates == null || dates.Count < 28 || widget.m_dateGrid == null || widget.m_monthDropdown == null)
+            return Server.DateGridProgress.Action.Wait;
+        var middle = dates[dates.Count / 2];
+        return progress.Observe(ReadControllerYears(), widget.m_yearDropdown?.SelectedIndex ?? -1,
+            ReadControllerMonths(), widget.m_monthDropdown.SelectedIndex, middle.Year, middle.Month, out yearIndex);
+    }
+
     // Presses the grid cell holding an exact date. The grid is a full wall calendar — five or six
     // weeks of cells including the previous and next month's overflow days — and every cell carries
     // the date it is bound to, so matching that date is unambiguous where matching the printed day

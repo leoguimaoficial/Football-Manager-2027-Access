@@ -874,7 +874,8 @@ FM.core = {
     }
     // A command or a new popup can close the native list. Let an explicit
     // Enter finish first even when the later request would reach Unity first.
-    var selection = (FM.dropdown && FM.dropdown.committing) || (FM.search && FM.search.committing);
+    var selection = (FM.dropdown && FM.dropdown.committing) || (FM.search && FM.search.committing)
+      || (FM.date && FM.date.committing);
     var playback = selection && selection.playerChange && /^\/matchchord\?digit=p(?:&|$)/.test(u);
     var activation = /^\/activate(\?|$)/.test(u);
     if (selection && (playback || activation || /^\/(?:dropdown\/open|searchdropdown\/open|player\/panel|date\/cal)(\?|$)/.test(u))) {
@@ -883,7 +884,8 @@ FM.core = {
       return selection.promise.then(function () {
         if (selectionScreen !== FM.core.screenIdentity(FMTOKEN)) { return 'The current screen changed. Try again.'; }
         if (!selection.accepted && (playback || activation)) {
-          return 'The dropdown selection could not be confirmed. Check the current game state before trying again.';
+          return selection.date ? 'The date change could not be confirmed. Check the current game state before trying again.'
+            : 'The dropdown selection could not be confirmed. Check the current game state before trying again.';
         }
         return FM.core.requestText(u, options, timeout);
       });
@@ -908,7 +910,7 @@ FM.core = {
   command: function (u, result, failed, options) {
     // A local calendar must not keep deferring the result of another command.
     // Its native popup was already closed after reading the controller.
-    if (FM.date && FM.date.openId && !/^\/date\/(cal|set)(\?|$)/.test(u)) { FM.date.teardown(); }
+    if (FM.date && FM.date.openId && !FM.date.picking && !/^\/date\/(cal|set)(\?|$)/.test(u)) { FM.date.teardown(); }
     var owner = FM.core.screenIdentity(FMTOKEN);
     var target = /[?&]id=([^&]*)/.exec(u), targetId = target ? decodeURIComponent(target[1]) : null;
     if (/^\/activate(\?|$)/.test(u)) {
@@ -3350,10 +3352,12 @@ FM.date = {
   openId: null,
   generation: 0,
   picking: false,
+  committing: null,
   pad: function (n) { return n < 10 ? '0' + n : '' + n; },
   daysInMonth: function (y, m) { return new Date(y, m, 0).getDate(); },
 
   toggle: function (id) {
+    if (FM.date.picking) { return; }
     var panel = document.getElementById(id + '-panel');
     if (!panel) { return; }
     if (panel.firstChild) { FM.date.close(id); } else { FM.date.openCal(id, 0, 0); }
@@ -3361,6 +3365,7 @@ FM.date = {
 
   // Fetch the grid for a month and run onLoaded(panel) once it is in the DOM.
   fetchMonth: function (id, y, m, onLoaded) {
+    if (FM.date.picking) { return; }
     var owner = FM.core.screenIdentity(FMTOKEN), generation = ++FM.date.generation;
     FM.date.openId = id; FM.core.dd = id;
     var url = '/date/cal?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN) + (y ? ('&year=' + y + '&month=' + m) : '');
@@ -3457,11 +3462,16 @@ FM.date = {
     if (FM.date.picking) { return; }
     var generation = FM.date.generation, owner = FM.core.screenIdentity(FMTOKEN);
     FM.date.picking = true;
-    FM.core.command('/date/set?id=' + encodeURIComponent(id) + '&value=' + encodeURIComponent(value) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
+    var selection = { date: true, accepted: false };
+    FM.date.committing = selection;
+    selection.promise = FM.core.command('/date/set?id=' + encodeURIComponent(id) + '&value=' + encodeURIComponent(value) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
         if (generation !== FM.date.generation || FM.date.openId !== id || owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
         FM.date.picking = false;
         FM.core.say(t);
-        if (t.indexOf('Set to ') === 0) {
+        selection.accepted = t.indexOf('Set to ') === 0;
+        if (selection.accepted) {
+          var panel = document.getElementById(id + '-panel');
+          var ownsFocus = panel && panel.contains(document.activeElement);
           FM.date.teardown();
           // Move focus to the disclosure button (stable id) so the refresh restores focus there,
           // collapsed and showing the new date. Hard refresh, like the pitch move: the focused
@@ -3469,19 +3479,23 @@ FM.date = {
           // stale (only the player's F5 cleared it). The full replace rebuilds the buffer and the
           // restore focuses a FRESH button, announcing the new date.
           var b = document.getElementById(id);
-          if (b) { b.focus(); }
+          if (b && ownsFocus) { b.focus(); }
           FM.core.refresh(true);
         }
         // Otherwise the date was refused: spoken above, panel stays open for another pick.
       }, function (err, owningScreen) {
-        if (owningScreen && FM.date.openId === id) { FM.date.close(id, true); }
+        if (owningScreen && generation === FM.date.generation && FM.date.openId === id) { FM.date.close(id, true); }
+      }).finally(function () {
+        if (FM.date.committing === selection) { FM.date.committing = null; }
       });
+    return selection.promise;
   },
 
   // The calendar shares the existing interaction gate with dropdowns. Releasing
   // it also invalidates a late month response, so Escape cannot reopen the grid.
   teardown: function () {
     var id = FM.date.openId;
+    FM.date.committing = null;
     FM.date.openId = null; FM.date.generation++; FM.date.picking = false;
     if (!id) { return; }
     var panel = document.getElementById(id + '-panel');
@@ -3492,6 +3506,7 @@ FM.date = {
   },
 
   close: function (id, noRefresh) {
+    if (FM.date.picking && !noRefresh) { return; }
     FM.date.teardown();
     var btn = document.getElementById(id);
     if (btn) { btn.focus(); }

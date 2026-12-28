@@ -10,6 +10,10 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Calendar selections in friendly fixtures, holiday planning and other date
+  fields now follow the game's live month and date updates. A delayed selection
+  finishes before a subsequent button activation.
+
 - Dropdowns with a readable value now confirm as soon as the game updates
   the field and allow extra time for slower updates. Searchable lists keep
   one selection in progress and respect focus moved with Tab.
