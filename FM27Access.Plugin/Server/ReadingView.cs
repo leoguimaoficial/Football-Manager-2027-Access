@@ -196,12 +196,15 @@ internal static class ReadingView
                 // selection shown per row the way the radiogroup view shows it.
                 case ScreenWalker.FocusListItem fl:
                     if (fl.Rows.Count == 0) { sb.Append(ScreenWalker.FocusListItem.EmptyNote).Append('\n'); break; }
-                    RenderStringGrid(sb, ScreenWalker.FocusListItem.Headers,
-                        fl.Rows.ConvertAll(r => new List<string>
-                        {
-                            ServerText.State(r.Radio) == "selected" ? "(x)" : "( )",
-                            r.Name, r.Status, r.Matched,
-                        }));
+                    RenderStringGrid(sb, fl.Headers, fl.Rows.ConvertAll(r =>
+                    {
+                        var cells = new List<string> { ServerText.State(r.Radio) == "selected" ? "(x)" : "( )", r.Name };
+                        if (r.Status != null) cells.Add(r.Status);
+                        cells.Add(r.Results);
+                        if (fl.HasActions)
+                            cells.Add(string.Join(", ", r.Actions.ConvertAll(action => DisplayText.Of(action))));
+                        return cells;
+                    }));
                     break;
                 // Mirrors HtmlRenderer.RenderScoutFocusList, including the empty-state line —
                 // an empty focus section is the case worth seeing in the dev view too.

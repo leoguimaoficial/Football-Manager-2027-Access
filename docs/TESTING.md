@@ -1,5 +1,28 @@
 # FM27 Access testing
 
+## Recruitment Focus table — 2026-12-28
+
+Steam 27314995, Portuguese Arsenal test career, 17 August 2026. The original
+seven active focuses appeared as a radio group. The completed filter initially
+showed the native empty message. Completing Northern Ireland in the disposable
+career gave six active rows and one completed row for the table checks.
+
+In the installed Companion, NVDA's T shortcut reached the table. Ctrl+Alt+Down
+scrolled to the last focus and Ctrl+Alt+Up returned to Scotland. The checked
+focus stayed on Scotland during reading. Enter on the selection column chose
+Brazil. Returning to Scotland and pressing Space restored the selection.
+The viewport and game details confirmed these actions. Audio capture was
+unavailable.
+
+The browser checks verified one radio group, row headers, localized counts,
+two named actions per row, and the active and completed filter round trip.
+Arrow keys and Space updated the native details and retained radio focus.
+Premier League showed 20 results and 20 matches. Cancelling completion
+returned focus to the France button. The edit wizard opened and was cancelled
+without applying changes. Axe passed on the active list, matched players,
+completed list, editor, cancellation dialog and return. All 1,658 C# and
+107 JavaScript tests passed.
+
 ## Published 0.9.0 installer qualification — 2026-12-20
 
 Trusted main build 50634737468 and reviewed publication 50635458786

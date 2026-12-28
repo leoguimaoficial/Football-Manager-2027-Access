@@ -8,6 +8,13 @@ and Epic launch checks and some multiplayer and Draft scenarios are pending.
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
 
+## Recruitment Focus table
+
+The Portuguese Steam Companion was checked with NVDA browse navigation
+in both directions. The viewport and native selection confirmed movement.
+Audio capture was unavailable, so the spoken wording remains unverified.
+See the [testing record](TESTING.md#recruitment-focus-table--2026-12-28).
+
 ## Dropdown selections after Enter
 
 A controlled delay on Steam reproduced the wage-display reversion in issue #2.

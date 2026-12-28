@@ -575,12 +575,25 @@ internal static class HtmlRenderer
           .Append(ServerText.EscapeText(action)).Append("</button></td>");
     }
 
-    // The Recruitment Focus tool's focus list: the master list of the scouts-and-focuses pair, drawn
-    // as the same table shape the Scouting Assignments card's staff list uses. The radios keep a
-    // shared name, so this is still one single-select group — the cells only add the column context
-    // the run-together radio label could not carry ("French National, In Progress, 14").
+    // A streamed table can yield across frames. Retry the walk if a tab switch
+    // hid the group or replaced a radio before its handle could be registered.
+    private static bool RadioGroupIsCurrent(VisualElement group, IEnumerable<IAccessibleElement> radios)
+    {
+        return group != null && group.panel != null && ElementBridge.IsVisibleInHierarchy(group)
+            && !radios.Any(r => r is PluginAdapterBase source
+                && (source.BackingElement.panel == null
+                    || !ElementBridge.IsVisibleInHierarchy(source.BackingElement)));
+    }
+
+    // NVDA can read down a column in browse mode. The radios share one
+    // native HTML group so the ordinary arrow keys still select a focus.
     private static void RenderFocusList(StringBuilder sb, ScreenWalker.FocusListItem item)
     {
+        if (!RadioGroupIsCurrent(item.Group, item.Rows.Select(row => row.Radio)))
+        {
+            sb.Append(ProvisionalComment);
+            return;
+        }
         if (item.Rows.Count == 0)
         {
             sb.Append("<p>").Append(ServerText.Escape(ScreenWalker.FocusListItem.EmptyNote)).Append("</p>");
@@ -590,22 +603,33 @@ internal static class HtmlRenderer
         // Unique among groups on this page; focus restores by each radio's own identity-based id.
         string groupName = "fmrg" + (uint)ServerHandles.IdentityPath(item.Group).GetHashCode();
         sb.Append("<table><thead><tr>");
-        foreach (var h in ScreenWalker.FocusListItem.Headers)
+        foreach (var h in item.Headers)
             sb.Append("<th scope=\"col\">").Append(ServerText.Escape(h)).Append("</th>");
         sb.Append("</tr></thead><tbody>");
         foreach (var row in item.Rows)
         {
-            string id = ServerHandles.Register(new ServerHandles.StopHandle { El = row.Radio }, row.Radio);
-            bool on = ServerText.State(row.Radio) == "selected";
+            bool disabled = ServerText.IsDisabled(row.Radio);
+            string id = disabled
+                ? LiveValues.RegisterReadOnly(row.Radio)
+                : ServerHandles.Register(new ServerHandles.StopHandle { El = row.Radio }, row.Radio);
             sb.Append("<tr><td><input type=\"radio\" name=\"").Append(groupName)
               .Append("\" id=\"").Append(id).Append("\"")
-              .Append(on ? " checked" : "")
-              // The row header names the row, so the control itself only has to say what it does.
-              .Append(" aria-label=\"").Append(ServerText.EscapeText(row.Name)).Append("\"")
-              .Append(" onchange=\"actradio('").Append(id).Append("')\"></td>");
-            sb.Append("<th scope=\"row\">").Append(ServerText.EscapeText(row.Name)).Append("</th>")
-              .Append("<td>").Append(ServerText.EscapeText(row.Status)).Append("</td>")
-              .Append("<td>").Append(ServerText.EscapeText(row.Matched)).Append("</td></tr>");
+              .Append(ServerText.State(row.Radio) == "selected" ? " checked" : "")
+              .Append(" aria-label=\"").Append(ServerText.EscapeText(row.Name)).Append("\"");
+            if (disabled) sb.Append(" disabled");
+            else sb.Append(" onchange=\"actradio('").Append(id).Append("')\"");
+            sb.Append("></td><th scope=\"row\">").Append(ServerText.EscapeText(row.Name)).Append("</th>");
+            if (row.Status != null)
+                sb.Append("<td>").Append(ServerText.EscapeText(row.Status)).Append("</td>");
+            sb.Append("<td>").Append(ServerText.EscapeText(row.Results)).Append("</td>");
+            if (item.HasActions)
+            {
+                sb.Append("<td>");
+                foreach (var action in row.Actions)
+                    RenderNode(sb, action, buttonContext: row.Name);
+                sb.Append("</td>");
+            }
+            sb.Append("</tr>");
         }
         sb.Append("</tbody></table>");
     }
@@ -1852,7 +1876,8 @@ internal static class HtmlRenderer
     // attribute blocks activation and the screen reader announces it as unavailable. It still gets a
     // read-only id (stable across the enabled<->disabled transition) so its label updates live and
     // focus survives a refresh. An enabled button registers an action handle and an onclick.
-    private static void AppendButton(StringBuilder sb, IAccessibleElement el, string labelOverride, bool? pressed = null)
+    private static void AppendButton(StringBuilder sb, IAccessibleElement el, string labelOverride, bool? pressed = null,
+        string buttonContext = null)
     {
         bool disabled = ServerText.IsDisabled(el);
         string text = labelOverride ?? ButtonDisplay(el);
@@ -1866,6 +1891,9 @@ internal static class HtmlRenderer
         bool isMessage = !disabled && ServerText.BackingNameOr(el, "") == "NewsItemButton";
         sb.Append("<button type=\"button\" id=\"").Append(id).Append("\"");
         if (pressed.HasValue) sb.Append(" aria-pressed=\"").Append(pressed.Value ? "true" : "false").Append('"');
+        // Live updates replace the button text. Keep its row context in the accessible name.
+        if (buttonContext != null)
+            sb.Append(" aria-label=\"").Append(ServerText.EscapeText(text + ", " + buttonContext)).Append("\"");
         if (el is MessageViewSurface.CloseAdapter && MessageViewSurface.CurrentMessageId is int messageId)
             sb.Append(" data-fm-message-view-id=\"").Append(messageId).Append('"');
         if(el is Adapters.ButtonAdapter answer&&SpeakToRenderer.IsAnswer(answer.BackingElement))
@@ -1974,7 +2002,7 @@ internal static class HtmlRenderer
     // adapter would otherwise fall back to an unrelated sibling text). Used by the fixtures Options
     // cells; null everywhere else, leaving the normal label path untouched.
     private static void RenderNode(StringBuilder sb, IAccessibleElement el, string labelOverride = null,
-        string headingTag = null, string headingId = null, string textId = null)
+        string headingTag = null, string headingId = null, string textId = null, string buttonContext = null)
     {
         // A streamed-table load runs across frames after the initial walk.
         // FM27 can hide an answer/skip control in that interval while leaving
@@ -2057,7 +2085,8 @@ internal static class HtmlRenderer
                 // no way to tell which is which. Print it, and drop the Alt+I pointer with it.
                 string held = HeldBackDescription(el);
                 sb.Append("<p>");
-                AppendButton(sb, el, held == null ? labelOverride : (labelOverride ?? PrimaryLabelOf(el)));
+                AppendButton(sb, el, held == null ? labelOverride : (labelOverride ?? PrimaryLabelOf(el)),
+                    buttonContext: buttonContext);
                 sb.Append("</p>");
                 if (held != null)
                     sb.Append("<p>").Append(ServerText.Escape(held)).Append("</p>");
@@ -2580,15 +2609,7 @@ internal static class HtmlRenderer
     // line and no forced refresh, which is what kept the old per-radio inputs feeling stuck.
     private static void RenderRadioGroup(StringBuilder sb, ScreenWalker.RadioGroupItem item)
     {
-        // Streamed tables can yield across frames between walk and render. A tab
-        // switch can hide the captured group in that interval: its adapters then
-        // read blank captions, producing obsolete unnamed inputs. As with outgoing
-        // tables, retry the native walk instead of registering the old controls.
-        if (item.Group == null || item.Group.panel == null
-            || !ElementBridge.IsVisibleInHierarchy(item.Group)
-            || item.Radios.Any(r => r is PluginAdapterBase source
-                && (source.BackingElement.panel == null
-                    || !ElementBridge.IsVisibleInHierarchy(source.BackingElement))))
+        if (!RadioGroupIsCurrent(item.Group, item.Radios))
         {
             sb.Append(ProvisionalComment);
             Log.Debug("[HtmlRenderer] Captured radio group left the visible native tree; rewalking.");

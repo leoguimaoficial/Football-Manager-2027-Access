@@ -1,5 +1,14 @@
 # FM27 Access session progress
 
+## Recruitment Focus table — 2026-12-28
+
+The local Debug plugin `686dd19e-01db-40b4-85aa-5faa6cf2078a` was reloaded
+in Steam game 18832 with the existing 0.8.0 permanent assemblies. The
+Companion and game closed after discarding the Arsenal test career. All six
+original saves and 35 deployment files verified. The test copy was removed.
+Release compiled successfully. See [testing](TESTING.md#recruitment-focus-table--2026-12-28)
+and local evidence in `artifacts/recruitment-focus`.
+
 ## Press conference invitation — 2026-12-25
 
 The ribbon now opens the native post-match invitation from Portal and

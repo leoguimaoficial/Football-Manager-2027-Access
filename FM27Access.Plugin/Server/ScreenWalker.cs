@@ -841,41 +841,47 @@ internal static class ScreenWalker
     // way on purpose.
     private const string RecruitmentFocusPanel = "RecruitmentFocusTool";
 
-    // Consolidates the focus radio group into a table. Each option holds exactly three texts in tree
-    // order — name, status, matched count — and anything else declines the whole list back to the
-    // plain radiogroup, which still reads every value; only the column names are given up.
-    //
-    // The radios keep their own adapters and a shared HTML name, so the table is still one
-    // single-select group: putting them in cells adds column context without costing the radio
-    // semantics. Same shape as the staff table on the Scouting Assignments card.
+    // FM27 groups focuses by status above the list. Each radio carries a name,
+    // localized results and its own commands. The older layout includes a status.
     private static bool TryEmitFocusList(VisualElement group, List<IAccessibleElement> radios,
         List<List<IAccessibleElement>> extras, List<List<IAccessibleElement>> subGroups, List<RenderItem> items)
     {
-        // Per-option action controls or nested sub-options have nowhere to go in these three
-        // columns; the radiogroup renderer handles both, so hand it back rather than drop them.
-        foreach (var e in extras) if (e.Count > 0) return false;
         foreach (var s in subGroups) if (s.Count > 0) return false;
 
         var rows = new List<FocusRow>(radios.Count);
-        foreach (var radio in radios)
+        bool hasActions = false;
+        int columns = 0;
+        for (int i = 0; i < radios.Count; i++)
         {
-            var backing = (radio as Adapters.PluginAdapterBase)?.BackingElement;
+            var backing = (radios[i] as Adapters.PluginAdapterBase)?.BackingElement;
             if (backing == null) return FocusListDeclined("a focus option had no backing element");
 
             var texts = new List<VisualElement>();
             CollectDescendantsOfType(backing, "SIText", texts, 12);
-            if (texts.Count != 3) return FocusListDeclined($"a focus option held {texts.Count} texts, expected 3");
+            if (texts.Count == 2 && FindDescendantNamed(backing, "focus-actions-buttons") == null)
+                return false;
+            if (i == 0) columns = texts.Count;
+            if (texts.Count != columns || columns is not (2 or 3))
+                return FocusListDeclined("inconsistent focus columns");
 
             string name = ReadTextOrNull(texts[0]);
-            string status = ReadTextOrNull(texts[1]);
-            string matched = ReadTextOrNull(texts[2]);
-            if (name == null || status == null || matched == null)
+            string status = columns == 3 ? ReadTextOrNull(texts[1]) : null;
+            string results = ReadTextOrNull(texts[columns - 1]);
+            if (name == null || results == null || (columns == 3 && status == null))
                 return FocusListDeclined("a focus option had an unreadable value");
 
-            rows.Add(new FocusRow { Radio = radio, Name = name, Status = status, Matched = matched });
+            hasActions |= extras[i].Count > 0;
+            rows.Add(new FocusRow
+            {
+                Radio = radios[i], Name = name, Status = status, Results = results, Actions = extras[i]
+            });
         }
 
-        items.Add(new FocusListItem { Group = group, Rows = rows });
+        var headers = new List<string> { "Selection", "Focus" };
+        if (columns == 3) headers.AddRange(new[] { "Status", "Matched" });
+        else headers.Add("Results");
+        if (hasActions) headers.Add("Actions");
+        items.Add(new FocusListItem { Group = group, Rows = rows, Headers = headers.ToArray(), HasActions = hasActions });
         return true;
     }
 
@@ -5545,14 +5551,7 @@ internal static class ScreenWalker
             var radios = TryCollectRadioGroup(el, parentClassification, radioExtras, radioSubGroups);
             if (radios != null)
             {
-                // The Recruitment Focus tool's focus list is this same single-select group, but each
-                // option carries three values the radio's label runs together — "French National, In
-                // Progress, 14" — leaving the count with nothing to say what it counts. Render it as
-                // the same shape the Scouting Assignments card's staff list uses: a table with a
-                // selection column, so every value sits under a named column. Declines to the plain
-                // radiogroup when the row shape does not hold. Taken before the empty check, because
-                // an empty focus list is exactly the case that must say something rather than leave
-                // the section silent.
+                // Handle the empty focus list before the generic empty-group check.
                 if (ElementBridge.IsInPanel(el, RecruitmentFocusPanel)
                     && TryEmitFocusList(el, radios, radioExtras, radioSubGroups, items))
                     return;
@@ -9742,25 +9741,19 @@ internal static class ScreenWalker
         public List<ScoutFocusRow> Rows;
     }
 
-    // One recruitment focus in the Recruitment Focus tool's master list: its own radio, plus the
-    // three values the option carries. "Matched" is the game's own word for the count — it is the
-    // number its Matched tab reports for that focus (verified live: the focus showing 14 has
-    // "Matched (14)" and 0 players being scouted, so the count is matches, not scouting activity).
     internal sealed class FocusRow
     {
         public IAccessibleElement Radio;
         public string Name;
         public string Status;
-        public string Matched;
+        public string Results;
+        public List<IAccessibleElement> Actions;
     }
 
-    // The Recruitment Focus tool's focus list as a table, deliberately the same shape as the staff
-    // table on the Scouting Assignments card: a selection column, then a named column per value.
     internal sealed class FocusListItem : RenderItem
     {
-        // Mod chrome except "Matched", which is the game's own tab word. Shared by the HTML and
-        // reading-view renderers so the two cannot drift.
-        internal static readonly string[] Headers = { "Selection", "Focus", "Status", "Matched" };
+        public string[] Headers;
+        public bool HasActions;
 
         // No focus survives the filter (or the club has none). Named for the filter, because the
         // list is scoped by the status dropdown above it and an empty list otherwise reads as

@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Recruitment Focus now shows one focus per table row. In NVDA browse mode,
+  use Ctrl+Alt+Up or Down to read through the focuses without changing the
+  selection. Each Edit and Complete button identifies its focus.
 - The top press conference button now opens the invitation when the game
   selects it in Messages. You can attend or resume the conference from there.
 

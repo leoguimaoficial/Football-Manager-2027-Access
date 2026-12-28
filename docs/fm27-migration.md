@@ -3945,6 +3945,12 @@ walkthrough does not establish every match event, dialogue or later career state
 
 ### Recruitment focus component continuation
 
+- On Steam 27314995, RecruitmentFocusTool groups rows by the active or
+  completed filter. Each SIRadioButton displays a name and localized results
+  count. The status text is hidden. The native focus-actions-buttons container
+  supplies row commands. Keep these in the same table as the radio and row
+  header. The older three-text layout retains its Status and Matched columns.
+  Mixed or unreadable rows and nested choices use the ordinary radio group.
 - FM27 places the shared position picker below RecruitmentFocusDialogMainBlockDescription,
   replacing the old named owning block. Detect its actual slot template
   (input-squad-planner-data-point-regular and PositionText) rather than the
