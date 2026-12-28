@@ -1,5 +1,22 @@
 # FM27 Access testing
 
+## Dropdown response time
+
+On Steam 27314995 with the Portuguese Debug runtime, eight alternating wage
+selections in Preferences took a median of 193 ms before the change and 56 ms
+after it. The measurement runs from Enter to the completed selection response.
+The same game process passed all 13 native checks in live-dropdown-commit-order.cjs
+and restored weekly wages. The readback tests cover delayed values up to 2.5 s,
+disappearing controls, index and caption disagreement and time spent in Unity.
+
+On page 2 of a new unsaved biography, live-biography-search.cjs held each
+native reply for 1.2 s while sending Enter, Escape and Tab. Birthplace,
+nationality and language each received one selection and kept the next
+control focused. The axe audit passed and the draft was discarded. The saved
+QA profile required by live-search-dropdown.cjs was unavailable. Controlled
+transport tests cover refusal, lost replies and navigation. Spoken output
+still needs manual screen reader verification for these changes.
+
 ## Live match substitutions — 2026-12-28
 
 Steam 27314995, Portuguese Arsenal–Coventry, disposable career. The original

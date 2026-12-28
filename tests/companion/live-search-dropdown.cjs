@@ -40,6 +40,41 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   const beforeSelect=c.requests.filter(r=>r.path==='/searchdropdown/select').length;await place().fill('Harare');await page.keyboard.press('Enter');await poll(async()=>await place().getAttribute('data-search-query')==='Harare'&&await options().count()>0,'Enter flushes current query');assert.equal(c.requests.filter(r=>r.path==='/searchdropdown/select').length,beforeSelect);await cancel();
   checks.push('No-result queries remain cancellable; Enter before the debounce filters the current query without selecting an old native index');
   await select('Porto Alegre');assert.equal(await place().inputValue(),original);
+  await query('Harare');
+  await page.keyboard.press('ArrowDown');
+  let releaseSelection, heldSelection = false, selections = 0;
+  const selectionGate = new Promise(resolve => releaseSelection = resolve);
+  const selectionRoute = '**/searchdropdown/select?*';
+  await page.route(selectionRoute, async route => {
+    selections++;
+    const response = await route.fetch();
+    heldSelection = true;
+    await selectionGate;
+    await route.fulfill({response});
+  });
+  try {
+    await page.keyboard.press('Enter');
+    await poll(() => heldSelection, 'held native selection');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Tab');
+    const next = await page.evaluate(() => document.activeElement.id);
+    assert.ok(next && next !== id);
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    releaseSelection();
+    await poll(() => page.evaluate(() => !FM.search.committing && !FM.core.dd), 'selection completed');
+    await settled();
+    assert.equal(selections, 1);
+    assert.equal(await page.evaluate(() => document.activeElement.id), next);
+    assert.equal(await place().inputValue(), 'Harare');
+    await nativeValue('Harare');
+  } finally {
+    releaseSelection();
+    await page.unroute(selectionRoute);
+  }
+  await select('Porto Alegre');
+  assert.equal(await place().inputValue(), original);
+  checks.push('A delayed selection survives repeat Enter, Escape and Tab with one native action and focus on the next control');
   for(const endpoint of ['open','filter']){
    let count=0;await page.route('**/searchdropdown/'+endpoint+'?*',async route=>{count++;await route.fulfill({status:503,body:'controlled refusal'});});
    await place().fill('Harare');await poll(()=>count===1,'controlled '+endpoint+' refusal');await poll(()=>page.evaluate(()=>!FM.core.dd&&!FM.core.refreshing),'failed search releases interaction');await settled();assert.equal(count,1);assert.equal(await place().inputValue(),original);await nativeValue(original);await page.unroute('**/searchdropdown/'+endpoint+'?*');controlled.push({endpoint,kind:'HTTP503 before execution',count});

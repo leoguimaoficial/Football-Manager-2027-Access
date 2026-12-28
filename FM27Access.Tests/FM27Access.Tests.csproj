@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\FM27Access.Speech\FM27Access.Speech.csproj" />
     <ProjectReference Include="..\FM27Access.Navigation\FM27Access.Navigation.csproj" />
+    <Compile Include="..\FM27Access.Plugin\Server\DropdownReadback.cs" Link="Server\DropdownReadback.cs" />
   </ItemGroup>
 
   <ItemGroup>

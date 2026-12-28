@@ -874,7 +874,7 @@ FM.core = {
     }
     // A command or a new popup can close the native list. Let an explicit
     // Enter finish first even when the later request would reach Unity first.
-    var selection = FM.dropdown && FM.dropdown.committing;
+    var selection = (FM.dropdown && FM.dropdown.committing) || (FM.search && FM.search.committing);
     var playback = selection && selection.playerChange && /^\/matchchord\?digit=p(?:&|$)/.test(u);
     var activation = /^\/activate(\?|$)/.test(u);
     if (selection && (playback || activation || /^\/(?:dropdown\/open|searchdropdown\/open|player\/panel|date\/cal)(\?|$)/.test(u))) {
@@ -1695,6 +1695,7 @@ FM.search = {
   tail: Promise.resolve(),
   intent: 0,
   session: null,
+  committing: null,
   enqueue: function (work) {
     var next = FM.search.tail.then(work);
     FM.search.tail = next.catch(function (err) { FM.core.clog('Search interaction failed: ' + err.message); });
@@ -1721,6 +1722,10 @@ FM.search = {
     FM.core.refresh(true);
   },
   abandon: function () {
+    if (FM.search.committing) {
+      FM.search.committing.input.readOnly = false;
+      FM.search.committing = null;
+    }
     clearTimeout(FM.search.timer); FM.search.timer = null;
     FM.search.intent++; FM.search.session = null;
   },
@@ -1728,6 +1733,7 @@ FM.search = {
   // Debounced input handler (oninput). Each settled keystroke runs a filter; the first opens the
   // session. Capturing the value at schedule time keeps the request honest if more keys arrive.
   onInput: function (input) {
+    if (FM.search.committing) { return; }
     if (FM.search.timer) { clearTimeout(FM.search.timer); }
     FM.search.intent++;
     FM.search.clearList(input); // old native indices must not survive a new query
@@ -1738,6 +1744,7 @@ FM.search = {
   // Open the session if needed, then filter. focusFirst highlights the first result once loaded
   // (used by the Down arrow opening an empty box, so the list appears already navigable).
   run: function (input, q, focusFirst) {
+    if (FM.search.committing) { return; }
     clearTimeout(FM.search.timer); FM.search.timer = null;
     var job = FM.search.job(input);
     FM.core.dd = input.id;
@@ -1809,35 +1816,39 @@ FM.search = {
   },
 
   commit: function (input) {
+    if (FM.search.committing) { return; }
     clearTimeout(FM.search.timer); FM.search.timer = null;
     if (input.getAttribute('data-search-query') !== input.value) { FM.search.run(input, input.value, true); return; }
     var i = FM.search.activeIndex(input);
     if (i < 0) { return; } // nothing highlighted
     var job = FM.search.job(input), query = input.value;
-    return FM.search.enqueue(async function () {
+    var selection = { input: input, accepted: false };
+    FM.search.committing = selection;
+    input.readOnly = true;
+    selection.promise = FM.search.enqueue(async function () {
       if (!FM.search.current(job) || input.value !== query) { return; }
       try {
-      var t = await FM.search.request('/searchdropdown/select?index=' + i + '&id=' + encodeURIComponent(input.id));
-      FM.search.session = null;
-      if (!FM.search.current(job)) { return; }
-      FM.core.say(t); // confirm the choice through Prism ("<option> selected")
-      FM.core.dd = null; FM.core.ddpend = false;
-      // Show the committed choice in the box NOW. The refresh below morphs with
-      // ignoreActiveValue while this box holds focus, so the server-rendered value can never
-      // reach a focused input - the box stayed visibly empty until a manual F5. The label is
-      // taken from the server's own "<label> selected" confirmation, never guessed; any other
-      // reply is an error and the box is left untouched.
-      if (t && t.length > 9 && t.lastIndexOf(' selected') === t.length - 9) {
-        input.value = t.slice(0, -9);
-        input.setAttribute('value', input.value);
+        var t = await FM.search.request('/searchdropdown/select?index=' + i + '&id=' + encodeURIComponent(input.id));
+        if (!FM.search.current(job)) { return; }
+        FM.search.session = null;
+        FM.core.say(t);
+        FM.core.dd = null; FM.core.ddpend = false;
+        // A focused input keeps its value during a normal morph.
+        selection.accepted = !!t && t.length > 9 && t.endsWith(' selected');
         FM.search.clearList(input);
-      }
-      // Focus the box (stable id) so the refresh restores position there, then blur after restore
-      // so the user isn't left inside the widget.
-      input.focus(); FM.core.blur = true;
-      FM.core.refresh();
+        if (selection.accepted) {
+          input.value = t.slice(0, -9);
+          input.setAttribute('value', input.value);
+        }
+        if (document.activeElement === input) { FM.core.blur = true; }
+        FM.core.refresh(!selection.accepted);
       } catch (err) { await FM.search.recover(job); }
+    }).finally(function () {
+      if (FM.search.committing !== selection) { return; }
+      input.readOnly = false;
+      FM.search.committing = null;
     });
+    return selection.promise;
   },
 
   clearList: function (input) {
@@ -1848,6 +1859,7 @@ FM.search = {
   },
 
   cancel: function (input) {
+    if (FM.search.committing) { return; }
     if (input) { FM.search.clearList(input); }
     var owner = input || (FM.core.dd && document.getElementById(FM.core.dd));
     if (!owner || !FM.search.is(owner)) { return; } // not a search session
@@ -1871,6 +1883,10 @@ FM.search = {
   key: function (e) {
     if (!FM.search.is(e.target)) { return false; }
     if (e.altKey || e.ctrlKey || e.metaKey) { return false; } // leave nav chords to FM.nav
+    if (FM.search.committing && /^(ArrowDown|ArrowUp|Enter|Escape)$/.test(e.code)) {
+      e.preventDefault();
+      return true;
+    }
     if (e.code === 'ArrowDown') { e.preventDefault(); FM.search.move(e.target, 1); return true; }
     if (e.code === 'ArrowUp') { e.preventDefault(); FM.search.move(e.target, -1); return true; }
     if (e.code === 'Enter') { e.preventDefault(); FM.search.commit(e.target); return true; }

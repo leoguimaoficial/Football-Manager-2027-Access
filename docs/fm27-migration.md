@@ -9,11 +9,17 @@ even if it still has focus, and the reply respects focus moved in the meantime.
 
 The server can verify a single-level value-only `SIDropdown` when its binding
 key, selected index, visible caption and uniquely named popup choices agree
-before the action. One read on the Unity thread observes the same binding during
-the existing settle window. Success requires the requested index and caption.
+before the action. The request thread checks that binding through the Unity
+dispatcher immediately and retries a live mismatch at 50 ms intervals for
+up to 2.5 seconds. Success requires the requested index and caption.
 An unsettled or different observed value produces uncertainty feedback. Row
 commands, submenu leaves, toggle lists and virtualized choices retain their
 existing dispatch. [Issue #2](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues/2)
+
+The FM27 editable combobox exposes its text field with SelectedIndex -1.
+The same bounded observation checks the live text after the native selection.
+The Companion holds the input read-only during the request, keeps subsequent
+activation behind the result and releases the field on completion or navigation.
 
 ### Live match player changes
 

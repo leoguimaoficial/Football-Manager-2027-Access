@@ -34,7 +34,7 @@ function setup({ card = true, change = true } = {}) {
     }
   };
   vm.createContext(context);
-  for (const name of ['core', 'dropdown', 'player']) {
+  for (const name of ['core', 'dropdown', 'player', 'search']) {
     const start = source.indexOf('FM.' + name + ' = {');
     const end = source.indexOf('\n};', start);
     assert.ok(start >= 0 && end > start);
@@ -49,6 +49,58 @@ function setup({ card = true, change = true } = {}) {
     say: text => speech.push(text), clog() {}, refresh: () => refreshes.push(true)
   });
   return { context, core, dropdown, player, field, button, document, panel, calls, speech, refreshes };
+}
+
+for (const outcome of ['success', 'refusal', 'lost', 'navigation']) {
+  test('editable selection and subsequent activation with ' + outcome, async () => {
+    const s = setup({ card: false, change: false });
+    const { search } = s.context.FM;
+    const input = s.field;
+    const attributes = new Map([['data-sdd', '1'], ['data-search-query', 'Port']]);
+    Object.assign(input, {
+      tagName: 'INPUT', value: 'Port', matches: () => false,
+      hasAttribute: key => attributes.has(key),
+      getAttribute: key => attributes.get(key),
+      setAttribute: (key, value) => attributes.set(key, value),
+      removeAttribute: key => attributes.delete(key)
+    });
+    search.activeIndex = () => 0;
+    const pending = search.commit(input);
+    await Promise.resolve();
+    assert.equal(input.readOnly, true);
+    search.commit(input);
+    search.cancel(input);
+    s.document.activeElement = s.button;
+    s.button.getAttribute = () => null;
+    const activation = s.core.requestText('/activate?id=card');
+    assert.equal(s.calls.length, 1);
+    if (outcome === 'navigation') {
+      s.context.FMTOKEN = '43';
+      search.abandon();
+    }
+    if (outcome === 'lost') {
+      s.calls[0].reject(new Error('Lost response'));
+      await new Promise(resolve => setImmediate(resolve));
+      assert.match(s.calls[1].url, /^\/searchdropdown\/close/);
+      s.calls[1].reply('Search closed.');
+    } else {
+      s.calls[0].reply(outcome === 'refusal' ? 'Unconfirmed' : 'Porto selected');
+    }
+    await pending;
+    assert.equal(input.readOnly, false);
+    assert.equal(search.committing, null);
+    assert.equal(s.document.activeElement, s.button);
+    assert.equal(s.calls.filter(c => c.url.startsWith('/searchdropdown/select')).length, 1);
+    assert.equal(input.value, outcome === 'success' ? 'Porto' : 'Port');
+    if (outcome === 'success') {
+      assert.match(s.calls[1].url, /^\/activate/);
+      s.calls[1].reply('OK');
+    } else {
+      assert.ok(!s.calls.some(c => c.url.startsWith('/activate')));
+      assert.ok(!s.speech.includes('Porto selected'));
+    }
+    await activation;
+  });
 }
 
 test('a delayed substitution cannot be cancelled by Escape, repeated Enter or a second card', async () => {

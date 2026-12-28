@@ -113,6 +113,12 @@ internal class SearchableDropdownAdapter : PluginAdapterBase
         return textField.value ?? "";
     }
 
+    internal string ReadSelectionText()
+    {
+        if (Element.panel == null || !ElementBridge.IsVisibleInHierarchy(Element)) return null;
+        return GetSearchText();
+    }
+
     /// <summary>
     /// Sets the search box text directly, standing in for the physical keystrokes the speech
     /// surface relies on. Writing the inner TextField's value fires the UI Toolkit change event,

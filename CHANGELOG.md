@@ -10,6 +10,10 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Dropdowns with a readable value now confirm as soon as the game updates
+  the field and allow extra time for slower updates. Searchable lists keep
+  one selection in progress and respect focus moved with Tab.
+
 - Live substitutions in Your Squad and Tactics now check the player in the
   selected position before announcing success. Confirm Changes and Alt+P
   wait for that check. The replacement control names the outgoing player,

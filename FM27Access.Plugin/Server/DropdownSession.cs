@@ -422,29 +422,24 @@ internal static class DropdownSessionManager
                 });
                 deferredHide = true;
             }
-            // The client refreshes the page as soon as this response arrives, but the game needs
-            // frames to propagate the selection through its bindings into the dropdown's label —
-            // refreshing earlier re-renders the OLD value. ~9 frames covers the typical few-frame
-            // propagation; a straggler self-corrects within one values tick (LiveValues pushes
-            // the select's live value over SSE).
-            // Use the last frame of the existing settle window for a single
-            // native readback on plain value controls. No retry or body walk.
+            // Commands without a readable value still need time to propagate.
             if (playerChange != null)
             {
                 if (!verified)
                     return "The player change could not be confirmed. Check the current team before trying again.";
             }
-            else Thread.Sleep(valueAdapter == null ? SelectionSettleMs : SelectionSettleMs - FrameMs);
+            else if (valueAdapter == null) Thread.Sleep(SelectionSettleMs);
             if (valueAdapter != null)
             {
-                var observed = MainThreadDispatcher.Invoke(() => valueAdapter.ReadValueBinding(valueKey));
-                if (observed.Index != index || observed.Caption != result.Label)
+                if (!DropdownReadback.Confirm(
+                    () => MainThreadDispatcher.Invoke(() => valueAdapter.ReadValueBinding(valueKey)),
+                    index, result.Label, out var caption))
                 {
-                    Log($"select: requested index {index}, native index {observed.Index} after selection");
-                    return string.IsNullOrEmpty(observed.Caption)
+                    Log($"select: could not verify requested index {index}");
+                    return string.IsNullOrEmpty(caption)
                         ? "The dropdown selection could not be confirmed."
                         : "The dropdown selection could not be confirmed. Current value: "
-                            + DropdownHtml.StripRichText(observed.Caption) + ".";
+                            + DropdownHtml.StripRichText(caption) + ".";
                 }
             }
             Log("select" + (playerChange != null ? " (player verified)" : deferredHide ? " (leaf)" : valueAdapter != null ? " (value verified)" : "")

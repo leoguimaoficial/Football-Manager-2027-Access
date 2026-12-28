@@ -30,9 +30,6 @@ internal static class SearchDropdownSession
     private const int FilterSettleMs = 120;    // text set -> binding re-filters -> rows rebind
     private const int FilterRetries = 4;       // an empty read may be "not rendered yet"
     private const int FilterRetryMs = 50;
-    private const int SelectionSettleMs = 150; // selection propagates into the bound value
-                                               // (~9 frames; a straggler self-corrects within
-                                               // one LiveValues SSE tick)
 
     // Main-thread-owned (written/read only inside Invoke), like DropdownSessionManager._levels;
     // request-thread null checks are serialized by DropdownSessionManager.SessionGate, which
@@ -127,12 +124,14 @@ internal static class SearchDropdownSession
         {
             string stale = ValidateOwner(owner);
             if (stale != null) return stale;
+            SearchableDropdownAdapter selected = null;
             string label = MainThreadDispatcher.Invoke(() =>
             {
                 if (_adapter == null) return (string)null;
                 if (index < 0 || index >= _choices.Count) return (string)null;
                 string l = _choices[index];
                 _adapter.ConfirmSelection(index);
+                selected = _adapter;
                 _adapter = null;
                 _choices = new List<string>();
                 _ownerId = null;
@@ -140,12 +139,14 @@ internal static class SearchDropdownSession
             });
             if (label == null) return "That option is no longer available. Refresh the screen.";
 
-            // The client refreshes as soon as this returns, but the game needs frames to
-            // propagate the selection into the field's bound value; refreshing earlier re-renders
-            // the OLD value (mirrors DropdownSessionManager.Select).
-            Thread.Sleep(SelectionSettleMs);
+            // Editable comboboxes expose the chosen text with SelectedIndex -1.
+            string caption = DropdownHtml.StripRichText(label);
+            if (!DropdownReadback.Confirm(
+                () => MainThreadDispatcher.Invoke(() => (-1, selected.ReadSelectionText())),
+                -1, caption, out _))
+                return "The dropdown selection could not be confirmed.";
             Log("select: " + label);
-            return DropdownHtml.StripRichText(label) + " selected";
+            return caption + " selected";
         }
         catch (Exception ex) { return FailAndClose("Error: " + ex.Message); }
     }
