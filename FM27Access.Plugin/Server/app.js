@@ -1721,6 +1721,7 @@ FM.search = {
     if (FM.search.session && FM.search.session.input === job.input) { FM.search.session = null; }
     await FM.core.command('/searchdropdown/close?id=' + encodeURIComponent(job.input.id), function () {});
     if (!FM.search.current(job)) { return; }
+    clearTimeout(FM.search.timer); FM.search.timer = null;
     FM.search.clearList(job.input); FM.core.dd = null; FM.core.ddpend = false;
     FM.core.refresh(true);
   },
@@ -1743,22 +1744,29 @@ FM.search = {
     input.removeAttribute('data-search-query');
     FM.search.clearList(input); // old native indices must not survive a new query
     var q = input.value;
+    // Prepare only the popup while the user types. The first keystroke may
+    // be superseded, so leave all query writes to the debounce or Enter.
+    if (q && !FM.core.dd && !FM.dropdown.pending && !FM.search.session) {
+      FM.search.run(input, q, false, true);
+    }
     FM.search.timer = setTimeout(function () { FM.search.run(input, q, false); }, 300);
   },
 
   // Open the session if needed, then filter. focusFirst highlights the first result once loaded
   // (used by the Down arrow opening an empty box, so the list appears already navigable).
-  run: function (input, q, focusFirst) {
+  run: function (input, q, focusFirst, prepareOnly) {
     if (FM.search.committing) { return; }
     clearTimeout(FM.search.timer); FM.search.timer = null;
     var pending = FM.search.filtering;
     if (pending && pending.query === q && pending.input === input && FM.search.current(pending)) {
       if (focusFirst) pending.focusFirst = true;
+      if (!prepareOnly) pending.prepareOnly = false;
       return pending.promise;
     }
     var job = FM.search.job(input);
     job.query = q;
     job.focusFirst = focusFirst;
+    job.prepareOnly = !!prepareOnly;
     FM.search.filtering = job;
     FM.core.dd = input.id;
     job.promise = FM.search.enqueue(async function () {
@@ -1768,10 +1776,11 @@ FM.search = {
         if (!session || session.input !== input || session.owner !== job.owner) {
           var t = await FM.search.request('/searchdropdown/open?id=' + encodeURIComponent(input.id) + '&screen=' + encodeURIComponent(job.token));
           if (t) { if (FM.search.current(job)) { FM.core.say(t); } await FM.search.recover(job); return; }
+          if (job.owner !== FM.core.screenIdentity(FMTOKEN) || !input.isConnected) { return; }
           FM.search.session = { input: input, owner: job.owner };
           if (FM.search.current(job)) { FM.dropdown.teardown(); FM.core.dd = input.id; }
         }
-        if (!FM.search.current(job)) { return; }
+        if (!FM.search.current(job) || job.prepareOnly) { return; }
         await FM.search.filter(input, q, job);
       } catch (err) { await FM.search.recover(job); }
     }).finally(function () {

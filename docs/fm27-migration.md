@@ -21,6 +21,11 @@ collection. The legacy SIDropdown and empty input retain their original
 filter timing. Enter and Down share the pending query and request focus
 on the first result.
 
+The first nonempty input can prepare the native popup during the 300 ms
+typing pause when no other popup owns the screen. Only the latest query
+is sent when the timer expires or the player requests results. Cancellation
+and screen changes invalidate the pending query.
+
 The Companion's regular dropdown keeps one in-flight leaf selection after
 Enter. Leaving the control can still cancel browsing. Once the selection is
 sent, focus changes and repeated selection keys leave the request in place.

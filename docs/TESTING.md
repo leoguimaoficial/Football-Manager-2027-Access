@@ -2,6 +2,17 @@
 
 ## Editable search response time
 
+With the list closed before each search, eight alternating Lisboa and
+Harare queries in the same Portuguese biography took a median of 405 ms
+before overlapping popup preparation with the typing pause and 366 ms
+afterward. Each trial checked the exact result and closed with Escape.
+The live filter test held the native opening while typing L then Lisboa
+and pressing Enter. One opening and one filter for Lisboa reached the
+game. The three biography selections and WCAG audit passed. Six new
+client cases cover typing, Enter, cancellation, blur, navigation and
+refusal during opening. All 133 JavaScript and 1,672 C# tests passed.
+The Release build succeeded. Spoken output remains unverified.
+
 Steam 27314995, Portuguese Debug, unsaved biography. With the birthplace
 list open, eight successful searches took a median of 479 ms before the
 change and 354 ms afterward in the first comparable run. Timing runs from

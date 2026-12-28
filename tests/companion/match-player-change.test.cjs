@@ -87,6 +87,69 @@ for (const outcome of ['confirmed', 'refused', 'lost', 'navigation']) {
   });
 }
 
+for (const scenario of ['typing', 'enter', 'cancel', 'blur', 'navigation', 'refusal']) {
+  test('preparing a search during typing handles ' + scenario, async () => {
+    const s = setup({card: false, change: false});
+    const { search } = s.context.FM;
+    const input = s.field;
+    s.core.dd = null;
+    input.tagName = 'INPUT';
+    input.hasAttribute = key => key === 'data-sdd';
+    input.removeAttribute = () => {};
+    input.value = 'L';
+    const timers = new Map();
+    s.context.setTimeout = (callback, ms) => {
+      if (ms !== 300) return setTimeout(callback, ms);
+      timers.set(callback, callback);
+      return callback;
+    };
+    s.context.clearTimeout = timer => {
+      if (!timers.delete(timer)) clearTimeout(timer);
+    };
+    search.onInput(input);
+    await Promise.resolve();
+    assert.match(s.calls[0].url, /^\/searchdropdown\/open/);
+    assert.equal(s.calls.length, 1);
+    if (scenario === 'typing') {
+      input.value = 'Lisboa';
+      search.onInput(input);
+    } else if (scenario === 'enter') {
+      search.commit(input);
+    } else if (scenario === 'cancel' || scenario === 'blur') {
+      if (scenario === 'blur') s.document.activeElement = s.button;
+      search.cancel(input);
+    } else if (scenario === 'navigation') {
+      s.context.FMTOKEN = '43';
+      search.abandon();
+      s.core.dd = null;
+    }
+    s.calls[0].reply(scenario === 'refusal' ? 'Unavailable' : '');
+    await new Promise(setImmediate);
+    if (scenario === 'typing') {
+      assert.equal(s.calls.length, 1);
+      assert.equal(timers.size, 1);
+      [...timers.values()][0]();
+      await Promise.resolve();
+    }
+    if (scenario === 'typing' || scenario === 'enter') {
+      assert.equal(s.calls.length, 2);
+      assert.match(s.calls[1].url, new RegExp('/searchdropdown/filter\\?q=' + input.value));
+      s.calls[1].reply('No results for ' + input.value + '.');
+    } else if (scenario !== 'navigation') {
+      assert.equal(s.calls.length, 2);
+      assert.match(s.calls[1].url, /^\/searchdropdown\/close/);
+      s.calls[1].reply('Search closed.');
+    }
+    await search.tail;
+    assert.equal(timers.size, 0);
+    if (scenario !== 'typing' && scenario !== 'enter') {
+      assert.equal(search.session, null);
+      assert.equal(s.core.dd, null);
+    }
+    assert.equal(s.calls.filter(call => call.url.includes('/open')).length, 1);
+  });
+}
+
 test('Enter and Down reuse a pending filter and highlight the first result', async () => {
   const s = setup({ card: false, change: false });
   const { search } = s.context.FM;

@@ -70,6 +70,39 @@ const assert = require('node:assert/strict');
       await page.unroute(pattern);
     }
     await cancel();
+    // Hold the native opening across the typing pause. Only the final text
+    // should reach the game's filter, even when Enter flushes the pause.
+    const opening = '**/searchdropdown/open?*';
+    let releaseOpen, opened = false;
+    const openGate = new Promise(resolve => releaseOpen = resolve);
+    const requests = [];
+    await page.route(opening, async route => {
+      requests.push('open');
+      const response = await route.fetch();
+      opened = true;
+      await openGate;
+      await route.fulfill({response});
+    });
+    await page.route(pattern, async route => {
+      requests.push(new URL(route.request().url()).searchParams.get('q'));
+      await route.continue();
+    });
+    try {
+      await field.fill('L');
+      await poll(() => opened, 'native popup opening');
+      await field.fill('Lisboa');
+      await field.press('Enter');
+      assert.deepEqual(requests, ['open']);
+      releaseOpen();
+      assert.deepEqual(await results('Lisboa'), ['Lisboa']);
+      assert.deepEqual(requests, ['open', 'Lisboa']);
+      assert.equal(await field.getAttribute('aria-activedescendant'), id + '-lb-o0');
+      await cancel();
+    } finally {
+      releaseOpen();
+      await page.unroute(opening);
+      await page.unroute(pattern);
+    }
     assert.deepEqual(c.errors, []);
     assert.deepEqual(c.requestFailures, []);
   } finally {
