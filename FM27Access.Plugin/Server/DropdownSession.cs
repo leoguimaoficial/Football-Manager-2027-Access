@@ -69,6 +69,8 @@ internal static class DropdownSessionManager
         public int HarvestedTo;      // next un-harvested absolute index (scroll mode)
         public bool ScrollMode;
         public int SelectedIndex = -1;
+        public MatchPlayerChange PlayerChange;
+        public int Substitution = -1;
         // Per-choice checkbox state for a multi-select toggle list ("Staff Interest (N)", "Quick
         // Filters"), null for an ordinary select-one dropdown. See DropdownAdapter.BuildIsCheckedArray.
         public bool[] Checked;
@@ -152,7 +154,7 @@ internal static class DropdownSessionManager
                     if (adapter == null) return (error, acrossFrames);
                     if (adapter.IsDisabled()) return ("This control is not available right now.", acrossFrames);
                     adapter.ShowPopup();
-                    _levels = new List<Level> { new Level { Adapter = adapter } };
+                    _levels = new List<Level> { new Level { Adapter = adapter, PlayerChange = MatchPlayerChange.ForPicker(adapter) } };
                     _ownerId = id;
                     _conditionGuard = ServerHandles.CaptureConditionValidation(id);
                     _ownerContext = expectedContext;
@@ -230,9 +232,17 @@ internal static class DropdownSessionManager
                     var l = TopOrNull;
                     if (l == null) return SessionGoneMessage;
                     var labels = new List<string>(l.Choices);
-                    var isInfo = l.Adapter.ReadPlayerInfoIndicators(labels);
+                    var isInfo = l.Adapter.ReadPlayerInfoIndicators(labels, out l.Substitution);
+                    if (l.Substitution >= 0)
+                    {
+                        l.PlayerChange = MatchPlayerChange.ForCard(l.Adapter);
+                        labels[l.Substitution] += ", " + labels[0];
+                    }
                     var isDisabled = l.Adapter.BuildIsDisabledArray();
-                    return DropdownHtml.BuildPlayerPanel(cardId, labels, l.HasChildren, isInfo, isDisabled);
+                    string html = DropdownHtml.BuildPlayerPanel(cardId, labels, l.HasChildren, isInfo, isDisabled);
+                    if (l.Substitution < 0) return html;
+                    string index = $" data-index=\"{l.Substitution}\"";
+                    return html.Replace(index, index + " data-fm-player-change=\"1\"");
                 }));
         }
         catch (Exception ex) { return FailFromException(ex); }
@@ -282,7 +292,12 @@ internal static class DropdownSessionManager
                 if (top == null) return false;
                 var child = top.Adapter.GetVisibleChildAdapter(index);
                 if (child == null) return false;
-                _levels.Add(new Level { Adapter = child, ParentIndex = index });
+                _levels.Add(new Level
+                {
+                    Adapter = child, ParentIndex = index,
+                    PlayerChange = top.PlayerChange != null && (!top.PlayerChange.Quick || top.Substitution == index)
+                        ? top.PlayerChange : null
+                });
                 return true;
             }, VisibleTimeoutMs, "adoptChild");
             if (!adopted) return "The submenu did not open.";
@@ -318,6 +333,7 @@ internal static class DropdownSessionManager
             if (preparation != null) return preparation;
             bool deferredHide = false;
             DropdownAdapter valueAdapter = null;
+            MatchPlayerChange playerChange = null;
             ulong valueKey = 0;
             var result = MainThreadDispatcher.Invoke(() =>
             {
@@ -336,6 +352,13 @@ internal static class DropdownSessionManager
                     return (Label: (string)null, Err: availabilityError, Defer: false, Now: (bool?)null);
 
                 string label = level.Choices[index];
+                if (level.PlayerChange != null && (!level.PlayerChange.Quick || _levels.Count > 1))
+                {
+                    if (!level.PlayerChange.Prepare(level.Adapter, index, label, out var player))
+                        return (Label: (string)null, Err: "The player or position changed. Reopen the list.",
+                            Defer: false, Now: (bool?)null);
+                    if (player) playerChange = level.PlayerChange;
+                }
                 // On a toggle list the game flips this one rule and leaves the rest alone
                 // (SIDropdown.SelectingSameItemDeselects), so the outcome is the negation of the
                 // state just read — which is what the reply must announce, because "selected" would
@@ -375,11 +398,14 @@ internal static class DropdownSessionManager
             });
             if (result.Err != null) return result.Err;
 
+            bool verified = false;
+            if (playerChange != null)
+                WaitFor(() => playerChange.Observe(out verified), VisibleTimeoutMs, "matchPlayerReadback");
             if (result.Defer)
             {
                 // Mirror the speech handler's deferred hide: the selection event needs
                 // frames to process before the hierarchy is torn down.
-                Thread.Sleep(2 * FrameMs + 10);
+                if (playerChange == null) Thread.Sleep(2 * FrameMs + 10);
                 MainThreadDispatcher.Invoke<object>(() =>
                 {
                     // Guarded because the sleep above is a window in which the session can be torn
@@ -403,7 +429,12 @@ internal static class DropdownSessionManager
             // the select's live value over SSE).
             // Use the last frame of the existing settle window for a single
             // native readback on plain value controls. No retry or body walk.
-            Thread.Sleep(valueAdapter == null ? SelectionSettleMs : SelectionSettleMs - FrameMs);
+            if (playerChange != null)
+            {
+                if (!verified)
+                    return "The player change could not be confirmed. Check the current team before trying again.";
+            }
+            else Thread.Sleep(valueAdapter == null ? SelectionSettleMs : SelectionSettleMs - FrameMs);
             if (valueAdapter != null)
             {
                 var observed = MainThreadDispatcher.Invoke(() => valueAdapter.ReadValueBinding(valueKey));
@@ -416,7 +447,7 @@ internal static class DropdownSessionManager
                             + DropdownHtml.StripRichText(observed.Caption) + ".";
                 }
             }
-            Log("select" + (deferredHide ? " (leaf)" : valueAdapter != null ? " (value verified)" : "")
+            Log("select" + (playerChange != null ? " (player verified)" : deferredHide ? " (leaf)" : valueAdapter != null ? " (value verified)" : "")
                 + ": " + result.Label);
             string outcome = result.Now switch { true => " checked", false => " unchecked", _ => " selected" };
             return DropdownHtml.StripRichText(result.Label) + outcome;

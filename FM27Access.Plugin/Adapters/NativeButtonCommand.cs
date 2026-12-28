@@ -110,6 +110,8 @@ internal static class NativeButtonCommand
                 // text, text binding or tooltip. Reuse this command-semantic
                 // mod caption path, not its template name or a guessed glyph.
                 case FM.GamePlugin.InteropEventIDs.EventFmxAcknowledgeAdvice: return "Acknowledge advice";
+                case FM.GamePlugin.InteropEventIDs.EventFmxModifyPendingTacticalChanges: return "Edit pending changes";
+                case FM.GamePlugin.InteropEventIDs.EventFmxCancelPendingTacticalChanges: return "Cancel pending changes";
                 case FM.GamePlugin.InteropEventIDs.EventFmxActionDevelopmentCentreAdvice: return "Apply development advice";
                 case FM.GamePlugin.InteropEventIDs.EventFmxTransferCentreResponseAccept: return "Accept offer";
                 case FM.GamePlugin.InteropEventIDs.EventFmxTransferCentreResponseStall: return "Delay response to offer";

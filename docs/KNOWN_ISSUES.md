@@ -8,6 +8,14 @@ and Epic launch checks and some multiplayer and Draft scenarios are pending.
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
 
+## Live match substitutions
+
+The Steam test reproduced stale player cards and a missing pending notice.
+The corrected build passed both substitution routes, including a refusal
+after all five changes. The reporter's laptop, spoken NVDA and JAWS, and
+other competition rules remain unverified. The delays were controlled in
+the Companion and during native readback. [Testing record](TESTING.md#live-match-substitutions--2026-12-28)
+
 ## Recruitment Focus table
 
 The Portuguese Steam Companion was checked with NVDA browse navigation

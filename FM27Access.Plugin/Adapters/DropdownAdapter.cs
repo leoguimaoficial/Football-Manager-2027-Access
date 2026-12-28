@@ -998,8 +998,9 @@ internal class DropdownAdapter : PluginAdapterBase
     /// independent of the level-dependent row text. Player-card menu use only (non-virtualized).
     /// Also supplements the condition and substitution labels with their live squad values.
     /// </summary>
-    public bool[] ReadPlayerInfoIndicators(List<string> labels)
+    public bool[] ReadPlayerInfoIndicators(List<string> labels, out int substitution)
     {
+        substitution = -1;
         var result = new List<bool>();
         var conditionIndex = -1;
         var conditionCount = 0;
@@ -1031,6 +1032,7 @@ internal class DropdownAdapter : PluginAdapterBase
                 labels[conditionIndex] += ", " + percent;
             if (substitutionCount == 1)
             {
+                substitution = substitutionIndex;
                 var allowance = Server.MatchSquadReadout.ReadSubstitutionAllowance(Element);
                 if (!string.IsNullOrWhiteSpace(allowance)) labels[substitutionIndex] += ", " + allowance;
             }
@@ -1043,6 +1045,21 @@ internal class DropdownAdapter : PluginAdapterBase
         var icon = WalkBudget.FindByName(row, "GenericIcon");
         return icon != null && ElementBridge.IsVisible(icon) && icon.hierarchy.childCount == 1
             && SpriteHelper.ReadSpriteName(icon.hierarchy[0]) is "sub off_small_2x" or "sub off_small";
+    }
+
+    internal string PlayerChoiceIdentity(int index, string label, out bool command)
+    {
+        command = false;
+        var row = FindRealizedRow(GetDropdown(), index);
+        if (row == null || TryReadRowLabel(row, out var current) != RowRead.Ok || current != label)
+            return null;
+        var root = FindDescendantByTypeName(row, "BindingRoot");
+        var node = root == null ? null : Server.BindingRecords.NodeOf(root);
+        if (node == null) return null;
+        var property = Server.BindingRecords.FindNode(node, "PropertyValue", 2);
+        command = property != null && Server.BindingRecords.NumberOf(Server.BindingRecords.ValueOf(property)) != null;
+        return Server.MatchPlayerChange.PersonIdentity(root, "binding")
+            ?? Server.MatchPlayerChange.PersonIdentity(root, "PropertyValue");
     }
 
     /// <summary>

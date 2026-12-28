@@ -10,6 +10,10 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Live substitutions in Your Squad and Tactics now check the player in the
+  selected position before announcing success. Confirm Changes and Alt+P
+  wait for that check. The replacement control names the outgoing player,
+  and the match header shows pending changes with their edit and cancel actions.
 - Recruitment Focus now shows one focus per table row. In NVDA browse mode,
   use Ctrl+Alt+Up or Down to read through the focuses without changing the
   selection. Each Edit and Complete button identifies its focus.

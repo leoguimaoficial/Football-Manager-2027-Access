@@ -875,11 +875,14 @@ FM.core = {
     // A command or a new popup can close the native list. Let an explicit
     // Enter finish first even when the later request would reach Unity first.
     var selection = FM.dropdown && FM.dropdown.committing;
-    if (selection && /^\/(?:activate|dropdown\/open|searchdropdown\/open|player\/panel|date\/cal)(\?|$)/.test(u)) {
+    var playback = selection && selection.playerChange && /^\/matchchord\?digit=p(?:&|$)/.test(u);
+    var activation = /^\/activate(\?|$)/.test(u);
+    if (selection && (playback || activation || /^\/(?:dropdown\/open|searchdropdown\/open|player\/panel|date\/cal)(\?|$)/.test(u))) {
+      if (selection.playerChange && (playback || activation)) selection.followUp = true;
       var selectionScreen = FM.core.screenIdentity(FMTOKEN);
       return selection.promise.then(function () {
         if (selectionScreen !== FM.core.screenIdentity(FMTOKEN)) { return 'The current screen changed. Try again.'; }
-        if (!selection.accepted && /^\/activate(\?|$)/.test(u)) {
+        if (!selection.accepted && (playback || activation)) {
           return 'The dropdown selection could not be confirmed. Check the current game state before trying again.';
         }
         return FM.core.requestText(u, options, timeout);
@@ -1285,6 +1288,12 @@ FM.dropdown = {
       else if (c === 'Home') { i = 0; }
       else if (c === 'End') { i = last; }
     }
+    // A replacement list begins with the disabled allowance. Keep it
+    // readable in the list, but never land keyboard replay on it.
+    if (live.hasAttribute('data-fm-player-change') && live.options[i] && live.options[i].disabled) {
+      var first = Array.from(live.options).findIndex(function (op) { return !op.disabled; });
+      if (first >= 0) i = first;
+    }
     live.selectedIndex = i;
     var o = live.options[i];
     if (o) { FM.core.say(o.text); }
@@ -1305,6 +1314,7 @@ FM.dropdown = {
     if (s.hasAttribute('data-fm-command-context')) { fresh.setAttribute('data-fm-command-context', s.getAttribute('data-fm-command-context')); }
     if (s.hasAttribute('data-fm-value-at')) { fresh.setAttribute('data-fm-value-at', s.getAttribute('data-fm-value-at')); }
     if (s.hasAttribute('data-card-options')) { fresh.setAttribute('data-card-options', '1'); }
+    if (s.hasAttribute('data-fm-player-change')) { fresh.setAttribute('data-fm-player-change', '1'); }
     var al = s.getAttribute('aria-label');
     if (al !== null) { fresh.setAttribute('aria-label', al); }
     var op = document.createElement('option');
@@ -1334,6 +1344,7 @@ FM.dropdown = {
     if (s.hasAttribute('data-fm-command-context')) { fresh.setAttribute('data-fm-command-context', s.getAttribute('data-fm-command-context')); }
     if (s.hasAttribute('data-dd')) { fresh.setAttribute('data-dd', '1'); }
     if (s.hasAttribute('data-card-options')) { fresh.setAttribute('data-card-options', '1'); }
+    if (s.hasAttribute('data-fm-player-change')) { fresh.setAttribute('data-fm-player-change', '1'); }
     if (s.hasAttribute('disabled')) { fresh.setAttribute('disabled', ''); }
     var al = s.getAttribute('aria-label');
     if (al !== null) { fresh.setAttribute('aria-label', al); }
@@ -1407,7 +1418,7 @@ FM.dropdown = {
   resolve: function (s) {
     if (FM.dropdown.committing) { return; }
     var o = s.options[s.selectedIndex];
-    if (!o) { return; }
+    if (!o || o.disabled) { return; }
     var owner = FM.dropdown.own();
     if (o.getAttribute('data-more')) {
       FM.core.requestText('/dropdown/more?id=' + FM.dropdown.own()).then(function (h) {
@@ -1435,6 +1446,7 @@ FM.dropdown = {
         c.setAttribute('data-dd', '1');
         c.setAttribute('data-loaded', '1');
         c.setAttribute('data-chain', '1');
+        if (s.hasAttribute('data-fm-player-change')) { c.setAttribute('data-fm-player-change', '1'); }
         c.setAttribute('data-path', cp);
         c.setAttribute('aria-label', o.textContent);
         c.innerHTML = h;
@@ -1452,7 +1464,8 @@ FM.dropdown = {
     // chained select has no stable id; retain the verified owning root before
     // teardown/transport, using the same native history handoff as buttons.
     FM.core.rememberNativeAction(FM.core.dd, true);
-    var selection = { accepted: false, promise: null };
+    var selection = { accepted: false, promise: null,
+      playerChange: s.hasAttribute('data-fm-player-change'), followUp: false };
     FM.dropdown.committing = selection;
     selection.promise = FM.core.requestText('/dropdown/select?path=' + path + '&index=' + i + '&id=' + owner).then(function (t) {
       selection.accepted = / (selected|checked|unchecked)$/.test(t);
@@ -1466,7 +1479,7 @@ FM.dropdown = {
       FM.core.say(t);
       // A player sub-select commit ends the root session, so re-open the panel in place with
       // fresh values rather than refreshing (and collapsing) the whole screen.
-      if (FM.core.player) {
+      if (FM.core.player && !selection.playerChange) {
         var card = FM.core.player;
         FM.core.dd = null; FM.core.ddpend = false;
         FM.player.panelRefresh(card);
@@ -1492,7 +1505,16 @@ FM.dropdown = {
       // Both stay MORPHS: rebuilding #fmroot would drop a screen reader into forms mode on the last
       // combobox instead of leaving its browse position alone.
       var tableCommit = !!(rb && rb.closest && rb.closest('tr'));
-      var inMatchTable = tableCommit && !!document.getElementById('fmscore');
+      var inMatchTable = tableCommit && (selection.playerChange || !!document.getElementById('fmscore'));
+      // A substitution rebinds the card to a different person. Re-read the
+      // squad and the pending notification together, without reopening the
+      // former player's popup or holding back the match's live updates.
+      if (FM.core.player && selection.playerChange) {
+        FM.dropdown.teardown();
+        if (ownsFocus && rb) { rb.focus(); }
+        if (!selection.followUp) FM.core.refresh();
+        return;
+      }
       if (rb && (rb !== s || tableCommit)) {
         // Two commits that must NOT be holding focus when the morph runs, for the same reason.
         //
@@ -1516,7 +1538,9 @@ FM.dropdown = {
         // browse-mode blur only if the player is still at this field.
         FM.core.blur = true;
       }
-      FM.core.refresh();
+      // The queued Confirm or Play owns the next refresh. Reading the old
+      // table here could recycle its handles before that command runs.
+      if (!selection.followUp) FM.core.refresh();
       if (tableCommit && !inMatchTable) {
         // Team-selection bindings finish rebinding well after the dropdown event returns (the
         // goalkeeper row has been observed taking nearly two seconds). The immediate morph may
@@ -1867,6 +1891,7 @@ FM.search = {
 // fresh values); committing an actionable leaf navigates, so the screen refreshes instead.
 FM.player = {
   toggle: function (id) {
+    if (FM.dropdown.committing || FM.dropdown.pending) { return; }
     if (FM.core.player === id) { FM.player.collapse(id); return; }
     if (!FM.core.dd) { FM.player.open(id); return; }
     // Some other session is open (another card, or a stray dropdown): close it, then open this.
@@ -1878,16 +1903,30 @@ FM.player = {
   },
 
   open: function (id) {
+    var button = document.getElementById(id);
+    if (!button) { return; }
+    var opening = FM.dropdown.begin(button);
     FM.core.requestText('/player/panel?id=' + encodeURIComponent(id)).then(function (h) {
-      if (h.charAt(0) !== '<') { FM.core.say(h); return; }
+      if (!FM.dropdown.adopt(opening)) { return; }
       var panel = document.getElementById(id + '-panel');
-      if (!panel) { return; }
+      if (h.charAt(0) !== '<' || !panel || !button.isConnected) {
+        if (h.charAt(0) !== '<') { FM.core.say(h); }
+        else { FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {}); }
+        if (FM.core.ddpend) { FM.core.refresh(); }
+        return;
+      }
       panel.innerHTML = h;
       FM.core.player = id;
       FM.core.dd = id;
       var btn = document.getElementById(id);
       if (btn) { btn.setAttribute('aria-expanded', 'true'); btn.focus(); }
-    }).catch(function (err) { FM.core.clog('Player menu response failed: ' + err.message); FM.core.say('The player menu could not be confirmed.'); });
+    }).catch(function (err) {
+      if (!FM.dropdown.adopt(opening)) { return; }
+      FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {});
+      FM.core.clog('Player menu response failed: ' + err.message);
+      FM.core.say('The player menu could not be confirmed.');
+      if (FM.core.ddpend) { FM.core.refresh(); }
+    });
   },
 
   // Re-read the open panel in place after a commit: fresh values, card stays expanded, focus
@@ -1906,6 +1945,7 @@ FM.player = {
   },
 
   collapse: function (id) {
+    if (FM.dropdown.committing) { return; }
     FM.core.dd = null; FM.core.player = null;
     FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {
       var panel = document.getElementById(id + '-panel');
@@ -5408,7 +5448,9 @@ FMES.addEventListener('screen', function (e) {
 // settled. Trailing edge only — the first wave is the least correct of them, so there is nothing
 // worth showing early. A screen change cancels the pending timer via abandonInteractionForScreenChange.
 FMES.addEventListener('restructure', function () {
-  if (!document.getElementById('fmscore')) { FM.core.refreshOrDefer(true); return; }
+  if (!document.getElementById('fmscore') && !document.querySelector('[data-fm-player-change]')) {
+    FM.core.refreshOrDefer(true); return;
+  }
   if (FM.core.restructureTimer) { clearTimeout(FM.core.restructureTimer); }
   FM.core.restructureTimer = setTimeout(function () {
     FM.core.restructureTimer = null;

@@ -197,8 +197,8 @@ internal static class MatchWatcher
     /// ends. Both change no live text (invisible to the values diff) and happen minutes after the
     /// last user action (outside any settle window), and the shape hash is deliberately blind to
     /// the enabled bit — so without this the page showed them only after a manual refresh. Null
-    /// when the match header is not on screen. The SSE loop only calls this while a score line is
-    /// live, so screens outside a match pay nothing; in a match it is two named-node walks per
+    /// when the match header is not on screen. The SSE loop only calls this while the match engine
+    /// is live, so screens outside a match pay nothing; in a match it is two named-node walks per
     /// tick, deliberately that cheap. A read failure surfaces to the caller, which keeps its last
     /// token (no spurious refresh, no lost baseline).
     /// </summary>

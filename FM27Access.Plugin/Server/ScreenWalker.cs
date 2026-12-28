@@ -4884,6 +4884,21 @@ internal static class ScreenWalker
         // and the name checks below evaluate ~20 of them for a typical fall-through node — ~50k
         // marshals per /body on a large screen. Same precedent as the il2cppType hoist further down.
         var elName = el.name;
+        // The match header's notification sits inside the score bug. Its two
+        // captions and command buttons belong to the active side of the switch.
+        if (elName == "PendingChanges" && el.hierarchy.parent?.name == "PendingChangesSwitch"
+            && ElementBridge.IsInPanel(el, "OverviewHeader"))
+        {
+            var texts = new List<VisualElement>();
+            CollectDescendantsOfType(el, "SIText", texts, 12);
+            foreach (var text in texts)
+                items.Add(new StopItem { Element = new Adapters.TextAdapter(text), HeadingLevel = text == texts[0] ? 2 : 0 });
+            var buttons = new List<VisualElement>();
+            CollectDescendantsOfType(el, "SIButton", buttons, 12);
+            foreach (var button in buttons)
+                items.Add(new StopItem { Element = new Adapters.ButtonAdapter(button) });
+            return;
+        }
         if (elName == "servers" && OnlineLobbySurface.ServerSearchStatus(el) is { } status)
         {
             items.Add(new StopItem { Element = new OnlineLobbySurface.SearchStatus(status) });

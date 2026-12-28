@@ -15,6 +15,24 @@ An unsettled or different observed value produces uncertainty feedback. Row
 commands, submenu leaves, toggle lists and virtualized choices retain their
 existing dispatch. [Issue #2](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues/2)
 
+### Live match player changes
+
+The match picker and the Your Squad substitution submenu both reported
+SelectedIndex -1. The popup's player reference comes from the row's binding
+or PropertyValue. MatchTactics updates the position's Player reference.
+OverviewPrototype updates the card's playerinfo.Person reference. The
+Companion checks the original slot and the requested person on the Unity
+thread. It sends one selection, observes the binding for up to 2.5 seconds,
+and stops early on a modal refusal. The native allowance only changes when
+the players enter the match.
+
+The quick substitution now closes the old player menu and refreshes the
+card, rather than opening the new player's menu under the previous name.
+The OverviewHeader PendingChanges switch supplies the native notification
+and its edit and cancel buttons. Some live templates lack the composed
+score heading, so the match engine gates notification updates. Confirm and
+Alt+P wait for the selection. The following command owns the refresh.
+
 ## Competition player statistics
 
 In `CompetitionSitePlayerStatsCard`, the checkbox in each

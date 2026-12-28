@@ -1,5 +1,15 @@
 # FM27 Access session progress
 
+## Live match substitutions — 2026-12-28
+
+The local Debug plugin `93f9a783-2563-4a23-a361-2cc3a5fc4eb1` was reloaded
+in Steam game 31228 with the existing 0.8.0 permanent assemblies. A reload
+guard detected a Navigation change during development. The final correction
+uses the reloadable Plugin and the original Navigation assembly. The game
+closed after the disposable Arsenal career. All six original saves and 35
+deployment files verified. The copy was removed. Local evidence is in
+`artifacts/issue2-substitution`. See [testing](TESTING.md#live-match-substitutions--2026-12-28).
+
 ## Recruitment Focus table — 2026-12-28
 
 The local Debug plugin `686dd19e-01db-40b4-85aa-5faa6cf2078a` was reloaded

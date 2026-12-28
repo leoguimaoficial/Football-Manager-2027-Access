@@ -557,10 +557,9 @@ internal static class SseStreamer
                                     ServerText.LogBackground($"Match read failed: {ex.Message}");
                                 }
 
-                                // --- match header availability (isolated; gated on a live score line so
-                                // screens outside a match never pay the walk). Keep last-good on failure:
-                                // no spurious refresh, no lost baseline. ---
-                                try { hdr = s != null ? MatchWatcher.HeaderStateToken() : null; }
+                                // Some live match templates have no composed score line.
+                                // Use the engine gate for the pending changes notification.
+                                try { hdr = MatchBallLocation.CurrentMatch() != null ? MatchWatcher.HeaderStateToken() : null; }
                                 catch (Exception ex)
                                 {
                                     hdr = lastHeaderState;

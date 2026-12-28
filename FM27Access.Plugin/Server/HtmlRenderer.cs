@@ -3329,8 +3329,12 @@ internal static class HtmlRenderer
                 else
                 {
                     string id = RegisterCellHandle(table, tablePath, dataIndex, col, e, row.NativeIdentity);
+                    bool matchSwap = swapFirst && ElementBridge.IsInPanel(table, "MatchTactics");
+                    if (matchSwap) ddLabel = "Replace player, " + ddValue;
                     sb.Append("<select id=\"").Append(id)
-                      .Append("\" data-dd=\"1\"").Append(AriaLabelAttr(ddLabel)).Append("><option selected>")
+                      .Append("\" data-dd=\"1\"");
+                    if (matchSwap) sb.Append(" data-fm-player-change=\"1\"");
+                    sb.Append(AriaLabelAttr(ddLabel)).Append("><option selected>")
                       .Append(ServerText.EscapeText(ddValue))
                       .Append("</option></select>");
                 }

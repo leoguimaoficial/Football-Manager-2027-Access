@@ -29,7 +29,7 @@ internal static class PlayerCard
     // card's panel is open at a time (enforced client-side and by the single server session).
     public static void Render(StringBuilder sb, Adapters.SquadPlayerButtonAdapter player)
     {
-        string id = ServerHandles.Register(new PlayerMenuHandle { Player = player }, player);
+        string id = ServerHandles.Register(new PlayerMenuHandle(player), player);
         LiveValues.Track(id, player);
         sb.Append("<p><button type=\"button\" id=\"").Append(id)
           .Append("\" aria-expanded=\"false\" onclick=\"fmplayer('").Append(id).Append("')\">")
@@ -53,15 +53,27 @@ internal sealed class PlayerCardRenderer : IElementRenderer
 // handle exists only to resolve back to the child dropdown in ResolveDropdownHandle.
 internal sealed class PlayerMenuHandle : ServerHandles.Handle
 {
-    public Adapters.SquadPlayerButtonAdapter Player;
+    private readonly Adapters.SquadPlayerButtonAdapter _player;
+    private readonly string _person;
+
+    internal PlayerMenuHandle(Adapters.SquadPlayerButtonAdapter player)
+    {
+        _player = player;
+        _person = MatchPlayerChange.CardIdentity(player.BackingElement);
+    }
 
     public override bool TryValidate(out string error)
     {
         error = null;
-        var be = Player.BackingElement;
+        var be = _player.BackingElement;
         if (be.panel == null || !ElementBridge.IsVisibleInHierarchy(be))
         {
             error = "That player is no longer on screen. Refresh.";
+            return false;
+        }
+        if (_person != null && _person != MatchPlayerChange.CardIdentity(be))
+        {
+            error = "That player has changed. Refresh the squad.";
             return false;
         }
         return true;
@@ -69,7 +81,7 @@ internal sealed class PlayerMenuHandle : ServerHandles.Handle
 
     public override bool TryGetDropdownAdapter(out Adapters.DropdownAdapter adapter, out string error)
     {
-        adapter = Player.GetChildDropdownAdapter();
+        adapter = _player.GetChildDropdownAdapter();
         error = null;
         return true;
     }

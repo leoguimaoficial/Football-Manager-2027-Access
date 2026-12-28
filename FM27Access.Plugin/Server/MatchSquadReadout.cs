@@ -498,7 +498,7 @@ internal static class MatchSquadReadout
             : 0;
 
     /// <summary>The squad-row BindingRoot enclosing <paramref name="el"/>, or null.</summary>
-    private static SI.Bindable.BindingRoot FindRowRoot(VisualElement el)
+    internal static SI.Bindable.BindingRoot FindRowRoot(VisualElement el)
     {
         var current = el;
         for (int i = 0; i < 12 && current != null; i++)

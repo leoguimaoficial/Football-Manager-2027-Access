@@ -1,5 +1,44 @@
 # FM27 Access testing
 
+## Live match substitutions — 2026-12-28
+
+Steam 27314995, Portuguese Arsenal–Coventry, disposable career. The original
+Your Squad menu accepted Mosquera for White after a 900 ms request delay.
+The native slot already held Mosquera, but the Companion still displayed
+White and opened Mosquera's menu under that card. The native pending notice
+was missing. The Tactics picker applied the same change while the Companion
+requested three full bodies.
+
+The corrected Companion exposed the outgoing player, allowance, pending
+notice, edit and cancel actions. The live test held requests for 500, 1,300
+and 1,700 ms. Repeated Enter and Escape sent one selection. Confirm Changes
+followed the verified second Tactics choice. The quick change read back
+Mosquera and cancellation restored White. Opening the card and submenu
+with 950 ms delays preserved keyboard replay, role browsing and return
+focus. The live test observed two body requests per change. Dispatch to
+reply took 225 ms for the card and 366 and 336 ms for the Tactics choices.
+
+Alt+P followed the delayed quick selection. The engine reported a triple
+substitution at slice 183 with Mosquera for White, Merino for Rice and
+Tzolis for Eze. The full squad submenu and quick card then produced a
+double substitution at slice 1108 with Hincapié for Saka and Lewis-Skelly
+for Calafiori. The native allowance fell from 5/5 to 2/5 and then 0/5.
+
+Temporary Debug instrumentation withheld the observed player change for
+1.2 seconds and then beyond the 2.5-second limit in a separate trial. The
+first succeeded and the second reported uncertainty without replay or
+playback. The instrumentation was removed. A real sixth attempt opened
+the native refusal dialog. Recognising that dialog reduced the reply time
+after dispatch from about 2.6 seconds to 0.22 seconds. The match stayed
+paused and Gabriel remained in place. The timing measurements are local
+observations and do not measure the reporter's hardware.
+
+Release compiled. All 1,658 C# and 118 Companion unit tests passed. Axe
+passed on the replacement menu, pending squad, Tactics and post-change
+squad. The live driver is `tests/companion/live-match-player-change.cjs`.
+It requires the disposable paused Arsenal fixture. Spoken NVDA and JAWS
+remain unverified. [Issue #2](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues/2#issuecomment-8090329284)
+
 ## Recruitment Focus table — 2026-12-28
 
 Steam 27314995, Portuguese Arsenal test career, 17 August 2026. The original
