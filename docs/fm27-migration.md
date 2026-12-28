@@ -11,6 +11,16 @@ closed popup and the structured date under the original owner guards.
 
 ## Native dropdown selection and focus
 
+For a nonempty FMSearchableCombobox query, the game replaces its choices
+collection before every rendered row is ready. The birthplace binding uses
+row and nationality uses Nation. Compare each visible row's direct binding
+with the native option at its absolute index. A partial window needs two
+matching counts. Recheck the chosen row before committing. A verified query
+can reopen its own filtered popup after Escape with the same control and
+collection. The legacy SIDropdown and empty input retain their original
+filter timing. Enter and Down share the pending query and request focus
+on the first result.
+
 The Companion's regular dropdown keeps one in-flight leaf selection after
 Enter. Leaving the control can still cancel browsing. Once the selection is
 sent, focus changes and repeated selection keys leave the request in place.

@@ -1,5 +1,23 @@
 # FM27 Access testing
 
+## Editable search response time
+
+Steam 27314995, Portuguese Debug, unsaved biography. With the birthplace
+list open, eight successful searches took a median of 479 ms before the
+change and 354 ms afterward in the first comparable run. Timing runs from
+field input to displayed results and includes the 300 ms typing debounce.
+The first opening took 615 ms before and 461 ms afterward. One empty
+search took 713 ms before and 334 ms afterward.
+
+Four live-search-filter.cjs runs covered alternating single results,
+eight visible rows, empty results, Escape and reopening the same query.
+Enter and Down during a held response sent one filter and highlighted
+the first result. live-biography-search.cjs verified the three editable
+fields with delayed selection, focus transfer and a clean WCAG axe audit.
+The draft was discarded. The 1,672 C# and 127 JavaScript cases passed.
+Release compiled without warnings or errors. The search source comparison
+passed separately. Manual screen reader checks remain open.
+
 ## Arrange Friendly landmark
 
 On Steam 27314995, Portuguese Debug, live-date-field.cjs passed the full

@@ -10,6 +10,10 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Searchable lists show results as soon as the game binds the current
+  choices. Reopening a verified search after Escape restores its results.
+  Enter and Down can highlight the first result while the search is running.
+
 - The Arrange Friendly form now exposes a main landmark for screen reader
   navigation and keeps the native title as its only level-one heading.
 

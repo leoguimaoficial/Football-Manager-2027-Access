@@ -170,6 +170,83 @@ internal class SearchableDropdownAdapter : PluginAdapterBase
         return choices;
     }
 
+    internal bool HasNativeFilter => Element.TryCast<FM.UI.Widgets.FMSearchableCombobox>() != null;
+
+    internal Server.SearchFilterProgress BeginFilter(string query, Server.SearchFilterProgress last)
+    {
+        var widget = Element.Cast<FM.UI.Widgets.FMSearchableCombobox>();
+        var filter = widget.m_filterDropdown;
+        var previous = filter.m_choices?.Pointer ?? System.IntPtr.Zero;
+        bool same = GetSearchText() == query && last?.Query == query && last.Choices == previous;
+        SetSearchText(query);
+        // Reopening an unchanged query does not emit a new choices event.
+        // The chevron opened the full list, which SetSearchText just hid.
+        if (same && filter.ChoicesCount > 0 && !filter.ChoicesPending
+            && filter.m_floatingElement?.IsVisible != true)
+            new DropdownAdapter(filter).ShowDropdownDirect();
+        return new Server.SearchFilterProgress(query, previous, same);
+    }
+
+    internal List<string> ReadNativeFilter(Server.SearchFilterProgress progress)
+    {
+        var widget = Element.Cast<FM.UI.Widgets.FMSearchableCombobox>();
+        var filter = widget.m_filterDropdown;
+        var choices = filter.m_choices;
+        if (choices == null || !progress.Ready(GetSearchText(), choices.Pointer, filter.ChoicesPending))
+            return null;
+        if (choices.Count == 0) return new List<string>();
+        var rows = filter.m_streamedDropdownList?.ListElement;
+        if (!widget.m_filterOpen || filter.m_floatingElement?.IsVisible != true || rows == null) return null;
+        int count = rows.GetActiveCount();
+        if (!progress.WindowReady(choices.Pointer, choices.Count, count)) return null;
+        var labels = new string[count];
+        for (int i = 0; i < count; i++)
+        {
+            var item = rows.GetActiveItem(i);
+            if (item?.Content == null || item.Index < 0 || item.Index >= count) return null;
+            if (labels[item.Index] != null) return null;
+            labels[item.Index] = ReadBoundLabel(item.Content, choices[item.Index]);
+            if (labels[item.Index] == null) return null;
+        }
+        return new List<string>(labels);
+    }
+
+    private static string ReadBoundLabel(VisualElement content, SI.Core.TypedValue choice)
+    {
+        var root = StarRatingHelper.FindDescendantByType(content, "BindingRoot");
+        var node = root == null ? null : Server.BindingRecords.NodeOf(root);
+        var expected = choice?.Get();
+        if (node == null || expected == null) return null;
+        // Birthplaces use "row", nationalities use "Nation". Follow the
+        // actual direct binding rather than assuming a template-specific key.
+        foreach (var child in node.Children)
+        {
+            if (Server.BindingRecords.ValueOf(child)?.Get()?.Pointer != expected.Pointer) continue;
+            var texts = new List<string>();
+            CollectAllTexts(content, texts);
+            return texts.Count == 1 ? texts[0] : null;
+        }
+        return null;
+    }
+
+    internal bool MatchesFilterChoice(Server.SearchFilterProgress progress, int index, string label)
+    {
+        var widget = Element.Cast<FM.UI.Widgets.FMSearchableCombobox>();
+        var filter = widget.m_filterDropdown;
+        var choices = filter.m_choices;
+        var rows = filter.m_streamedDropdownList?.ListElement;
+        if (!widget.m_filterOpen || filter.ChoicesPending || choices == null || rows == null
+            || choices.Pointer != progress.Choices || GetSearchText() != progress.Query || index >= choices.Count)
+            return false;
+        for (int i = 0; i < rows.GetActiveCount(); i++)
+        {
+            var item = rows.GetActiveItem(i);
+            if (item?.Content != null && item.Index == index)
+                return ReadBoundLabel(item.Content, choices[index]) == label;
+        }
+        return false;
+    }
+
     public int GetChoicesCount()
     {
         var dropdown = GetDropdown();

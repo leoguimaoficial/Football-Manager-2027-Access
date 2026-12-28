@@ -1698,6 +1698,7 @@ FM.search = {
   intent: 0,
   session: null,
   committing: null,
+  filtering: null,
   enqueue: function (work) {
     var next = FM.search.tail.then(work);
     FM.search.tail = next.catch(function (err) { FM.core.clog('Search interaction failed: ' + err.message); });
@@ -1724,6 +1725,7 @@ FM.search = {
     FM.core.refresh(true);
   },
   abandon: function () {
+    FM.search.filtering = null;
     if (FM.search.committing) {
       FM.search.committing.input.readOnly = false;
       FM.search.committing = null;
@@ -1738,6 +1740,7 @@ FM.search = {
     if (FM.search.committing) { return; }
     if (FM.search.timer) { clearTimeout(FM.search.timer); }
     FM.search.intent++;
+    input.removeAttribute('data-search-query');
     FM.search.clearList(input); // old native indices must not survive a new query
     var q = input.value;
     FM.search.timer = setTimeout(function () { FM.search.run(input, q, false); }, 300);
@@ -1748,9 +1751,17 @@ FM.search = {
   run: function (input, q, focusFirst) {
     if (FM.search.committing) { return; }
     clearTimeout(FM.search.timer); FM.search.timer = null;
+    var pending = FM.search.filtering;
+    if (pending && pending.query === q && pending.input === input && FM.search.current(pending)) {
+      if (focusFirst) pending.focusFirst = true;
+      return pending.promise;
+    }
     var job = FM.search.job(input);
+    job.query = q;
+    job.focusFirst = focusFirst;
+    FM.search.filtering = job;
     FM.core.dd = input.id;
-    return FM.search.enqueue(async function () {
+    job.promise = FM.search.enqueue(async function () {
       if (!FM.search.current(job)) { return; }
       try {
         var session = FM.search.session;
@@ -1761,26 +1772,37 @@ FM.search = {
           if (FM.search.current(job)) { FM.dropdown.teardown(); FM.core.dd = input.id; }
         }
         if (!FM.search.current(job)) { return; }
-        await FM.search.filter(input, q, focusFirst, job);
+        await FM.search.filter(input, q, job);
       } catch (err) { await FM.search.recover(job); }
+    }).finally(function () {
+      if (FM.search.filtering === job) FM.search.filtering = null;
     });
+    return job.promise;
   },
 
-  filter: async function (input, q, focusFirst, job) {
+  filter: async function (input, q, job) {
       var h = await FM.search.request('/searchdropdown/filter?q=' + encodeURIComponent(q) + '&id=' + encodeURIComponent(input.id));
       if (!FM.search.current(job) || input.value !== q) { return; }
       var lb = FM.search.listbox(input);
       if (!lb) { return; }
       input.setAttribute('data-search-query', q);
-      if (h.charAt(0) !== '<') { FM.search.clearList(input); FM.core.say(h); return; }
+      if (h.charAt(0) !== '<') {
+        FM.search.clearList(input);
+        FM.core.say(h);
+        if (!/^No results for |^Type to search\.$/.test(h)) {
+          input.removeAttribute('data-search-query');
+          await FM.search.recover(job);
+        }
+        return;
+      }
       lb.innerHTML = h;
       var opts = lb.querySelectorAll('[role="option"]');
       for (var i = 0; i < opts.length; i++) { opts[i].id = input.id + '-lb-o' + i; }
       lb.hidden = false;
       input.setAttribute('aria-expanded', 'true');
       // A new result set invalidates any prior highlight; start fresh.
-      FM.search.setActive(input, focusFirst && opts.length ? 0 : -1);
-      if (!focusFirst) { FM.core.say(opts.length + ' results'); }
+      FM.search.setActive(input, job.focusFirst && opts.length ? 0 : -1);
+      if (!job.focusFirst) { FM.core.say(opts.length + ' results'); }
   },
 
   // Move the highlight to option i (-1 = none) by repointing aria-activedescendant, the only thing

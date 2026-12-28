@@ -53,16 +53,24 @@ foreach($contract in @('internal const int PageRows = 50;',
 }
 $adapted=@(@{file=$loaderRelative;identityRenameOnly=$false;adaptation='Native schema/attachment guards and inherited shared pending settlement per realized window; unchanged budgets and pure 50-row reader. Structural checks plus live empty-lineup regression, not whole-file equality.';currentSha256=(Get-FileHash (Join-Path $ProjectRoot $loaderRelative)).Hash})
 
-# The editable search session is inherited verbatim apart from validating its
-# rendered native owner before opening or closing another session.
+# Pin the reviewed FM27 owner, filter and selection changes. The remaining
+# close, teardown, dispatcher wait and failure paths must match FM26.
 $searchRelative='FM27Access.Plugin/Server/SearchDropdownSession.cs'
 $search=(Get-Content -LiteralPath (Join-Path $ProjectRoot $searchRelative) -Raw).Replace('FM27Access','FM26Access').Replace("`r`n","`n").TrimEnd()
 $searchBaseline=(Get-Content -LiteralPath (Join-Path $ProjectRoot '.upstream/fm26/FM26Access.Plugin/Server/SearchDropdownSession.cs') -Raw).Replace("`r`n","`n").TrimEnd()
-$searchGuard="                var stale = ServerHandles.ValidateScreen(expectedScreen);`n                if (stale != null) return stale;`n"
-if (!$search.Contains($searchGuard) -or $search.Replace('Open(string id, string expectedScreen = null)','Open(string id)').Replace($searchGuard,'') -ne $searchBaseline) {
-    throw 'Editable search session changed outside its native opening-owner guard.'
+$searchClose='    public static string Close('
+$searchBoundary=$search.IndexOf($searchClose,[StringComparison]::Ordinal)
+$baselineBoundary=$searchBaseline.IndexOf($searchClose,[StringComparison]::Ordinal)
+if($searchBoundary -lt 0 -or $baselineBoundary -lt 0 -or
+   $search.Substring($searchBoundary) -cne $searchBaseline.Substring($baselineBoundary)){
+    throw 'Editable search teardown or wait differs from FM26.'
 }
-$adapted+=@{file=$searchRelative;identityRenameOnly=$false;adaptation='Validate the rendered native owner before opening; remaining FM26 popup, filter, selection, session gate and listbox contracts are exact.'}
+$searchHash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData(
+    [Text.Encoding]::UTF8.GetBytes($search.Substring(0,$searchBoundary))))
+if($searchHash -ne '2B20EECE89DE75A23B2EFA00E5CA683D85CF8DFF15318286AFA67CE9F8258269'){
+    throw 'Review the FM27 editable search owner, filtering and selection changes before updating the audit.'
+}
+$adapted+=@{file=$searchRelative;identityRenameOnly=$false;adaptation='FM27 owner, native result readiness and selection verification. FM26 teardown, wait and failure handlers match exactly.'}
 
 # The F169 adaptation atomically rejects queued callers at Stop, including a
 # producer racing enqueue. Normalize only those reviewed deltas, then compare

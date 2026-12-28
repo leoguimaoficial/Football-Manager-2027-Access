@@ -87,6 +87,29 @@ for (const outcome of ['confirmed', 'refused', 'lost', 'navigation']) {
   });
 }
 
+test('Enter and Down reuse a pending filter and highlight the first result', async () => {
+  const s = setup({ card: false, change: false });
+  const { search } = s.context.FM;
+  const input = s.field;
+  input.value = 'Porto';
+  input.removeAttribute = () => {};
+  search.session = {input, owner: '42'};
+  const option = {classList: {add() {}, remove() {}}};
+  const list = {querySelectorAll: () => list.innerHTML ? [option] : []};
+  search.listbox = () => list;
+  const pending = search.run(input, input.value, false);
+  await Promise.resolve();
+  search.move(input, 1);
+  search.commit(input);
+  assert.equal(s.calls.length, 1);
+  assert.match(s.calls[0].url, /^\/searchdropdown\/filter/);
+  s.calls[0].reply('<li role="option">Porto</li>');
+  await pending;
+  assert.equal(input.getAttribute('aria-activedescendant'), 'picker-lb-o0');
+  assert.equal(search.filtering, null);
+  assert.equal(s.calls.length, 1);
+});
+
 for (const outcome of ['success', 'refusal', 'lost', 'navigation']) {
   test('editable selection and subsequent activation with ' + outcome, async () => {
     const s = setup({ card: false, change: false });
