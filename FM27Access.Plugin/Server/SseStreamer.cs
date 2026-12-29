@@ -514,7 +514,7 @@ internal static class SseStreamer
                                     // guard below) rather than killing the game — the crashing gate still runs
                                     // on the /body render a real change triggers.
                                     var set = InteractivePanels.CurrentOrNull();
-                                    bool opening = NavigatorIndex.SquadOpening(set);
+                                    bool opening = NavigatorIndex.ReportOpening(set);
                                     valuesReadAt = NativeValueRevision.Next();
                                     if (set == null || opening) t = null;
                                     else
@@ -864,7 +864,8 @@ internal static class SseStreamer
                 {
                     // A reconnect or recovery must always request a fresh body.
                     // Only an observed transition can be covered by a later read.
-                    long screenAt = lastToken == null ? 0 : screenReadAt;
+                    long screenAt = lastToken == null ? 0
+                        : PlayerNameRequests.NameObservation(lastToken, token, screenReadAt);
                     WriteSse(stream, $"id: {screenAt}\nevent: screen\ndata: {ServerText.SseEscape(token)}\n\n");
                     EventLog.Record("screen", token);
                     lastToken = token;

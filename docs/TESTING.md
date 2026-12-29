@@ -1,5 +1,52 @@
 # FM27 Access testing
 
+## Player Database — December 29
+
+Steam 27314995, Portuguese Arsenal career, August 17, one browser client.
+Four runs per Debug build from Agenda, with 1,000 results and 50 rows of
+14 columns per page. The opening interval ends at the first full table.
+Neutral refresh ends at body completion. Page and checkbox times include
+the test driver's stability waits before and after the command, so they
+are useful for paired comparisons but overstate the player's wait.
+
+| Operation | Before median (ms) | After median (ms) |
+| --- | ---: | ---: |
+| Alt+4 from Agenda | 1,438.5 | 1,340.5 |
+| Neutral refresh | 776.5 | 931.5 |
+| Next page | 2,466.5 | 2,427 |
+| Previous page | 2,484.5 | 2,340.5 |
+| Select player | 2,561.5 | 2,361 |
+| Deselect player | 2,573.5 | 2,417 |
+
+The four openings requested 4, 2, 2, 2 bodies before and 1, 1, 2, 2
+after. Paged harvests built 50 rows instead of 51. All 24 corresponding
+table snapshots matched across builds, including text, control names,
+availability and checked states. The neutral refresh median increased.
+Its last table load alone took 515.5 and 523.5 ms respectively.
+
+An intermediate run returned an unavailable effectiveness value for one
+player. The final samples all showed the native unknown caption. The
+recommendations flag initially read Nationality before Portugal arrived.
+The final delayed test checked the first complete body, including the
+recommendations, against the live page. The first driver compared DOM
+text with layout line breaks. It now compares textContent on both sides.
+
+Run `node tests/companion/live-player-database.cjs` on the disposable
+Arsenal career. With fourfold browser CPU throttling, the held incoming
+body, command and outgoing body yielded 2, 1 and 1 database responses.
+The held page change, first and last row selections and their inverses,
+page-wide and global selection (50 and 1,000), both clears and exact
+return focus passed with four clean axe audits.
+
+The squad test restored the 27 senior rows after the U21 switch. The
+native control comparison passed on five screens, including dropdown
+cancellation and return focus. Six delayed and ordinary transitions
+between Agenda and Squad passed with slow browser processing. Message
+search, cancellation and return focus passed. The Arsenal save opened the tactics setup
+wizard, so the separate tactics table probe had no table to inspect.
+Release built with zero warnings or errors. All 1,709 C# and 150 Companion
+cases passed.
+
 ## Shared screen and audio reads — December 29
 
 Steam 27314995, Portuguese Arsenal career, August 17. A single browser client

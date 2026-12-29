@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Threading;
 using FM27Access.Navigation;
 using FM27Access.Plugin.Contexts;
+using UnityEngine.UIElements;
 
 namespace FM27Access.Plugin.Server;
 
@@ -82,8 +83,15 @@ internal static class StreamedTableLoader
         lock (_readLock) return operation();
     }
 
-    internal static void Load(ScreenWalker.TableItem item)
+    internal static void Load(ScreenWalker.TableItem item, VisualElement playerSearch = null)
     {
+        // The database walks its live headers on the render frame. That
+        // walk validates the loaded grid before attaching the rows.
+        if (playerSearch != null)
+        {
+            LoadCore(item, playerSearch);
+            return;
+        }
         // FM27 can rebind an existing table's columns after a tab action. The
         // walk's headers then describe the previous tab, while the across-frame
         // harvest already reads the new rows. Check the same native headers at
@@ -91,7 +99,7 @@ internal static class StreamedTableLoader
         // Bounded: continuous changes remain provisional, never mislabeled data.
         for (int attempt = 0; attempt < 3; attempt++)
         {
-            LoadCore(item);
+            LoadCore(item, playerSearch);
             // The original loader already reports a vanished/unrealized list
             // as provisional. Do not turn that into another header-rebind load.
             if (item.Rows == null) return;
@@ -104,15 +112,25 @@ internal static class StreamedTableLoader
     private static bool ReadHeadersAndFooter(ScreenWalker.TableItem item)
     {
         var headers = item.Context.GetHeaders();
-        bool same = headers.Count == item.Headers.Count;
-        for (int i = 0; same && i < headers.Count; i++)
-            same = string.Equals(headers[i].Text, item.Headers[i].Text, StringComparison.Ordinal);
+        bool same = SameHeaders(headers, item.Headers);
         item.Headers = headers;
-        if (same) ScreenWalker.ReadTableFooter(item);
-        return same;
+        if (!same) return false;
+        ScreenWalker.ReadTableFooter(item);
+        return true;
     }
 
-    private static void LoadCore(ScreenWalker.TableItem item)
+    internal static bool SameHeaders(ScreenWalker.TableItem first, ScreenWalker.TableItem second)
+        => SameHeaders(first.Headers, second.Headers);
+
+    private static bool SameHeaders(List<TableHeader> first, List<TableHeader> second)
+    {
+        if (first.Count != second.Count) return false;
+        for (int i = 0; i < first.Count; i++)
+            if (!string.Equals(first[i].Text, second[i].Text, StringComparison.Ordinal)) return false;
+        return true;
+    }
+
+    private static void LoadCore(ScreenWalker.TableItem item, VisualElement playerSearch)
     {
         var ctx = item.Context;
         try
@@ -186,10 +204,10 @@ internal static class StreamedTableLoader
                 // means one entity, and the harvest starts over. Only ever written inside main-thread
                 // dispatches while this thread blocks on them, so there is no concurrent access.
                 var cache = new Dictionary<int, TableRow>();
-                // Inclusive of the row one past the page, deliberately. The reader probes that index
-                // to decide MoreRows; leaving it out of the cache turns the probe into a real
-                // ScrollToRowPending, which scrolls the player's live view for a row nobody reads.
-                int harvestEnd = startIndex + PageRows;
+                // A known total already answers the reader's one-past-page
+                // probe. Only unpaged lists need to realize that extra row.
+                int pageEnd = startIndex + PageRows;
+                int harvestEnd = totalRows < 0 ? pageEnd : pageEnd - 1;
                 bool duplicatesLogged = false;
                 // One slice. Each game-touching op aborts when a context menu is open or opening: the
                 // sweep's scrolling would recycle the menu's anchor row and the game would drop the
@@ -197,6 +215,16 @@ internal static class StreamedTableLoader
                 HarvestSlicer.Slice RunSlice(int fromIdx, int maxRows, HarvestSlicer.PendingRows pendingRows) => MainThreadDispatcher.Invoke(() =>
                 {
                     if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
+                    // The recommendations tile binds after the report arrives.
+                    // Start its ordinary name request during the first sweep
+                    // so the verified answer can reach the final walk.
+                    if (!duplicatesLogged && playerSearch != null)
+                    {
+                        var tile = playerSearch.Q<VisualElement>("PlayerRecommendations");
+                        foreach (var flag in NativeTreeQuery.All<SI.Bindable.SIButton>(tile, "NationButton"))
+                            if (ElementBridge.IsVisibleInHierarchy(flag))
+                                new Adapters.ButtonAdapter(flag).GetLabel();
+                    }
                     long t0 = Stopwatch.GetTimestamp();
                     var swept = ctx.SweepReadyRows(fromIdx, cache.ContainsKey, harvestEnd,
                                                    maxRows, !duplicatesLogged, pendingRows, out bool hitCap);
@@ -281,14 +309,14 @@ internal static class StreamedTableLoader
                         long stillLeft = observedPending.RemainingWait(Environment.TickCount64, StuckStillMs);
                         if (stillLeft > 0)
                         {
-                            // A fresh squad shares the same star-scale asset
-                            // across many rows. Its first ready row lets us
+                            // Squad ratings and player search gauges can
+                            // settle together. The first ready row lets us
                             // resume the sliced harvest without waiting out
                             // the stalled-row budget. Every other row still
                             // has to pass its own readiness check.
-                            bool squad = MainThreadDispatcher.Invoke(() =>
+                            bool sharedReadiness = playerSearch != null || MainThreadDispatcher.Invoke(() =>
                                 ElementBridge.IsInPanel(item.Table, "TeamSquadReport"));
-                            if (squad)
+                            if (sharedReadiness)
                                 observedPending.WaitForReadyRow(StuckStillMs, RowReadyStepMs,
                                     () => Environment.TickCount64,
                                     () => MainThreadDispatcher.Invoke(() => ctx.PendingCellsAt(candidate)) == 0,
@@ -306,7 +334,7 @@ internal static class StreamedTableLoader
                             }
                             // A fast row does not prove the rest are ready.
                             // Preserve the full budget for any still pending.
-                            if (squad)
+                            if (sharedReadiness)
                             {
                                 foreach (int index in observedPending.Indices)
                                 {
@@ -355,27 +383,27 @@ internal static class StreamedTableLoader
                 {
                     ScrollAndCheckReady = idx =>
                     {
+                        if (idx == pageEnd && totalRows >= 0) return idx < totalRows ? 0 : -1;
                         if (cache.ContainsKey(idx)) return 0;
-                        int pending = MainThreadDispatcher.Invoke(() =>
+                        bool realized = MainThreadDispatcher.Invoke(() =>
                         {
                             if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
-                            return ctx.ScrollToRowPending(idx);
+                            return ctx.ScrollToRow(idx) != null;
                         });
+                        if (!realized) return -1;
                         // The scroll just realized a fresh window; harvest its already-bound rows so
                         // the rows after this one become cache hits. Sliced, and in its own dispatches
                         // rather than the scroll's: doing it inside the scroll was the second stall
                         // site (a measured 438ms hold turning to page 2). Landing a frame later also
                         // gives the freshly realized rows a frame to bind, so more of them are ready.
-                        if (pending >= 0)
-                        {
-                            var window = new HarvestSlicer.PendingRows();
-                            var harvest = HarvestFrom(idx, window);
-                            SettleWindow(idx, window, harvest);
-                            if (harvest != HarvestSlicer.Outcome.Complete)
-                                ServerText.LogBackground($"[StreamedTableLoader] post-scroll harvest at {idx} ended {harvest}");
-                            if (cache.ContainsKey(idx)) return 0;
-                        }
-                        return pending;
+                        var window = new HarvestSlicer.PendingRows();
+                        var harvest = HarvestFrom(idx, window);
+                        SettleWindow(idx, window, harvest);
+                        if (harvest != HarvestSlicer.Outcome.Complete)
+                            ServerText.LogBackground($"[StreamedTableLoader] post-scroll harvest at {idx} ended {harvest}");
+                        // The sweep already checked the binding state. A
+                        // missing model must take the reader's normal poll.
+                        return cache.ContainsKey(idx) ? 0 : 1;
                     },
                     // The same stall rule as the batch pre-settle, per row, for rows the reader had
                     // to scroll in: a pending count that has sat still for StuckStillMs is a row the

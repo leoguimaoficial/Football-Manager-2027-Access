@@ -697,6 +697,7 @@ internal static class AccessibilityServer
         string messageKey = null;
         IntPtr messagePage = IntPtr.Zero;
         InteractivePanels.PanelView? deferredTitle = null;
+        ScreenWalker.TableItem playerSearch = null;
         // fastBody is non-null only on the fast path (RenderSectionsToBody never returns null), so it
         // doubles as the "already rendered, skip the streamed phase" signal.
         var (sections, title, token, fastBody, fastShape) = MainThreadDispatcher.Invoke(() =>
@@ -905,7 +906,7 @@ internal static class AccessibilityServer
             }
 
             var panels = InteractivePanels.Current();
-            if (NavigatorIndex.SquadOpening(panels)) throw new ForegroundOpeningException();
+            if (NavigatorIndex.ReportOpening(panels)) throw new ForegroundOpeningException();
             using var nameRead = new PlayerNameRequests.PanelRead(panels);
             var active = NavigationManager.GetActivePanel();
 
@@ -920,11 +921,11 @@ internal static class AccessibilityServer
             TablePages.SyncScreen(tok);
 
             var built = new List<(object Panel, string Title, bool IsTitleBar, bool IsOverlay, List<ScreenWalker.RenderItem> Items)>();
-            // The squad's QuickFlick controls finish binding during the table
-            // harvest. Read the native title bar once beside the final render,
-            // while retaining the cross-frame structure check for the report.
+            // The title bar can finish binding during the squad or player
+            // search harvest. Read it beside the final render and retain
+            // the cross-frame structure check for the report itself.
             if (panels.Count == 2 && panels[0].IsTitleBar && panels[0].Panel.name == "OverviewTitleBar"
-                && panels[1].Panel.name == "TeamSquadReport")
+                && panels[1].Panel.name is "TeamSquadReport" or "PlayerSearchReport")
             {
                 deferredTitle = panels[0];
                 panels = panels.GetRange(1, 1);
@@ -939,7 +940,14 @@ internal static class AccessibilityServer
                 // Each panel walks under its own profile (hide rules differ per panel); restore the
                 // speech panel's profile afterwards so the shared global is left as speech expects.
                 ActivateProfileFor(pv.Panel);
-                built.Add((pv.Panel, pv.Title, pv.IsTitleBar, pv.IsOverlay, HtmlRenderer.WalkPanel(pv.Panel)));
+                // The recommendations below the database can bind during
+                // the harvest. Start with only the native grid, then walk
+                // its surrounding controls once on the render frame.
+                if (deferredTitle != null && pv.Panel.name == "PlayerSearchReport")
+                    playerSearch = FindPlayerSearchTable(pv.Panel);
+                var items = playerSearch == null ? HtmlRenderer.WalkPanel(pv.Panel)
+                    : new List<ScreenWalker.RenderItem> { playerSearch };
+                built.Add((pv.Panel, pv.Title, pv.IsTitleBar, pv.IsOverlay, items));
             }
             ActivateProfileFor(active);
             MoveMatchControllerToggleToPageEnd(built);
@@ -964,7 +972,8 @@ internal static class AccessibilityServer
             // Preserve the walked structure across a streamed load. Native
             // children can finish binding on intervening frames, after their
             // render items were captured but before the final shape is noted.
-            string shp = noteShape ? CaptureComposedShape(panels, excludeStreamedRows: streamed) : null;
+            string shp = noteShape && playerSearch == null
+                ? CaptureComposedShape(panels, excludeStreamedRows: streamed) : null;
             if (noteShape && !streamed) history = ReadBodyHistory(tok, readAt);
             return (built, ttl, tok, body, shp);
         }, ComposeTimeoutMs);
@@ -997,7 +1006,7 @@ internal static class AccessibilityServer
 #if FM27_DEVELOPER_TOOLS
                     var tableTiming = System.Diagnostics.Stopwatch.StartNew();
 #endif
-                    StreamedTableLoader.Load(t);
+                    StreamedTableLoader.Load(t, t == playerSearch ? (VisualElement)panel : null);
 #if FM27_DEVELOPER_TOOLS
                     Log.Debug($"[ComposeTiming] table={tableTiming.ElapsedMilliseconds}ms rows={t.Rows?.Count} columns={t.Headers.Count}");
 #endif
@@ -1048,7 +1057,8 @@ internal static class AccessibilityServer
             // Ordinary navigation and simulation can also replace or rebind
             // the reporting panel mid-harvest. Do not publish the previous
             // screen or overwrite its replacement's registered controls.
-            if (!ActionScreen.Matches(token, ServerText.ScreenToken(foreground)))
+            var currentToken = ServerText.ScreenToken(foreground);
+            if (!ActionScreen.Matches(token, currentToken))
                 throw new ForegroundOpeningException();
             if (foreground.Count == 1 && foreground[0].IsOverlay
                 && (foreground.Count != sections.Count
@@ -1063,6 +1073,23 @@ internal static class AccessibilityServer
                     || foreground[0].Panel.Pointer != deferredTitle.Value.Panel.Pointer
                     || foreground[1].Panel.Pointer != ((SI.Bindable.Panel)sections[0].Panel).Pointer)
                     throw new ForegroundOpeningException();
+                if (playerSearch != null)
+                {
+                    // The surrounding controls are only read now. Include
+                    // any name answers received before this final walk.
+                    if (token != currentToken)
+                    {
+                        token = currentToken;
+                        readAt = NativeValueRevision.Next();
+                    }
+                    ActivateProfileFor(foreground[1].Panel);
+                    var items = HtmlRenderer.WalkPanel(foreground[1].Panel);
+                    ActivateProfileFor(NavigationManager.GetActivePanel());
+                    if (!AttachPlayerSearchRows(items, playerSearch))
+                        throw new ForegroundOpeningException();
+                    sections[0].Items.Clear();
+                    sections[0].Items.AddRange(items);
+                }
                 InsertTitleBar(sections, foreground[0]);
             }
             // Consolidations that need the rows a streamed table only has once the load above has
@@ -1175,6 +1202,34 @@ internal static class AccessibilityServer
             Log.Warn($"[Compose] shape capture failed, skipping restructure suppression: {ex.Message}");
             return null;
         }
+    }
+
+    private static ScreenWalker.TableItem FindPlayerSearchTable(VisualElement panel)
+    {
+        var tables = NativeTreeQuery.All<SI.Bindable.StreamedTable>(panel);
+        tables.RemoveAll(table => !ElementBridge.IsVisibleInHierarchy(table));
+        if (tables.Count != 1 || tables[0].name != "playertable") return null;
+        return ScreenWalker.CaptureTable(tables[0]);
+    }
+
+    private static bool AttachPlayerSearchRows(List<ScreenWalker.RenderItem> items, ScreenWalker.TableItem loaded)
+    {
+        ScreenWalker.TableItem current = null;
+        foreach (var item in items)
+        {
+            if (!IsStreamedItem(item)) continue;
+            if (current != null || item is not ScreenWalker.TableItem table) return false;
+            current = table;
+        }
+        if (current == null || current.Table.Pointer != loaded.Table.Pointer || current.Path != loaded.Path
+            || current.MultiSelect != loaded.MultiSelect || !StreamedTableLoader.SameHeaders(current, loaded))
+            return false;
+        current.Rows = loaded.Rows;
+        current.Page = loaded.Page;
+        current.PageCount = loaded.PageCount;
+        current.Truncated = loaded.Truncated;
+        ScreenWalker.ReadTableFooter(current);
+        return true;
     }
 
     private static void InsertTitleBar(

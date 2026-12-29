@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Player Database opens with fewer repeated table reads. The Companion
+  checks the player's record before selection, retains the page when
+  names arrive and waits for the native effectiveness value to bind.
 - Outside matches, the Companion skips the playback controller search when
   the game reports no match. It also reads fewer native control properties
   when building screens and updating live values.

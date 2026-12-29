@@ -1,5 +1,15 @@
 # FM27 Access session progress
 
+## Player Database — 2026-12-29
+
+Steam 27314995, game 34088, Portuguese Arsenal disposable career. The
+Debug Plugin changed from `31114bbb-8ab7-43f6-9a01-5d94767394f5` to
+`23dbcb3a-7400-4c0f-b2c7-8f7eced22cbb` in the same game. See TESTING
+for the paired measurements, held responses, selection and focus checks.
+The game closed without saving and the Companion closed. All six original
+saves and 35 installed files verified. The disposable copy was removed.
+Local commit only.
+
 ## Shared screen and audio reads — 2026-12-29
 
 Steam 27314995, game 33800, Portuguese Arsenal disposable career. The

@@ -15,13 +15,14 @@ internal class ClassificationCache
         if (_cache.TryGetValue(element.Pointer, out var cached))
             return cached;
 
-        var classification = ElementBridge.ClassifyElement(element, parentClassification);
+        var descriptor = ElementBridge.Describe(element, parentClassification);
+        var classification = ElementBridge.ClassifyDescribedElement(element, descriptor);
         // Do not cache the provisional verdict for an empty text element. A streamed table cell's
         // SIText binds its value a frame or two after the element appears, and an empty SIText
         // classifies as a non-stop (LayoutWrapper). Caching that would drop the value permanently once
         // it lands, because the cache never re-evaluates a stored entry. Re-classify each walk until
         // the element has text, then cache normally.
-        if (!ElementBridge.IsEmptyTextElement(element))
+        if (!descriptor.IsTextElementSubclass || descriptor.HasTextContent)
             _cache[element.Pointer] = classification;
         return classification;
     }

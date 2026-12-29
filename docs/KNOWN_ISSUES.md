@@ -8,6 +8,14 @@ and Epic launch checks and some multiplayer and Draft scenarios are pending.
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
 
+## Player Database
+
+The December 29 Arsenal results cover the native 1,000-player list.
+Opening and selection improved in the measured runs. Neutral refresh
+was slower and some openings still required a second body. Browser CPU
+throttling and held replies cover delivery order, with physical low-end
+hardware, manual NVDA and a new filtered scouting run still unverified.
+
 ## Shared screen and audio reads
 
 The December 29 timings cover the native match check and audio read outside

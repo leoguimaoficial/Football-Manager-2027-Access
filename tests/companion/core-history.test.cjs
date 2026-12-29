@@ -44,6 +44,27 @@ test('only a complete later read covers an earlier queued native screen event',(
  }
 });
 
+test('a report that includes a newer name covers the earlier arrival and its delayed answer once',()=>{
+ for(const first of ['report','report\x1fnames:2']){
+  const {core,context}=create();
+  context.FMTOKEN='report\x1fnames:3';
+  Object.assign(core,{historyReady:true,pending:true,pendingScreen:first,screenEventAt:90});
+  core.acknowledgeScreen({t:context.FMTOKEN,readAt:120},true,false,false);
+  assert.equal(core.pending,false);
+  assert.equal(core.consumeScreenEvent(context.FMTOKEN,110),true);
+  assert.equal(core.consumeScreenEvent(context.FMTOKEN,110),false);
+ }
+});
+
+test('a newer name cannot cover a different owner or a later screen observation',()=>{
+ for(const [queued,at] of [['other\x1fnames:2',90],['report\x1fnames:2',120],['report\x1fnames:4',90]]){
+  const {core}=create();
+  Object.assign(core,{historyReady:true,pending:true,pendingScreen:queued,screenEventAt:at});
+  core.acknowledgeScreen({t:'report\x1fnames:3',readAt:120},true,false,false);
+  assert.equal(core.pending,true);
+ }
+});
+
 test('a delayed screen transition is consumed once, with exact token and earlier native observation',()=>{
  for(const at of [0,100,120,150,NaN]){
   const {core,context}=create();

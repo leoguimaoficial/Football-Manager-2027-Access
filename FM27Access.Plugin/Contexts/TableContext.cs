@@ -13,9 +13,7 @@ internal sealed class TableContext : IContainerContext
 
     private static PropertyInfo _listElementProperty;
     private static PropertyInfo _columnHeadersProperty;
-    private static PropertyInfo _virtualisedElementContentProperty;
     private static MethodInfo _scrollToMethod;
-    private static PropertyInfo _siTextBinderProperty;
 
     private const string VirtItemUssClass = "virtualised-list__item";
 
@@ -434,9 +432,8 @@ internal sealed class TableContext : IContainerContext
             {
                 var virtElem = vl.GetActiveItem(i);
                 if (virtElem == null) { Speech.Log.Debug($"[Table] ActiveItem[{i}] is null"); continue; }
-                var content = _virtualisedElementContentProperty.GetValue(virtElem);
-                if (content == null) { Speech.Log.Debug($"[Table] ActiveItem[{i}].Content is null"); continue; }
-                var contentVE = new VisualElement(((Il2CppSystem.Object)content).Pointer);
+                var contentVE = virtElem.Content;
+                if (contentVE == null) { Speech.Log.Debug($"[Table] ActiveItem[{i}].Content is null"); continue; }
                 int idx = virtElem.Index;
                 bool isMatch = contentVE.Pointer == descendant.Pointer || TreeWalker.IsDescendantOf(descendant, contentVE);
                 Speech.Log.Debug($"[Table] ActiveItem[{i}]: idx={idx}, contentPtr={contentVE.Pointer}, match={isMatch}");
@@ -567,9 +564,9 @@ internal sealed class TableContext : IContainerContext
             {
                 var virtElem = vl.GetActiveItem(i);
                 if (virtElem == null) continue;
-                var content = _virtualisedElementContentProperty.GetValue(virtElem);
+                var content = virtElem.Content;
                 if (content == null) continue;
-                var contentPtr = ((Il2CppSystem.Object)content).Pointer;
+                var contentPtr = content.Pointer;
                 if (ancestorPointers.Contains(contentPtr))
                     return virtElem.Index;
             }
@@ -697,10 +694,9 @@ internal sealed class TableContext : IContainerContext
                 int idx = virtElem.Index;
                 if (idx == dataIndex)
                 {
-                    var content = _virtualisedElementContentProperty.GetValue(virtElem);
+                    var content = virtElem.Content;
                     if (content == null) continue;
-                    var contentVE = new VisualElement(((Il2CppSystem.Object)content).Pointer);
-                    return FindRowContent(contentVE);
+                    return FindRowContent(content);
                 }
             }
         }
@@ -846,11 +842,16 @@ internal sealed class TableContext : IContainerContext
     /// </summary>
     public int ScrollToRowPending(int dataIndex)
     {
-        var virtList = GetVirtualisedList();
-        if (virtList == null) return -1;
-        ScrollTo(virtList, dataIndex);
-        var row = FindRowByDataIndex(dataIndex);
+        var row = ScrollToRow(dataIndex);
         return row == null ? -1 : CountPendingCells(row);
+    }
+
+    internal VisualElement ScrollToRow(int dataIndex)
+    {
+        var virtList = GetVirtualisedList();
+        if (virtList == null) return null;
+        ScrollTo(virtList, dataIndex);
+        return FindRowByDataIndex(dataIndex);
     }
 
     /// <summary>
@@ -941,10 +942,9 @@ internal sealed class TableContext : IContainerContext
                         Speech.Log.Warn($"[Table] SweepReadyRows: duplicate data index {idx}, keeping first.");
                     continue;
                 }
-                var content = _virtualisedElementContentProperty.GetValue(virtElem);
+                var content = virtElem.Content;
                 if (content == null) continue;
-                var contentVE = new VisualElement(((Il2CppSystem.Object)content).Pointer);
-                var row = FindRowContent(contentVE);
+                var row = FindRowContent(content);
                 if (row == null) continue;
                 int pending = CountPendingCells(row);
                 if (pending != 0)
@@ -1034,12 +1034,11 @@ internal sealed class TableContext : IContainerContext
         }
         if (el.GetIl2CppType().Name == "SIText")
         {
-            var binder = _siTextBinderProperty.GetValue(el.Cast<SI.Bindable.SIText>());
+            var binder = el.Cast<SI.Bindable.SIText>().m_binder;
             if (binder != null)
             {
                 bound++;
-                var typedBinder = new SI.Bindable.Binder(((Il2CppSystem.Object)binder).Pointer);
-                if (!typedBinder.IsReady)
+                if (!binder.IsReady)
                     parts.Add($"notready name=\"{el.name}\" parent=\"{el.hierarchy.parent?.name}\"");
             }
         }
@@ -1078,6 +1077,11 @@ internal sealed class TableContext : IContainerContext
             bound++;
             if (!chart.IsReadyToRead) notReady++;
         }
+        if (type == "SIStepper" && StepperAdapter.IsTacticalGaugeName(el.name))
+        {
+            bound++;
+            if (!StepperAdapter.GaugeReady(el.Cast<SI.Bindable.SIStepper>())) notReady++;
+        }
         if (type == "FMStarRatingTemp")
         {
             var stars = new FM.UI.FMStarRatingTemp(el.Pointer);
@@ -1100,16 +1104,11 @@ internal sealed class TableContext : IContainerContext
         }
         if (type == "SIText")
         {
-            var binder = _siTextBinderProperty.GetValue(el.Cast<SI.Bindable.SIText>());
+            var binder = el.Cast<SI.Bindable.SIText>().m_binder;
             if (binder != null)
             {
                 bound++;
-                // Typed read, not reflection: IsReady is a bool, and an IL2CPP reflection read of a
-                // value type boxes it into a fresh IL2CPP object every call. This runs per cell, per
-                // row, per walk — the mod's hottest read — so that is thousands of allocations per
-                // table. Reference-typed reads above cost nothing and stay as they are.
-                var typedBinder = new SI.Bindable.Binder(((Il2CppSystem.Object)binder).Pointer);
-                if (!typedBinder.IsReady) notReady++;
+                if (!binder.IsReady) notReady++;
             }
         }
         int childCount = el.hierarchy.childCount;
@@ -1211,6 +1210,9 @@ internal sealed class TableContext : IContainerContext
     internal bool MatchesRowIdentity(int dataIndex, string expected)
         => expected == null || ReadRowIdentity(FindRowByDataIndex(dataIndex)) == expected;
 
+    internal bool MatchesRowIdentity(VisualElement row, string expected)
+        => expected == null || (row != null && ReadRowIdentity(row) == expected);
+
     internal string ReadFixtureReference(int dataIndex)
     {
         var row = FindRowByDataIndex(dataIndex);
@@ -1257,17 +1259,21 @@ internal sealed class TableContext : IContainerContext
         }
         if (nameCol < 0) return null;
 
-        string name = NameCellText(model.Cells[nameCol]);
+        // A player database selection only needs the two pieces of the
+        // announcement. Read those live cells when no row model is needed.
+        TableCell CellAt(int index) => model?.Cells[index] ?? BuildCellModel(columnCells[index]);
+        string name = NameCellText(CellAt(nameCol));
         if (string.IsNullOrEmpty(name)) return null;
 
         // Detail comes only from plain-text cells (the squad picker's position column). A cell
         // holding a control would bake that control's LIVE value into the checkbox name — the
         // opposition instructions row read "Omar Pierce, Always" (its Tight Marking dropdown's
         // value), an identity label that goes stale the moment the player edits the row.
-        for (int c = nameCol + 1; c < model.Cells.Count; c++)
+        for (int c = nameCol + 1; c < columnCells.Count; c++)
         {
-            if (CellHasControl(model.Cells[c])) continue;
-            var detail = FirstCellText(model.Cells[c]);
+            var cell = CellAt(c);
+            if (CellHasControl(cell)) continue;
+            var detail = FirstCellText(cell);
             if (!string.IsNullOrEmpty(detail))
                 return name + ", " + detail;
         }
@@ -1634,7 +1640,12 @@ internal sealed class TableContext : IContainerContext
         controller.UpdateSelection(true, false, dataIndex);
         int after = SelectedCount(vl);
         if (before >= 0 && after >= 0 && after != before) nowSelected = after > before;
-        label = ReadRow(dataIndex)?.SelectionLabel;
+        if (nowSelected == null) return true;
+        var row = FindRowByDataIndex(dataIndex);
+        if (row != null)
+            label = _container.name == "playertable" && ElementBridge.IsInPanel(_container, "PlayerSearchReport")
+                ? BuildSelectionLabel(CollectColumnCells(row), null)
+                : BuildRowModel(row, dataIndex).SelectionLabel;
         return true;
     }
 
@@ -1675,12 +1686,17 @@ internal sealed class TableContext : IContainerContext
     }
 
     public IAccessibleElement RealizeCellElement(int dataIndex, int colIndex, int elementIndex, bool scroll = true)
+        => RealizeCellElement(dataIndex, colIndex, elementIndex, out _, scroll);
+
+    internal IAccessibleElement RealizeCellElement(int dataIndex, int colIndex, int elementIndex,
+        out VisualElement row, bool scroll)
     {
+        row = null;
         var virtList = GetVirtualisedList();
         if (virtList == null) return null;
 
         if (scroll) ScrollTo(virtList, dataIndex);
-        var row = FindRowByDataIndex(dataIndex);
+        row = FindRowByDataIndex(dataIndex);
         if (row == null) return null;
 
         var cell = NthColumnChild(row, colIndex);
@@ -1761,28 +1777,6 @@ internal sealed class TableContext : IContainerContext
         {
             Speech.Log.Error("VirtualisedList.ScrollTo(int) method not found.");
             throw new System.MissingMethodException("VirtualisedList", "ScrollTo");
-        }
-
-        var virtElemType = typeof(SI.UI.VirtualisedList.VirtualisedElement);
-
-        _virtualisedElementContentProperty = virtElemType.GetProperty("Content",
-            BindingFlags.Public | BindingFlags.Instance);
-        if (_virtualisedElementContentProperty == null)
-        {
-            Speech.Log.Error("VirtualisedElement.Content property not found.");
-            throw new System.MissingMemberException("VirtualisedElement", "Content");
-        }
-
-        // The per-cell binding-completion signal: SIText.m_binder.IsReady flips true the frame a
-        // cell's value is resolved and applied. A row is fully bound when no cell's binder is
-        // not-ready (see CountPendingCells). Il2CppInterop exposes the private m_binder field and the
-        // Binder.IsReady property as readable properties.
-        _siTextBinderProperty = typeof(SI.Bindable.SIText).GetProperty("m_binder",
-            BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
-        if (_siTextBinderProperty == null)
-        {
-            Speech.Log.Error("SIText.m_binder property not found.");
-            throw new System.MissingMemberException("SIText", "m_binder");
         }
 
         Speech.Log.Info("[Table] Reflection initialized successfully.");

@@ -1,4 +1,5 @@
 using UnityEngine.UIElements;
+using FM27Access.Plugin.Contexts;
 
 namespace FM27Access.Plugin.Adapters;
 
@@ -19,6 +20,17 @@ internal class StepperAdapter : PluginAdapterBase
 
     internal static bool IsTacticalGaugeButton(VisualElement element) =>
         IsTacticalGaugeName(ButtonAdapter.FindDescendant(element, "SIStepper")?.name);
+
+    internal static bool GaugeReady(SI.Bindable.SIStepper gauge)
+    {
+        var binder = gauge.m_binder;
+        if (binder != null && !binder.IsReady) return false;
+        var limits = gauge.m_stepLimits;
+        if (limits == null || limits.Count == 0 || limits[limits.Count - 1] != 100f) return false;
+        return gauge.CurrentFillMode == SI.Bindable.SIStepper.FillMode.Range
+            ? NativeBindingReadiness.ValidTacticalRange(gauge.m_currentRangeMin, gauge.m_currentRangeMax)
+            : NativeBindingReadiness.ValidTacticalScore(gauge.m_currentValue);
+    }
 
     public override string GetLabel()
     {
@@ -114,17 +126,17 @@ internal class StepperAdapter : PluginAdapterBase
         if (gauge != null)
         {
             var typed = gauge.Cast<SI.Bindable.SIStepper>();
-            float value = (float)PrivateFieldCache.StepperCurrentValue.GetValue(typed);
-            var limits = (Il2CppSystem.Collections.Generic.List<float>)PrivateFieldCache.StepperStepLimits.GetValue(typed);
+            float value = typed.m_currentValue;
+            var limits = typed.m_stepLimits;
             // FM27's te-gauge uses a 0..100 model with nonuniform visual
             // thresholds. Counted pips lose that value; keep the bound scale.
             if (limits == null || limits.Count == 0 || limits[limits.Count - 1] != 100f)
                 return Speech.Degrade.Value("Tactical effectiveness gauge scale/value is not ready");
-            float min = (float)PrivateFieldCache.StepperRangeMin.GetValue(typed);
-            float max = (float)PrivateFieldCache.StepperRangeMax.GetValue(typed);
+            float min = typed.m_currentRangeMin;
+            float max = typed.m_currentRangeMax;
             if (typed.CurrentFillMode == SI.Bindable.SIStepper.FillMode.Range)
             {
-                if (!float.IsFinite(min) || !float.IsFinite(max) || min < 0f || max > 100f || min > max)
+                if (!NativeBindingReadiness.ValidTacticalRange(min, max))
                     return Speech.Degrade.Value("Projected tactical effectiveness range is not ready");
                 return min.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " to "
                     + max.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " of 100";
@@ -141,7 +153,7 @@ internal class StepperAdapter : PluginAdapterBase
                 return !string.IsNullOrWhiteSpace(unknown) ? unknown
                     : Speech.Degrade.Value("Native unknown-value caption is not ready");
             }
-            if (!float.IsFinite(value) || value < 0f || value > 100f)
+            if (!NativeBindingReadiness.ValidTacticalScore(value))
                 return Speech.Degrade.Value("Tactical effectiveness gauge scale/value is not ready");
             var score = value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " of 100";
             var descriptor = OverallCaption() == null ? null : ReadDescriptor();

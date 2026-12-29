@@ -99,6 +99,13 @@ FM.core = {
   // Resolved names change page content, not its native owner or bindings.
   // Keep the complete token for requests; normalize only lifecycle comparisons.
   screenIdentity: function (token) { return (token || '').replace(/\x1Fnames:\d+$/, ''); },
+  coversScreen: function (delivered, queued) {
+    if (delivered === queued) return true;
+    if (!queued || FM.core.screenIdentity(delivered) !== FM.core.screenIdentity(queued)) return false;
+    var latest = /\x1Fnames:(\d+)$/.exec(delivered);
+    var earlier = /\x1Fnames:(\d+)$/.exec(queued);
+    return !!latest && Number(latest[1]) > (earlier ? Number(earlier[1]) : 0);
+  },
   historyIndex: null,
   historyReady: false,
   historyWaiters: [],
@@ -553,7 +560,11 @@ FM.core = {
     core.confirmedScreen = { token: body.t, readAt: body.readAt };
     if (hard || neutral || core.pendingHard || core.pendingNeutral) return;
     if (core.pending) {
-      if (core.pendingScreen !== body.t || !core.screenEventAt || core.screenEventAt >= body.readAt) return;
+      if (!core.coversScreen(body.t, core.pendingScreen) || !core.screenEventAt || core.screenEventAt >= body.readAt) return;
+      // The final report walk included a name answer that the stream
+      // has yet to report. Allow only its exact notification, once.
+      if (core.pendingScreen !== body.t)
+        core.deliveredScreen = { token: body.t, readAt: body.readAt };
       core.pending = false;
       core.pendingScreen = null;
     } else if (changedOwner && core.screenEventOwner !== core.screenIdentity(body.t)) {

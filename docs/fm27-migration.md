@@ -1,3 +1,32 @@
+## Player Database arrival and selection
+
+Steam exposes PlayerSearchReport with OverviewTitleBar and a single
+visible playertable. Use the shared report arrival check for this subtab.
+Harvest the grid first and walk its surrounding controls on the render
+frame. PlayerRecommendations can bind during the harvest. Request its
+visible flag's name through the normal adapter on the first sweep. Before
+attaching rows, compare the native table pointer, path, selection mode
+and headers. Recheck the report and title bar owners. Other layouts retain
+the ordinary streamed walk.
+
+The native name callback orders its own notification. A complete body
+can cover an earlier screen observation with a lower name revision for
+the same owner. Consume only the matching delayed event once. Retain page
+position across name revisions and reset it on a real owner change.
+
+Use the known total for a paged reader's one-past-page probe. Unpaged
+tables still need the actual probe. A scroll checks realization and the
+subsequent sweep checks readiness. A missing model keeps the reader's
+poll path. Reuse the classifier's text observation without caching empty
+text. For selection, validate the actual realized row, its record and its
+bindings on each required frame. The database announcement needs only
+the live name and detail cells after the native selection count changes.
+
+The visible tactical effectiveness SIStepper needs a ready binder, its
+100-point scale and a valid score or range. Keep the game's translated
+unknown caption for the unscouted template. The first ready row can
+resume a sweep, with each row still checked individually.
+
 ## Shared screen and match reads
 
 The match check, touch sampler and audio readers share the current Unity

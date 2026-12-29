@@ -6012,19 +6012,7 @@ internal static class ScreenWalker
                 // Headers bind synchronously and are cheap; the row data is streamed and bound
                 // asynchronously, so it is read off this main-thread walk by StreamedTableLoader
                 // (which spans frames). Carry the context so the loader can drive it.
-                var ctx = new Contexts.TableContext(el, new ClassificationCache());
-                items.Add(new TableItem
-                {
-                    Table = el,
-                    Context = ctx,
-                    Headers = ctx.GetHeaders(),
-                    Caption = Adapters.CalendarFixturePresentation.TableCaption(el)
-                        ?? Adapters.CompetitionStatsCategoryAdapter.ResultsTableLabel(el),
-                    // Walked here (on the main thread) because the loader that needs it to look up
-                    // this table's page runs on the request thread.
-                    Path = ServerHandles.IdentityPath(el),
-                    MultiSelect = ctx.IsMultiSelect(),
-                });
+                items.Add(CaptureTable(el));
             }
             catch (Exception ex) { Log.Warn($"[AccessibilityServer] Table walk failed: {ex.Message}"); }
             return;
@@ -9903,6 +9891,21 @@ internal static class ScreenWalker
             var parts=new List<RenderItem>();WalkRec(cell,null,parts);cells.Add(parts);
         }
         if(cells.Exists(c=>c.Count>0))item.Footer=cells;
+    }
+
+    internal static TableItem CaptureTable(VisualElement table)
+    {
+        var ctx = new Contexts.TableContext(table, new ClassificationCache());
+        return new TableItem
+        {
+            Table = table,
+            Context = ctx,
+            Headers = ctx.GetHeaders(),
+            Caption = Adapters.CalendarFixturePresentation.TableCaption(table)
+                ?? Adapters.CompetitionStatsCategoryAdapter.ResultsTableLabel(table),
+            Path = ServerHandles.IdentityPath(table),
+            MultiSelect = ctx.IsMultiSelect(),
+        };
     }
 
     internal sealed class TableItem : RenderItem

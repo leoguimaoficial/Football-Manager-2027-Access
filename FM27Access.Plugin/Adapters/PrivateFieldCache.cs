@@ -23,8 +23,6 @@ internal static class PrivateFieldCache
     internal static PropertyInfo StepperSteps;
     internal static PropertyInfo StepperCurrentValue;
     internal static PropertyInfo StepperStepLimits;
-    internal static PropertyInfo StepperRangeMin;
-    internal static PropertyInfo StepperRangeMax;
 
     internal static void EnsureInitialized()
     {
@@ -43,8 +41,6 @@ internal static class PrivateFieldCache
         StepperSteps = Resolve(typeof(SI.Bindable.SIStepper), "m_steps");
         StepperCurrentValue = Resolve(typeof(SI.Bindable.SIStepper), "m_currentValue");
         StepperStepLimits = Resolve(typeof(SI.Bindable.SIStepper), "m_stepLimits");
-        StepperRangeMin = Resolve(typeof(SI.Bindable.SIStepper), "m_currentRangeMin");
-        StepperRangeMax = Resolve(typeof(SI.Bindable.SIStepper), "m_currentRangeMax");
     }
 
     private static PropertyInfo Resolve(Type type, string fieldName)

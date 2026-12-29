@@ -1668,26 +1668,21 @@ internal static class ServerHandles
                     var ctx = new Contexts.TableContext(Table, new ClassificationCache());
                     // Re-scrolling on every attempt restarts the very settle this loop waits for,
                     // so the scroll happens once and later attempts only re-read the row.
-                    var el = ctx.RealizeCellElement(Row, Col, ElementIndex, scroll: !scrolled);
+                    var el = ctx.RealizeCellElement(Row, Col, ElementIndex, out var row, scroll: !scrolled);
                     scrolled = true;
-                    if (!ctx.MatchesRowIdentity(Row, NativeRowIdentity))
+                    if (!ctx.MatchesRowIdentity(row, NativeRowIdentity))
                         return confirmingToggle ? "The selection could not be confirmed because this row changed. Refresh." : null;
                     if (el == null) return null; // control not re-bound yet — retry
                     if (!el.CanActivate && !ServerText.IsDisabled(el)) return null;
-                    if (IsSelectionDisclosure)
+                    if (IsSelectionDisclosure || IsManySelectRowSelector)
                     {
-                        if (ctx.PendingCellsAt(Row) > 0 || ++stable < StableFrames) return null;
+                        // Validate the same realized row as the control on
+                        // each frame, including the actual record and binders.
+                        if (Contexts.TableContext.CountPendingCells(row) > 0 || ++stable < StableFrames) return null;
                         if (ServerText.IsDisabled(el)) return "That control is disabled.";
+                        if (IsManySelectRowSelector) return ToggleManyRow(ctx);
                         if (!ctx.SelectRow(Row, out var label)) return "That row is no longer available. Refresh.";
                         return string.IsNullOrEmpty(label) ? "Selected" : "Selected " + label;
-                    }
-                    if (IsManySelectRowSelector)
-                    {
-                        // FM27 record-backed rows keep their original binding and availability
-                        // barriers before taking the upstream index-addressed selection entry.
-                        if (ctx.PendingCellsAt(Row) > 0 || ++stable < StableFrames) return null;
-                        if (ServerText.IsDisabled(el)) return "That control is disabled.";
-                        return ToggleManyRow(ctx);
                     }
                     // The click has already gone in; the only thing left is to see the game own the
                     // new value. Answered before the geometry below because none of it applies any

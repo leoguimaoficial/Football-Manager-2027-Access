@@ -50,6 +50,7 @@ internal static class PlayerNameRequests
     private static (SessionState State, string Session, int Reference)? Issuing;
     private const long AnswerTimeoutMs = 5000;
     private static int _received;
+    private static long _lastAnswerAt;
 
     /// <summary>
     /// The verified name for this person, or null. Asks the game the first time a person is seen in
@@ -169,6 +170,16 @@ internal static class PlayerNameRequests
         lock (Gate) return _received == 0 ? "" : "names:" + _received;
     }
 
+    // A name-only notification can reach the client after the render
+    // that already used it. Order it by the callback, not the SSE poll.
+    internal static long NameObservation(string previous, string current, long sampledAt)
+    {
+        if (previous == null || !ActionScreen.Matches(previous, current)) return sampledAt;
+        lock (Gate)
+            return _received > 0 && current.EndsWith("\u001fnames:" + _received, StringComparison.Ordinal)
+                ? _lastAnswerAt : sampledAt;
+    }
+
     private static void OnName(SI.Bindable.Bindings.Key key, SI.Core.TypedValue value)
     {
         try
@@ -200,6 +211,7 @@ internal static class PlayerNameRequests
                 // Both the one-shot request and its answer identify this exact record/session.
                 if (request.State.Session != request.Session) return;
                 request.State.Names[reference] = clean;
+                _lastAnswerAt = NativeValueRevision.Next();
                 _received++;
             }
         }

@@ -415,8 +415,10 @@ internal static class ElementBridge
     }
 
     public static ElementClassification ClassifyElement(VisualElement element, ElementClassification? parentClassification)
+        => ClassifyDescribedElement(element, Describe(element, parentClassification));
+
+    internal static ElementClassification ClassifyDescribedElement(VisualElement element, ElementDescriptor descriptor)
     {
-        var descriptor = Describe(element, parentClassification);
         var classification = ClassifyDescriptor(descriptor, element);
         if(descriptor.TypeName=="SIText"&&FM27ShortcutCaptureAdapter.IsCapture(element))classification=ElementClassification.TextField;
         if(descriptor.TypeName=="ColourPicker")classification=ElementClassification.LayoutWrapper;
@@ -1403,19 +1405,6 @@ internal static class ElementBridge
     {
         var textEl = element.Cast<TextElement>();
         return !string.IsNullOrEmpty(textEl.text);
-    }
-
-    /// <summary>
-    /// A text element whose text is currently empty. Such an element classifies as a non-stop (an empty
-    /// SIText downgrades to LayoutWrapper), but a streamed cell binds its text a frame or two after the
-    /// element appears, so that verdict is provisional. <see cref="ClassificationCache"/> uses this to
-    /// avoid caching the provisional classification, which would otherwise drop the value permanently
-    /// once it lands (the cache never re-evaluates a stored entry).
-    /// </summary>
-    internal static bool IsEmptyTextElement(VisualElement element)
-    {
-        var typeName = element.GetIl2CppType().Name;
-        return IsTextElementSubclass(element, typeName) && !HasNonEmptyText(element);
     }
 
 #if FM27_DEVELOPER_TOOLS

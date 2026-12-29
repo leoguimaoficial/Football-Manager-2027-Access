@@ -24,15 +24,15 @@ internal static class NavigatorIndex
     // The old report can remain fully visible for a few frames after
     // OpenSubtabEvent. During that gap it is still a valid native tree, but
     // harvesting its rows blocks the very transition we are waiting for.
-    private sealed record SquadArrival(SI.Bindable.PanelID Destination, int ObjectId, long Until);
-    private static SquadArrival _squadArrival;
-    private static (string Token, long At) _observedSquad;
+    private sealed record ReportArrival(SI.Bindable.PanelID Destination, int ObjectId, long Until);
+    private static ReportArrival _reportArrival;
+    private static (string Token, long At) _observedReport;
 
-    // Unity thread only. Release on the actual team and visible report, on
+    // Unity thread only. Release on the actual destination and visible report, on
     // a different foreground, or if the game never completes the request.
-    internal static bool SquadOpening(IReadOnlyList<InteractivePanels.PanelView> panels)
+    internal static bool ReportOpening(IReadOnlyList<InteractivePanels.PanelView> panels)
     {
-        var pending = _squadArrival;
+        var pending = _reportArrival;
         if (pending == null) return false;
         if (Environment.TickCount64 < pending.Until && panels != null)
         {
@@ -40,20 +40,20 @@ internal static class NavigatorIndex
             {
                 if (view.IsOverlay)
                 {
-                    _squadArrival = null;
+                    _reportArrival = null;
                     return false;
                 }
                 if (view.Panel.PanelID?.ID == pending.Destination.ID
                     && BookmarkBar.Module()?.IsSameAsCurrentSubtab(pending.Destination, pending.ObjectId) == true)
                 {
-                    _observedSquad = (ServerText.ScreenToken(panels), NativeValueRevision.Next());
-                    _squadArrival = null;
+                    _observedReport = (ServerText.ScreenToken(panels), NativeValueRevision.Next());
+                    _reportArrival = null;
                     return false;
                 }
             }
             return true;
         }
-        _squadArrival = null;
+        _reportArrival = null;
         return false;
     }
 
@@ -62,8 +62,8 @@ internal static class NavigatorIndex
     // Value patches keep their independent, later timestamps.
     internal static long ScreenObservation(string token, long sampledAt)
     {
-        var arrival = _observedSquad;
-        _observedSquad = default;
+        var arrival = _observedReport;
+        _observedReport = default;
         return token != null && token == arrival.Token ? arrival.At : sampledAt;
     }
     // Children of children have not been observed in the live model; the guard is against a
@@ -394,8 +394,8 @@ internal static class NavigatorIndex
         localTab = null;
         parentCategory = 0;
         aliasTab = null;
-        _squadArrival = null;
-        _observedSquad = default;
+        _reportArrival = null;
+        _observedReport = default;
         NativeDestinationTab.RememberHistorySelection();
         // Navigating away replaces whatever modal interaction was in flight (the same hygiene
         // as ribbon/history/bookmark); the re-render after the screen change shows the
@@ -482,8 +482,8 @@ internal static class NavigatorIndex
                 // otherwise native navigation can retain the parent's default.
                 evt.SecondaryTab = secondaryTab;
                 events.SendEvent(evt);
-                if (!alreadyOpen && openingDestination.name == "TeamSquadReport")
-                    _squadArrival = new SquadArrival(openingDestination, info.ObjectUniqueID, Environment.TickCount64 + 500);
+                if (!alreadyOpen && openingDestination.name is "TeamSquadReport" or "PlayerSearchReport")
+                    _reportArrival = new ReportArrival(openingDestination, info.ObjectUniqueID, Environment.TickCount64 + 500);
                 if (openingDestination.ID != subtabPid.ID && info.OpenEvent?.m_argumentBindings != null)
                     aliasTab = new(openingDestination, info.ObjectUniqueID, info.OpenEvent);
                 return "Opening " + label;

@@ -6,6 +6,18 @@ namespace FM27Access.Tests;
 public sealed class NativeBindingReadinessTests
 {
     [Theory]
+    [InlineData(0f, 0f, true)]
+    [InlineData(15f, 76f, true)]
+    [InlineData(100f, 100f, true)]
+    [InlineData(-1f, -1f, false)]
+    [InlineData(50f, 49f, false)]
+    [InlineData(0f, 101f, false)]
+    [InlineData(float.NaN, 50f, false)]
+    [InlineData(10f, float.PositiveInfinity, false)]
+    public void EffectivenessRequiresACompleteNativeRange(float low, float high, bool ready)
+        => Assert.Equal(ready, NativeBindingReadiness.ValidTacticalRange(low, high));
+
+    [Theory]
     [InlineData(true, true, -1, 18, false, true)]
     [InlineData(true, true, 8, 18, true, false)]
     [InlineData(true, true, 0, 0, true, false)]

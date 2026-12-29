@@ -1,3 +1,4 @@
+#nullable enable
 using System.Collections.Generic;
 
 namespace FM27Access.Plugin.Server;
@@ -19,17 +20,19 @@ internal static class TablePages
 {
     private static readonly object _lock = new object();
     private static readonly Dictionary<string, int> _pages = new();
-    private static string _screen;
+    private static string? _screen;
 
     /// <summary>
-    /// Drop every stored page when the screen token moves. Called once per compose, before the
+    /// Drop every stored page when the screen owner changes. Called once per compose, before the
     /// tables of that compose are loaded.
     /// </summary>
     internal static void SyncScreen(string token)
     {
         lock (_lock)
         {
-            if (token == _screen) return;
+            // A delayed name can update the same result page while a
+            // player is reading it. Keep its position under the same owner.
+            if (_screen != null && ActionScreen.Matches(_screen, token)) return;
             _screen = token;
             _pages.Clear();
         }

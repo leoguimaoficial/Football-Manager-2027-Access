@@ -1,10 +1,22 @@
 using FM27Access.Navigation;
+using FM27Access.Plugin.Server;
 using Xunit;
 
 namespace FM27Access.Tests;
 
 public class TablePagingTests
 {
+    [Fact]
+    public void NameDeliveryPreservesPageUntilTheNativeOwnerChanges()
+    {
+        TablePages.SyncScreen("report#binding:1");
+        TablePages.Set("players", 1);
+        TablePages.SyncScreen("report#binding:1\u001fnames:7");
+        Assert.Equal(1, TablePages.Get("players"));
+        TablePages.SyncScreen("report#binding:2\u001fnames:7");
+        Assert.Equal(0, TablePages.Get("players"));
+    }
+
     [Theory]
     [InlineData(0, 1)]      // an empty table is one page (and renders no pager)
     [InlineData(1, 1)]
