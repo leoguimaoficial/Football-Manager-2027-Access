@@ -1879,8 +1879,10 @@ internal static class HtmlRenderer
     private static void AppendButton(StringBuilder sb, IAccessibleElement el, string labelOverride, bool? pressed = null,
         string buttonContext = null)
     {
-        bool disabled = ServerText.IsDisabled(el);
-        string text = labelOverride ?? ButtonDisplay(el);
+        string state = null;
+        string text = labelOverride ?? ButtonDisplay(el, out state);
+        state ??= ServerText.State(el);
+        bool disabled = ServerText.IsDisabled(el, state);
         var ribbon = ContinueSurface.RibbonOwner(el);
         string id = disabled && ribbon == null
             ? LiveValues.RegisterReadOnly(el)
@@ -1921,14 +1923,14 @@ internal static class HtmlRenderer
         if (!disabled) AppendContextMenuAttr(sb, el.HasContextMenu);
         // A button that expands or collapses something (a popup checkbox group's header) says which
         // it will do next.
-        if (HasStateToken(el, "expanded")) sb.Append(" aria-expanded=\"true\"");
-        else if (HasStateToken(el, "collapsed")) sb.Append(" aria-expanded=\"false\"");
+        if (HasStateToken(state, "expanded")) sb.Append(" aria-expanded=\"true\"");
+        else if (HasStateToken(state, "collapsed")) sb.Append(" aria-expanded=\"false\"");
         // Mark only the Messages surface's native Unread filter. The client uses this structural,
         // untranslated identity to repeat that one filter action after a message is closed.
         if (!disabled && IsUnreadMessagesFilter(el))
         {
             sb.Append(" data-fm-msg-unread-filter");
-            if (HasStateToken(el, "selected")) sb.Append(" data-fm-selected");
+            if (HasStateToken(state, "selected")) sb.Append(" data-fm-selected");
         }
         // The context menu's dismiss stop is every menu view's consistent first stop;
         // app.js (FM.contextmenu.focusFirst) lands screen-reader focus on it when a menu
@@ -1980,18 +1982,21 @@ internal static class HtmlRenderer
     // text, or a padlock the game populates a beat after the body render never diffs and the page
     // shows the tile unlocked until a manual refresh.
     internal static string ButtonDisplay(IAccessibleElement el)
+        => ButtonDisplay(el, out _);
+
+    private static string ButtonDisplay(IAccessibleElement el, out string state)
     {
-        string label = DisplayText.Of(el);
-        if (HasStateToken(el, "locked")) label += ", locked";
+        string label = DisplayText.Of(el, out state);
+        state ??= ServerText.State(el);
+        if (HasStateToken(state, "locked")) label += ", locked";
         // A popup checkbox group's header carries how many of its rows are chosen, which the
         // collapsed group otherwise hides (the expanded/collapsed half is aria-expanded).
         if (el is FilterPopupSurface.GroupAdapter group && group.ChosenStatus() is { } chosen) label += ", " + chosen;
         return label;
     }
 
-    private static bool HasStateToken(IAccessibleElement el, string token)
+    private static bool HasStateToken(string state, string token)
     {
-        string state = ServerText.State(el);
         if (string.IsNullOrEmpty(state)) return false;
         foreach (var part in state.Split(','))
             if (part.Trim() == token) return true;

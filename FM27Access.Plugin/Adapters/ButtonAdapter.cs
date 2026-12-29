@@ -626,13 +626,13 @@ internal class ButtonAdapter : PluginAdapterBase
         // The warning-cell template (data_display-cell-standard-warning: contract Transfer Rules,
         // Availability, ...) flags a problem with a triangle icon beside its text. The icon is the
         // whole signal — carry it as state so both surfaces read "Transfer Rules, warning".
-        if (HasVisibleWarningIcon())
+        if (HasVisibleIcon("warning-icon-visible"))
             parts.Add("warning");
         // The tile template's padlock (a Player Instructions tile whose instruction the game has
         // locked for the player's role or position, and any other tile the game padlocks). State,
         // not disabled: the game keeps a locked tile clickable, and opening it is how the value,
         // description and the game's own lock explanation are read.
-        if (HasVisibleLockIcon())
+        if (HasVisibleIcon("lock-visible"))
             parts.Add("locked");
         if (!Element.enabledInHierarchy && !VirtualHistoryAvailable())
             parts.Add("disabled");
@@ -679,21 +679,19 @@ internal class ButtonAdapter : PluginAdapterBase
                 && FM27Access.Navigation.MessageViewHistory.Current.SlotAt(live.Value.Index) != null;
     }
 
-    private bool HasVisibleWarningIcon()
+    // Let Unity find the first named slot without marshalling every unrelated
+    // child to managed code. Q can also match its root, which is outside the
+    // original descendant-only contract.
+    private VisualElement StateSlot(string name)
     {
-        var slot = FindByName(Element, "warning-icon-visible");
-        if (slot == null || !ElementBridge.IsVisible(slot)) return false;
-        int n = slot.hierarchy.childCount;
-        for (int i = 0; i < n; i++)
-            if (ElementBridge.IsVisible(slot.hierarchy[i])) return true;
-        return false;
+        var slot = Element.Q<VisualElement>(name);
+        return slot?.Pointer == Element.Pointer ? FindByName(Element, name) : slot;
     }
 
-    // Same slot pattern as the warning icon: the "lock-visible" wrapper is always visible in the
-    // tile template, and the game populates it with the padlock only when the lock applies.
-    private bool HasVisibleLockIcon()
+    // The wrapper can remain visible even when the game has removed the icon.
+    private bool HasVisibleIcon(string name)
     {
-        var slot = FindByName(Element, "lock-visible");
+        var slot = StateSlot(name);
         if (slot == null || !ElementBridge.IsVisible(slot)) return false;
         int n = slot.hierarchy.childCount;
         for (int i = 0; i < n; i++)
@@ -703,7 +701,9 @@ internal class ButtonAdapter : PluginAdapterBase
 
     private string TryGetStepperValue()
     {
-        var stepper = FindDescendant(Element, "SIStepper");
+        var stepper = Element.Q<SI.Bindable.SIStepper>();
+        if (stepper != null && (stepper.Pointer == Element.Pointer || stepper.GetIl2CppType().Name != "SIStepper"))
+            stepper = FindDescendant(Element, "SIStepper")?.TryCast<SI.Bindable.SIStepper>();
         if (stepper == null) return null;
         // Tile templates carry a stepper whether or not the tile uses one (the Club screen's tiles do),
         // and a hidden one has no value the player can see — reporting it would describe something that
@@ -714,8 +714,7 @@ internal class ButtonAdapter : PluginAdapterBase
         if (PrivateFieldCache.StepperSteps == null)
             return Speech.Degrade.Value($"[ButtonAdapter] SIStepper.m_steps contract missing, cannot read \"{Element.name}\"");
 
-        var castStepper = stepper.Cast<SI.Bindable.SIStepper>();
-        var steps = (Il2CppSystem.Collections.Generic.List<VisualElement>)PrivateFieldCache.StepperSteps.GetValue(castStepper);
+        var steps = (Il2CppSystem.Collections.Generic.List<VisualElement>)PrivateFieldCache.StepperSteps.GetValue(stepper);
         // A tile template carries a stepper whether or not the tile has one to show, and an unused one
         // has no step list at all (the Club screen's tiles, on every visit). There is no value here to
         // report or to miss, so say nothing — exactly as for a button with no stepper in it. Reading
@@ -754,7 +753,7 @@ internal class ButtonAdapter : PluginAdapterBase
 
     private bool IsSelectedByActiveToggle()
     {
-        var toggle = FindByName(Element, "active-toggle");
+        var toggle = StateSlot("active-toggle");
         return toggle != null && ElementBridge.IsVisible(toggle);
     }
 

@@ -1,3 +1,20 @@
+## Screen observations and control state
+
+Interactive set selection uses native ownership, visibility and geometry.
+Resolve the caption only for a rendered section or explicit report. Use
+one state read per button label, including warning, selection, lock and
+ARIA. Query named descendants in Unity and preserve the original exclusion
+of the root. Each read observes the current binding.
+
+Screen notifications carry the native observation order in their SSE id.
+An initial connection or recovery uses zero and always refreshes. A
+complete companion body with a validated history index carries the order
+of its initial walk. Capture cursor provenance in the rendering dispatch.
+A fixed destination can satisfy an earlier notification or a delayed
+shortcut reply only for the matching token and a confirmed arrival.
+Keep later notifications, provisional bodies, structural and hard reads,
+and the dedicated history and modal focus paths.
+
 ## Streamed table harvesting
 
 The shared table reader now observes pending cells while harvesting ready

@@ -8,6 +8,13 @@ and Epic launch checks and some multiplayer and Draft scenarios are pending.
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
 
+## Navigation under load
+
+The delayed navigation test throttled Chromium and held real responses.
+The Unity process ran at normal speed. Late controls and name revisions
+can still require additional reads. The measured timings do not establish
+performance on a particular low-end computer or spoken NVDA latency.
+
 ## Streamed table performance
 
 The local Portal and Agenda timings cover neutral refreshes. Performance

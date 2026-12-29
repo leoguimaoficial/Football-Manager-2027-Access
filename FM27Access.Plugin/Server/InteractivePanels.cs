@@ -27,15 +27,16 @@ internal static class InteractivePanels
     internal readonly struct PanelView
     {
         public readonly Panel Panel;
-        public readonly string Title;
+        // Only a renderer or an explicit report needs a translated title.
+        // Token, shape and command-owner checks run on the same live set.
+        public string Title => ServerText.GetTitle(Panel);
         public readonly int LayerIndex;
         public readonly bool IsTitleBar;
         public readonly bool IsOverlay;
 
-        public PanelView(Panel panel, string title, int layerIndex, bool isTitleBar, bool isOverlay)
+        public PanelView(Panel panel, int layerIndex, bool isTitleBar, bool isOverlay)
         {
             Panel = panel;
-            Title = title;
             LayerIndex = layerIndex;
             IsTitleBar = isTitleBar;
             IsOverlay = isOverlay;
@@ -420,7 +421,7 @@ internal static class InteractivePanels
                 }
             }
 
-            var view = new PanelView(r.Panel, ServerText.GetTitle(r.Panel), r.Layer, r.IsTitleBar, IsOverlayLayer(r.Layer));
+            var view = new PanelView(r.Panel, r.Layer, r.IsTitleBar, IsOverlayLayer(r.Layer));
             candidates.Add(new InteractivePanelSet.Candidate<PanelView>(selectionLayer, r.Visible, interactive, r.Bounds, view, r.IsTitleBar));
         }
 
@@ -430,16 +431,16 @@ internal static class InteractivePanels
         // An Overlay(4) HUD panel (e.g. the match transport controller) co-renders with the base
         // content it does not cover — the validated §9.8 path. Log at debug for diagnosis without
         // shaping the page.
-        string overlayTitle = null;
+        string overlayName = null;
         foreach (var view in selected)
             if (view.LayerIndex == InteractivePanelSet.LayerOverlay)
             {
-                overlayTitle = view.Title;
-                LogOnce(ref _lastOverlayLogged, view.Title,
-                    $"[InteractivePanels] Overlay-layer panel \"{view.Title}\" in render set (co-rendering with base content).");
+                overlayName = view.Panel.PanelID.name;
+                LogOnce(ref _lastOverlayLogged, overlayName,
+                    $"[InteractivePanels] Overlay-layer panel \"{overlayName}\" in render set (co-rendering with base content).");
                 break;
             }
-        if (overlayTitle == null) _lastOverlayLogged = null;
+        if (overlayName == null) _lastOverlayLogged = null;
 
         return selected;
     }

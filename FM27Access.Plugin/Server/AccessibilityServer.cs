@@ -663,8 +663,10 @@ internal static class AccessibilityServer
 
     private sealed class ForegroundOpeningException : Exception { }
 
+    private readonly record struct BodyHistory(int? Index, string Origin, long ReadAt, bool Message);
+
     private static (string body, string title, string token, string shape, string language,
-        (int? Index, string Origin)? history) ComposeBody(bool noteShape = false)
+        BodyHistory? history) ComposeBody(bool noteShape = false)
     {
         long deadline = Environment.TickCount64 + ComposeTimeoutMs;
         do
@@ -684,13 +686,14 @@ internal static class AccessibilityServer
     }
 
     private static (string body, string title, string token, string shape, string language,
-        (int? Index, string Origin)? history) ComposeCurrentBody(bool noteShape)
+        BodyHistory? history) ComposeCurrentBody(bool noteShape)
     {
 #if FM27_DEVELOPER_TOOLS
         var composeTiming = System.Diagnostics.Stopwatch.StartNew();
 #endif
         string language = "und";
-        (int? Index, string Origin)? messageHistory = null;
+        BodyHistory? history = null;
+        long readAt = 0;
         string messageKey = null;
         IntPtr messagePage = IntPtr.Zero;
         // fastBody is non-null only on the fast path (RenderSectionsToBody never returns null), so it
@@ -888,7 +891,7 @@ internal static class AccessibilityServer
                         // Capture the receipt and cursor while the verified pane is still
                         // on this frame. A separate dispatch can race the next selection.
                         var shape = noteShape ? CaptureComposedShape(InteractivePanels.CurrentOrNull()) : null;
-                        if (noteShape) messageHistory = ReadBodyHistory(msgToken);
+                        if (noteShape) history = ReadBodyHistory(msgToken, message: true);
                         return (msgBuilt, msg.Title, msgToken, rendered, shape);
                     }
                 }
@@ -903,6 +906,9 @@ internal static class AccessibilityServer
             var active = NavigationManager.GetActivePanel();
 
             string tok = ServerText.ScreenToken(panels);
+            // Order this observation before the walk, including the streamed
+            // path. A later event during a harvest may carry newer content.
+            if (noteShape) readAt = NativeValueRevision.Next();
             // A screen change resets every table to page 1: the pages the player chose belong to the
             // screen they chose them on. Done before ANY page is read — the streamed load further
             // down, and the walk below, which pages the consolidated fixtures tables as it builds
@@ -926,7 +932,7 @@ internal static class AccessibilityServer
             MoveMatchControllerToggleToPageEnd(built);
 
             // The browser tab title is the foremost (highest-layer) panel's name; no page <h1>.
-            string ttl = panels.Count > 0 ? panels[panels.Count - 1].Title : "Screen";
+            string ttl = built.Count > 0 ? built[^1].Title : "Screen";
             // Fast path: render in this same Invoke when nothing needs the cross-frame streamed load.
             // The post-load restructure still runs — a screen with no streamed table reaches the
             // renderer from here and would otherwise skip it entirely.
@@ -939,6 +945,7 @@ internal static class AccessibilityServer
             // children can finish binding on intervening frames, after their
             // render items were captured but before the final shape is noted.
             string shp = noteShape ? CaptureComposedShape(panels, excludeStreamedRows: streamed) : null;
+            if (noteShape && !streamed) history = ReadBodyHistory(tok, readAt);
             return (built, ttl, tok, body, shp);
         }, ComposeTimeoutMs);
 
@@ -946,7 +953,7 @@ internal static class AccessibilityServer
         Log.Debug($"[ComposeTiming] capture={composeTiming.ElapsedMilliseconds}ms streamed={fastBody == null} sections={sections.Count}");
 #endif
         if (fastBody != null)
-            return (fastBody, title, token, fastShape, language, messageHistory);
+            return (fastBody, title, token, fastShape, language, history);
 
         // Streamed path: load each streamed table across frames, then render in a second Invoke.
         // Each section's loads run under that section's own profile: streamed rows bake their cell
@@ -1048,13 +1055,13 @@ internal static class AccessibilityServer
             string walkedShape = noteShape ? CaptureComposedShape(currentPanels, excludeStreamedRows: true) : null;
             if (fastShape != null && walkedShape != null && fastShape != walkedShape)
                 b += HtmlRenderer.ProvisionalComment;
-            if (messageKey != null && noteShape) messageHistory = ReadBodyHistory(token);
+            if (noteShape) history = ReadBodyHistory(token, readAt, messageKey != null);
             return (b, s);
         }, ComposeTimeoutMs);
 #if FM27_DEVELOPER_TOOLS
         Log.Debug($"[ComposeTiming] complete={composeTiming.ElapsedMilliseconds}ms");
 #endif
-        return (streamedBody, title, token, streamedShape, language, messageHistory);
+        return (streamedBody, title, token, streamedShape, language, history);
     }
 
     // The Match Controller toggle lives in the score bug at the top of the page, but the transport
@@ -1330,10 +1337,10 @@ internal static class AccessibilityServer
         return false;
     }
 
-    private static (int? Index, string Origin) ReadBodyHistory(string token)
+    private static BodyHistory ReadBodyHistory(string token, long readAt = 0, bool message = false)
         => ServerText.ScreenToken(InteractivePanels.Current()) == token
-            ? (GameHistory.TryRead()?.Index, ReplacedMessageHistory.CursorOrigin())
-            : (null, null);
+            ? new BodyHistory(GameHistory.TryRead()?.Index, ReplacedMessageHistory.CursorOrigin(), readAt, message)
+            : default;
 
     private static (string body, string header) BuildBody(string query, string requestBody)
     {
@@ -1353,8 +1360,8 @@ internal static class AccessibilityServer
             if (companion) SseStreamer.CompanionComposeBegin();
             try
             {
-                (string body, string title, token, string shape, string language, var messageHistory) = ComposeBody(noteShape: companion);
-                bool completeMessage = false;
+                (string body, string title, token, string shape, string language, var captured) = ComposeBody(noteShape: companion);
+                bool complete = false;
                 if (shape != null)
                 {
                     // Provisional: the page rendered a gap the game may simply not have filled yet —
@@ -1366,15 +1373,17 @@ internal static class AccessibilityServer
                         || body.Contains(HtmlRenderer.TableNotLoadedNote)
                         || body.Contains(HtmlRenderer.ProvisionalComment);
                     SseStreamer.NoteComposedShape(shape, provisional);
-                    completeMessage = !provisional && messageHistory?.Index != null;
+                    complete = !provisional && captured?.Index != null;
                 }
                 ComposeBreaker.NoteSucceeded();
                 // FM27 recreates a history page's BindingRoot on return. Keep
                 // cursor memory attached to its actual native history slot,
                 // only when this body still describes the interactive page.
-                var history = messageHistory ?? MainThreadDispatcher.Invoke(() => ReadBodyHistory(token));
+                var history = captured ?? MainThreadDispatcher.Invoke(() => ReadBodyHistory(token));
                 string header = RuntimeSurface.BodyHeader(token, title, history.Index, language, history.Origin);
-                if (completeMessage) header += "\r\nX-FM-Message-Complete: 1";
+                if (complete && history.Message) header += "\r\nX-FM-Message-Complete: 1";
+                if (complete && history.ReadAt > 0)
+                    header += "\r\nX-FM-Screen-At: " + history.ReadAt.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 return (body, header);
             }
             finally

@@ -10,6 +10,8 @@ function create(realRefresh=false){
  const context={FM:{},Date:class extends Date{static now(){return now;}},setTimeout(fn,delay){const id=++sequence;timers.set(id,{fn,at:now+delay});return id;},clearTimeout(id){timers.delete(id);}};
  vm.runInNewContext(source.slice(start,end+3),context,{filename:'production-app-core.js'});
  const core=context.FM.core;core.historyIndex=8;if(!realRefresh)core.refresh=()=>{reads++;core.refreshing=true;};core.say=t=>feedback.push(t);core.clog=t=>logs.push(t);
+ context.hasMenu=token=>token.includes('menu:');
+ context.hasMsgView=token=>token.includes('msgview:');
  return{context,core,timers,feedback,logs,get reads(){return reads;},advance(value){now=value;},land(index=7){core.historyIndex=index;core.historyReady=true;core.refreshing=false;const waiters=core.historyWaiters;core.historyWaiters=[];waiters.forEach(f=>f());},expire(){for(const[id,timer]of timers)if(timer.at<=now){timers.delete(id);timer.fn();}}};
 }
 test('confirmed menu opens stay silent and failed menu opens remain audible',()=>{
@@ -17,6 +19,95 @@ test('confirmed menu opens stay silent and failed menu opens remain audible',()=
  assert.equal(s.core.actResult('Opened menu'),false);
  assert.equal(s.core.actResult('That menu is unavailable in the current context.'),true);
  assert.deepEqual(s.feedback,['That menu is unavailable in the current context.']);
+});
+
+test('only a complete later read covers an earlier queued native screen event',()=>{
+ for(const reason of ['covered','newer','unknown','provisional','different names','structure','hard','neutral','history','menu','message']){
+  const {core}=create();
+  const token='report\x1fnames:3';
+  const body={t:token,readAt:120};
+  Object.assign(core,{historyReady:true,pending:true,pendingScreen:token,screenEventAt:100});
+  if(reason==='newer')core.screenEventAt=130;
+  if(reason==='unknown')core.screenEventAt=0;
+  if(reason==='provisional')body.readAt=0;
+  if(reason==='different names')core.pendingScreen='report\x1fnames:4';
+  if(reason==='structure')core.pendingScreen=null;
+  if(reason==='hard')core.pendingHard=true;
+  if(reason==='neutral')core.pendingNeutral=true;
+  if(reason==='history')core.historyReady=false;
+  if(reason==='menu'||reason==='message'){
+   body.t+=reason==='menu'?'\x1fmenu:open':'\x1fmsgview:open';
+   core.pendingScreen=body.t;
+  }
+  core.acknowledgeScreen(body,true,false,false);
+  assert.equal(core.pending,reason!=='covered',reason);
+ }
+});
+
+test('a delayed screen transition is consumed once, with exact token and earlier native observation',()=>{
+ for(const at of [0,100,120,150,NaN]){
+  const {core,context}=create();
+  context.FMTOKEN='report';
+  core.historyReady=true;
+  core.screenEventOwner='old';
+  core.acknowledgeScreen({t:'report',readAt:120},true,false,false);
+  assert.equal(core.consumeScreenEvent('report',at),at===100);
+  assert.equal(core.consumeScreenEvent('report',100),false);
+ }
+});
+
+test('same-owner updates and later unrelated events cannot consume a pending screen',()=>{
+ const {core,context}=create();
+ context.FMTOKEN='report';
+ core.historyReady=true;
+ core.acknowledgeScreen({t:'report',readAt:120},false,false,false);
+ assert.equal(core.consumeScreenEvent('report',100),false);
+ core.acknowledgeScreen({t:'report',readAt:120},true,false,false);
+ assert.equal(core.consumeScreenEvent('other',100),false);
+ assert.equal(core.consumeScreenEvent('report',105),false);
+});
+
+test('an acknowledged fixed destination can cover its delayed command reply only after the native arrival',()=>{
+ const {core,context}=create();
+ context.FMTOKEN='report';
+ Object.assign(core,{historyReady:true,screenEventRevision:3,screenEventAt:100,screenEventOwner:'report'});
+ core.acknowledgeScreen({t:'report',readAt:120},true,false,false);
+ assert.equal(core.navigationDelivered('old',2),true);
+ assert.equal(core.navigationDelivered('old',3),false);
+ assert.equal(core.navigationDelivered('report',2),false);
+ core.pending=true;
+ assert.equal(core.navigationDelivered('old',2),false);
+ core.pending=false;
+ core.screenEventAt=130;
+ assert.equal(core.navigationDelivered('old',2),false);
+ core.screenEventAt=100;
+ core.acknowledgeScreen({t:'report',readAt:0},false,false,false);
+ assert.equal(core.navigationDelivered('old',2),false);
+});
+
+test('a delayed shortcut reply joins the active destination read without masking a provisional result',()=>{
+ for(const readAt of [0,90,120]){
+  const {core,context}=create(true);
+  context.FMTOKEN='report\x1fnames:4';
+  Object.assign(core,{historyReady:true,screenEventRevision:4,screenEventOwner:'report',refreshing:true});
+  core.consumeScreenEvent(context.FMTOKEN,100);
+  core.refreshNavigation('origin',3);
+  assert.equal(core.pendingScreen,context.FMTOKEN);
+  core.acknowledgeScreen({t:context.FMTOKEN,readAt},false,false,false);
+  assert.equal(core.pending,readAt!==120);
+ }
+});
+
+test('an active structural read cannot be replaced by a shortcut notification',()=>{
+ const {core,context}=create(true);
+ context.FMTOKEN='report';
+ Object.assign(core,{historyReady:true,screenEventRevision:4,screenEventOwner:'report',refreshing:true});
+ core.consumeScreenEvent(context.FMTOKEN,100);
+ core.refresh(false,true);
+ core.refreshNavigation('origin',3);
+ core.acknowledgeScreen({t:context.FMTOKEN,readAt:120},true,false,false);
+ assert.equal(core.pending,true);
+ assert.equal(core.pendingScreen,null);
 });
 
 test('live condition updates keep the same text node and skip an unchanged value', () => {

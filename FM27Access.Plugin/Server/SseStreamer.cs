@@ -858,7 +858,10 @@ internal static class SseStreamer
                 lastTacticWizardAction = tacticWizardAction;
                 if (token != null && token != lastToken)
                 {
-                    WriteSse(stream, $"event: screen\ndata: {ServerText.SseEscape(token)}\n\n");
+                    // A reconnect or recovery must always request a fresh body.
+                    // Only an observed transition can be covered by a later read.
+                    long screenAt = lastToken == null ? 0 : valuesReadAt;
+                    WriteSse(stream, $"id: {screenAt}\nevent: screen\ndata: {ServerText.SseEscape(token)}\n\n");
                     EventLog.Record("screen", token);
                     lastToken = token;
                     // The client's /body refresh delivers fresh text for the new screen, so

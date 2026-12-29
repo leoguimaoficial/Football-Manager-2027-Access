@@ -105,7 +105,7 @@ internal static class ServerText
     // The adapters report a disabled (greyed-out, unavailable) control by appending the
     // "disabled" token to their comma-joined state, each from its own enabled check. The HTML
     // surface reads that single signal rather than re-deriving disabled per adapter.
-    internal static bool IsDisabled(IAccessibleElement el)
+    internal static bool IsDisabled(IAccessibleElement el, string observedState = null)
     {
         // These commands execute merged mod/native history, rather than click
         // a disabled native Forward button. Ordinary native availability stays
@@ -120,7 +120,7 @@ internal static class ServerText
             catch (Exception ex) { Log.Warn($"[AccessibilityServer] enabledInHierarchy threw: {ex.Message}"); }
         }
 
-        var state = State(el);
+        var state = observedState ?? State(el);
         if (string.IsNullOrEmpty(state)) return false;
         foreach (var part in state.Split(new[] { ", " }, StringSplitOptions.None))
             if (part == "disabled") return true;

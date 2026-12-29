@@ -1,5 +1,16 @@
 # FM27 Access session progress
 
+## Screen updates under delay — 2026-12-28
+
+The permanent Navigation change required a closed-game installation.
+The original Debug module ran in Steam game 27992. After the receipt-aware
+installation, game 30948 used the updated permanent assemblies and the
+final Debug Plugin `533d3293-3176-451e-9bbb-0c97647ccf3a`. The single
+browser client ran the timing and delay cases on a disposable career.
+Both games closed without saving. The Companion closed and all six
+original saves and 35 installed files matched their recorded hashes.
+The disposable copy was removed. Local commit only.
+
 ## Streamed table refreshes — 2026-12-28
 
 Steam game 36556 used a disposable Arsenal copy. The owned desktop Companion

@@ -31,6 +31,10 @@ FM.core = {
   refreshing: false,
   bodyRequest: Promise.resolve(),
   screenEventOwner: null,
+  screenEventAt: 0,
+  screenEventToken: null,
+  deliveredScreen: null,
+  confirmedScreen: null,
   screenEventRevision: 0,
   // FM26 0.2.17: an older body must not undo an optimistic checkbox press.
   // Retire the guard only after a body fetched after the activation reply lands.
@@ -538,6 +542,59 @@ FM.core = {
     FM.core.pendingScreen = null;
   },
 
+  // A complete native read can cover an earlier screen notification. Use
+  // the observation order on Unity, since HTTP and SSE can arrive either way.
+  acknowledgeScreen: function (body, changedOwner, hard, neutral) {
+    var core = FM.core;
+    core.deliveredScreen = null;
+    core.confirmedScreen = null;
+    if (!body.t || !Number.isSafeInteger(body.readAt) || body.readAt <= 0
+        || !core.historyReady || core.historyMove || hasMsgView(body.t) || hasMenu(body.t)) return;
+    core.confirmedScreen = { token: body.t, readAt: body.readAt };
+    if (hard || neutral || core.pendingHard || core.pendingNeutral) return;
+    if (core.pending) {
+      if (core.pendingScreen !== body.t || !core.screenEventAt || core.screenEventAt >= body.readAt) return;
+      core.pending = false;
+      core.pendingScreen = null;
+    } else if (changedOwner && core.screenEventOwner !== core.screenIdentity(body.t)) {
+      core.deliveredScreen = { token: body.t, readAt: body.readAt };
+    }
+  },
+
+  consumeScreenEvent: function (token, at) {
+    var core = FM.core;
+    var delivered = core.deliveredScreen;
+    core.deliveredScreen = null;
+    core.screenEventAt = Number.isSafeInteger(at) && at > 0 ? at : 0;
+    core.screenEventToken = token;
+    return !!delivered && token === delivered.token && token === FMTOKEN
+      && core.screenEventAt > 0 && core.screenEventAt < delivered.readAt
+      && !core.pending && !core.refreshing && !core.dd && !(FM.dropdown && FM.dropdown.pending);
+  },
+
+  // A fixed destination can finish rendering before its POST reply arrives.
+  // Require an observed transition and the committed, complete destination.
+  navigationDelivered: function (origin, eventRevision) {
+    var core = FM.core;
+    var screen = core.confirmedScreen;
+    return !!screen && screen.token === FMTOKEN && core.historyReady
+      && core.screenEventRevision > eventRevision && core.screenEventAt > 0
+      && core.screenEventAt < screen.readAt && core.screenEventOwner === core.screenIdentity(FMTOKEN)
+      && core.screenEventOwner !== origin && !core.refreshing && !core.pending
+      && !core.dd && !(FM.dropdown && FM.dropdown.pending);
+  },
+
+  refreshNavigation: function (origin, eventRevision) {
+    var core = FM.core;
+    if (core.navigationDelivered(origin, eventRevision)) return;
+    // A name revision can start the final read before the shortcut replies.
+    // Queue the actual screen notification so only that exact, complete
+    // response can satisfy the command. Other queued work stays independent.
+    var destination = core.refreshing && core.screenEventRevision > eventRevision
+      && core.screenEventOwner !== origin && core.screenEventAt > 0;
+    core.refresh(false, false, destination ? core.screenEventToken : null);
+  },
+
   drainPendingRefresh: function () {
     if (!FM.core.pending) { return false; }
     var hard = FM.core.pendingHard, neutral = FM.core.pendingNeutral;
@@ -608,7 +665,11 @@ FM.core = {
       var origin = r.headers.get('X-FM-History-Origin');
       if (origin !== null) { origin = JSON.parse(decodeURIComponent(origin.replace(/\+/g, ' '))); }
       var completeMessage = r.headers.get('X-FM-Message-Complete') === '1';
-      return r.text().then(function (h) { return { h: h, t: t, title: title, language: language, origin: origin, completeMessage: completeMessage, history: history === null ? null : parseInt(history, 10) }; });
+      var readAt = Number(r.headers.get('X-FM-Screen-At'));
+      return r.text().then(function (h) {
+        return { h: h, t: t, title: title, language: language, origin: origin, readAt: readAt,
+          completeMessage: completeMessage, history: history === null ? null : parseInt(history, 10) };
+      });
     }).then(function (b) {
       clearTimeout(abortTimer);
       // A native arrival can overtake a response already on the wire. Leave
@@ -780,6 +841,7 @@ FM.core = {
         FM.core.speechNotice(false);
       }
       if (b.t) { FMTOKEN = b.t; }
+      FM.core.acknowledgeScreen(b, changedOwner, hard, neutral);
       var openingMessage = FM.msgview && FM.msgview.acknowledgeOpen(b, hard, neutral);
       FM.core.retireToggles(seq);
       FM.core.retireButtonActions(seq);
@@ -2383,6 +2445,8 @@ FM.matchchord = {
     var taps = (d === FM.matchchord.lastDigit && now - FM.matchchord.lastTime < FM.matchchord.TAP_MS) ? 2 : 1;
     FM.matchchord.lastDigit = taps === 2 ? null : d; // a triple tap starts a fresh single
     FM.matchchord.lastTime = now;
+    var origin = FM.core.screenIdentity(FMTOKEN);
+    var eventRevision = FM.core.screenEventRevision;
     FM.core.command('/matchchord?digit=' + d + '&taps=' + taps, function (t) {
       // 'menubrowser' is a protocol token, not speech: Alt+M outside a match (the server owns
       // the match gate) focuses the title bar's Menu browser tree.
@@ -2392,7 +2456,9 @@ FM.matchchord = {
         if (FM.dropdown.is(dropdown)) { dropdown.focus(); FM.dropdown.load(dropdown, []); }
         else { FM.core.refresh(); }
       }
-      else if (t) { FM.core.say(t); } else { FM.core.refresh(); }
+      else if (t) { FM.core.say(t); }
+      else if (/^[1-6]$/.test(d)) { FM.core.refreshNavigation(origin, eventRevision); }
+      else { FM.core.refresh(); }
     });
     return true;
   },
@@ -5470,7 +5536,13 @@ if (typeof FM_CAPABILITIES === 'undefined' || FM_CAPABILITIES.matchAudio !== fal
 // FMTOKEN, committing the outgoing screen's focus under the old token before adopting the new
 // one from the /body response. EventSource auto-reconnects if the stream drops.
 var FMES = new EventSource('/events');
-FMES.addEventListener('open', function () { FM.msgview.deliveredOpen = null; });
+FMES.addEventListener('open', function () {
+  FM.msgview.deliveredOpen = null;
+  FM.core.deliveredScreen = null;
+  FM.core.confirmedScreen = null;
+  FM.core.screenEventAt = 0;
+  FM.core.screenEventToken = null;
+});
 // EventSource auto-reconnects if the stream drops; the server's first tick on a fresh connection
 // re-sends 'screen' (its lastToken resets to null), so a reconnect re-reads on its own.
 // An open cascading context menu folds a "menu:" segment into the screen token (ServerText
@@ -5514,6 +5586,7 @@ FMES.addEventListener('screen', function (e) {
   var nowMenu = hasMenu(e.data);
   var wasMsg = hasMsgView(FMTOKEN);
   var nowMsg = hasMsgView(e.data);
+  if (FM.core.consumeScreenEvent(e.data, Number(e.lastEventId))) return;
   if (FM.msgview.consumeOpenEvent(e.data)) return;
   // Closing the Message view over the stashed list page: restore it instantly (the menu-close
   // pattern), focus returning to the screen's remembered position — the row that opened the

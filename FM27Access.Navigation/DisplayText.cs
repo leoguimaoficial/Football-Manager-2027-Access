@@ -59,8 +59,14 @@ public static class DisplayText
     public static bool HasInlinedDescription(IAccessibleElement el)
         => (el.Role ?? "") == "button" && ShortEnoughToInline(Clean(el.GetDescription()));
 
-    public static string Of(IAccessibleElement el)
+    public static string Of(IAccessibleElement el) => Of(el, out _);
+
+    // Return the live button state with the label so the renderer can use
+    // the same observation for ARIA and lock information. Nothing survives
+    // the current read, including on a control that rebinds in place.
+    public static string Of(IAccessibleElement el, out string buttonState)
     {
+        buttonState = null;
         // A panel profile's rename replaces the label portion only; role and live state
         // still come from the element. The speech surface applies this in
         // Announcer.GetDisplayAnnouncement; this is the HTML surface's equivalent.
@@ -82,17 +88,20 @@ public static class DisplayText
         {
             var primary = Clean(rename ?? PrimaryLabel(el));
             var description = Clean(el.GetDescription());
+            buttonState = el.GetState() ?? "";
+            var states = buttonState.Length == 0 ? Array.Empty<string>()
+                : buttonState.Split(new[] { ", " }, StringSplitOptions.None);
             string label;
             if (string.IsNullOrEmpty(description)) label = primary;
             else if (ShortEnoughToInline(description)) label = primary + ", " + description;
             // A long tail stays an on-demand tooltip; advertise the command that reads it,
             // unless the button is disabled (it cannot take focus, so Alt+I can never reach it).
-            else label = IsDisabled(el) ? primary : primary + ", " + MoreInfoHint;
+            else label = Array.IndexOf(states, "disabled") >= 0 ? primary : primary + ", " + MoreInfoHint;
             // A button group's selected member appends "selected" last, and a warning-flagged
             // cell its "warning", mirroring the speech surface's state-last ordering
             // (ButtonAdapter.GetState).
-            if (HasStateToken(el, "warning")) label += ", warning";
-            return IsSelected(el) ? label + ", selected" : label;
+            if (Array.IndexOf(states, "warning") >= 0) label += ", warning";
+            return Array.IndexOf(states, "selected") >= 0 ? label + ", selected" : label;
         }
         // Native-input controls take the bare label with no announcement fallback (see
         // NativeInputRoles): an unresolved label yields an empty name rather than a stale,
@@ -135,18 +144,4 @@ public static class DisplayText
 
     private static string Clean(string s) => TextFilters.CleanForDisplay(s);
 
-    // Mirrors the adapters' disabled signal: the "disabled" token in the comma-joined state.
-    private static bool IsDisabled(IAccessibleElement el) => HasStateToken(el, "disabled");
-
-    // Mirrors the adapters' selected signal: the "selected" token in the comma-joined state.
-    private static bool IsSelected(IAccessibleElement el) => HasStateToken(el, "selected");
-
-    private static bool HasStateToken(IAccessibleElement el, string token)
-    {
-        var state = el.GetState();
-        if (string.IsNullOrEmpty(state)) return false;
-        foreach (var part in state.Split(new[] { ", " }, StringSplitOptions.None))
-            if (part == token) return true;
-        return false;
-    }
 }

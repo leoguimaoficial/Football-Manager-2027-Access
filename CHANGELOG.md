@@ -10,6 +10,10 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- The Companion reads button states once per label and resolves panel
+  titles when needed. A delayed navigation reply can use the completed
+  destination already on screen, avoiding another full refresh.
+
 - Large tables refresh faster in the Portal, Calendar and player database.
   The Companion checks each row's readiness while collecting its values.
 

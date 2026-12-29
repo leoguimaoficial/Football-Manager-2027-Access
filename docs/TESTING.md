@@ -1,5 +1,38 @@
 # FM27 Access testing
 
+## Screen updates and delayed navigation
+
+Steam 27314995, Portuguese Arsenal career, one browser client and local
+Debug builds. Six native samples per screen measured the median duration
+of the live value snapshot on Unity's main thread. These timings cover the
+value read alone, with the same number of tracked elements before and after.
+
+| Screen | Sources | Before (ms) | After (ms) |
+| --- | ---: | ---: | ---: |
+| Portal | 102 | 40.89 | 29.09 |
+| Agenda | 49 | 9.19 | 4.91 |
+| Arsenal squad | 26 | 8.50 | 4.52 |
+| Player database | 37 | 24.56 | 16.08 |
+
+The live delay test held the real command response until the squad arrived.
+The baseline made three body requests. The updated runs made one or two,
+depending on native readiness and name changes. Ordinary shortcut runs
+often still required two reads. The driver also held outgoing and incoming
+bodies until the native screen changed, checked one command per press,
+verified the destination and focus, and ran axe on each screen.
+
+Run `node tests/companion/live-screen-delays.cjs --slow` in the Portuguese
+Arsenal career. The six transitions passed with Chromium CPU throttling
+set to 4x and at normal speed. This affects the test browser only. The
+database pagination and selection, history, and message opening tests
+also passed. The original and native slot searches agreed for all 315
+checks on seven screens. The tracked buttons in that sample had no named
+warning, lock or active-toggle slots.
+
+Release compiled with zero warnings and errors. All 1,681 core and 148
+JavaScript tests passed. Spoken NVDA and lower-spec hardware remain
+outside this test.
+
 ## Streamed table refreshes
 
 Steam 27314995, Portuguese Arsenal career, local Debug, one Companion
