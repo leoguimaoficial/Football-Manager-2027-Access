@@ -1,5 +1,14 @@
 # Native compatibility contract
 
+## Published 0.10.0 — 2026-12-29
+
+The hosted 0.10.0 production guard accepts the installed Steam 27.2.1 game
+files and the generated interop on build 27314995. The package uses
+private compiler input 8959d417ddeef7abfe2e32c03edf3da8757de68b.
+Its managed API contract contains 471 types and 5341 members.
+The contract SHA-256 is E8F4D1A0639333A9F9A595808E22A9657CFE6AA990AB1B4B7AE43B5592B661DE.
+[Testing record](TESTING.md)
+
 ## Published 0.9.0 — 2026-12-20
 
 The hosted 0.9.0 production guard accepts the installed Steam 27.2.1 game

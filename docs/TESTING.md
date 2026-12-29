@@ -1,5 +1,31 @@
 # FM27 Access testing
 
+## Published 0.10.0 installer qualification — 2026-12-29
+
+Trusted main build 52522998032 and reviewed publication 52524073658
+passed. All eight unauthenticated downloads matched the selected build.
+The local checks passed 1,709 mod tests, 73 installer tests, 151 Companion
+tests and nine distribution tests. The guide passed the browser and axe
+checks in all 20 languages.
+
+GitHub rate-limited the anonymous catalog request. The test harness supplied
+the current authenticated GitHub catalog response to the original installer
+services. Engine 1.0.4 selected and downloaded the exact 1.0.5 executable.
+Engine 1.0.5 listed 0.10.0 first, downloaded the mod and retrieved the canonical
+twenty-language guide. All asset and guide downloads were unauthenticated.
+The direct anonymous catalog request remains unverified for this release.
+
+A fresh Steam install and an upgrade from 0.9.0 each verified
+259 receipt files. The upgrade preserved fixture saves,
+bookmarks and settings. All six real saves and 35 local deployment files
+verified.
+
+The production guard accepted the current Steam files and the isolated
+upgrade passed the interop freshness check. A cold launch of the exact
+published payload, fresh Xbox PC and Epic checks, and manual NVDA and JAWS
+checks on the reporter’s laptop remain pending.
+[Distribution record](DISTRIBUTION.md)
+
 ## Installer 1.0.5 donations — December 29
 
 The local Windows x64 Release build reports version 1.0.5. All 73 installer

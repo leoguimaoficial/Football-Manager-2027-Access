@@ -1,5 +1,13 @@
 # FM27 Access session progress
 
+## Published 0.10.0 — 2026-12-29
+
+The reviewed release points to 8d54e01b187699d107dcd637a2bbd4781290a0be.
+The eight public downloads match build 52522998032. Official installer
+1.0.5 used the authenticated catalog snapshot and completed a clean install
+and upgrade from 0.9.0. All six original saves and 35 local source-deployment
+files verify. [Distribution record](DISTRIBUTION.md) · [Issue #2 notification](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues/2#issuecomment-8186098440)
+
 ## Arsenal career follow-up — 2026-12-29
 
 Steam 27314995, Portuguese men's Arsenal career, game 37772. The local
