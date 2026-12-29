@@ -32,6 +32,12 @@ internal static class RadarSeriesReader
         if(series==null||series.Count==0){reason="no bound series";return null;}
         var first=series[0]?.DataPoints;
         if(first==null||first.Count==0){reason="no bound axes";return null;}
+        if (series.Count == 2 && ElementBridge.IsInPanel(element, RadarCardObservation.SpiderPanelName))
+        {
+            var comparison = ReadSpiderComparison(element);
+            if (comparison == null) reason = "comparison labels or values unavailable";
+            return comparison;
+        }
         var headers=new List<string>{"Stat"};
         if(series.Count==1)headers.Add("Value");
         else
@@ -59,6 +65,62 @@ internal static class RadarSeriesReader
         }
         return new(){Headers=headers.ToArray(),Rows=rows};
     }
+    // The expanded FM27 comparison draws the average before the subject,
+    // but the legend lists the subject first. Match the plotted axes to
+    // the observation's explicit subject and comparison fields.
+    private static MatchReportTiles.Grid ReadSpiderComparison(VisualElement element)
+    {
+        var owner = element.parent?.parent?.parent?.parent;
+        if (owner?.name != "HasData") return null;
+        var legend = ScreenWalker.FindDescendantNamed(owner, "attributes-key");
+        if (legend?.parent?.Pointer != owner.Pointer || !ElementBridge.IsVisibleInHierarchy(legend)
+            || legend.hierarchy.childCount != 2 || legend.hierarchy[0].name != "pin-target_frame"
+            || legend.hierarchy[1].name != "average_frame") return null;
+        var names = ReadLegend(legend);
+        if (names.Count != 2 || names[0] == names[1]) return null;
+        var record = RadarCardObservation.FindRecord(element);
+        if (record == null) return null;
+        var axes = BindingRecords.ListOf(BindingRecords.Field(BindingRecords.Fields(record), "DataPointList"));
+        var series = element.Cast<FM.UI.FMSpiderChart>().m_dataSeriesList;
+        var first = series[0].DataPoints;
+        var second = series[1].DataPoints;
+        if (axes?.Count != first.Count || second?.Count != first.Count) return null;
+        var values = new Dictionary<string, (double Subject, double Average, double Min, double Max)>(StringComparer.Ordinal);
+        for (int i = 0; i < axes.Count; i++)
+        {
+            var axis = BindingRecords.RecordOf(axes[i]);
+            if (axis == null) return null;
+            var fields = BindingRecords.Fields(axis);
+            var name = ServerText.Clean(BindingRecords.TextOf(BindingRecords.Field(fields, "StatNameLabel")));
+            var subject = BindingRecords.NumberOf(BindingRecords.Field(fields, "SubjectStatValue"));
+            var average = BindingRecords.NumberOf(BindingRecords.Field(fields, "ComparisonStatValue"));
+            var min = BindingRecords.NumberOf(BindingRecords.Field(fields, "MinStatValue"));
+            var max = BindingRecords.NumberOf(BindingRecords.Field(fields, "MaxStatValue"));
+            if (string.IsNullOrWhiteSpace(name) || !subject.HasValue || !average.HasValue
+                || !min.HasValue || !max.HasValue || min > max
+                || !double.IsFinite(subject.Value) || !double.IsFinite(average.Value)
+                || !values.TryAdd(name, (subject.Value, average.Value, min.Value, max.Value))) return null;
+        }
+        // The drawing caps outliers at its axis bounds. Confirm both plotted
+        // series against those bounds, then report the original statistics.
+        bool subjectFirst = true, averageFirst = true;
+        var rows = new List<List<string>>();
+        for (int i = 0; i < first.Count; i++)
+        {
+            string label = ServerText.Clean(first[i].Label);
+            if (string.IsNullOrWhiteSpace(label) || label != ServerText.Clean(second[i].Label)
+                || !values.Remove(label, out var axis)) return null;
+            double subject = Math.Clamp(axis.Subject, axis.Min, axis.Max);
+            double average = Math.Clamp(axis.Average, axis.Min, axis.Max);
+            subjectFirst &= first[i].StatValue == subject && second[i].StatValue == average;
+            averageFirst &= first[i].StatValue == average && second[i].StatValue == subject;
+            rows.Add(new List<string> { label, axis.Subject.ToString("0.##", CultureInfo.CurrentCulture),
+                axis.Average.ToString("0.##", CultureInfo.CurrentCulture) });
+        }
+        if (!subjectFirst && !averageFirst) return null;
+        return new MatchReportTiles.Grid { Headers = new[] { "Stat", names[0], names[1] }, Rows = rows };
+    }
+
     private const string LabelChild = "Label";
     private const string ValueChild = "Value";
 

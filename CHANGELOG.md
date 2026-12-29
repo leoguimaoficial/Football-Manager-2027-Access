@@ -10,6 +10,20 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Tactical instructions use their own titles. Youth negotiations identify
+  part-time contracts. Loan, transfer clause and load-game selectors name
+  the player or save, and clause rows wait for their club names.
+- The pre-match standings read as a table with club links. Interviews name
+  the club, live standings confirm the chosen stage, and match previews
+  announce the referee's cards and the printed forecast percentages.
+- The Data Hub identifies preferred charts and reads team statistics,
+  league ranks and player comparisons. Back restores the player link
+  inside a reopened chart.
+- Competition controls identify their division. Unscheduled fixtures keep
+  the scheduling notice. Injury summaries and homegrown status read the
+  written figures once. Match, competition and report artwork no longer
+  interrupts the corresponding captions.
+
 - Training change messages open faster. Each weekly preview and its
   session editor announce the weekday and full date across month boundaries.
 - Set-piece instructions support keyboard moves between categories in

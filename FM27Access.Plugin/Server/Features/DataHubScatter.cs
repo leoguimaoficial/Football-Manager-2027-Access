@@ -33,7 +33,7 @@ internal static class DataHubScatter
     private const string UniqueIdNode = "UniqueId";
     // Screens whose header names the team their analysis cards are about: our Data Hub, and an
     // opposition's Team Report (verified 2026-10-04: same root Team.UniqueId and MainFrame header).
-    private static readonly string[] HubPanels = { "Data Hub", "TeamReportSite" };
+    private static readonly string[] HubPanels = { "DataHubTeamAnalytics", "Data Hub", "TeamReportSite" };
     private const string HubTeamNode = "Team";
     private const string HubNameFrame = "MainFrame";
 
@@ -72,7 +72,7 @@ internal static class DataHubScatter
             return BuildPlayers(container, list.Count, y, x, quadrants, items, session);
         }
 
-        var highlight = Highlight(container, out double? highlightId);
+        var highlight = Highlight(chart, list.Count, out double? highlightId);
         if (highlight == null) return Miss("no single highlighted team on the points");
 
         var points = new List<ScatterSummary.Point>(list.Count);
@@ -161,19 +161,19 @@ internal static class DataHubScatter
 
     // The team every point's binding highlights; null unless all points agree on one. Its id, when
     // the binding carries it, names it against the hub.
-    private static FM.UI.TeamReference Highlight(VisualElement container, out double? id)
+    private static FM.UI.TeamReference Highlight(VisualElement chart, int pointCount, out double? id)
     {
         id = null;
-        var chart = FindTyped(container, ChartType, 6);
         if (chart == null) return null;
         FM.UI.TeamReference found = null;
-        var roots = new List<VisualElement>();
-        CollectRoots(chart, roots, 0);
-        foreach (var r in roots)
+        var sources = PlayerScatterPoints.ReadPointSources(chart, out _);
+        if (sources == null) return null;
+        int count = 0;
+        foreach (var (_, node) in sources)
         {
-            var node = BindingRecords.NodeOf(r);
             var h = node == null ? null : BindingRecords.FindNode(node, HighlightNode, 2);
             if (h == null) continue;
+            count++;
             var team = BindingRecords.TeamOf(BindingRecords.ValueOf(h));
             if (team == null) return null;
             if (found == null)
@@ -184,7 +184,7 @@ internal static class DataHubScatter
             }
             else if (!found.Equals((FM.UI.DatabaseRecordReference)team)) return null;
         }
-        return found;
+        return count == pointCount ? found : null;
     }
 
     // The club name from the header of whichever analysis screen belongs to the highlighted team: the
@@ -210,11 +210,26 @@ internal static class DataHubScatter
         foreach (var r in roots)
         {
             var node = BindingRecords.NodeOf(r);
+            // FM27's team analytics report has a separate tab scope with a
+            // second team reference. Only the report subject carries the
+            // UniqueId beside the subject record list.
+            if (node != null && hub.name == "DataHubTeamAnalytics" && r.name == "ElementBindingRoot")
+            {
+                var report = BindingRecords.FindNode(node, "2", 0);
+                if (report != null && BindingRecords.FindNode(report, "SubjectRecordList", 0) != null)
+                    node = report;
+            }
             var team = node == null ? null : BindingRecords.FindNode(node, HubTeamNode, 0);
             var idNode = team == null ? null : BindingRecords.FindNode(team, UniqueIdNode, 0);
             if (idNode == null) continue;
             if (BindingRecords.NumberOf(BindingRecords.ValueOf(idNode)) != highlightId) return null;
             var frame = ScreenWalker.FindDescendantNamed(hub, HubNameFrame);
+            if (hub.name == "DataHubTeamAnalytics" && frame != null)
+            {
+                var caption = ScreenWalker.FindDescendantNamed(frame, "text1");
+                return caption != null && ElementBridge.IsVisibleInHierarchy(caption)
+                    ? SyntheticTables.CleanOrNull(caption.TryCast<SI.Bindable.SIText>()?.text) : null;
+            }
             return frame == null ? null : SyntheticTables.CleanOrNull(ScreenWalker.ReadFirstText(frame));
         }
         return null;

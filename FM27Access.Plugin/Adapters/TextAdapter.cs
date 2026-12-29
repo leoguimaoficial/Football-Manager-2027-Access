@@ -16,6 +16,16 @@ internal class TextAdapter : PluginAdapterBase
         // actual count and explain its owner instead of reading an orphan token.
         if (IsBookmarkOverflow) return "Additional native bookmarks: " + text;
         if (CalendarFixturePresentation.DetailText(Element, text) is { } fixture) return fixture;
+        // Referee totals in the news preview have only a coloured icon
+        // beside each native number. Keep the counts live on both surfaces.
+        if (Element.parent is { name: "RefereeInfo" } referee && referee.hierarchy.childCount == 5
+            && !string.IsNullOrWhiteSpace(text) && referee.hierarchy[0].name == "RefereeName")
+        {
+            if (Element.name == "YellowCards" && referee.hierarchy[1].name == "YellowCardIcon"
+                && referee.hierarchy[2].Pointer == Element.Pointer) return "Yellow cards: " + text;
+            if (Element.name == "RedCards" && referee.hierarchy[3].name == "RedCardIcon"
+                && referee.hierarchy[4].Pointer == Element.Pointer) return "Red cards: " + text;
+        }
         if (string.IsNullOrWhiteSpace(text) || !string.IsNullOrEmpty(Element.name)) return text;
         var highlight = PlayerAttributeHighlights.ComparisonHighlight(Element);
         return highlight == null ? text : $"{text}, {highlight}";

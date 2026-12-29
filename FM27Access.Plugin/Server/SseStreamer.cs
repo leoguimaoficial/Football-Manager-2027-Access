@@ -142,7 +142,7 @@ internal static class SseStreamer
         for (int i = 0; i < set.Count; i++)
             if (set[i].Panel is VisualElement ve
                 && ve.name is PenaltyShootoutReader.PanelName or "OverviewPrototype" or "LoadGameBrowserFullscreen"
-                    or "MedicalCentreRiskAssessmentReport" or "TeamSpeakToDynamicCard" or "QuickChatDynamicCard"
+                    or "LoadGameBrowser" or "MedicalCentreRiskAssessmentReport" or "TeamSpeakToDynamicCard" or "QuickChatDynamicCard"
                     or "PressConferenceCard" or "ContractNegotiationTool")
                 return true;
         return false;

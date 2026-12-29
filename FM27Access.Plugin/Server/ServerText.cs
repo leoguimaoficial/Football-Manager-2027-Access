@@ -339,7 +339,7 @@ internal static class ServerText
                     var onScreen = OnScreenTitle(ve);
                     if (!string.IsNullOrEmpty(onScreen)) return onScreen;
                 }
-                var toolTitle = SharedMatchToolTitle(p);
+                var toolTitle = DynamicCardTitle(p) ?? SharedMatchToolTitle(p);
                 if (toolTitle != null) return toolTitle;
                 var chartTitle = SharedChartCardTitle(p);
                 if (chartTitle != null) return chartTitle;
@@ -559,7 +559,7 @@ internal static class ServerText
             if (title != null && (title.Contains("male_") || title.Contains("female_"))) return GetTitle(p);
             if (!TitleFromScreen.Contains(p.PanelID.name))
                 return string.IsNullOrEmpty(p.PanelID.Title.GetTranslatedString())
-                    ? NativeDialogTitle(p) ?? SharedMatchToolTitle(p) ?? SharedChartCardTitle(p) : null;
+                    ? NativeDialogTitle(p) ?? DynamicCardTitle(p) ?? SharedMatchToolTitle(p) ?? SharedChartCardTitle(p) : null;
             return OnScreenTitle(p);
         }
         catch (Exception ex)
@@ -689,6 +689,20 @@ internal static class ServerText
             && p.PanelID.name is "DatabaseSelectionCard" or "AddNationsModal")
             text=FindFirstTextElement(panel);
         return string.IsNullOrEmpty(text) ? null : Clean(text);
+    }
+
+    // The generic card can hide the static header but still bind its own
+    // localized title. Several instructions can share the same option.
+    private static string DynamicCardTitle(SI.Bindable.Panel panel)
+    {
+        if (panel.PanelID.name != "GenericDynamicCard") return null;
+        var key = panel.Key;
+        var bindings = SI.Core.GameSubsystems.Get<SI.Bindable.BindingSubsystem>();
+        if (bindings == null || !bindings.TryGetNode(ref key, out var root)) return null;
+        var node = BindingRecords.FindNode(root, "dynamiccardtitle", 0);
+        if (node == null) return null;
+        var title = Clean(BindingRecords.TextOf(BindingRecords.ValueOf(node)));
+        return string.IsNullOrWhiteSpace(title) ? null : title;
     }
 
     private static string NativeDialogTitle(VisualElement panel)

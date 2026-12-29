@@ -10,12 +10,18 @@ References to spoken NVDA in individual entries describe that specific session.
 
 ## Men's career playthrough
 
-The December 29 session covered four fixtures and the surrounding career
-work. An icon button lacked a name in a quick interview. The pre-match
-league table also exposed an unlabelled icon. A youth contract icon, some
-match background images and a generic tactical card title can still expose
-internal names. Some formation panels briefly showed an unknown control
-while the game was binding. Later reports carried the formation text.
+The December 29 follow-up covered a fifth fixture and retested the quick
+interview, pre-match table, tactical titles and match artwork. The Preston
+negotiation confirmed the part-time sprite on ContractImage. Other contract
+types and the separate ContractIcon template need their own live checks.
+Some formation panels briefly showed an unknown control during binding in
+the first run. The later reports carried the formation text.
+
+The live xG choice changed the selected stage, while the native table
+continued to show ordinary league columns in this match. The Companion
+reads the available columns. The Data Hub checks covered the observed
+Arsenal and youth reports. Other chart types and the full career remain
+open for further testing.
 
 The initial set-piece wizard and early conversation checks overlapped with
 the automatic desktop Companion. The single-client checks covered the

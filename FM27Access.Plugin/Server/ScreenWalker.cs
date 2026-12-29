@@ -5030,7 +5030,8 @@ internal static class ScreenWalker
         // read failed its table holds only the printed series, so state that the rest are drawn
         // alone; the note is a radar's only, since other charts share this legend template. Fall
         // through so the legend's names still read.
-        if (elName == RadarLegendContainer)
+        if (elName == RadarLegendContainer
+            || elName == "attributes-key" && ElementBridge.IsInPanel(el, RadarCardObservation.SpiderPanelName))
         {
             if (items.Count > 0 && items[^1] is SyntheticTableItem chartTable
                 && (chartTable.NamesLegend || RadarSeriesReader.HeadersNameLegend(chartTable.Headers, el)))
@@ -5471,6 +5472,8 @@ internal static class ScreenWalker
             EmitLeagueTable(el, items);
             return;
         }
+
+        if (elName == "LeagueTable" && MatchReportTiles.TryEmitPreMatchLeague(el, items)) return;
 
         // An attributes list — a streamed list whose realized rows are clickable attribute rows
         // (the player report's Technical / Set Pieces / Mental / Physical columns) — consolidates

@@ -2875,6 +2875,7 @@ internal static class HtmlRenderer
             return;
         }
 
+        DescribeInjurySummary(t);
         string tablePath = ServerHandles.IdentityPath(t.Table);
         // Above and below: a player who has read to the end of a hundred rows must not have to
         // travel back up to turn the page, and one arriving at the table must not have to travel
@@ -2896,6 +2897,34 @@ internal static class HtmlRenderer
             sb.Append("<p>").Append(ServerText.Escape(Speech.Degrade.Unreadable))
               .Append(" all of this page, showing ").Append(t.Rows.Count).Append(" rows.</p>");
         sb.Append(BuildPager(t, tablePath, "b"));
+    }
+
+    // The injury summary has no visible column titles. Its last two cells
+    // give the same absence figure as a written percentage and a dial.
+    // Keep the native player link and the written percentage when all rows
+    // agree, preserving their original cell indices for action dispatch.
+    private static void DescribeInjurySummary(ScreenWalker.TableItem table)
+    {
+        if (table.Rows.Count == 0 || table.Headers.Count is not (0 or 3)
+            || !ElementBridge.IsInPanel(table.Table, "InjuryPlayerSummary")) return;
+        foreach (var header in table.Headers)
+            if (!IsBlankHeader(header.Text) || header.HeaderButton != null) return;
+        foreach (var row in table.Rows)
+        {
+            if (row.Cells.Count != 3 || row.Cells[0].Elements.Count != 1
+                || !row.Cells[0].Elements[0].CanActivate || row.Cells[1].Elements.Count != 1
+                || row.Cells[2].Elements.Count != 1 || row.Cells[1].Elements[0].CanActivate
+                || row.Cells[2].Elements[0].CanActivate) return;
+            var caption = row.Cells[1].Elements[0].Text;
+            int percent = caption.IndexOf('%');
+            if (percent <= 0 || row.Cells[2].Elements[0].Text != caption.Substring(0, percent) + " of 0 to 100")
+                return;
+        }
+        table.Headers = new List<Contexts.TableHeader>
+        {
+            new() { Text = "Player" }, new() { Text = "Time absent" }, new(),
+        };
+        table.DisplayOrder = new[] { 0, 1 };
     }
 
     private static void RenderTableGrid(StringBuilder sb, ScreenWalker.TableItem t, string tablePath,

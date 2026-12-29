@@ -2236,6 +2236,11 @@ FM.dialog = {
     if (dialog && (!FM.dialog.state || FM.dialog.pending === FM.dialog.identity(dialog))) {
       if(!FM.dialog.state){FM.dialog.state={key:FM.dialog.identity(dialog)};FM.dialog.stack.push(FM.dialog.state);}
       FM.dialog.pending = null;
+      // Back can recreate an overlay with a new binding. Preserve the exact
+      // history link already focused inside it before announcing a new title.
+      var saved = FM.core.historyFocus, active = document.activeElement;
+      if (saved && saved.key === FM.core.historyKey(FM.core.historyIndex, FMTOKEN)
+          && active && active.id === saved.id && dialog.contains(active)) { return; }
       var title = document.getElementById(dialog.getAttribute('aria-labelledby') || dialog.getAttribute('data-fm-overlay-title')) || dialog;
       title.setAttribute('tabindex', '-1'); title.focus(); return;
     }

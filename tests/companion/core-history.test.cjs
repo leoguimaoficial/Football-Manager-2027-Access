@@ -334,6 +334,25 @@ test('a history return already focused by the body commit consumes its handoff w
  s.core.historyFocus={key:s.core.historyKey(8,'123'),id:'origin'};
  s.core.restoreHistoryFocus();assert.equal(s.core.historyFocus,null);
 });
+test('returning to a rebound overlay preserves the exact history link instead of focusing its heading',()=>{
+ const s=create(),start=source.indexOf('FM.dialog = {'),end=source.indexOf('\n};',start);
+ vm.runInNewContext(source.slice(start,end+3),s.context);
+ const dialog=s.context.FM.dialog,link={id:'player-link'};
+ const heading={setAttribute(){},focus(){s.context.document.activeElement=this;}};
+ s.context.FMTOKEN='123#binding:2';
+ const overlay={getAttribute:name=>name==='data-fm-native-overlay'?s.context.FMTOKEN:null,contains:el=>el===link};
+ s.context.document={activeElement:link,querySelector:()=>overlay,getElementById:()=>heading};
+ dialog.state={key:'123#binding:2'};
+ dialog.pending=dialog.state.key;
+ s.core.historyFocus={key:s.core.historyKey(8,'123#binding:1'),id:link.id};
+ dialog.afterRefresh();s.core.restoreHistoryFocus();
+ assert.equal(s.context.document.activeElement,link);
+ assert.equal(s.core.historyFocus,null);
+ assert.equal(dialog.pending,null);
+ dialog.pending=dialog.state.key;
+ dialog.afterRefresh();
+ assert.equal(s.context.document.activeElement,heading);
+});
 test('an unrealized or hidden history target retains its pending exact return',()=>{
  const s=create(),body={};const hidden={focus(){}};
  s.context.FMTOKEN='123';s.context.document={body,activeElement:body,getElementById:()=>hidden};

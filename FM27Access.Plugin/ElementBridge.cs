@@ -71,6 +71,35 @@ internal static class ElementBridge
         // existing chart-table renderer; its template/style children are not
         // an unknown interactive control.
         if(descriptor.TypeName=="FMSpiderChart")return ElementClassification.LayoutWrapper;
+        if (descriptor.TypeName == "SIText" && string.IsNullOrEmpty(descriptor.ElementName)
+            && element?.parent?.parent?.parent?.parent?.name == "BodyState" && IsUnscheduledStart(element))
+            return ElementClassification.LayoutWrapper;
+        // The homegrown-status cell prints elapsed and required days before
+        // the bar. Its width includes padding and gives a second, inaccurate
+        // percentage. Keep the complete day count from this exact cell.
+        if (descriptor.TypeName == "SIProgressBar" && element?.parent is { } elapsed
+            && elapsed.hierarchy.childCount == 3 && elapsed.hierarchy[0].name == "Image-time-passing"
+            && elapsed.hierarchy[2].Pointer == element.Pointer && string.IsNullOrWhiteSpace(element.tooltip)
+            && IsInPanel(element, "HomegrownStatusTool")
+            && elapsed.hierarchy[1].TryCast<SI.Bindable.SIText>() is { } days
+            && IsVisibleInHierarchy(days) && !string.IsNullOrWhiteSpace(days.text))
+            return ElementClassification.LayoutWrapper;
+        // Match forecasts print the percentage in the same row as the bar.
+        // The drawn width can round down and disagree with that caption.
+        if (descriptor.TypeName == "SIProgressBar" && element?.parent is { } prediction
+            && prediction.name is "HomeTeam" or "AwayTeam" or "DrawOdds"
+            && prediction.parent?.name == "MatchPrediction"
+            && string.IsNullOrWhiteSpace(element.tooltip))
+        {
+            for (int i = 0; i + 1 < prediction.hierarchy.childCount; i++)
+            {
+                if (prediction.hierarchy[i].Pointer != element.Pointer) continue;
+                var caption = prediction.hierarchy[i + 1].TryCast<SI.Bindable.SIText>();
+                if (caption != null && IsVisibleInHierarchy(caption) && !SITextLink.HasLink(caption.text)
+                    && ProgressCaptionValue.IsPercentage(Server.ServerText.Clean(caption.text)))
+                    return ElementClassification.LayoutWrapper;
+            }
+        }
         var classification = ElementClassifier.Classify(descriptor);
         // FM27 can wrap a real embedded name link in an SIButton used only
         // for styling. The wrapper cannot submit and has no own command;
@@ -277,6 +306,40 @@ internal static class ElementBridge
         // portrait. Elsewhere PersonImage keeps the inherited decorative rule.
         if (descriptor.TypeName == "SIImage" && CalendarEventAdapter.IsCompactPortrait(element))
             return ElementClassification.Image;
+        // The lineup animation paints a side texture behind PitchPlacement.
+        // The match banner places a second texture inside an anonymous image
+        // and style setter, alongside the actual player and event details.
+        if (descriptor.TypeName == "SIImage" && element != null && string.IsNullOrWhiteSpace(element.tooltip))
+        {
+            if (descriptor.ElementName == "ContinentImage" && HasContinentLink(element))
+                return ElementClassification.LayoutWrapper;
+            if (descriptor.ElementName == "Background-side" && element.hierarchy.parent is { name: "Background" } pitch
+                && pitch.hierarchy.parent?.name == "Body-SIAnimation" && IsInPanel(element, "TeamLineupPanel"))
+                return ElementClassification.LayoutWrapper;
+            if (descriptor.ElementName == "ClubTextureBackground"
+                && element.hierarchy.parent?.hierarchy.parent?.hierarchy.parent is { name: "RootElement" } banner
+                && banner.hierarchy.childCount == 2 && banner.hierarchy[1].name == "InfoBlock"
+                && IsInPanel(element, "LowerThirdSelector") && IsInPanel(element, "OverviewPrototype"))
+                return ElementClassification.LayoutWrapper;
+        }
+        // The coach report's pros and cons have a category glyph beside
+        // each written finding. Keep the actual finding and section count.
+        if (descriptor.TypeName == "SIImage" && descriptor.ElementName == "Icon"
+            && element?.parent is { name: "Horizontal" } finding && finding.hierarchy.childCount == 2
+            && finding.hierarchy[0].Pointer == element.Pointer && string.IsNullOrWhiteSpace(element.tooltip)
+            && finding.hierarchy[1].name == "DescriptionLabel" && IsVisibleInHierarchy(finding.hierarchy[1])
+            && !string.IsNullOrWhiteSpace(finding.hierarchy[1].TryCast<SI.Bindable.SIText>()?.text)
+            && (IsInPanel(element, "ProsList") || IsInPanel(element, "ConsList"))
+            && IsInPanel(element, "ProsAndCons"))
+            return ElementClassification.LayoutWrapper;
+        // The news preview's competition link owns the visible name.
+        if (descriptor.TypeName == "SIImage" && descriptor.ElementName == "CompetitionLogo"
+            && element?.parent is { name: "CompetitionHeader" } newsHeader
+            && newsHeader.parent?.name == "MatchDetailsBlock" && newsHeader.hierarchy.childCount == 2
+            && string.IsNullOrWhiteSpace(element.tooltip) && newsHeader.hierarchy[1].name == "CompetitionName"
+            && IsVisibleInHierarchy(newsHeader.hierarchy[1])
+            && !string.IsNullOrWhiteSpace(newsHeader.hierarchy[1].TryCast<SI.Bindable.SIText>()?.text))
+            return ElementClassification.LayoutWrapper;
         // A training trait is already named by its own adjacent caption.
         if (descriptor.TypeName == "SIImage" && descriptor.ElementName == "TraitIcon"
             && string.IsNullOrWhiteSpace(element.tooltip) && element.parent is { } trait
@@ -366,7 +429,7 @@ internal static class ElementBridge
                 or "Card-frame"
                 or "EntityTextureClub" or "EntityTextureNation"
                 or "EntityTextureComp" or "EntityTextureFixture"
-                or "EntityTexturePlayer"
+                or "EntityTexturePlayer" or "EntityTextureContinent"
                 or "ObjectiveIcon"
                 ? ElementClassification.LayoutWrapper : classification;
     }
@@ -851,6 +914,61 @@ internal static class ElementBridge
             if (p.name == panelName)
                 return true;
         return false;
+    }
+
+    // The competition header and the continent page each pair a map with
+    // its own link. The latter also has a separate World navigation button.
+    private static bool HasContinentLink(VisualElement image)
+    {
+        if (new ImageAdapter(image).HasContextMenu) return false;
+        SI.Bindable.SIText caption = null;
+        if (image.parent?.name == "ContinentExpect"
+            && image.parent.parent?.parent is { name: "continent" } continent
+            && continent.parent?.name == "nation-switch" && IsInPanel(image, "CompetitionSite"))
+        {
+            var links = NativeTreeQuery.All<SI.Bindable.SIText>(continent, "primary-text");
+            if (links.Count == 1) caption = links[0];
+        }
+        else if (image.parent is { } header && header.parent?.name == "IsWorld"
+            && header.hierarchy.childCount == 2 && header.hierarchy[0].Pointer == image.Pointer
+            && IsInPanel(image, "ContinentSiteHeader") && IsInPanel(image, "ContinentSite"))
+        {
+            var links = NativeTreeQuery.All<SI.Bindable.SIText>(header.hierarchy[1]);
+            if (links.Count == 2 && links[0].parent?.Pointer == header.hierarchy[1].Pointer)
+                caption = links[0];
+        }
+        return caption != null && IsVisibleInHierarchy(caption)
+            && SITextLink.ReadParts(caption) is { Count: 1 } parts && parts[0].CanActivate;
+    }
+
+    // An unscheduled competition can print a start-date sentence with a
+    // raw date token alongside its real scheduling notice. Require the
+    // missing date, both native flags and the visible notice in this block.
+    private static bool IsUnscheduledStart(VisualElement text)
+    {
+        var pair = text.parent;
+        var block = pair.parent;
+        if (pair.hierarchy.childCount != 2 || block.hierarchy.childCount != 4
+            || block.hierarchy[1].Pointer != pair.Pointer
+            || pair.hierarchy[1].TryCast<SI.Bindable.SIText>()?.text != "date#1"
+            || block.hierarchy[3].GetIl2CppType().Name != "BindableSwitchElement"
+            || block.hierarchy[3].hierarchy.childCount != 1
+            || block.hierarchy[3].hierarchy[0].TryCast<SI.Bindable.SIText>() is not { } notice
+            || !IsVisibleInHierarchy(notice) || string.IsNullOrWhiteSpace(notice.text)
+            || !IsInPanel(text, "CompetitionStagesCard")) return false;
+        var remapper = FindAncestorByTypeName(text, "BindingRemapper")?.TryCast<SI.Bindable.BindingRemapper>();
+        if (remapper == null) return false;
+        var key = remapper.Key;
+        var bindings = SI.Core.GameSubsystems.Get<SI.Bindable.BindingSubsystem>();
+        if (bindings == null || !bindings.TryGetNode(ref key, out var root)) return false;
+        var date = Server.BindingRecords.FindNode(root, "StartDate", 5);
+        var comp = date?.Parent;
+        if (comp?.Name != "comp") return false;
+        var valid = Server.BindingRecords.FindNode(comp, "IsScheduledDateValid", 0);
+        var scheduled = Server.BindingRecords.FindNode(comp, "IsScheduled", 0);
+        return Server.BindingRecords.ValueOf(date)?.Get() == null
+            && valid != null && Server.BindingRecords.FlagOf(Server.BindingRecords.ValueOf(valid)) == false
+            && scheduled != null && Server.BindingRecords.FlagOf(Server.BindingRecords.ValueOf(scheduled)) == false;
     }
 
     internal static bool HasEmbeddedLink(VisualElement element)

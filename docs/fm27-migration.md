@@ -1,3 +1,28 @@
+## Career labels and analysis cards
+
+Read the localized dynamiccardtitle from GenericDynamicCard. The same
+option can belong to several tactical instructions. Use the actual contract
+sprite and the active Data Hub Preferred branch for their icon meanings.
+The competition and continent headers pair their maps with separate native
+links. Preserve the links, including the World button. Only omit an
+unscheduled start-date fragment when the native date is missing, both
+schedule flags are false and the scheduling notice is present.
+
+The pre-match short standings row has a crest and ClubText in one Team
+component. Keep its original action, row and native statistics. The tunnel
+interview's TeamInfo can use a matching ClubName in the report. LiveTableCard
+uses a different caption for the selected stage in its menu. Check both
+the selected value and the native write-back record for the same Stage
+and Name. In RecruitmentClausesCard the radio selects the player in
+FrameLeft. A pending club name uses the bounded streamed-row settle path.
+
+Read the Data Hub's plotted points from their current chart keys. Require
+agreement across the team highlights and match the subject's UniqueId to
+the header. OnThePitchSpiderGraphCard can plot the comparison first.
+Match every axis and both bounded series before using the original subject
+and comparison values. When Back recreates the chart overlay, keep a
+history target already focused inside the matching overlay.
+
 ## Career screens and live tactics
 
 FM27 uses a separate FMDropTarget around the assignment list in both

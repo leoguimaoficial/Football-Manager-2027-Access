@@ -1,5 +1,17 @@
 # FM27 Access session progress
 
+## Arsenal career follow-up — 2026-12-29
+
+Steam 27314995, Portuguese men's Arsenal career, game 37772. The local
+Debug Plugin changed from `de341b20-9abb-4a14-8425-22dc6100a2bd` to
+`96ff79c5-15cc-4426-8ae1-28945b0e4d4f` by live reload. Reused the
+installed permanent assembly revision and SourceLink inputs. The final
+played checkpoint V is September 12, 17:15 after Sunderland. The game
+and Companion closed. All six original saves and 35 installed files
+verified. T, U and V are in the ignored artifacts/qa-career directory.
+The duplicate Q and S test copies are in its recheck subdirectory.
+See TESTING and KNOWN_ISSUES for the evidence and limits. Local commit only.
+
 ## Men's career playthrough — 2026-12-29
 
 Steam 27314995, Portuguese Arsenal career, game 25072. The local Debug

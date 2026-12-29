@@ -459,7 +459,7 @@ internal class DropdownAdapter : PluginAdapterBase
         if (dropdown.SelectionEvents?.Events?.Count > 0) return 0;
         ulong key = dropdown.m_selectionValueBindingKey.m_key;
         if (key == 0) return 0;
-        return Server.ChoiceCaptionMatch.Unique(FindAllChildText(), choices) == selected
+        return Server.ChoiceCaptionMatch.Unique(ReadSelectionCaption(dropdown), choices) == selected
             && Server.ChoiceCaptionMatch.Unique(choices[requested], choices) == requested ? key : 0;
     }
 
@@ -472,7 +472,30 @@ internal class DropdownAdapter : PluginAdapterBase
             return _matchMentality.Read(dropdown);
         if (dropdown == null || dropdown.panel == null || dropdown.m_selectionValueBindingKey.m_key != key
             || !ElementBridge.IsVisibleInHierarchy(dropdown)) return (-1, null);
-        return (dropdown.SelectedIndex, FindAllChildText());
+        return (dropdown.SelectedIndex, ReadSelectionCaption(dropdown));
+    }
+
+    // The live standings use the stage's display title on the closed face
+    // and its menu name in the popup. Confirm the latter only when the
+    // selected value and the write-back binding agree on the same stage.
+    private string ReadSelectionCaption(SI.Bindable.SIDropdown dropdown)
+    {
+        if (dropdown.SelectionValueBinding != "selectedstagemenu"
+            || !ElementBridge.IsInPanel(dropdown, "LiveTableCard")) return FindAllChildText();
+        var key = dropdown.m_selectionValueBindingKey;
+        var bindings = SI.Core.GameSubsystems.Get<SI.Bindable.BindingSubsystem>();
+        if (key.m_key == 0 || bindings == null) return null;
+        var selected = Server.BindingRecords.RecordOf(dropdown.SelectedValue);
+        var bound = Server.BindingRecords.RecordOf(bindings.Get(ref key));
+        if (selected == null || bound == null) return null;
+        var fields = Server.BindingRecords.Fields(selected);
+        var current = Server.BindingRecords.Fields(bound);
+        var stage = Server.BindingRecords.Field(fields, "Stage")?.Get()?.TryCast<FM.UI.CompetitionStageReference>();
+        var live = Server.BindingRecords.Field(current, "Stage")?.Get()?.TryCast<FM.UI.CompetitionStageReference>();
+        string identity = Server.BindingRecords.ReferenceIdentity(stage);
+        if (identity == null || identity != Server.BindingRecords.ReferenceIdentity(live)) return null;
+        string caption = Server.BindingRecords.TextOf(Server.BindingRecords.Field(fields, "Name"));
+        return caption == Server.BindingRecords.TextOf(Server.BindingRecords.Field(current, "Name")) ? caption : null;
     }
 
     // Split-timed because this is where a substitution-time freeze has been measured landing, and the

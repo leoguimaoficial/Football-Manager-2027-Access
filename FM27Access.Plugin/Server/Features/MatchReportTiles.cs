@@ -325,6 +325,62 @@ internal static class MatchReportTiles
         };
     }
 
+    // The pre-match animation uses the same short row marker with four
+    // additional statistics, a separate crest button and a plain ClubText.
+    // Keep the club action in its own row header and use the game's column
+    // captions. A partial or differently shaped row keeps the ordinary walk.
+    internal static bool TryEmitPreMatchLeague(VisualElement league, List<ScreenWalker.RenderItem> items)
+    {
+        if (league.name != "LeagueTable" || !ElementBridge.IsInPanel(league, "PreMatchLeagueTablePanel"))
+            return false;
+        var header = ScreenWalker.FindDescendantNamed(league, "Header");
+        if (header == null || !ElementBridge.IsVisibleInHierarchy(header)) return false;
+        var title = ReadNamedText(header, "Title");
+        if (title == null) return false;
+        string[] stats = { "Played", "Won", "Drawn", "Lost", "GD", "Points" };
+        var headings = new List<string> { "Pos", "Team" };
+        foreach (var stat in stats)
+        {
+            var caption = ReadNamedText(header, stat);
+            if (caption == null) return false;
+            headings.Add(caption);
+        }
+        var markers = new List<VisualElement>();
+        CollectDescendantsNamed(league, "CompetitionsLeagueTableStagesRow_Short", markers);
+        if (markers.Count == 0) return false;
+        var rows = new List<List<string>>();
+        var actions = new List<IAccessibleElement>();
+        foreach (var marker in markers)
+        {
+            var team = ScreenWalker.FindDescendantNamed(marker, "Team");
+            if (team == null) return false;
+            var button = ScreenWalker.FindDescendantNamed(team, "ClubButton");
+            var club = ReadNamedText(team, "ClubText");
+            var rank = ReadNamedText(marker, "Ranking");
+            if (button == null || !ElementBridge.IsVisibleInHierarchy(button) || club == null || rank == null)
+                return false;
+            var cells = new List<string> { rank, club };
+            foreach (var stat in stats)
+            {
+                var value = ReadNamedText(marker, stat);
+                if (value == null) return false;
+                cells.Add(value);
+            }
+            var action = new ButtonAdapter(button);
+            if (!action.CanActivate || CleanOrNull(action.GetLabel()) != club) return false;
+            rows.Add(cells);
+            actions.Add(action);
+        }
+        items.Add(new ScreenWalker.HeadingItem { Text = title, Level = 2 });
+        var window = ListWindowSurface.ExpandForTile(league);
+        if (window != null) items.Add(new ScreenWalker.NoteItem { Text = window });
+        items.Add(new ScreenWalker.SyntheticTableItem
+        {
+            Headers = headings.ToArray(), Rows = rows, RowHeader = 1, RowActions = actions,
+        });
+        return true;
+    }
+
     // --- Per-team player stats ---
 
     // A team's players with their match ratings. Every row is one template whose direct children

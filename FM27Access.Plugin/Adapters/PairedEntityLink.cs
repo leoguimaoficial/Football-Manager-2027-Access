@@ -79,6 +79,26 @@ internal static class PairedEntityLink
         if (button?.Events?.Count != 1) return null;
         var target = OpeningOrEmbeddedRecord(button);
         if (target == null) return null;
+        // The post-match interview puts the manager's crest in the header
+        // and its named club link in a separate report card. The other
+        // club's link is in the header. Require the exact entity match.
+        if (button.name == "ClubButton" && ElementBridge.IsInPanel(button, "TeamInfo")
+            && ElementBridge.IsInPanel(button, "PostMatchTunnelInterviewPanel"))
+        {
+            var panel = ElementBridge.FindAncestorByTypeName(button, "Panel");
+            string match = null;
+            foreach (var text in NativeTreeQuery.All<SIText>(panel, "ClubName"))
+            {
+                if (!ElementBridge.IsVisibleInHierarchy(text)) continue;
+                var subject = CaptionSubject(text);
+                if (subject == null || !SameSubject(button, target, subject)) continue;
+                var value = Speech.TextFilters.CleanForDisplay(text.text);
+                if (string.IsNullOrWhiteSpace(value)) continue;
+                if (match != null) return null;
+                match = value;
+            }
+            if (match != null) return match;
+        }
         var scope = button.parent;
         for (int depth = 0; depth < 10 && scope != null; depth++, scope = scope.parent)
         {

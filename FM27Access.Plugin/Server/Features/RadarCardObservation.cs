@@ -21,6 +21,7 @@ namespace FM27Access.Plugin.Server;
 internal static class RadarCardObservation
 {
     internal const string PanelName = "OnThePitchPolygonGraphCard";
+    internal const string SpiderPanelName = "OnThePitchSpiderGraphCard";
 
     private const string ObservationNode = "polygonobservation";
     private const string GraphTypeProperty = "GraphType";
@@ -73,7 +74,7 @@ internal static class RadarCardObservation
     {
         try
         {
-            if (p.PanelID.name != PanelName) return null;
+            if (p.PanelID.name is not (PanelName or SpiderPanelName)) return null;
             var chart = FindChart(p);
             if (chart == null) return Miss("no radar chart on the card");
             if (!TryRead(chart, out var graphType, out _)) return Miss("no observation bound above the chart");
@@ -95,7 +96,7 @@ internal static class RadarCardObservation
         return Subject.Unknown;
     }
 
-    private static SI.Core.Record FindRecord(VisualElement chartEl)
+    internal static SI.Core.Record FindRecord(VisualElement chartEl)
     {
         var bindings = SI.Core.GameSubsystems.Get<SI.Bindable.BindingSubsystem>();
         var up = chartEl.hierarchy.parent;
@@ -133,7 +134,7 @@ internal static class RadarCardObservation
         while (stack.Count > 0 && budget++ < ChartSearchBudget)
         {
             var el = stack.Pop();
-            if (el.GetIl2CppType().Name == "FMPolarChart") return el;
+            if (el.GetIl2CppType().Name is "FMPolarChart" or "FMSpiderChart") return el;
             for (int i = el.hierarchy.childCount - 1; i >= 0; i--)
                 stack.Push(el.hierarchy[i]);
         }

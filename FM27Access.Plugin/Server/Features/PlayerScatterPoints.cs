@@ -40,24 +40,8 @@ internal static class PlayerScatterPoints
         if (chart == null) { reason = "no scatter chart"; return null; }
 
         var points = new List<Point>();
-        var sources=new List<(VisualElement Element,SI.Bindable.IReadOnlyNode Node)>();
-        var nativePoints=chart.TryCast<FM.UI.FMScatterChart>()?.m_chartData?.DataPoints;
-        if(nativePoints!=null&&nativePoints.Count>0)
-        {
-            var bindings=SI.Core.GameSubsystems.Get<SI.Bindable.BindingSubsystem>();
-            foreach(var point in nativePoints)
-            {
-                var native=point?.ChartPoint;var key=native?.m_key??default;
-                if(native?.m_element==null||key.m_key==0||!bindings.TryGetNode(ref key,out var node))
-                {reason="a native chart point has no current binding scope";return null;}
-                sources.Add((native.m_element,node));
-            }
-        }
-        else
-        {
-            var roots=new List<VisualElement>();CollectRoots(chart,roots,0);
-            foreach(var root in roots)sources.Add((root,BindingRecords.NodeOf(root)));
-        }
+        var sources = ReadPointSources(chart, out reason);
+        if (sources == null) return null;
         foreach (var source in sources)
         {
             var r=source.Element;var node=source.Node;
@@ -87,6 +71,36 @@ internal static class PlayerScatterPoints
         }
         if (points.Count == 0) { reason = "no points bound"; return null; }
         return points;
+    }
+
+    // FM27 mounts each point with its own native scope. The nested binding
+    // roots can belong to the tooltip instead of the plotted team or player.
+    internal static List<(VisualElement Element, SI.Bindable.IReadOnlyNode Node)> ReadPointSources(
+        VisualElement chart, out string reason)
+    {
+        reason = null;
+        var sources = new List<(VisualElement, SI.Bindable.IReadOnlyNode)>();
+        var nativePoints = chart.TryCast<FM.UI.FMScatterChart>()?.m_chartData?.DataPoints;
+        if (nativePoints == null || nativePoints.Count == 0)
+        {
+            var roots = new List<VisualElement>();
+            CollectRoots(chart, roots, 0);
+            foreach (var root in roots) sources.Add((root, BindingRecords.NodeOf(root)));
+            return sources;
+        }
+        var bindings = SI.Core.GameSubsystems.Get<SI.Bindable.BindingSubsystem>();
+        foreach (var point in nativePoints)
+        {
+            var native = point?.ChartPoint;
+            var key = native?.m_key ?? default;
+            if (native?.m_element == null || key.m_key == 0 || !bindings.TryGetNode(ref key, out var node))
+            {
+                reason = "a native chart point has no current binding scope";
+                return null;
+            }
+            sources.Add((native.m_element, node));
+        }
+        return sources;
     }
 
     private static double? IdUnder(SI.Bindable.IReadOnlyNode node)

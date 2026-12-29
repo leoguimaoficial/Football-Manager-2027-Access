@@ -867,7 +867,7 @@ internal sealed class TableContext : IContainerContext
         if (row == null) return (0, null);
         int pending = CountPendingCells(row);
         var model = pending == 0 ? BuildRowModel(row, dataIndex) : null;
-        return model != null && HasUnresolvedDropdown(model) ? (1, null) : (pending, model);
+        return model != null && HasUnresolvedControl(model) ? (1, null) : (pending, model);
     }
 
     /// <summary>
@@ -953,7 +953,7 @@ internal sealed class TableContext : IContainerContext
                     continue;
                 }
                 var model = BuildRowModel(row, idx);
-                if (HasUnresolvedDropdown(model)) continue;
+                if (HasUnresolvedControl(model)) continue;
                 result.Add(new KeyValuePair<int, TableRow>(idx, model));
             }
         }
@@ -997,16 +997,21 @@ internal sealed class TableContext : IContainerContext
         if (row == null) return null;
         if (CountPendingCells(row) != expectedPending) return null;
         var model = BuildRowModel(row, dataIndex);
-        return HasUnresolvedDropdown(model) ? null : model;
+        return HasUnresolvedControl(model) ? null : model;
     }
 
-    // A native row may report its text binders ready before its sibling menu
-    // caption is attached. Do not cache that partial interactive row as complete.
-    private static bool HasUnresolvedDropdown(TableRow row)
+    // A row's text binders can finish before its menu caption or the native
+    // club-name request for a clause crest. Use the bounded row settle path
+    // before caching an incomplete interactive row.
+    private bool HasUnresolvedControl(TableRow row)
     {
         foreach (var cell in row.Cells)
             foreach (var element in cell.Elements)
+            {
                 if (element.IsDropdown && element.DropdownLabel == Speech.Degrade.UnknownControl) return true;
+                if (element.Text == ButtonAdapter.UnlabeledIconButton
+                    && ElementBridge.IsInPanel(_container, "RecruitmentClausesCard")) return true;
+            }
         return false;
     }
 
@@ -1154,6 +1159,38 @@ internal sealed class TableContext : IContainerContext
             Server.OnlineLobbySurface.DescribeManager(columnCells, rowModel, draft: false);
         else if (Server.AdvancedTeamSelection.IsTeamTable(_container))
             Server.AdvancedTeamSelection.DescribeTeam(columnCells, rowModel);
+        else if (rowModel.Cells.Count == 2 && ElementBridge.IsInPanel(_container, "RecruitmentClausesCard"))
+        {
+            // The clause cell begins with the club crest. The player link in
+            // FrameLeft identifies the row selected by the adjacent radio.
+            var selector = rowModel.Cells[0].Elements;
+            var frame = Server.ScreenWalker.FindDescendantNamed(columnCells[1], "FrameLeft");
+            var link = frame == null ? null : Server.ScreenWalker.FindDescendantNamed(frame, "primary-text");
+            if (selector.Count == 1 && selector[0].IsSelectionDisclosure
+                && link?.TryCast<SI.Bindable.SIText>() is { } player && ElementBridge.IsVisibleInHierarchy(player)
+                && Speech.TextFilters.CleanForDisplay(player.text) is { Length: > 0 } name)
+            {
+                var radio = selector[0];
+                radio.ToggleLabel = name;
+                selector[0] = radio;
+                rowModel.SelectionLabel = name;
+            }
+        }
+        else if (_container.name == "PlayersTable" && ElementBridge.IsInPanel(_container, "SquadLoansCard"))
+        {
+            // The loan detail selector precedes the player and club links.
+            // The columns following the name vary with the chosen view.
+            if (rowModel.Cells.Count > 2 && rowModel.Cells[0].Elements.Count == 1
+                && rowModel.Cells[0].Elements[0].IsSelectionDisclosure
+                && ElementBridge.HasNameDescendant(columnCells[2])
+                && NameCellText(rowModel.Cells[2]) is { Length: > 0 } player)
+            {
+                var selector = rowModel.Cells[0].Elements[0];
+                selector.ToggleLabel = player;
+                rowModel.Cells[0].Elements[0] = selector;
+                rowModel.SelectionLabel = player;
+            }
+        }
         else
             DescribeSaveFileSelection(rowModel);
         return rowModel;
@@ -1166,6 +1203,7 @@ internal sealed class TableContext : IContainerContext
         if (row.Cells.Count is not (3 or 4) || row.Cells[0].Elements.Count != 1
             || !row.Cells[0].Elements[0].IsSelectionDisclosure
             || !(ElementBridge.IsInPanel(_container, "SaveGameBrowser")
+                || ElementBridge.IsInPanel(_container, "LoadGameBrowser")
                 || ElementBridge.IsInPanel(_container, "LoadGameBrowserFullscreen"))) return;
         var nameCell = row.Cells[^2];
         if (nameCell.Elements.Count != 1 || CellHasControl(nameCell)

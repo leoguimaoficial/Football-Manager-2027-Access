@@ -113,6 +113,8 @@ internal class ButtonAdapter : PluginAdapterBase, FM27Access.Navigation.IButtonT
         // Its own bound club/competition must win over that adjacent caption.
         if (Element.name == "ClubButton")
         {
+            var standings = PreMatchClubCaption();
+            if (standings != null) return standings;
             var currentCaption = PairedEntityLink.CurrentCaption(Element.TryCast<SI.Bindable.SIButton>());
             if (currentCaption != null) return currentCaption;
             var club = NativeEntityName(out bool boundEntity);
@@ -242,6 +244,24 @@ internal class ButtonAdapter : PluginAdapterBase, FM27Access.Navigation.IButtonT
             caption = text;
         }
         return caption;
+    }
+
+    // Each short pre-match standings row puts its club name in the same
+    // Team component as the crest. That caption is already bound while the
+    // asynchronous entity-name request is still pending.
+    private string PreMatchClubCaption()
+    {
+        if (!ElementBridge.IsInPanel(Element, "PreMatchLeagueTablePanel")) return null;
+        var team = Element.parent;
+        while (team != null && team.name != "Team") team = team.parent;
+        if (team?.GetIl2CppType().Name != "ComponentElement"
+            || team.parent?.parent?.name != "CompetitionsLeagueTableStagesRow_Short"
+            || team.hierarchy.childCount != 2 || team.hierarchy[1].name != "ClubText"
+            || !ElementBridge.IsVisibleInHierarchy(team.hierarchy[1])
+            || FindNamedDescendant(team.hierarchy[0], "ClubButton")?.Pointer != Element.Pointer)
+            return null;
+        var caption = team.hierarchy[1].TryCast<SI.Bindable.SIText>()?.text;
+        return string.IsNullOrWhiteSpace(caption) ? null : Speech.TextFilters.CleanForDisplay(caption);
     }
 
     private string NativeEntityName() => NativeEntityName(out _);
@@ -447,9 +467,35 @@ internal class ButtonAdapter : PluginAdapterBase, FM27Access.Navigation.IButtonT
 
     private string ScopedNativeLabel() => (Element.name == "CellButton" ? CalendarFixturePresentation.ResultButtonLabel(Element) : null)
         ?? (Element.name is "QuickFlickUp" or "QuickFlickDown" ? CalendarFixturePresentation.TeamSwitcherLabel(Element) : null)
+        ?? CompetitionStructureLabel()
         ?? Server.ShuffleDraftSurface.ButtonLabel(Element)
         ?? Server.AdvancedTeamSelection.NationRandomLabel(Element)
         ?? Server.OnlineLobbySurface.PendingManagersLabel(Element);
+
+    // Two divisions can share a tier and both can be expanded. Name each
+    // action from the league link in this accordion's own summary branch.
+    private string CompetitionStructureLabel()
+    {
+        var branch = Element.parent;
+        if (branch?.parent?.name == "Frame" && branch.GetIl2CppType().Name == "BindingRemapper")
+            branch = branch.parent;
+        if (branch?.name == "Frame") branch = branch.parent;
+        if (branch?.name is not ("folded" or "expanded") || branch.parent is not { name: "Frame" } frame
+            || frame.parent?.name != "about_structure-league-accordion" || frame.hierarchy.childCount != 3
+            || frame.hierarchy[0].name != "Frame" || frame.hierarchy[1].name != "folded"
+            || frame.hierarchy[2].name != "expanded" || !ElementBridge.IsInPanel(Element, "CompetitionStructureCard"))
+            return null;
+        string league = null;
+        foreach (var text in NativeTreeQuery.All<SI.Bindable.SIText>(frame.hierarchy[0]))
+        {
+            if (!ElementBridge.IsVisibleInHierarchy(text) || !SITextLink.HasLink(text.text)) continue;
+            if (league != null) return null;
+            league = Speech.TextFilters.CleanForDisplay(text.text);
+        }
+        var action = FindChildText();
+        return string.IsNullOrWhiteSpace(league) || string.IsNullOrWhiteSpace(action)
+            ? null : action + ", " + league;
+    }
 
     public override string GetDescription()
     {

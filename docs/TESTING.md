@@ -1,5 +1,59 @@
 # FM27 Access testing
 
+## Arsenal career follow-up — December 29
+
+Portuguese Steam 27314995, FM27 27.2.1.2536568, local Debug with developer
+tools. The Playwright log spans 10:05–11:51 UTC. The original Companion
+client drove the live game after the desktop Companion closed. The driver
+recorded 591 screen checks across 194 distinct titles and 597 axe runs
+with zero reported violations for the selected WCAG 2A, 2AA, 2.1 AA and
+2.2 AA tags. These runs include repeated readings and intermediate builds.
+The driver also recorded 22 errors, including timeouts, diagnostic probes
+and a disconnected read on exit. The page error counter stayed at zero.
+
+Continued from September 10 to September 12. Sunderland 0–1 Arsenal,
+12–16 shots, 0.87–0.66 xG. Rice scored in the 31st minute. Replaced
+Calafiori and Rice with Hincapié and Lewis-Skelly at half-time. Mané,
+Bruno Guimarães and Havertz replaced Saka, Merino and Gyökeres at 56:42.
+Checked the match report, the calendar, press questions, the tunnel
+interview and the remaining substitutions and stoppages. Repeated the
+pre-match sequence from U on disposable branches and used Instant Result
+there. Returned to the played result in V.
+
+The two pre-match standings views each showed ten clubs. Checked the
+native headings, club links and positions 1–20. Across 29 readings the
+club buttons carried names. The forecast showed 29, 27 and 44 percent.
+The referee had 11 yellow cards and zero red cards. Checked the live
+table's xG and league stage round trip. The game retained ordinary columns.
+
+Checked Finta and Remates de Longe with the same Equilibrado option,
+Paciência and Zona de Pressão. Checked the part-time contract in the
+promise and terms steps with a Preston prospect, then cancelled talks.
+Read the club's financial projections, budgets, partners, transfers,
+staff, training, medical reports, social groups, promises and goals.
+Checked the U21 and U18 squads, training, fixtures and competitions
+using their individual team identities. Opened the Walsall report, cup
+and league pages, the continental header, Europe and World. Verified
+the links to Europe and World and the return navigation.
+
+The 51 clause rows across two pages named the player in each selector.
+Checked both transfer directions, Crystal Palace and Newcastle crests and
+the keyboard selection of Joe Willock. Checked loan reports for Bradford
+and Borussia Dortmund, the in-career save browser and injury history.
+Expanded Enterprise North and South independently and opened the South
+stage and rules controls. The unscheduled stage kept its 35-day notice.
+
+The Arsenal passes report showed 496.33 attempts and 88.52 percent,
+14th and 11th. The crosses report showed 36.25 attempts per game,
+first of 20, in the overview and expanded chart. Checked the youth
+attacking and creativity comparisons, including 2.04 versus 0.51
+progressive passes for Joshua Sesay. Back restored the exact chart links
+for Gabriel, Calafiori and Raya. Reversed the visualisation selection.
+
+Release compiled with zero warnings or errors. All 1,709 C# and 151
+Companion unit tests passed, including the overlay history regression.
+See KNOWN_ISSUES for the remaining scope.
+
 ## Men's career playthrough — December 29
 
 Steam 27314995, FM27 27.2.1.2536568, Portuguese, local Debug with developer
