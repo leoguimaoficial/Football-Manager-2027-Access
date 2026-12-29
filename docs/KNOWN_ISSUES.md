@@ -1,7 +1,7 @@
 # Known issues and testing boundaries
 
 The maintainer has played through a full career with a screen reader. Steam
-FM27 27.2.1, build 27314995, is the primary target for 0.9.0. Fresh Xbox PC
+FM27 27.2.1, build 27314995, is the primary target for 0.10.0. Fresh Xbox PC
 and Epic launch checks and some multiplayer and Draft scenarios are pending.
 [Testing record](TESTING.md) · [Player guide](user/FM27Access-UserGuide.html)
 
@@ -85,7 +85,7 @@ and performance on the reporter's hardware remain unverified.
 ## Live match substitutions
 
 The Steam test reproduced stale player cards and a missing pending notice.
-The corrected build passed both substitution routes, including a refusal
+The 0.10.0 fix passed both substitution routes, including a refusal
 after all five changes. The reporter's laptop, spoken NVDA and JAWS, and
 other competition rules remain unverified. The delays were controlled in
 the Companion and during native readback. [Testing record](TESTING.md#live-match-substitutions--2026-12-28)
@@ -139,7 +139,7 @@ schedules on Steam.
 
 ## Steam 27.2
 
-FM27 Access 0.9.0 targets Steam 27.2.1, build 27314995. The
+FM27 Access 0.10.0 targets Steam 27.2.1, build 27314995. The
 [testing record](TESTING.md) lists the screens and actions verified on Steam. Tactical
 comparisons for the previous two weeks and month were exercised. Longer
 periods, broader online and Draft scenarios, spoken NVDA, Xbox PC and Epic

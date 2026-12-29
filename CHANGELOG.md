@@ -8,12 +8,22 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-29
+
 ### Added
 
 - Installer 1.0.5 adds **Donate** before **Close** in all 20 languages.
   Donations are optional and help pay for AI tools used in development.
   FM27 Access will always be free and open source. The user guide also
   includes the donation link. [Donate on Ko-fi](https://ko-fi.com/leoguima)
+
+### Performance
+
+- Squad and the Player Database open faster. Large tables reuse data as
+  rows load, and the Companion avoids repeated reads when moving between
+  screens, opening messages or returning through history.
+- Search prepares the list while you type and shows results when the game
+  has loaded the current choices.
 
 ### Fixed
 
@@ -103,6 +113,12 @@ Version 0.1.0 is the first public release.
   selection. Each Edit and Complete button identifies its focus.
 - The top press conference button now opens the invitation when the game
   selects it in Messages. You can attend or resume the conference from there.
+
+### Updating
+
+Close Football Manager and the Companion. Accept the installer update to
+**1.0.5** if prompted. Choose **Check for updates**, select **FM27 Access
+0.10.0** and choose **Update**.
 
 ## [0.9.0] - 2026-12-20
 
@@ -583,6 +599,7 @@ the same date. The mod package, its source archive and its 0.1.0 tag are unchang
   remains unresolved.
 
 [Unreleased]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/commits/main
+[0.10.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.10.0
 [0.9.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.9.0
 [0.8.1]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.1
 [0.8.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.0
