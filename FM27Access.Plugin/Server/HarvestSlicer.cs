@@ -49,6 +49,17 @@ internal sealed class HarvestSlicer
         internal IEnumerable<int> Indices => _counts.Keys;
         internal long RemainingWait(long now, int stillMs)
             => _counts.Count == 0 ? 0 : Math.Max(0, stillMs - (now - _lastObserved));
+
+        // A shared asset can finish before the stalled-row deadline. Only
+        // resume the ready-row sweep early. The deadline stays attached to
+        // the original observation for every other row in this window.
+        internal void WaitForReadyRow(int stillMs, int stepMs, Func<long> clock,
+            Func<bool> ready, Action<int> sleep)
+        {
+            long left;
+            while ((left = RemainingWait(clock(), stillMs)) > 0 && !ready())
+                sleep((int)Math.Min(left, stepMs));
+        }
     }
 
     /// <summary>What one dispatched slice did.</summary>

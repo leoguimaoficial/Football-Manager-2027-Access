@@ -1,5 +1,35 @@
 # FM27 Access testing
 
+## Squad opening — December 29
+
+Steam 27314995, Portuguese Arsenal career, August 17, one browser client.
+Measured from Alt+2 to the first rendered player table. Each measured entry
+had 27 rows and 16 columns. The six paired runs used the same Agenda source
+and compared all cell text, controls, labels, checked and disabled states.
+
+| Route | Before (ms) | After (ms) | Body requests per opening |
+| --- | ---: | ---: | --- |
+| Agenda to Squad | 891 median | 709 median | 2 to 1 |
+| Portal to Squad | 1,575 first visit | 642 median of five repeats | 2 to 1 |
+
+Agenda samples were 954, 898, 934, 884, 856, 883 and 753, 711, 707, 654,
+735, 680. The matching Portal repeats took 662, 656, 637, 642 and 607 ms.
+The first Portal visit is a single observation with a different warm-up state.
+
+The first native star callbacks could be ready while both mapped values were
+still -1. The initial body briefly reported zero instead of four stars.
+The final regression compares the first response with a fresh body, including
+both ratings per player. It also checks focus after a neutral refresh,
+the 26-player U21 squad and exact senior restoration. Run
+`node tests/companion/live-squad-opening.cjs` from Portal.
+
+The first and last row selectors passed four overlapping native harvest
+actions with exact record identities, counts, focus and inverse selection.
+Six transitions passed with fourfold browser CPU throttling and held command,
+incoming and outgoing responses. The database restored all 50 rows after
+selection and paging. The scoped axe checks passed. Release compiled with
+warnings as errors. All 1,698 C# and 148 JavaScript tests passed.
+
 ## Live values and native labels
 
 Steam 27314995, Portuguese Arsenal career, one browser client. Six samples

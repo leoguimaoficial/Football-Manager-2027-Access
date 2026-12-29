@@ -42,7 +42,7 @@ foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies()) {
     var set = current.Invoke(null,null);
     var walker = assembly.GetType("FM27Access.Plugin.Server.ScreenWalker");
     var read = walker.GetMethod("ShapeSignature",flags,null,new[]{current.ReturnType,typeof(bool)},null);
-    var pair = walker.GetMethod("CaptureStreamedShapes",flags).Invoke(null,new[]{set});
+    var pair = walker.GetMethod("CaptureStreamedShapes",flags).Invoke(null,new object[]{set,false});
     var full = read.Invoke(null,new object[]{set,false});
     var walk = read.Invoke(null,new object[]{set,true});
     if (!full.Equals(pair.GetType().GetField("Item1").GetValue(pair))

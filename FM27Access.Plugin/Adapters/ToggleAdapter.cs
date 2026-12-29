@@ -132,11 +132,13 @@ internal class ToggleAdapter : PluginAdapterBase
 
         int count = row.hierarchy.childCount;
         int nameIdx = -1;
+        VisualElement nameEl = null;
         for (int i = 0; i < count; i++)
         {
-            if (row.hierarchy[i].Pointer == selectionCell.Pointer) continue;
-            if (!ElementBridge.IsVisible(row.hierarchy[i])) continue;
-            if (ElementBridge.HasNameDescendant(row.hierarchy[i])) { nameIdx = i; break; }
+            var cell = row.hierarchy[i];
+            if (cell.Pointer == selectionCell.Pointer || !ElementBridge.IsVisible(cell)) continue;
+            nameEl = ElementBridge.FindNameDescendant(cell);
+            if (nameEl != null) { nameIdx = i; break; }
         }
 
         if (nameIdx < 0)
@@ -153,7 +155,6 @@ internal class ToggleAdapter : PluginAdapterBase
 
         // The entity link's own text, not the cell's leading text: a squad kit cell renders the
         // shirt number before the name, and "14" is no identity.
-        var nameEl = ElementBridge.FindNameDescendant(row.hierarchy[nameIdx]);
         string name = nameEl != null ? FirstCellText(nameEl) : null;
         if (string.IsNullOrEmpty(name)) name = FirstCellText(row.hierarchy[nameIdx]);
         if (string.IsNullOrEmpty(name)) return null;

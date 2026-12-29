@@ -1080,11 +1080,22 @@ internal sealed class TableContext : IContainerContext
         }
         if (type == "FMStarRatingTemp")
         {
-            var rating = new FM.UI.FMStarRatingTemp(el.Pointer).m_binder;
+            var stars = new FM.UI.FMStarRatingTemp(el.Pointer);
+            var rating = stars.m_binder;
             if (rating != null)
             {
                 bound++;
-                if (!rating.IsReady) notReady++;
+                // The base binder can report ready before the independent
+                // min/max callbacks. A bound zero is a legitimate rating.
+                // The settings asset maps the native ability to stars later
+                // than the value callbacks. Until then the display is -1.
+                bool scaleLoaded = stars.m_loadedSettings != null;
+                if (!rating.IsReady
+                    || NativeBindingReadiness.StarValuePending(stars.m_minValueKey.m_key != 0,
+                        stars.m_minValueReady, stars.m_minValue, stars.m_unmappedMinValue, scaleLoaded)
+                    || NativeBindingReadiness.StarValuePending(stars.m_maxValueKey.m_key != 0,
+                        stars.m_maxValueReady, stars.m_maxValue, stars.m_unmappedMaxValue, scaleLoaded))
+                    notReady++;
             }
         }
         if (type == "SIText")
@@ -1118,6 +1129,15 @@ internal sealed class TableContext : IContainerContext
         foreach (var cell in columnCells)
             rowModel.Cells.Add(BuildCellModel(cell));
         rowModel.SelectionLabel = BuildSelectionLabel(columnCells, rowModel);
+        // A Many selector is named by the completed row. The speech cursor
+        // still resolves its own label when navigating an individual cell.
+        if (rowModel.Cells.Count > 0 && rowModel.Cells[0].Elements.Count == 1
+            && rowModel.Cells[0].Elements[0].IsManySelectRowSelector)
+        {
+            var selector = rowModel.Cells[0].Elements[0];
+            selector.Text = rowModel.SelectionLabel ?? "";
+            rowModel.Cells[0].Elements[0] = selector;
+        }
         if (Server.Features.CompetitionStandings.IsOverviewTable(_container))
             rowModel.GoalsAgainst = Server.Features.CompetitionStandings.ReadGoalsAgainst(row);
         if (CalendarFixturePresentation.IsTable(_container))
@@ -1301,9 +1321,9 @@ internal sealed class TableContext : IContainerContext
             if (sprite != null) model.Elements.Add(ToCellElement(sprite));
             return model;
         }
-        bool soleControl = stops.Count(stop => stop.CanActivate) == 1;
+        bool soleControl = stops.Count == 1 || stops.Count(stop => stop.CanActivate) == 1;
         foreach (var stop in stops)
-            model.Elements.Add(ToCellElement(stop, soleControl));
+            model.Elements.Add(ToCellElement(stop, soleControl, stops.Count == 1 && stop is ToggleAdapter));
         model.PlayerSwapFirst = HasPlayerSwapPair(cell, stops) && !model.Elements[1].IsDisabled;
 
         // A form cell's button carries no text of its own — the ratings exist only as coloured
@@ -1331,7 +1351,8 @@ internal sealed class TableContext : IContainerContext
         return model;
     }
 
-    private static TableCellElement ToCellElement(IAccessibleElement el, bool soleControl = false)
+    private static TableCellElement ToCellElement(IAccessibleElement el, bool soleControl = false,
+        bool rowSelector = false)
     {
         var dd = AsDropdown(el);
         // A checkbox/toggle/radio cell renders as a native HTML <input> carrying its live checked
@@ -1346,34 +1367,54 @@ internal sealed class TableContext : IContainerContext
         bool isDisclosure = el is ToggleAdapter ta && ta.IsSingleSelectDisclosure;
         var fixtureLabel = isDisclosure && el is ToggleAdapter selector
             ? CalendarFixturePresentation.SelectionLabel(selector.BackingElement) : null;
-        string state = isToggle || isDisclosure ? (el.GetState() ?? "") : "";
+        bool manySelector = isToggle && el is ToggleAdapter rs && rs.IsManySelectRowSelector;
+        string state = isToggle || isDisclosure ? (el.GetState() ?? "") : null;
         var segmented = el as SegmentedToggleAdapter;
+        bool actionable = el.CanActivate;
+        string dropdownLabel = null, dropdownState = null;
+        string text = fixtureLabel;
+        if (dd != null)
+        {
+            // Dropdowns render as selects. Read the name and choice once
+            // instead of building a spoken announcement and reading both again.
+            dropdownLabel = Server.ServerText.RenameOr(el, dd.GetLabel());
+            dropdownState = dd.GetState();
+            text = Server.ServerText.Clean(dropdownLabel);
+            state = dropdownState;
+        }
+        else if (text == null && !(rowSelector && manySelector))
+        {
+            text = DisplayText.Of(el, out var buttonState);
+            state ??= buttonState;
+        }
         return new TableCellElement
         {
             IsSegmented = segmented != null,
             SegmentOptions = segmented?.Options(),
             SegmentIndex = segmented?.SelectedIndex() ?? -1,
-            // Visible text uses the HTML surface's single source of truth, which strips the role
-            // suffix (the <td>/<button>/<select> carries the role): a player button reads "Name",
-            // not "Name, button". GetAnnouncement is the speech-cursor string and must not leak here.
-            Text = fixtureLabel ?? DisplayText.Of(el) ?? "",
+            // The cell carries the visible text. Its native HTML element
+            // supplies the role and its control-specific state separately.
+            Text = text ?? "",
             ToggleLabel = fixtureLabel,
-            CanActivate = el.CanActivate,
+            CanActivate = actionable,
             IsDropdown = dd != null,
-            IsDisabled = Server.ServerText.IsDisabled(el),
+            IsDisabled = (actionable || dd != null || isToggle) && Server.ServerText.IsDisabled(el, state),
             // Mirror the standalone dropdown path: a profile rename wins over the adapter label,
             // so in-cell dropdowns honor rename rules exactly like top-level ones.
-            DropdownLabel = dd == null ? null : Server.ServerText.RenameOr(el, dd.GetLabel()),
-            DropdownState = dd?.GetState(),
+            DropdownLabel = dropdownLabel,
+            DropdownState = dropdownState,
             // A rename is a deliberate name and must not be displaced by the header relabel.
             IsValueNamedDropdown = dd != null && (dd.IsValueNamed() || soleControl && dd.HasExternalTableValue())
                                    && string.IsNullOrEmpty(NavigationManager.GetRenameLabel(el)),
             IsToggle = isToggle,
             IsRadio = role == "radio button",
-            IsChecked = state == "checked" || state == "on" || state == "selected",
-            HasContextMenu = el.HasContextMenu,
+            IsChecked = (isToggle || isDisclosure) && state is "checked" or "on" or "selected",
+            // Only the button branch renders a menu marker. Plain text,
+            // radio/checkbox and select cells have no menu command.
+            HasContextMenu = actionable && dd == null && !isToggle && !isDisclosure
+                             && segmented == null && el.HasContextMenu,
             IsSelectionDisclosure = isDisclosure,
-            IsManySelectRowSelector = isToggle && el is ToggleAdapter rs && rs.IsManySelectRowSelector,
+            IsManySelectRowSelector = manySelector,
             ExcludeFromSelectionLabel = el is CompactLineChartAdapter,
         };
     }

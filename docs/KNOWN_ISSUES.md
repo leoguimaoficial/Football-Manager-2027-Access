@@ -8,6 +8,13 @@ and Epic launch checks and some multiplayer and Draft scenarios are pending.
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
 
+## Squad opening
+
+The December 29 measurements cover the Portuguese Arsenal career on Steam.
+The slow-browser run exercised held responses and focus restoration. The
+results depend on the team's size, view and native loading time. A physical
+lower-end PC and manual NVDA speech remain unverified for this change.
+
 ## Live value reads
 
 The December 28 measurements cover individual Unity reads on Steam. The

@@ -48,7 +48,12 @@ internal static class PairedEntityLink
                     if (!namedPair) continue;
                 }
                 var reference = OpeningOrEmbeddedRecord(button);
-                bool same = namedPair || reference != null && target != null && SameSubject(button, reference, target);
+                // A team caption and the owning club's crest are distinct
+                // records. A youth team can share the club's display name.
+                // Keep the team caption without requesting the club's name.
+                if (!namedPair && target != null && reference != null
+                    && reference.CombinedIndexAndType != target.CombinedIndexAndType) continue;
+                bool same = namedPair || reference != null && target != null;
                 // A native icon/name pair can resolve its command argument only
                 // on activation. This folds TEXT only, never an independent action:
                 // its sole entity-name caption already labels the sole visible

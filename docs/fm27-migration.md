@@ -1,3 +1,22 @@
+## Squad arrival and streamed ratings
+
+The game can keep the outgoing report visible after OpenSubtabEvent. For
+TeamSquadReport, observe the actual native subtab and team object before
+harvesting. Release the bounded wait for an overlay or a newer request.
+The first confirmed observation orders the matching screen event. Live
+values retain their own revision and belong to the body that registered them.
+
+OverviewTitleBar can finish binding QuickFlick during the squad harvest.
+Walk it in the final render dispatch after checking both panel pointers.
+Include the title in the full signature and compare the report against
+its earlier projected signature. Cursor restoration and occurrence counts
+use the same profile visibility as ordinary navigation.
+
+The two star callbacks and the scale asset can arrive independently. A
+nonnegative raw rating with an unmapped value and no loaded scale is pending.
+Keep genuine zero ratings. Resume the sliced sweep when the first pending
+row is ready. Remaining rows retain their own checks and stall budget.
+
 ## Live labels and calendar bindings
 
 Ordinary buttons expose a single live text read to DisplayText. Keep the

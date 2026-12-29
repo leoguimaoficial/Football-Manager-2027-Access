@@ -696,6 +696,7 @@ internal static class AccessibilityServer
         long readAt = 0;
         string messageKey = null;
         IntPtr messagePage = IntPtr.Zero;
+        InteractivePanels.PanelView? deferredTitle = null;
         // fastBody is non-null only on the fast path (RenderSectionsToBody never returns null), so it
         // doubles as the "already rendered, skip the streamed phase" signal.
         var (sections, title, token, fastBody, fastShape) = MainThreadDispatcher.Invoke(() =>
@@ -904,6 +905,7 @@ internal static class AccessibilityServer
             }
 
             var panels = InteractivePanels.Current();
+            if (NavigatorIndex.SquadOpening(panels)) throw new ForegroundOpeningException();
             using var nameRead = new PlayerNameRequests.PanelRead(panels);
             var active = NavigationManager.GetActivePanel();
 
@@ -918,6 +920,15 @@ internal static class AccessibilityServer
             TablePages.SyncScreen(tok);
 
             var built = new List<(object Panel, string Title, bool IsTitleBar, bool IsOverlay, List<ScreenWalker.RenderItem> Items)>();
+            // The squad's QuickFlick controls finish binding during the table
+            // harvest. Read the native title bar once beside the final render,
+            // while retaining the cross-frame structure check for the report.
+            if (panels.Count == 2 && panels[0].IsTitleBar && panels[0].Panel.name == "OverviewTitleBar"
+                && panels[1].Panel.name == "TeamSquadReport")
+            {
+                deferredTitle = panels[0];
+                panels = panels.GetRange(1, 1);
+            }
             foreach (var pv in panels)
             {
                 // Nobody is waiting for this compose any more (its caller timed out and already
@@ -939,10 +950,17 @@ internal static class AccessibilityServer
             // The post-load restructure still runs — a screen with no streamed table reaches the
             // renderer from here and would otherwise skip it entirely.
             bool streamed = HasStreamedTable(built);
+            if (!streamed && deferredTitle != null)
+            {
+                InsertTitleBar(built, deferredTitle.Value);
+                panels.Insert(0, deferredTitle.Value);
+                deferredTitle = null;
+            }
             if (!streamed)
                 foreach (var (panel, _, _, _, sectionItems) in built)
                     ScreenWalker.RestructureLoadedTables(sectionItems, panel);
             string body = streamed ? null : RenderSectionsToBody(built, withScoreHeading: true);
+            if (!streamed) LiveValues.RenderedToken = tok;
             // Preserve the walked structure across a streamed load. Native
             // children can finish binding on intervening frames, after their
             // render items were captured but before the final shape is noted.
@@ -1039,6 +1057,14 @@ internal static class AccessibilityServer
             if (language != DocumentLanguage.FromNative(SI.Translation.TranslationManager.CurrentLanguage))
                 throw new InvalidOperationException("The game language changed while this screen was loading.");
             using var nameRead = new PlayerNameRequests.PanelRead(foreground);
+            if (deferredTitle != null)
+            {
+                if (foreground.Count != 2 || !foreground[0].IsTitleBar
+                    || foreground[0].Panel.Pointer != deferredTitle.Value.Panel.Pointer
+                    || foreground[1].Panel.Pointer != ((SI.Bindable.Panel)sections[0].Panel).Pointer)
+                    throw new ForegroundOpeningException();
+                InsertTitleBar(sections, foreground[0]);
+            }
             // Consolidations that need the rows a streamed table only has once the load above has
             // run: the walk can mark what belongs together, but not join it.
             foreach (var (panel, _, _, _, items) in sections)
@@ -1048,9 +1074,10 @@ internal static class AccessibilityServer
             // streamed path must preserve them exactly as its inline render did.
             string b = RenderSectionsToBody(sections, preservePageHandles: MessageViewSurface.IsOpen(),
                                             withScoreHeading: true);
+            LiveValues.RenderedToken = token;
             if (messageKey != null) MessageViewSurface.CompleteDelivery();
             var currentPanels = noteShape ? InteractivePanels.Current() : null;
-            var (s, walkedShape) = CaptureStreamedShapes(currentPanels);
+            var (s, walkedShape) = CaptureStreamedShapes(currentPanels, deferredTitle != null);
             // The final native shape does not prove that the earlier walk
             // contained its new content. Reuse the bounded FM26 marker retry;
             // otherwise the settle gate suppresses the needed re-read because
@@ -1150,12 +1177,23 @@ internal static class AccessibilityServer
         }
     }
 
-    private static (string Full, string Walk) CaptureStreamedShapes(IReadOnlyList<InteractivePanels.PanelView> set)
+    private static void InsertTitleBar(
+        List<(object Panel, string Title, bool IsTitleBar, bool IsOverlay, List<ScreenWalker.RenderItem> Items)> sections,
+        InteractivePanels.PanelView title)
+    {
+        ActivateProfileFor(title.Panel);
+        var items = HtmlRenderer.WalkPanel(title.Panel);
+        ActivateProfileFor(NavigationManager.GetActivePanel());
+        sections.Insert(0, (title.Panel, title.Title, title.IsTitleBar, title.IsOverlay, items));
+    }
+
+    private static (string Full, string Walk) CaptureStreamedShapes(
+        IReadOnlyList<InteractivePanels.PanelView> set, bool titleWalkedAtRender)
     {
         if (set == null) return default;
         try
         {
-            return ScreenWalker.CaptureStreamedShapes(set);
+            return ScreenWalker.CaptureStreamedShapes(set, titleWalkedAtRender);
         }
         catch (Exception ex)
         {

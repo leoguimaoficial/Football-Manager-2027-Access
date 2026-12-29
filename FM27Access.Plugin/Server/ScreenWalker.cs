@@ -39,7 +39,8 @@ internal static class ScreenWalker
         return AggregateSignature.Combine(parts);
     }
 
-    internal static (string Full, string Walk) CaptureStreamedShapes(IReadOnlyList<InteractivePanels.PanelView> set)
+    internal static (string Full, string Walk) CaptureStreamedShapes(
+        IReadOnlyList<InteractivePanels.PanelView> set, bool titleWalkedAtRender = false)
     {
         var full = new List<string>(set.Count);
         var walk = new List<string>(set.Count);
@@ -49,7 +50,7 @@ internal static class ScreenWalker
             if (TutorialContent.RootFor(pv.Panel) is VisualElement panel)
                 CollectShape(panel, nodes);
             full.Add(nodes.Signature());
-            walk.Add(nodes.Projection.Signature());
+            if (!titleWalkedAtRender || !pv.IsTitleBar) walk.Add(nodes.Projection.Signature());
         }
         return (AggregateSignature.Combine(full), AggregateSignature.Combine(walk));
     }
@@ -160,8 +161,8 @@ internal static class ScreenWalker
             nodes.Add(("stars-ready", stars.m_minValueReady && stars.m_maxValueReady ? 1 : 0));
             if (columnSummary)
             {
-                nodes.Add(("summary-stars-min", (int)Adapters.StarRatingHelper.MinValueProperty.GetValue(stars)));
-                nodes.Add(("summary-stars-max", (int)Adapters.StarRatingHelper.MaxValueProperty.GetValue(stars)));
+                nodes.Add(("summary-stars-min", stars.m_minValue));
+                nodes.Add(("summary-stars-max", stars.m_maxValue));
             }
         }
         // FM27's SIEnabled binding wrappers change dependent fields without

@@ -428,6 +428,7 @@ internal static class SseStreamer
                 IntPtr nativeEventMatch = eventWindow.Match;
                 Dictionary<string, string> snapshot = lastSnapshot;
                 long valuesReadAt = 0;
+                long screenReadAt = 0;
                 string shape = null;
                 var lobbySearch = lastLobbySearch;
                 var draftChoices = lastDraftChoices;
@@ -513,12 +514,15 @@ internal static class SseStreamer
                                     // guard below) rather than killing the game — the crashing gate still runs
                                     // on the /body render a real change triggers.
                                     var set = InteractivePanels.CurrentOrNull();
-                                    snap = LiveValues.Snapshot(set);
+                                    bool opening = NavigatorIndex.SquadOpening(set);
                                     valuesReadAt = NativeValueRevision.Next();
-                                    if (set == null) t = null;
+                                    if (set == null || opening) t = null;
                                     else
                                     {
                                         t = ServerText.ScreenToken(set);
+                                        screenReadAt = NavigatorIndex.ScreenObservation(t, valuesReadAt);
+                                        if (LiveValues.RenderedToken == null || ActionScreen.Matches(LiveValues.RenderedToken, t))
+                                            snap = LiveValues.Snapshot(set);
                                         lobbySearch = OnlineLobbySurface.ReadSearchState(set);
                                         draftChoices = ShuffleDraftSurface.ReadChoiceState(set);
                                         tacticWizardAction = ScreenWalker.ReadTacticWizardAction(set);
@@ -860,7 +864,7 @@ internal static class SseStreamer
                 {
                     // A reconnect or recovery must always request a fresh body.
                     // Only an observed transition can be covered by a later read.
-                    long screenAt = lastToken == null ? 0 : valuesReadAt;
+                    long screenAt = lastToken == null ? 0 : screenReadAt;
                     WriteSse(stream, $"id: {screenAt}\nevent: screen\ndata: {ServerText.SseEscape(token)}\n\n");
                     EventLog.Record("screen", token);
                     lastToken = token;

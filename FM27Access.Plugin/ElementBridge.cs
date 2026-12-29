@@ -1181,13 +1181,13 @@ internal static class ElementBridge
     // name, and "14" is no identity).
     internal static VisualElement FindNameDescendant(VisualElement cell)
     {
-        var classic = FindDescendantNamed(cell, "NameText") ?? FindDescendantNamed(cell, "NameButton");
+        var classic = cell.Q<VisualElement>("NameText") ?? cell.Q<VisualElement>("NameButton");
         if (classic != null) return classic;
         // The FM27 player-name component uses a NavigableLink/primary-text
         // instead. Stay inside that native component so a position, condition,
         // club or another button cannot become the row's identity.
-        var component = FindDescendantNamed(cell, "player-name-button-template");
-        var caption = component == null ? null : FindDescendantNamed(component, "primary-text");
+        var component = cell.Q<VisualElement>("player-name-button-template");
+        var caption = component?.Q<VisualElement>("primary-text");
         if (caption != null && IsVisible(caption)) return caption;
         // Staff assignment tables can use an unnamed SIText link instead of
         // the player-name component. Its actual embedded UIRecord identifies

@@ -5,6 +5,19 @@ namespace FM27Access.Tests;
 
 public sealed class NativeBindingReadinessTests
 {
+    [Theory]
+    [InlineData(true, true, -1, 18, false, true)]
+    [InlineData(true, true, 8, 18, true, false)]
+    [InlineData(true, true, 0, 0, true, false)]
+    [InlineData(true, false, 0, 0, true, true)]
+    [InlineData(false, false, -1, -1, false, false)]
+    [InlineData(true, true, -1, -1, false, false)]
+    public void StarReadinessDistinguishesLateScaleFromNativeZero(
+        bool bound, bool ready, int mapped, int raw, bool scaleLoaded, bool pending)
+    {
+        Assert.Equal(pending, NativeBindingReadiness.StarValuePending(bound, ready, mapped, raw, scaleLoaded));
+    }
+
     [Fact]
     public void EmptyOptionalFooterDoesNotMakeACompletePagePermanentlyProvisional()
     {

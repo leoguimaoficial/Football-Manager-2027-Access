@@ -273,15 +273,27 @@ internal static class StreamedTableLoader
                 void SettleWindow(int fromIndex, HarvestSlicer.PendingRows observedPending,
                                   HarvestSlicer.Outcome harvestOutcome)
                 {
-                    bool anyCandidate = false;
+                    int candidate = -1;
                     foreach (int index in observedPending.Indices)
-                        if (!cache.ContainsKey(index)) { anyCandidate = true; break; }
-                    if (harvestOutcome == HarvestSlicer.Outcome.Complete && anyCandidate)
+                        if (!cache.ContainsKey(index)) { candidate = index; break; }
+                    if (harvestOutcome == HarvestSlicer.Outcome.Complete && candidate >= 0)
                     {
                         long stillLeft = observedPending.RemainingWait(Environment.TickCount64, StuckStillMs);
                         if (stillLeft > 0)
                         {
-                            Thread.Sleep((int)stillLeft);
+                            // A fresh squad shares the same star-scale asset
+                            // across many rows. Its first ready row lets us
+                            // resume the sliced harvest without waiting out
+                            // the stalled-row budget. Every other row still
+                            // has to pass its own readiness check.
+                            bool squad = MainThreadDispatcher.Invoke(() =>
+                                ElementBridge.IsInPanel(item.Table, "TeamSquadReport"));
+                            if (squad)
+                                observedPending.WaitForReadyRow(StuckStillMs, RowReadyStepMs,
+                                    () => Environment.TickCount64,
+                                    () => MainThreadDispatcher.Invoke(() => ctx.PendingCellsAt(candidate)) == 0,
+                                    Thread.Sleep);
+                            else Thread.Sleep((int)stillLeft);
                             // Rows that finished binding during the top-up sleep are picked up ready,
                             // with their complete values, instead of being misread as stalled.
                             var again = HarvestFrom(fromIndex);
@@ -291,6 +303,18 @@ internal static class StreamedTableLoader
                                 // no longer describes these rows. The reader's own path covers them.
                                 ServerText.LogBackground($"[StreamedTableLoader] pre-settle re-harvest ended {again}; leaving stalled rows to the reader");
                                 return;
+                            }
+                            // A fast row does not prove the rest are ready.
+                            // Preserve the full budget for any still pending.
+                            if (squad)
+                            {
+                                foreach (int index in observedPending.Indices)
+                                {
+                                    if (cache.ContainsKey(index)) continue;
+                                    stillLeft = observedPending.RemainingWait(Environment.TickCount64, StuckStillMs);
+                                    if (stillLeft > 0) Thread.Sleep((int)stillLeft);
+                                    break;
+                                }
                             }
                         }
                         var stalled = new List<int>();

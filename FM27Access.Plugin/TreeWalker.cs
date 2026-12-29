@@ -74,7 +74,7 @@ internal static class TreeWalker
         if (NavigationStops.Contains(classification))
         {
             var adapter = ElementBridge.CreateAdapter(element, classification);
-            if (adapter.GetAnnouncement() == announcement)
+            if (!NavigationManager.IsHidden(adapter) && adapter.GetAnnouncement() == announcement)
             {
                 count++;
                 if (target != null && element.Pointer == target.Pointer)
@@ -104,7 +104,7 @@ internal static class TreeWalker
         if (NavigationStops.Contains(classification))
         {
             var adapter = ElementBridge.CreateAdapter(element, classification);
-            if (adapter.GetAnnouncement() == announcement)
+            if (!NavigationManager.IsHidden(adapter) && adapter.GetAnnouncement() == announcement)
             {
                 count++;
                 if (count == occurrenceIndex)

@@ -7,6 +7,23 @@ namespace FM27Access.Tests;
 
 public class HarvestSlicerTests
 {
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(25, 32)]
+    [InlineData(350, 250)]
+    public void EarlyReadyRowKeepsTheOriginalDeadlineForOtherRows(int readyAfter, int elapsed)
+    {
+        var pending = new HarvestSlicer.PendingRows();
+        long clock = 100;
+        pending.Observe(0, 2, clock);
+        pending.Observe(1, 1, clock);
+        pending.WaitForReadyRow(250, 16, () => clock, () => clock >= 100 + readyAfter,
+            wait => clock += wait);
+        Assert.Equal(100 + elapsed, clock);
+        Assert.Equal(250 - elapsed, pending.RemainingWait(clock, 250));
+        Assert.Equal(1, pending[1]);
+    }
+
     [Fact]
     public void ReadyCellsDoNotStartAStallWait()
     {

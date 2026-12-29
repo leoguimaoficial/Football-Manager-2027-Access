@@ -22,9 +22,14 @@ internal static class LiveValues
     // native object identities. Keep the original source for descriptions,
     // detachment checks and action ownership; tag only its display composition.
     private static readonly HashSet<IAccessibleElement> _contractValueSources = new();
+    // The live registry still belongs to the outgoing body while a streamed
+    // report is being built. Its calendar icons must not request names using
+    // the incoming team's binding scope.
+    internal static string RenderedToken { get; set; }
 
     internal static void Clear()
     {
+        RenderedToken = null;
         _ids.Clear();
         _sources.Clear();
         _contractValueSources.Clear();

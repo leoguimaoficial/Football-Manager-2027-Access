@@ -10,6 +10,10 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Squad opens faster from the Portal and Calendar. The Companion waits for
+  the selected team and its ability ratings, reads the title bar as the
+  table finishes loading and avoids repeated reads of the same report.
+
 - The Companion reads button names and descriptions together. Live updates
   reuse the current panel selection for player and team names and look up
   calendar details and menu values directly.

@@ -1,33 +1,14 @@
-using System.Reflection;
 using UnityEngine.UIElements;
 
 namespace FM27Access.Plugin.Adapters;
 
 internal static class StarRatingHelper
 {
-    internal static readonly PropertyInfo MinValueProperty;
-    internal static readonly PropertyInfo MaxValueProperty;
-
-    static StarRatingHelper()
-    {
-        var starType = typeof(FM.UI.FMStarRatingTemp);
-        MinValueProperty = starType.GetProperty("m_minValue",
-            BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
-        MaxValueProperty = starType.GetProperty("m_maxValue",
-            BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
-
-        if (MinValueProperty == null || MaxValueProperty == null)
-        {
-            Speech.Log.Error("FMStarRatingTemp.m_minValue or m_maxValue property not found.");
-            throw new System.MissingMemberException("FMStarRatingTemp", "m_minValue/m_maxValue");
-        }
-    }
-
     internal static string ReadStarLabel(VisualElement starRatingElement)
     {
         var starRating = starRatingElement.TryCast<FM.UI.FMStarRatingTemp>();
-        int minValue = (int)MinValueProperty.GetValue(starRating);
-        int maxValue = (int)MaxValueProperty.GetValue(starRating);
+        int minValue = starRating.m_minValue;
+        int maxValue = starRating.m_maxValue;
 
         if (minValue == maxValue)
             return FormatStars(minValue);
@@ -46,8 +27,8 @@ internal static class StarRatingHelper
         var starRating = starRatingElement.TryCast<FM.UI.FMStarRatingTemp>();
         if (starRating == null) return false;
 
-        int minValue = (int)MinValueProperty.GetValue(starRating);
-        int maxValue = (int)MaxValueProperty.GetValue(starRating);
+        int minValue = starRating.m_minValue;
+        int maxValue = starRating.m_maxValue;
         if (minValue < 0 || maxValue < 0) return false;
 
         label = minValue == maxValue

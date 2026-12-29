@@ -1,5 +1,16 @@
 # FM27 Access session progress
 
+## Squad opening — 2026-12-29
+
+Steam 27314995, game 30368, Portuguese Arsenal disposable career.
+The initial Debug module `dd6218e8-4790-48e3-a615-501e49a763f9` and
+final Plugin reload `a39147eb-e192-4976-9280-3f08e64cad0e` ran in the
+same game with the installed permanent assemblies. See TESTING for the
+paired timings, star readiness, selection and delayed navigation checks.
+Message search and exact return focus passed. The game closed without
+saving, the Companion closed and all six original saves and 35 installed
+files verified. The disposable copy was removed. Local commit only.
+
 ## Live value reads — 2026-12-28
 
 Steam 27314995, disposable Arsenal career. Game 32964 ran the initial
