@@ -7,9 +7,9 @@ namespace FM27Access.Plugin.Adapters;
 /// tick child (the set-piece screens' Scenario = Defending/Attacking and Delivery Type =
 /// Inswinger/Outswinger rows, the instruction popup's category tabs, and the corner preview's
 /// Left/Right Tab-Buttons pair). The template names on these buttons are static — the active/
-/// inactive variants say where the row's default active side is, not the live state — so the
-/// only honest tell is the tick: a "ui concepts-tick" / "Tick" descendant whose SIVisible
-/// wrapper chain is actually visible. Read live every call, never cached.
+/// inactive variants describe the default side. Read the live tick or FM27's
+/// active segment class on the immediate native style setter. The preview
+/// buttons can use the latter without displaying a tick.
 /// </summary>
 internal sealed class SegmentedTickOptionAdapter : ButtonAdapter
 {
@@ -18,7 +18,7 @@ internal sealed class SegmentedTickOptionAdapter : ButtonAdapter
     public override string Role => "radio button";
 
     public override string GetState()
-        => HasVisibleTick(Element) ? "selected" : "";
+        => IsSelectedBySegmentedStyle() || HasVisibleTick(Element) ? "selected" : "";
 
     // Visibility-pruned descent: an invisible wrapper (the SIVisible gating the tick) hides its
     // whole subtree, so a tick under one does not count. The unselected side either lacks the

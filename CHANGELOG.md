@@ -10,6 +10,20 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Training change messages open faster. Each weekly preview and its
+  session editor announce the weekday and full date across month boundaries.
+- Set-piece instructions support keyboard moves between categories in
+  tactics and during matches, including moves into an empty category.
+  The selected preview side and updated instructions follow the game.
+- Match mentality changes can be confirmed while the game displays pending
+  instructions. Press interviews and contract talks refresh when a new
+  question, reply or exit action appears.
+- Contract bonuses identify the amount and threshold together. The
+  negotiability and removal controls identify the bonus they affect.
+- Squad numbers and reserve-team availability menus identify the player.
+  Youth lineups include the assigned positions. Training traits and calendar
+  competitions keep their written captions without repeated artwork.
+
 - Player Database opens with fewer repeated table reads. The Companion
   checks the player's record before selection, retains the page when
   names arrive and waits for the native effectiveness value to bind.

@@ -277,8 +277,30 @@ internal static class ElementBridge
         // portrait. Elsewhere PersonImage keeps the inherited decorative rule.
         if (descriptor.TypeName == "SIImage" && CalendarEventAdapter.IsCompactPortrait(element))
             return ElementClassification.Image;
+        // A training trait is already named by its own adjacent caption.
+        if (descriptor.TypeName == "SIImage" && descriptor.ElementName == "TraitIcon"
+            && string.IsNullOrWhiteSpace(element.tooltip) && element.parent is { } trait
+            && trait.GetIl2CppType().Name == "BindingExpect" && trait.hierarchy.childCount == 2
+            && trait.hierarchy[1].name == "TraitName" && IsVisibleInHierarchy(trait.hierarchy[1])
+            && !string.IsNullOrWhiteSpace(trait.hierarchy[1].TryCast<SI.Bindable.SIText>()?.text))
+            return ElementClassification.LayoutWrapper;
         if (descriptor.TypeName == "FMPitchPositionIcon" && element?.parent is { } position)
         {
+            // The youth squad's picked-position cell wraps the glyph in
+            // AvailablePositionIcon. Its own RoleName is beside that wrapper.
+            if (position.name == "AvailablePositionIcon" && position.GetIl2CppType().Name == "SIVisible"
+                && position.hierarchy.childCount == 1 && string.IsNullOrWhiteSpace(element.tooltip)
+                && position.parent is { } layout && layout.parent?.name == "StartingLayoutSIVisible")
+            {
+                for (int i = 0; i < layout.hierarchy.childCount; i++)
+                {
+                    var sibling = layout.hierarchy[i];
+                    if (sibling.name == "RoleName" && IsVisibleInHierarchy(sibling)
+                        && sibling.TryCast<SI.Bindable.SIText>() is { } role
+                        && !string.IsNullOrWhiteSpace(role.text) && !SITextLink.HasLink(role.text))
+                        return ElementClassification.LayoutWrapper;
+                }
+            }
             if (position.GetIl2CppType().Name == "SIVisible" && position.hierarchy.childCount == 1
                 && position.parent is { } image && image.GetIl2CppType().Name == "SIImage"
                 && image.hierarchy.childCount == 1 && string.IsNullOrWhiteSpace(image.tooltip)
@@ -316,6 +338,14 @@ internal static class ElementBridge
                 && !string.IsNullOrWhiteSpace(caption.TryCast<TextElement>()?.text))
                 return ElementClassification.LayoutWrapper;
         }
+        // Calendar competition badges accompany their own named event.
+        if (classification == ElementClassification.Image && descriptor.ElementName == "CompetitionIcon"
+            && element?.parent is { name: "SIButton_CompSchedule" or "TitleRow" } schedule
+            && schedule.hierarchy.childCount == 2 && string.IsNullOrWhiteSpace(element.tooltip)
+            && schedule.hierarchy[1].name == "Name" && IsVisibleInHierarchy(schedule.hierarchy[1])
+            && !string.IsNullOrWhiteSpace(schedule.hierarchy[1].TryCast<SI.Bindable.SIText>()?.text)
+            && IsInPanel(element, "CalendarTool"))
+            return ElementClassification.LayoutWrapper;
         // A vision objective's competition crest repeats its bound objective
         // title. The same component appears inside messages as well as cards.
         if (classification == ElementClassification.Image && descriptor.ElementName == "CompetitionIcon"
@@ -625,7 +655,14 @@ internal static class ElementBridge
         for (int i = 0; i < 5 && current != null; i++)
         {
             if (current.name == "StartingLayoutSIVisible")
+            {
+                // Our squad's dropdown supplies this value. In another
+                // team's cell the readonly RoleName is the only source.
+                if (element.name == "RoleName")
+                    for (var owner = current.parent; owner != null && owner.GetIl2CppType().Name != "Cell"; owner = owner.parent)
+                        if (owner.name == "LabelForOtherTeams") return false;
                 return true;
+            }
             current = current.hierarchy.parent;
         }
         return false;

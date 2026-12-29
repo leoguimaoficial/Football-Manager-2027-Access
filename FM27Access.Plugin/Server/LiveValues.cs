@@ -212,7 +212,8 @@ internal static class LiveValues
             // drop-and-refetch.
             bool marker = pair.Value == Adapters.ButtonAdapter.UnlabeledIconButton
                 || pair.Value == Degrade.Unreadable;
-            if (changedLink || (marker && IsDetached(el)))
+            if (changedLink || (marker && IsDetached(el))
+                || (el is Adapters.ButtonAdapter && ServerHandles.AnswerChanged(pair.Key, el)))
             {
                 (stale ??= new List<string>()).Add(pair.Key);
                 continue;

@@ -27,15 +27,39 @@ namespace FM27Access.Plugin.Server;
 internal static class SetPieceInstructions
 {
     internal const string PanelName = "OnThePitchSetPiecesTool";
+    internal const string MatchPanelName = "MatchSetPiecesTool";
+
+    internal static bool InEditor(VisualElement el)
+        => ElementBridge.IsInPanel(el, PanelName) || ElementBridge.IsInPanel(el, MatchPanelName);
     private const string CategoryFrame = "Frame 1000002452";
     private const string ChipSlotText = "tk-txt";
     private const string ChipInstructionText = "buttons-button-base-default-text";
+
+    internal static bool HasPendingOption(IAccessibleElement radio)
+    {
+        if (radio is not PluginAdapterBase source) return false;
+        var cards = NativeTreeQuery.All<VisualElement>(source.BackingElement, "inputs-hybrid-task_switch_button-regular");
+        foreach (var card in cards)
+        {
+            if (!ElementBridge.IsVisibleInHierarchy(card)) continue;
+            var labels = NativeTreeQuery.All<TextElement>(card, "text");
+            int bound = 0;
+            foreach (var label in labels)
+            {
+                if (HasAncestorNamed(label, "SIVisibleStaffPreference")) continue;
+                if (ElementBridge.IsVisibleInHierarchy(label) && !string.IsNullOrWhiteSpace(label.text))
+                    bound++;
+            }
+            return bound < 2;
+        }
+        return false;
+    }
 
     /// <summary>The chip (nearest FMDraggableObject ancestor holding a slot chip) this dropdown
     /// belongs to, or null when the dropdown is not a set-piece instruction chip's.</summary>
     internal static VisualElement Chip(VisualElement el)
     {
-        if (!ElementBridge.IsInPanel(el, PanelName)) return null;
+        if (!InEditor(el)) return null;
         var chip = ElementBridge.FindAncestorByTypeName(el, "FMDraggableObject");
         if (chip == null || ScreenWalker.FindDescendantNamed(chip, ChipSlotText) == null) return null;
         return chip;
@@ -73,22 +97,25 @@ internal static class SetPieceInstructions
         public string Name;
     }
 
-    // The categories on screen, memoised per frame: every chip on a render pass shares one
-    // panel scan. Element references only — every text is re-read live where it is used.
+    // The categories on screen, memoised per frame and panel. A new view
+    // can reuse the same frame during a native transition.
     private static List<Category> _categories;
     private static int _categoriesFrame = -1;
+    private static IntPtr _categoriesPanel;
 
     internal static List<Category> Categories(VisualElement any)
     {
         int frame = UnityEngine.Time.frameCount;
-        if (_categories != null && _categoriesFrame == frame) return _categories;
-        var list = new List<Category>();
         VisualElement panel = null;
         for (var p = any; p != null; p = p.hierarchy.parent)
-            if (p.name == PanelName) { panel = p; break; }
-        if (panel != null) CollectCategories(panel, list);
+            if (p.name is PanelName or MatchPanelName) { panel = p; break; }
+        if (panel == null) return new List<Category>();
+        if (_categories != null && _categoriesFrame == frame && _categoriesPanel == panel.Pointer) return _categories;
+        var list = new List<Category>();
+        CollectCategories(panel, list);
         _categories = list;
         _categoriesFrame = frame;
+        _categoriesPanel = panel.Pointer;
         return list;
     }
 
@@ -117,14 +144,24 @@ internal static class SetPieceInstructions
         return false;
     }
 
-    // A category frame holds a header (SIButton whose first text is the category name) and an
-    // FMDraggableObject wrapping the chip list — the drop target a real drag lands on. A frame
-    // missing either is not a category; skip it rather than guess.
+    // FM27 wraps the chip list in a dedicated FMDropTarget. Its empty
+    // category also exposes a separate target over the drag hint.
     private static Category ReadCategory(VisualElement frame)
     {
         VisualElement header = FindDescendantOfType(frame, "SIButton", stopAtType: "FMDraggableObject");
-        VisualElement drop = FindDescendantOfType(frame, "FMDraggableObject", stopAtType: null);
-        if (header == null || drop == null) return null;
+        VisualElement drop = null;
+        for (int i = 0; i < frame.hierarchy.childCount; i++)
+        {
+            var child = frame.hierarchy[i];
+            if (child.GetIl2CppType().Name == "FMDropTarget" && ElementBridge.IsVisible(child))
+            {
+                if (drop != null) return null;
+                drop = child;
+            }
+        }
+        if (drop == null && frame.name == CategoryFrame)
+            drop = FindDescendantOfType(frame, "FMDraggableObject", stopAtType: null);
+        if (header == null || drop == null || (frame.name == "Content" && header.name != "OpenCardButton")) return null;
         string name = ScreenWalker.ReadFirstText(header);
         if (string.IsNullOrEmpty(name)) return null;
         return new Category
@@ -152,12 +189,18 @@ internal static class SetPieceInstructions
         return null;
     }
 
-    /// <summary>The category a chip currently sits in (its next FMDraggableObject ancestor).</summary>
+    private static VisualElement ChipList(VisualElement chip)
+    {
+        var parent = chip.hierarchy.parent;
+        if (parent == null) return null;
+        return ElementBridge.FindAncestorByTypeName(parent, "FMDropTarget")
+            ?? ElementBridge.FindAncestorByTypeName(parent, "FMDraggableObject");
+    }
+
+    /// <summary>The category a chip currently sits in.</summary>
     internal static Category CategoryOf(VisualElement chip, List<Category> categories)
     {
-        var catDrop = chip.hierarchy.parent == null
-            ? null
-            : ElementBridge.FindAncestorByTypeName(chip.hierarchy.parent, "FMDraggableObject");
+        var catDrop = ChipList(chip);
         if (catDrop == null) return null;
         foreach (var cat in categories)
             if (cat.DropTarget.Pointer == catDrop.Pointer) return cat;
@@ -185,7 +228,9 @@ internal static class SetPieceInstructions
         try
         {
             var src = chipEl.Cast<FMDraggableObject>();
-            var target = dest.DropTarget.Cast<FMDropTarget>();
+            var empty = ScreenWalker.FindDescendantNamed(dest.DropTarget, "EmptyCategoryDropTarget");
+            var drop = empty != null && ElementBridge.IsVisibleInHierarchy(empty) ? empty : dest.DropTarget;
+            var target = drop.Cast<FMDropTarget>();
 
             subsystem = GameSubsystems.Get<DragAndDropSubsystem>();
             if (subsystem == null)
@@ -197,7 +242,7 @@ internal static class SetPieceInstructions
             subsystem.BeginDrag(chipEl, new UnityEngine.Vector2(sr.x + sr.width / 2f, sr.y + sr.height / 2f),
                 obj.Cast<IDragDropObject>());
 
-            var tr = dest.DropTarget.worldBound;
+            var tr = drop.worldBound;
             subsystem.SetDragPosition(new UnityEngine.Vector2(tr.x + tr.width / 2f, tr.y + tr.height / 2f));
 
             if (!target.CanDrop(subsystem.State))
@@ -274,12 +319,7 @@ internal static class SetPieceInstructions
     internal static bool TryEmitChipTable(VisualElement chip, List<ScreenWalker.RenderItem> items,
         Action<VisualElement, List<ScreenWalker.RenderItem>> walk)
     {
-        // A chip sits inside its category's drop target; the drop target itself (also an
-        // FMDraggableObject whose subtree holds slot texts) has no such ancestor and falls
-        // through to the generic recursion that reaches the chips.
-        var dropTarget = chip.hierarchy.parent == null
-            ? null
-            : ElementBridge.FindAncestorByTypeName(chip.hierarchy.parent, "FMDraggableObject");
+        var dropTarget = ChipList(chip);
         if (dropTarget == null) return false;
 
         foreach (var it in items)
@@ -513,8 +553,8 @@ internal sealed class SetPieceMoveHandle : ServerHandles.Handle
     public override bool TryValidate(out string error)
     {
         error = null;
-        if (Chip.panel == null || !ElementBridge.IsVisible(Chip)
-            || CategoryFrame.panel == null || !ElementBridge.IsVisible(CategoryFrame))
+        if (Chip.panel == null || !ElementBridge.IsVisibleInHierarchy(Chip)
+            || CategoryFrame.panel == null || !ElementBridge.IsVisibleInHierarchy(CategoryFrame))
         {
             error = "That element is no longer on screen. Refresh.";
             return false;
@@ -559,13 +599,13 @@ internal sealed class SetPieceMoveHandle : ServerHandles.Handle
             {
                 bool applied = MainThreadDispatcher.Invoke(() =>
                 {
-                    // A vanished category means the screen moved on; nothing left to wait for.
-                    if (CategoryFrame.panel == null) return true;
+                    // A recycled or closed category cannot confirm the move.
+                    if (CategoryFrame.panel == null || !ElementBridge.IsVisibleInHierarchy(CategoryFrame)) return false;
                     var categories = SetPieceInstructions.Categories(CategoryFrame);
                     foreach (var cat in categories)
                         if (cat.Frame.Pointer == CategoryFrame.Pointer)
                             return ServerText.Clean(HeaderText(cat)) != before;
-                    return true;
+                    return false;
                 });
                 if (applied) return message;
                 System.Threading.Thread.Sleep(ApplyStepMs);

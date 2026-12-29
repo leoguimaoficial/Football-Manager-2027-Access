@@ -46,6 +46,15 @@ internal static class ServerHandles
     internal static bool DispatchesAcrossFrames(string id)
         => _handles.TryGetValue(id, out var h) && h.DispatchesAcrossFrames;
 
+    // Answer IDs include the question and caption. A value-only update on
+    // a recycled button would leave its old command and focus target behind.
+    internal static bool AnswerChanged(string id, IAccessibleElement source)
+        => _handles.TryGetValue(id, out var handle)
+            && handle is StopHandle { ConversationContext: { } context } stop
+            && ReferenceEquals(stop.El, source) && source is Adapters.ButtonAdapter answer
+            && (!ElementBridge.IsVisibleInHierarchy(answer.BackingElement)
+                || context != SpeakToRenderer.AnswerContext(answer.BackingElement));
+
     internal static PitchMoveSourceHandle ResolvePitchMoveSource(string id)
         => !string.IsNullOrEmpty(id) && _handles.TryGetValue(id, out var handle) ? handle as PitchMoveSourceHandle : null;
 

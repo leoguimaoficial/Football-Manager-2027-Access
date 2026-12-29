@@ -1,5 +1,17 @@
 # FM27 Access session progress
 
+## Men's career playthrough — 2026-12-29
+
+Steam 27314995, Portuguese Arsenal career, game 25072. The local Debug
+Plugin changed from `23dbcb3a-7400-4c0f-b2c7-8f7eced22cbb` to
+`de341b20-9abb-4a14-8425-22dc6100a2bd` by live reload. The permanent
+assemblies required the original build revision and SourceLink inputs.
+The game and Companion closed after the September 10 cup draw. All six
+original saves and 35 installed files verified. The 20 disposable career
+files moved to the ignored local artifacts/qa-career directory. The final
+checkpoint is S. See TESTING and KNOWN_ISSUES for the four matches,
+verification and limits. Local commit only.
+
 ## Player Database — 2026-12-29
 
 Steam 27314995, game 34088, Portuguese Arsenal disposable career. The

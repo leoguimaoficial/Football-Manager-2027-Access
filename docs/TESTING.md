@@ -1,5 +1,60 @@
 # FM27 Access testing
 
+## Men's career playthrough — December 29
+
+Steam 27314995, FM27 27.2.1.2536568, Portuguese, local Debug with developer
+tools. The disposable Arsenal career ran from August 17 to September 10,
+2026. The browser log spans 04:22–08:20 UTC. The original Companion client
+ran in Playwright against the live game. The automatically started desktop
+Companion also ran until 04:57 UTC. Later checks used one client.
+
+| Played fixture | Result | Shots | xG |
+| --- | --- | --- | --- |
+| Arsenal vs Coventry | 0–0 | 19–15 | 1.62–0.52 |
+| Aston Villa vs Arsenal | 0–1 | 13–11 | 0.55–0.41 |
+| Arsenal vs Chelsea | 4–0 | 21–6 | 2.11–0.49 |
+| Arsenal vs Atlético de Madrid | 1–0 | 17–4 | 0.83–0.45 |
+
+Played through all four fixtures with team talks, opposition instructions,
+pauses, substitutions, match reports and press questions. Checked five
+substitutions per match, including cancelling and reapplying the first
+change against Coventry. Checked the goal prompt while changes were pending,
+the replay of Saka's winner at Villa and disallowed goals against Chelsea
+and Atlético. The last fixture report confirmed Ødegaard's 61st-minute
+winner and all five replacements. The player strip showed zero substitutions
+remaining and two stoppages left. The change from attacking to positive
+returned the selected caption and the live strip changed from 6 to 5 of 7.
+
+Signed Aarons, Rüdiger and Mané, loaned in Gómez and renewed White. Checked
+registration, squad numbers, an outgoing loan, deadline interviews, scouting
+focus, mentoring, medical advice, training, youth reports and two cup draws.
+The fourth-round draw paired the winner of Walsall vs Arsenal with Bolton.
+In Ødegaard's renewal talks, changed the second assist threshold from 20
+to 25 and back. The first stayed at 15. Removed only the 20-assist bonus,
+submitted terms and received the agent's final reply and exit button. The
+player's decision was pending. The U21 invitation confirmed 45 minutes
+for Aarons and 60 for Rüdiger in separate rows.
+
+The training-change message had eight weekly calendars and 56 cells.
+Repeated body reads took about 7.2–7.8 seconds before the scoped weekday
+search. The observed maximum after the fix was 688 ms. Checked Portuguese
+weekday captions, full dates, the August 31 to September 1 boundary and a
+session change. Verified the U18 and U21 position labels in both phases.
+Moved a corner assignment to an empty group and back, with counts changing
+from 4/0 to 3/1 and back to 4/0. Checked all nine assignments in the
+match editor against Chelsea.
+
+The driver recorded 117 distinct navigation captions, 349 distinct screen
+titles and 1,433 axe runs across iterations. Two early runs flagged the
+same unlabelled set-piece option. The other 61 runs on that screen passed.
+The log includes 44 driver errors, including locator mismatches, submenu
+response expectations and timeouts. Checked the live state before retrying
+actions. Counts include repeated visits and transient screens.
+
+The final Release build matched the pinned compiler references and completed
+with zero warnings and errors. All 1,709 C# tests and 150 Companion unit tests
+passed. See KNOWN_ISSUES for the remaining coverage limits.
+
 ## Player Database — December 29
 
 Steam 27314995, Portuguese Arsenal career, August 17, one browser client.

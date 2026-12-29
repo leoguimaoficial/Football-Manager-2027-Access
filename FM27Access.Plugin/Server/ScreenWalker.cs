@@ -65,11 +65,18 @@ internal static class ScreenWalker
         if (!columnSummary && typeName == "BindingExpect" && FindChildNamed(el, "frame0") is { } summaryLabels)
             columnSummary = HasChildNamed(el, "Frame 1000002441")
                 || CompactSummaryColumns(el, summaryLabels).Count > 0;
-        foldedContent |= typeName == "SIRadioButton" || el.name == "column-headers";
+        foldedContent |= typeName == "SIRadioButton" || el.name == "column-headers"
+            || (el.name == "CategoryEntry" && SetPieceInstructions.InEditor(el));
         // Conversation buttons can be recycled for a different native answer
         // while their layout and command-ready state remain identical.
         foldedContent |= typeName == "BindingExpect"
             && el.name is ("SpeakToMeetingAnswerActionButton" or "SpeakToOptionalActionButton");
+        // A recycled question or final agent reply can keep the same text
+        // element. Its links and the answer handles belong to this turn.
+        foldedContent |= el.name is "NPCBubbleFrame" or "HumanBubbleFrame" or "ExitButtonsVisible";
+        // A bonus threshold also names the amount, negotiability and removal
+        // controls in its own row. Refresh those labels together on edits.
+        foldedContent |= el.name == "add-on-list" && ElementBridge.IsInPanel(el, "ContractNegotiationTool");
         // Consolidated summaries have no standalone leaf ids in the unchanged
         // FM26 table HTML. Observe their captured captions/ratings through the
         // existing action settle gate so late native updates are not stranded.
@@ -4050,6 +4057,13 @@ internal static class ScreenWalker
                     currentRoot = root;
                     currentTarget = target;
                     row = new ContractTermRow();
+                    if (FindAncestorNamed(root, "add-on-list") != null)
+                    {
+                        // This variant folds the primary text into the value
+                        // control. Read it straight from this row's TextFrame.
+                        row.Term = ReadConditionParentTerm(root);
+                        row.IsAddOn = true;
+                    }
                     if (target)
                     {
                         row.IsCondition = true;
@@ -4114,6 +4128,13 @@ internal static class ScreenWalker
     private static VisualElement FindNativeTermFrame(VisualElement root, int depth)
     {
         if (root == null || depth > 4) return null;
+        // Contract bonuses and clauses put the lock, title/values and
+        // remove command in three sibling branches of the row wrapper.
+        if (root.name == ContractRowWrapperName && FindAncestorNamed(root, "add-on-list") != null
+            && FindDirectChildNamed(root, "LeftFrame") is { } left && HasChildNamed(left, "lock-button-enabled")
+            && FindDirectChildNamed(root, "MainFrame") is { } main
+            && HasChildNamed(main, "TextFrame") && HasChildNamed(main, "RightFrame")
+            && HasChildNamed(root, "remove-button-enabled")) return main;
         for (int i = 0; i < root.hierarchy.childCount; i++)
         {
             var child = root.hierarchy[i];
@@ -5671,7 +5692,9 @@ internal static class ScreenWalker
                 string label = FindSegmentedRowSiblingLabel(el);
                 if (!string.IsNullOrEmpty(label))
                     SuppressFoldedLabelStops(items, new[] { label });
-                items.Add(new RadioGroupItem { Group = el, Radios = segments, Label = label });
+                // Scenario and delivery replace the instructions on this same screen.
+                items.Add(new RadioGroupItem { Group = el, Radios = segments, Label = label,
+                    RefreshOnChange = SetPieceInstructions.InEditor(el) });
                 return;
             }
         }
@@ -5684,7 +5707,8 @@ internal static class ScreenWalker
             var segments = CollectTickSegmentedOptions(el);
             if (segments.Count >= 2)
             {
-                items.Add(new RadioGroupItem { Group = el, Radios = segments, Label = "Preview side" });
+                items.Add(new RadioGroupItem { Group = el, Radios = segments, Label = "Preview side",
+                    RefreshOnChange = SetPieceInstructions.InEditor(el) });
                 return;
             }
         }
@@ -5702,7 +5726,7 @@ internal static class ScreenWalker
         // table; the rest resolve to it and are consumed. A shape mismatch falls through to the
         // generic walk, so the chips never disappear.
         if (elTypeName == "FMDraggableObject"
-            && ElementBridge.IsInPanel(el, SetPieceInstructions.PanelName)
+            && SetPieceInstructions.InEditor(el)
             && FindDescendantNamed(el, "tk-txt") != null)
         {
             try
@@ -7115,7 +7139,8 @@ internal static class ScreenWalker
     // presentation.
     private static readonly string[] SetPiecePanelNames =
     {
-        "OnThePitchSetPiecesTool", "SetPieceInstructionPopupCard", SetPieceTakers.PanelName,
+        SetPieceInstructions.PanelName, SetPieceInstructions.MatchPanelName,
+        "SetPieceInstructionPopupCard", SetPieceTakers.PanelName,
     };
 
     private static bool InSetPiecePanel(VisualElement el)
@@ -8268,6 +8293,7 @@ internal static class ScreenWalker
         }
 
         bool training = IsTrainingCalendar(weeksContainer);
+        var preview = weeks.Count == 1 ? Contexts.CalendarTree.ReadTrainingWeek(weeksContainer, weeks[0]) : default;
 
         var rows = new List<CalendarWeekRow>(weeks.Count);
         foreach (var week in weeks)
@@ -8277,8 +8303,12 @@ internal static class ScreenWalker
             {
                 var dayCell = week.Days[col];
                 if (dayCell == null) continue;
-                try { row.Days[col] = BuildCalendarDay(dayCell, col, training,
-                    weeksContainer.GetIl2CppType().Name == "Calendar"); }
+                try
+                {
+                    row.Days[col] = BuildCalendarDay(dayCell, col, training,
+                        weeksContainer.GetIl2CppType().Name == "Calendar");
+                    if (preview.Dates != null) row.Days[col].DateText = preview.Dates[col];
+                }
                 catch (Exception ex) { Log.Warn($"[AccessibilityServer] Calendar day build failed, skipping cell: {ex.Message}"); }
             }
             if (week.FocusCard != null)
@@ -8296,7 +8326,7 @@ internal static class ScreenWalker
             rows.Add(row);
         }
         items.Add(new CalendarItem { Weeks = rows,
-            WeekdayLabels = Contexts.CalendarTree.ReadWeekdayLabels(weeksContainer) });
+            WeekdayLabels = preview.Labels ?? Contexts.CalendarTree.ReadWeekdayLabels(weeksContainer) });
     }
 
     // The calendar consolidation knows its container, so it tests the Training tab once per calendar
@@ -9403,6 +9433,7 @@ internal static class ScreenWalker
     // dropdown the target count.
     internal sealed class ContractTermRow
     {
+        public bool IsAddOn;
         public string Term;
         public string ParentTerm;
         public bool IsCondition;

@@ -1401,19 +1401,24 @@ internal static class HtmlRenderer
         {
             string term = r.Term ?? Degrade.Value("contract term name unreadable");
             sb.Append("<tr><th scope=\"row\">").Append(ServerText.Escape(term)).Append("</th><td>");
-            if (r.Value != null) RenderContractTermValue(sb, r.Value, term);
+            bool pair = r.IsAddOn && r.Value != null && r.Extras.Count == 1;
+            // The same seasonal bonus can have several thresholds. Name each
+            // value with its partner so both controls identify their own row.
+            string actionContext = pair ? JoinNonEmpty(term, ServerText.State(r.Value)) : term;
+            string valueContext = pair ? JoinNonEmpty(term, ServerText.State(r.Extras[0])) : term;
+            if (r.Value != null) RenderContractTermValue(sb, r.Value, valueContext);
             // Extras go through the same value path, not the raw one: a row with two value controls
             // (a per-appearance fee's threshold AND its money amount) puts the second in here, and
             // through the raw path that money control lost its preset value list — the blind stepper
             // this whole table exists to replace.
-            foreach (var ex in r.Extras) RenderContractTermValue(sb, ex, term);
+            foreach (var ex in r.Extras) RenderContractTermValue(sb, ex, actionContext);
             sb.Append("</td><td>");
-            if (r.Lock != null) RenderNode(sb, r.Lock, term + " negotiability");
+            if (r.Lock != null) RenderNode(sb, r.Lock, actionContext + " negotiability");
             sb.Append("</td>");
             if (anyDelete)
             {
                 sb.Append("<td>");
-                if (r.Delete != null) RenderNode(sb, r.Delete);
+                if (r.Delete != null) RenderNode(sb, r.Delete, buttonContext: r.IsAddOn ? actionContext : null);
                 sb.Append("</td>");
             }
             sb.Append("</tr>");
@@ -2638,6 +2643,12 @@ internal static class HtmlRenderer
               .Append(ServerText.EscapeText(ShuffleDraftSurface.LoadingFormats)).Append("</p>");
             return;
         }
+        // The set-piece wizard reuses its radios across steps. The staff
+        // recommendation can arrive before the actual choice and description.
+        // Keep native selection and focus, and retry an incomplete group.
+        if (item.Group.name == "Option" && ElementBridge.IsInPanel(item.Group, SetPieceInstructions.PanelName)
+            && item.Radios.Any(SetPieceInstructions.HasPendingOption))
+            sb.Append(ProvisionalComment);
         // The name only needs to be unique among groups on this page, not stable across refreshes
         // (focus restores by each radio's identity-based id); the group's identity path gives that.
         string groupName = "fmrg" + (uint)ServerHandles.IdentityPath(item.Group).GetHashCode();
@@ -2673,6 +2684,9 @@ internal static class HtmlRenderer
             string id = disabled
                 ? LiveValues.RegisterReadOnly(radio)
                 : ServerHandles.Register(new ServerHandles.StopHandle { El = radio }, radio);
+            // The native style can settle after the preview and its taker.
+            if (!disabled && radio is SegmentedTickOptionAdapter)
+                LiveValues.Track(id, radio);
             bool on = ServerText.State(radio) == "selected";
             sb.Append("<p><label><input type=\"radio\" name=\"").Append(groupName)
               .Append("\" id=\"").Append(id).Append("\"")
@@ -3329,6 +3343,16 @@ internal static class HtmlRenderer
                     // row and column headers, which beats reciting another cell's value.
                     ddLabel = header;
                 }
+                // The squad-number editor has one identical Nº field per
+                // player. Use the same native name cell as row selection.
+                if (!string.IsNullOrEmpty(row.SelectionLabel) && ElementBridge.IsInPanel(table, "SquadNumbersTool"))
+                    ddLabel = JoinNonEmpty(row.SelectionLabel, header);
+                // In the reserve-team invitation the same control opens a
+                // player-specific menu or displays the agreed minutes.
+                if (!string.IsNullOrEmpty(row.SelectionLabel)
+                    && table.name is "SuggestionsTable" or "FirstTeamPlayers"
+                    && ElementBridge.IsInPanel(table, "PortalMessageBindingRoot"))
+                    ddLabel = JoinNonEmpty(row.SelectionLabel, ddLabel);
                 // Greyed out in-game: mirror the standalone dropdown's disabled case — no handle,
                 // no data-dd, the native disabled attribute. The open would be refused anyway, so an
                 // openable select would announce an operability the game does not offer.

@@ -1,3 +1,36 @@
+## Career screens and live tactics
+
+FM27 uses a separate FMDropTarget around the assignment list in both
+OnThePitchSetPiecesTool and MatchSetPiecesTool. Resolve the current category
+from that wrapper and use the visible EmptyCategoryDropTarget for an empty
+list. Check the native drag operation and the changed destination header.
+Keep category references scoped to the panel and frame. Read the selection
+from the active segment style or visible tick. A change of scenario, delivery
+or preview side can replace the instructions in place.
+
+The match header's PendingChangesSwitch hides the mentality dropdown and
+clears its binding key when a change is queued. Capture the original Match
+identity and selection before dispatch. The alternate read requires the same
+dropdown, a visible pending branch, the same Match and a true pending flag.
+Check the retained one-based PropertyValue and localized DisplayValue against
+the requested choice. Visible dropdowns use the ordinary binding check.
+
+For dated training previews, read each bound cell's GameDate and weekday
+after matching its native day caption. Keep the weekday search inside the
+weekly block and skip the subtree already searched. This avoids traversing
+the entire inbox for each week. Keep the existing undated editor path.
+
+Contract add-ons have separate lock, value and removal branches. Group
+only siblings in the same native wrapper. A paired value uses its partner
+as context. Refresh those labels when the add-on changes. Observe the
+conversation bubbles, answer context and exit branch in press conferences
+and contract talks so recycled buttons receive fresh handles.
+
+Use the row's selection label for squad numbers and the two availability
+tables in the message. Preserve the read-only RoleName in another team's
+lineup. Suppress a training trait or competition image only with its own
+visible caption. The priority event uses its native sprite family.
+
 ## Player Database arrival and selection
 
 Steam exposes PlayerSearchReport with OverviewTitleBar and a single

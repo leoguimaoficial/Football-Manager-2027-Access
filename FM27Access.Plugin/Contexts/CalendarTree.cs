@@ -89,6 +89,46 @@ internal static class CalendarTree
         return weeks;
     }
 
+    // The training-change email and its session editor display only day numbers.
+    // Keep its full dates and weekday captions together, using the same
+    // bound cells that own the session commands. A recycled or partial
+    // week falls back to the ordinary calendar reader.
+    internal static (string[] Dates, string[] Labels) ReadTrainingWeek(VisualElement calendar, Week week)
+    {
+        var grid = calendar.TryCast<FM.UI.Widgets.DateGrid>();
+        if (grid == null || grid.HasPrefix || grid.m_rows?.Count != 1 || grid.m_boundDays?.Count != 7)
+            return default;
+        var owner = calendar.parent;
+        while (owner != null && owner.name != "WeeklyTrainingPreviewBlock"
+            && owner.GetIl2CppType().Name != "Panel") owner = owner.parent;
+        if (owner == null || (owner.GetIl2CppType().Name != "BindableVariableSizedGridElement"
+            && owner.name != "TrainingSessionSelectCard")) return default;
+
+        var dates = new string[7];
+        var labels = new string[7];
+        var seen = new HashSet<string>();
+        for (int column = 0; column < 7; column++)
+        {
+            var cell = week.Days[column]?.TryCast<FM.UI.Widgets.DateGrid.DayCell>();
+            if (cell?.IsBound != true || cell.Index != column) return default;
+            var record = Server.BindingRecords.RecordOf(grid.m_boundDays[column]);
+            if (record == null) return default;
+            var fields = Server.BindingRecords.Fields(record);
+            var native = Server.BindingRecords.Field(fields, "Date")?.Get();
+            if (native?.GetIl2CppType().FullName != "FM.GamePlugin.GameDate") return default;
+            // On the first of a month the native day caption includes its
+            // localized abbreviation (e.g. "1 Set"). Match the bound text.
+            var day = Server.BindingRecords.TextOf(Server.BindingRecords.Field(fields, "DayOfTheMonth"));
+            if (string.IsNullOrWhiteSpace(day) || day.Trim() != ReadDayDate(cell)?.Trim()) return default;
+            var date = FM.GamePlugin.GameDate.ToDateTime(native.Unbox<FM.GamePlugin.GameDate>());
+            dates[column] = date.ToString("yyyy-MM-dd");
+            labels[column] = TextFilters.CleanForDisplay(Server.BindingRecords.TextOf(
+                Server.BindingRecords.Field(fields, "DayOfTheWeek")));
+            if (string.IsNullOrWhiteSpace(labels[column]) || !seen.Add(labels[column])) return default;
+        }
+        return (dates, labels);
+    }
+
     // DayNames is the native header the HTML walker folds into this table.
     // Read its localized captions from this calendar's nearest visible header,
     // keeping internal Monday..Sunday identifiers solely as column keys.
@@ -116,10 +156,15 @@ internal static class CalendarTree
             }
             if (complete) return labels;
         }
+        // A training message can contain many independent DateGrids. Each
+        // preview owns its own header. Never search the inbox or the other
+        // weeks for a DayNames row when the preview only shows dates.
+        VisualElement searched = null;
         for (var parent = calendar; parent != null; parent = parent.parent)
         {
             if (parent.GetIl2CppType().Name == "Panel") break;
-            var header = ElementBridge.IsVisibleInHierarchy(parent) ? FindVisibleWeekdayHeader(parent) : null;
+            var header = ElementBridge.IsVisibleInHierarchy(parent)
+                ? FindVisibleWeekdayHeader(parent, searched) : null;
             if (header != null)
             {
                 var labels = new string[7];
@@ -132,6 +177,11 @@ internal static class CalendarTree
                 }
                 return labels;
             }
+            if (parent.name == "WeeklyTrainingPreviewBlock"
+                && parent.GetIl2CppType().Name == "BindableVariableSizedGridElement") break;
+            // The next ancestor contains the entire branch just searched.
+            // Inspect only its other children, preserving nearest-first order.
+            searched = parent;
         }
         return null;
     }
@@ -153,13 +203,13 @@ internal static class CalendarTree
             ? caption : null;
     }
 
-    private static VisualElement FindVisibleWeekdayHeader(VisualElement root)
+    private static VisualElement FindVisibleWeekdayHeader(VisualElement root, VisualElement searched)
     {
-        if (!ElementBridge.IsVisible(root)) return null;
+        if (root.Pointer == searched?.Pointer || !ElementBridge.IsVisible(root)) return null;
         if (root.name == "DayNames") return root;
         for (int i = 0; i < root.hierarchy.childCount; i++)
         {
-            var found = FindVisibleWeekdayHeader(root.hierarchy[i]);
+            var found = FindVisibleWeekdayHeader(root.hierarchy[i], searched);
             if (found != null) return found;
         }
         return null;

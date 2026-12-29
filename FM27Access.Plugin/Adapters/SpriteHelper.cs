@@ -73,6 +73,9 @@ internal static class SpriteHelper
         // FM27's compact weekly training tile draws Rest with an icon alone.
         // This observed asset family carries the same meaning at 2x/3x sizes.
         if (spriteName.StartsWith("training rest_", StringComparison.OrdinalIgnoreCase)) return "Rest";
+        if (element.name == "Icon" && spriteName.StartsWith("priority icon_", StringComparison.OrdinalIgnoreCase)
+            && ElementBridge.FindAncestorByTypeName(element, "DynamicItem")?.name == "DynamicEvent")
+            return "Priority";
         // Informative contract-type pictogram in the shared person report tile.
         if (element.name is "ContractIcon" or "ContractImage"
             && spriteName.StartsWith("contract-full-time_", StringComparison.OrdinalIgnoreCase))

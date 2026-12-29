@@ -8,6 +8,22 @@ and Epic launch checks and some multiplayer and Draft scenarios are pending.
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
 
+## Men's career playthrough
+
+The December 29 session covered four fixtures and the surrounding career
+work. An icon button lacked a name in a quick interview. The pre-match
+league table also exposed an unlabelled icon. A youth contract icon, some
+match background images and a generic tactical card title can still expose
+internal names. Some formation panels briefly showed an unknown control
+while the game was binding. Later reports carried the formation text.
+
+The initial set-piece wizard and early conversation checks overlapped with
+the automatic desktop Companion. The single-client checks covered the
+match editor, later interviews, contracts and the availability messages.
+The session used one men's career, one language and the Steam build.
+Manual NVDA, a cold Release launch, other stores, multiplayer, a full
+season and every screen variant remain outside this run.
+
 ## Player Database
 
 The December 29 Arsenal results cover the native 1,000-player list.

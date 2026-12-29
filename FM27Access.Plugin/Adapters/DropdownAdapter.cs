@@ -463,9 +463,13 @@ internal class DropdownAdapter : PluginAdapterBase
             && Server.ChoiceCaptionMatch.Unique(choices[requested], choices) == requested ? key : 0;
     }
 
+    private Server.MatchMentalityReadback _matchMentality;
+
     internal (int Index, string Caption) ReadValueBinding(ulong key)
     {
         var dropdown = Element.TryCast<SI.Bindable.SIDropdown>();
+        if (dropdown != null && dropdown.m_selectionValueBindingKey.m_key == 0 && _matchMentality != null)
+            return _matchMentality.Read(dropdown);
         if (dropdown == null || dropdown.panel == null || dropdown.m_selectionValueBindingKey.m_key != key
             || !ElementBridge.IsVisibleInHierarchy(dropdown)) return (-1, null);
         return (dropdown.SelectedIndex, FindAllChildText());
@@ -535,6 +539,8 @@ internal class DropdownAdapter : PluginAdapterBase
 
         if (valueChoices != null)
             valueKey = CaptureValueBinding((SI.Bindable.SIDropdown)dropdown, indexBefore, index, valueChoices);
+        _matchMentality = valueKey == 0 ? null : Server.MatchMentalityReadback.Capture(
+            (SI.Bindable.SIDropdown)dropdown, indexBefore, valueChoices[indexBefore]);
         SIDropdownReflection.TriggerSelectionEvent.Invoke(dropdown, new object[] { index });
         Speech.Log.Info($"[Dropdown] ConfirmSelection: called TriggerSelectionEvent for index {index}");
 
