@@ -13,6 +13,7 @@ headings, tables, links and forms.
 - [Playing with the Companion](#playing-with-the-companion)
 - [Release notes](#release-notes)
 - [Help and support](#help-and-support)
+- [Donations](#donations)
 - [Contributing](#contributing)
 - [Credits and license](#credits-and-license)
 
@@ -123,6 +124,14 @@ Use the GitHub forms to report a bug or accessibility problem, suggest an
 improvement, or ask for help. Start with what you were trying to do and what
 happened. Keep game saves and personal information out of public reports.
 [Open an issue on GitHub](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues/new/choose)
+
+## Donations
+
+FM27 Access will always be free and open source. Donations are entirely
+optional and help cover the cost of the AI tools we use to develop the project.
+Thank you to everyone who helps keep FM27 Access accessible to more players.
+
+[Donate on Ko-fi](https://ko-fi.com/leoguima)
 
 ## Contributing
 

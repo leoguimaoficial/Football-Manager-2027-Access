@@ -8,6 +8,13 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Added
+
+- Installer 1.0.5 adds **Donate** before **Close** in all 20 languages.
+  Donations are optional and help pay for AI tools used in development.
+  FM27 Access will always be free and open source. The user guide also
+  includes the donation link. [Donate on Ko-fi](https://ko-fi.com/leoguima)
+
 ### Fixed
 
 - Tactical instructions use their own titles. Youth negotiations identify

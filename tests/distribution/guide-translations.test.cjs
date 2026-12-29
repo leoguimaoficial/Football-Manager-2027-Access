@@ -5,7 +5,8 @@ test('All twenty complete manuals track the same canonical content and revision'
   const languages=fs.readdirSync(path.join(root,'docs/user/locales')).map(name=>({code:name.replace('.json',''),guide:read('locales/'+name)}));
   assert.equal(languages.length,20);validateCatalog(languages,read('translations.json'));
   const source=languages.find(l=>l.code==='en').guide;
-  assert.equal(Object.entries(source).reduce((n,[id,text])=>n+units(text,id==='shortcuts'||id==='match').length,0),257);
+  assert.equal(Object.entries(source).reduce((n,[id,text])=>n+units(text,id==='shortcuts'||id==='match').length,0),258);
+  assert.ok(source.intro.includes('](https://ko-fi.com/leoguima)'));
 });
 test('Translated manuals cannot omit paragraphs, list steps, links or shortcut identities',()=>{
   assert.throws(()=>validateLocale({intro:'Title|First.\n\nSecond.'},{intro:'Titre|Premier.'},'fr'),/content units/);

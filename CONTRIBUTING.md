@@ -3,6 +3,10 @@
 FM27 Access welcomes accessibility reports, bug reports, suggestions,
 screen-reader testing, documentation and code contributions.
 
+FM27 Access will always be free and open source. We welcome optional
+donations to help cover the cost of the AI tools used in development.
+[Donate on Ko-fi](https://ko-fi.com/leoguima)
+
 ## Reporting a problem or giving feedback
 
 Choose a [GitHub issue form](https://github.com/leoguimaoficial/Football-Manager-2027-Access/issues/new/choose)

@@ -1,5 +1,19 @@
 # FM27 Access testing
 
+## Installer 1.0.5 donations — December 29
+
+The local Windows x64 Release build reports version 1.0.5. All 73 installer
+tests and nine distribution checks passed. The launch tests cover six browsers
+and the Windows HTTPS fallback. The local HTTPS association resolved to Chrome
+with `--new-window https://ko-fi.com/leoguima`.
+
+An isolated Windows Forms check used a temporary cache and skipped startup
+discovery. It verified accessible names, forward and reverse tab order,
+button bounds and the Escape action at 920 × 760 and 780 × 670 in all 20
+languages. The browser checks verified one accessible Ko-fi link per guide
+edition, narrow layouts and axe results. The launch checks inspected the
+command without opening a browser window or making a donation.
+
 ## Arsenal career follow-up — December 29
 
 Portuguese Steam 27314995, FM27 27.2.1.2536568, local Debug with developer

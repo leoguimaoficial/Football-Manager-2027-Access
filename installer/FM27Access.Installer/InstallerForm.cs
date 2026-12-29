@@ -21,7 +21,8 @@ internal sealed class InstallerForm : Form
     private readonly GroupBox messagesGroup = new();
     private readonly Queue<string> messageHistory = new();
     private readonly ProgressBar overall = new(), current = new();
-    private readonly Button browse = new(), refresh = new(), primary = new(), localPackage = new(), repair = new(), remove = new(), guide = new(), selfUpdate = new(), cancel = new(), close = new(), recover = new();
+    private readonly Button browse = new(), refresh = new(), primary = new(), localPackage = new(), repair = new(), remove = new();
+    private readonly Button guide = new(), selfUpdate = new(), recover = new(), cancel = new(), donate = new(), close = new();
     private ReleaseCatalog? catalog;
     private InstallerUpdate? installerUpdate;
     private sealed record VersionChoice(ModRelease? Release, DistributionManifest? Local, string? Zip)
@@ -102,9 +103,8 @@ internal sealed class InstallerForm : Form
         layout.Controls.Add(messagesGroup);
         overall.Dock = current.Dock = DockStyle.Top; layout.Controls.Add(progressLabel); layout.Controls.Add(overall); layout.Controls.Add(current);
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true };
-        foreach (var button in new[] { primary, localPackage, repair, remove, refresh, guide, selfUpdate, recover, cancel, close })
+        foreach (var button in new[] { primary, localPackage, repair, remove, guide, selfUpdate, recover, cancel, donate, close })
         {
-            if (button == refresh) continue;
             button.AutoSize = true; button.MinimumSize = new(90, 32); buttons.Controls.Add(button);
         }
         layout.Controls.Add(buttons);
@@ -147,6 +147,15 @@ internal sealed class InstallerForm : Form
         recover.Click += async (_, _) => await Run(async ct =>
         { if (game.SelectedItem is GameInstallation selected) { await installation.RecoverAsync(selected.Path, ct); SetStatus(text["success"]); UpdateState(); } });
         cancel.Click += (_, _) => { operation?.Cancel(); cancel.Enabled = false; SetStatus(text["cancelling"]); };
+        donate.Click += (_, _) =>
+        {
+            try { DonationLink.Open(); }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                log.Write(ex.ToString());
+                ShowError(text["failed"], ex);
+            }
+        };
         close.Click += (_, _) => Close();
         CancelButton = close;
     }
@@ -181,7 +190,7 @@ internal sealed class InstallerForm : Form
         localPackage.Text = localPackage.AccessibleName = text["install"] + " ZIP…";
         overall.AccessibleName = text["overall"]; current.AccessibleName = text["current"];
         foreach (var (button, key) in new[] { (browse, "browse"), (refresh, "refresh"), (repair, "repair"), (remove, "uninstall"), (guide, "guide"),
-            (selfUpdate, "selfUpdate"), (cancel, "cancel"), (close, "close"), (recover, "recover") }) button.Text = button.AccessibleName = text[key];
+            (selfUpdate, "selfUpdate"), (cancel, "cancel"), (donate, "donate"), (close, "close"), (recover, "recover") }) button.Text = button.AccessibleName = text[key];
         UpdateInstallerLabel();
         applyingLanguage = false; UpdateState();
     }

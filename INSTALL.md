@@ -73,3 +73,10 @@ for those separate installation receipts.
 
 
 Developers building from source can use the [separate deployment reference](docs/DEVELOPER_INSTALLATION.md).
+
+## Supporting FM27 Access
+
+FM27 Access will always be free and open source. Optional donations are
+welcome and help cover the cost of AI tools used to develop the project.
+In installer 1.0.5, **Donate** appears immediately before **Close**.
+[Donate on Ko-fi](https://ko-fi.com/leoguima)

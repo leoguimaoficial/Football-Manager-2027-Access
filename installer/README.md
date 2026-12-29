@@ -1,6 +1,6 @@
 # Universal installer and distribution
 
-FM27 Access stable versions are distributed through GitHub Releases. Installer 1.0.4
+FM27 Access stable versions are distributed through GitHub Releases. The installer
 downloads the mod when the player selects the release and chooses Install or
 Update. See the [player guide](../docs/user/FM27Access-UserGuide.html) for
 installation and gameplay instructions.
@@ -13,6 +13,17 @@ The Reigns Access installer supplied by the maintainer informed the simple
 native Windows interface and rolling release selector. Windows Forms is also
 used by the existing Companion and exposes native controls through UI Automation.
 There is no web frontend, Node runtime or administrator requirement in the installer.
+
+## Optional donations
+
+Installer 1.0.5 adds **Donate** immediately before **Close**. It requests a
+new window in the default browser for the project's Ko-fi page. When the
+installer cannot identify a supported browser, Windows opens the page using
+the default HTTPS handler.
+
+FM27 Access will always be free and open source. Voluntary donations are
+welcome and help cover the cost of AI tools used in development.
+[Donate on Ko-fi](https://ko-fi.com/leoguima)
 
 ## Build and tests
 

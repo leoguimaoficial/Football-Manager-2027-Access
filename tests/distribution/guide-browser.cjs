@@ -17,6 +17,7 @@ const {default:AxeBuilder}=require('../companion/node_modules/@axe-core/playwrig
       assert.equal(await page.locator('article:visible h1').count(),1);
       assert.equal(await page.locator('article:visible h2').count(),14);
       assert.equal(await page.locator('article:visible table').count(),2);
+      assert.equal(await page.getByRole('link').and(page.locator('a[href="https://ko-fi.com/leoguima"]')).count(),1);
       assert.equal(await page.locator('#navigation').count(),1);
       const ids=await page.locator('[id]').evaluateAll(es=>es.map(e=>e.id));assert.equal(ids.length,new Set(ids).size);
       const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();

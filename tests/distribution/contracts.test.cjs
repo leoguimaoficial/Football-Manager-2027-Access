@@ -15,6 +15,19 @@ test('Every installer language has complete real resources and a matching guide'
     for(const value of Object.values(guide)){assert.ok(value.includes('|'));assert.ok(value.split('|').slice(1).join('|').length>40);}
   }
 });
+test('The accessible donation button precedes Close and opens Ko-fi only on click',()=>{
+  const form=read('installer/FM27Access.Installer/InstallerForm.cs');
+  assert.match(form,/recover, cancel, donate, close \}/);
+  assert.match(form,/\(donate, "donate"\).*button.Text = button.AccessibleName = text\[key\]/);
+  assert.match(form,/donate\.Click \+= [\s\S]*?DonationLink\.Open\(\)/);
+  assert.equal(form.match(/DonationLink\.Open\(\)/g).length,1);
+  assert.match(form,/CancelButton = close;/);
+  for(const file of fs.readdirSync(path.join(root,resources))){
+    const ui=JSON.parse(read(`${resources}/${file}`));
+    assert.notEqual(ui.donate,ui.close,file);
+    if(file!=='en.json')assert.notEqual(ui.donate,'Donate',file);
+  }
+});
 test('Offline guide is reproducible and has no external script or media dependencies',()=>{
   const before=read('docs/user/FM27Access-UserGuide.html');cp.execFileSync(process.execPath,[path.join(root,'docs/user/build-guide.cjs')]);
   assert.equal(read('docs/user/FM27Access-UserGuide.html'),before);

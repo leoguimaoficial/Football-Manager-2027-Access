@@ -10,6 +10,10 @@ source archive are on the [release page](https://github.com/leoguimaoficial/Foot
 The pages below contain implementation details, historical audit evidence and
 developer workflows.
 
+FM27 Access will always be free and open source. Optional donations are
+welcome and help cover the cost of AI tools for development.
+[Donate on Ko-fi](https://ko-fi.com/leoguima)
+
 The [complete master audit request](requests/FM27_MASTER_PROMPT.pt-BR.txt) is
 archived verbatim in the user's original Portuguese. It defines the standing
 scope; [session progress](FM27_SESSION_PROGRESS.md) records its current execution.
