@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
@@ -58,7 +59,7 @@ internal static class MainThreadDispatcher
     /// threads check <see cref="Health"/> before calling Invoke — calling it earlier would block
     /// until timeout because nothing drains the queue during loading.
     /// </summary>
-    public static volatile bool Ready;
+    public static volatile bool Ready = false;
 
     /// <summary>
     /// Set when the core stops on purpose (a Kill pausing the tick, which leaves the server up so
@@ -93,9 +94,9 @@ internal static class MainThreadDispatcher
     // 25s and a game that stopped running frames are, from the entry stamp alone, the same reading.
     private static long _lastDrainEndMs;
     private static long _actionStartedMs;
-    private static volatile string _actionLabel;
+    private static volatile string? _actionLabel;
     private static long _slowestActionMs;
-    private static volatile string _slowestActionLabel;
+    private static volatile string? _slowestActionLabel;
     private static long _tickStartedMs;
     // Work the drain left for the next frame because its budget ran out. Without this a caller that
     // times out waiting behind the budget reads as a healthy surface — the drain ran, nothing is
@@ -138,7 +139,7 @@ internal static class MainThreadDispatcher
     // The ticket of the action currently running inside Drain, so work already under way can ask
     // whether its caller is still there. Main-thread only (written and read inside the drain loop),
     // so no synchronisation beyond the ticket's own volatile flag.
-    private static Ticket _runningTicket;
+    private static Ticket? _runningTicket;
 
     /// <summary>
     /// Thrown by <see cref="ThrowIfAbandoned"/> when the caller of the running action has already
@@ -289,7 +290,7 @@ internal static class MainThreadDispatcher
 
     /// <summary>Run <paramref name="fn"/> on the main thread and return its result. Blocks the caller.</summary>
     public static T Invoke<T>(Func<T> fn, int timeoutMs = 2000,
-                              [CallerMemberName] string caller = null, [CallerLineNumber] int line = 0)
+                              [CallerMemberName] string? caller = null, [CallerLineNumber] int line = 0)
     {
         if (Stopped) throw new InvalidOperationException("The accessibility mod has stopped.");
         // Already on the main thread (a dispatched action or the tick calling back in): run inline.
@@ -300,8 +301,8 @@ internal static class MainThreadDispatcher
 
         var done = new ManualResetEventSlim(false);
         var ticket = new Ticket();
-        T result = default;
-        Exception error = null;
+        T result = default!; // A successful wait and no error guarantee fn assigned the result.
+        Exception? error = null;
 
         var work = new Work($"{caller}:{line}", () =>
         {

@@ -11,7 +11,7 @@ namespace FM27Access.Tests;
 public class CalendarCursorCommandTests : IDisposable
 {
     private readonly List<string> _spoken = new();
-    private FakeCalendarContext _calendarContext;
+    private FakeCalendarContext? _calendarContext;
     private readonly TestHostSpec _host;
 
     public CalendarCursorCommandTests()
@@ -180,20 +180,20 @@ public class CalendarCursorCommandTests : IDisposable
 
     private class FakeCalendarContext : IContainerContext
     {
-        public IAccessibleElement NavigateResult { get; init; }
-        public IAccessibleElement NavigateInnerResult { get; init; }
+        public IAccessibleElement? NavigateResult { get; init; }
+        public IAccessibleElement? NavigateInnerResult { get; init; }
         public bool ExitsOnBoundaryResult { get; init; }
-        public string BoundaryAnnouncement { get; init; }
+        public string? BoundaryAnnouncement { get; init; }
         public object ScopeObject { get; init; } = new();
 
         public object Scope => ScopeObject;
-        public IAccessibleElement GetFirstChild() => null;
+        public IAccessibleElement? GetFirstChild() => null;
         public bool HandlesDirection(NavigationDirection direction) => true;
-        public IAccessibleElement Navigate(IAccessibleElement current, NavigationDirection direction)
+        public IAccessibleElement? Navigate(IAccessibleElement current, NavigationDirection direction)
             => NavigateResult;
         public bool ExitsOnBoundary(NavigationDirection direction) => ExitsOnBoundaryResult;
-        public IAccessibleElement NavigateInnerCell(IAccessibleElement current, NavigationDirection direction)
+        public IAccessibleElement? NavigateInnerCell(IAccessibleElement current, NavigationDirection direction)
             => NavigateInnerResult;
-        public string GetBoundaryAnnouncement(NavigationDirection direction) => BoundaryAnnouncement;
+        public string? GetBoundaryAnnouncement(NavigationDirection direction) => BoundaryAnnouncement;
     }
 }

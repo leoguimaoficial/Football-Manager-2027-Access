@@ -1,3 +1,4 @@
+#nullable enable
 namespace FM27Access.Plugin;
 
 /// <summary>
@@ -12,16 +13,16 @@ namespace FM27Access.Plugin;
 internal static class NavigationSpeechMute
 {
     private static int _depth;
-    private static Func<string> _panelTitle;
+    private static Func<string?>? _panelTitle;
 
     internal static bool Active => _depth > 0;
 
     // Panel arrivals keep their actual title, without automatically reading the
     // cursor's first control. Explicit cursor reads use the ordinary seam.
-    internal static string Resolve(string announcement)
+    internal static string? Resolve(string announcement)
         => Active ? null : _panelTitle != null ? _panelTitle() : announcement;
 
-    internal static void PanelEntry(Func<string> title, Action body)
+    internal static void PanelEntry(Func<string?> title, Action body)
     {
         var previous = _panelTitle;
         _panelTitle = title;
@@ -29,7 +30,7 @@ internal static class NavigationSpeechMute
         finally { _panelTitle = previous; }
     }
 
-    internal static T PanelEntry<T>(Func<string> title, Func<T> body)
+    internal static T PanelEntry<T>(Func<string?> title, Func<T> body)
     {
         var previous = _panelTitle;
         _panelTitle = title;

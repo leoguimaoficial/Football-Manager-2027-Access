@@ -14,43 +14,43 @@ namespace FM27Access.Tests;
 internal sealed class TestHostSpec
 {
     public Action<string> Speak { get; set; } = _ => { };
-    public Func<object, IAccessibleElement> FindFirst { get; set; } = _ => null;
-    public Func<IAccessibleElement, NavigationDirection, IAccessibleElement> FindNext { get; set; } = (_, _) => null;
-    public Func<object, IAccessibleElement> FindLast { get; set; }
-    public Func<object, NavigationDirection, IAccessibleElement> FindNextAfterContainer { get; set; }
-    public Func<object, string, int, IAccessibleElement> FindByAnnouncement { get; set; }
-    public Func<object, IAccessibleElement, string, int> AnnouncementOccurrenceIndex { get; set; }
-    public Action<IAccessibleElement> EnsureContext { get; set; }
-    public Func<IAccessibleElement, bool> IsDetached { get; set; }
-    public Func<IAccessibleElement, bool> IsInActivePanel { get; set; }
+    public Func<object, IAccessibleElement?> FindFirst { get; set; } = _ => null;
+    public Func<IAccessibleElement, NavigationDirection, IAccessibleElement?> FindNext { get; set; } = (_, _) => null;
+    public Func<object, IAccessibleElement?>? FindLast { get; set; }
+    public Func<object, NavigationDirection, IAccessibleElement?>? FindNextAfterContainer { get; set; }
+    public Func<object, string, int, IAccessibleElement?>? FindByAnnouncement { get; set; }
+    public Func<object, IAccessibleElement, string, int>? AnnouncementOccurrenceIndex { get; set; }
+    public Action<IAccessibleElement>? EnsureContext { get; set; }
+    public Func<IAccessibleElement, bool>? IsDetached { get; set; }
+    public Func<IAccessibleElement, bool>? IsInActivePanel { get; set; }
 
-    public Func<IAccessibleElement, IContainerContext> FindContext { get; set; }
-    public Func<IContainerContext, IContainerContext> FindParentContext { get; set; }
-    public Func<IAccessibleElement, (int DataIndex, int ColIndex)?> GetTablePosition { get; set; }
+    public Func<IAccessibleElement, IContainerContext?>? FindContext { get; set; }
+    public Func<IContainerContext, IContainerContext?>? FindParentContext { get; set; }
+    public Func<IAccessibleElement, (int DataIndex, int ColIndex)?>? GetTablePosition { get; set; }
 
     /// <summary>Registered in list order — order is behavior (transition composition, entry sequence).</summary>
     public List<ContainerKind> ContainerKinds { get; set; } = new();
 
-    public Func<object, string> GetPanelIdentity { get; set; }
-    public Func<object, object, bool> IsSamePanelInstance { get; set; }
-    public Func<object, string> GetPanelName { get; set; }
-    public Action<string> OnActivePanelChanged { get; set; }
-    public Func<List<OpenPanel>> GetAllOpenPanels { get; set; }
-    public HashSet<int> NavigableLayers { get; set; }
-    public Func<ContinueButtonHit?> FindContinueButton { get; set; }
-    public Func<string> NavigateBack { get; set; }
-    public Func<string> NavigateForward { get; set; }
+    public Func<object, string>? GetPanelIdentity { get; set; }
+    public Func<object, object, bool>? IsSamePanelInstance { get; set; }
+    public Func<object, string>? GetPanelName { get; set; }
+    public Action<string>? OnActivePanelChanged { get; set; }
+    public Func<List<OpenPanel>>? GetAllOpenPanels { get; set; }
+    public HashSet<int>? NavigableLayers { get; set; }
+    public Func<ContinueButtonHit?>? FindContinueButton { get; set; }
+    public Func<string>? NavigateBack { get; set; }
+    public Func<string>? NavigateForward { get; set; }
 
-    public Func<IAccessibleElement, bool> IsHeading { get; set; }
-    public Func<IAccessibleElement, int> HeadingLevel { get; set; }
-    public Func<IAccessibleElement, string> RenameLabel { get; set; }
-    public Func<IAccessibleElement, bool> IsHidden { get; set; }
+    public Func<IAccessibleElement, bool>? IsHeading { get; set; }
+    public Func<IAccessibleElement, int>? HeadingLevel { get; set; }
+    public Func<IAccessibleElement, string?>? RenameLabel { get; set; }
+    public Func<IAccessibleElement, bool>? IsHidden { get; set; }
 
     public HashSet<string> CursorRestoreExcludedPanels { get; set; } = new();
 
     // The four canonical kinds exactly as CoreEntry registers them, parameterized on the
     // context lookup so a fixture supplies its fake containers.
-    public static ContainerKind TableKind(Func<IAccessibleElement, IContainerContext> findContext) => new()
+    public static ContainerKind TableKind(Func<IAccessibleElement, IContainerContext?> findContext) => new()
     {
         Name = ContainerKind.Table,
         EnterAnnouncement = "table",
@@ -59,7 +59,7 @@ internal sealed class TestHostSpec
         EntryBehavior = ContainerEntry.None,
     };
 
-    public static ContainerKind TabGroupKind(Func<IAccessibleElement, IContainerContext> findContext) => new()
+    public static ContainerKind TabGroupKind(Func<IAccessibleElement, IContainerContext?> findContext) => new()
     {
         Name = ContainerKind.TabGroup,
         EnterAnnouncement = "tab selection",
@@ -68,7 +68,7 @@ internal sealed class TestHostSpec
         EntryBehavior = ContainerEntry.WrapOrEntry,
     };
 
-    public static ContainerKind ButtonBarKind(Func<IAccessibleElement, IContainerContext> findContext) => new()
+    public static ContainerKind ButtonBarKind(Func<IAccessibleElement, IContainerContext?> findContext) => new()
     {
         Name = ContainerKind.ButtonBar,
         EnterAnnouncement = "button bar",
@@ -77,7 +77,7 @@ internal sealed class TestHostSpec
         EntryBehavior = ContainerEntry.EntryUnlessInside,
     };
 
-    public static ContainerKind CalendarKind(Func<IAccessibleElement, IContainerContext> findContext) => new()
+    public static ContainerKind CalendarKind(Func<IAccessibleElement, IContainerContext?> findContext) => new()
     {
         Name = ContainerKind.Calendar,
         EnterAnnouncement = "calendar",

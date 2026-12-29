@@ -41,7 +41,7 @@ public class JumpToNextContainerTests : IDisposable
         _spoken.Clear();
     }
 
-    private static Func<IAccessibleElement, IContainerContext> MakeTableFinder(
+    private static Func<IAccessibleElement, IContainerContext?> MakeTableFinder(
         Dictionary<FakeElement, object> tableScopes)
     {
         var contexts = new Dictionary<object, FakeTableContext>();
@@ -253,9 +253,9 @@ public class JumpToNextContainerTests : IDisposable
     {
         public object Scope { get; }
         public FakeTableContext(object scope) => Scope = scope;
-        public IAccessibleElement GetFirstChild() => null;
+        public IAccessibleElement? GetFirstChild() => null;
         public bool HandlesDirection(NavigationDirection direction) => true;
         public bool ExitsOnBoundary(NavigationDirection direction) => true;
-        public IAccessibleElement Navigate(IAccessibleElement current, NavigationDirection direction) => null;
+        public IAccessibleElement? Navigate(IAccessibleElement current, NavigationDirection direction) => null;
     }
 }

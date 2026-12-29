@@ -11,8 +11,8 @@ namespace FM27Access.Tests;
 public class ContainerEntryBehaviorTests : IDisposable
 {
     private readonly List<string> _spoken = new();
-    private IAccessibleElement _nextStopResult;
-    private IAccessibleElement _firstStopResult;
+    private IAccessibleElement? _nextStopResult;
+    private IAccessibleElement? _firstStopResult;
     private readonly TestHostSpec _host;
 
     public ContainerEntryBehaviorTests()
@@ -169,15 +169,15 @@ public class ContainerEntryBehaviorTests : IDisposable
 
     private class FakeEntryContext : IContainerContext
     {
-        public IAccessibleElement WrapResult { get; init; }
-        public IAccessibleElement EntryResult { get; init; }
-        public IAccessibleElement FirstChildResult { get; init; }
+        public IAccessibleElement? WrapResult { get; init; }
+        public IAccessibleElement? EntryResult { get; init; }
+        public IAccessibleElement? FirstChildResult { get; init; }
 
         public object Scope { get; } = new();
-        public IAccessibleElement GetFirstChild() => FirstChildResult;
+        public IAccessibleElement? GetFirstChild() => FirstChildResult;
         public bool HandlesDirection(NavigationDirection direction) => false;
-        public IAccessibleElement Navigate(IAccessibleElement current, NavigationDirection direction) => null;
-        public IAccessibleElement WrapForContext(IAccessibleElement element) => WrapResult;
-        public IAccessibleElement GetEntryElement(NavigationDirection direction) => EntryResult;
+        public IAccessibleElement? Navigate(IAccessibleElement current, NavigationDirection direction) => null;
+        public IAccessibleElement? WrapForContext(IAccessibleElement element) => WrapResult;
+        public IAccessibleElement? GetEntryElement(NavigationDirection direction) => EntryResult;
     }
 }

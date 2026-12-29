@@ -150,6 +150,7 @@ public class RadarColumnsTests
         };
 
         var rows = RadarColumns.ValueTable(axes, 2, out _);
+        Assert.NotNull(rows);
 
         Assert.Equal(new[] { "Pas %", "92.7", "92.6" }, rows[0]);
         Assert.Equal(new[] { "Tck %", "100.0", "75.0" }, rows[1]);

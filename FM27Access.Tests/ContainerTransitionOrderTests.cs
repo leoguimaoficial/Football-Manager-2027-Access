@@ -11,7 +11,7 @@ namespace FM27Access.Tests;
 public class ContainerTransitionOrderTests : IDisposable
 {
     private readonly List<string> _spoken = new();
-    private IAccessibleElement _nextStopResult;
+    private IAccessibleElement? _nextStopResult;
     private readonly TestHostSpec _host;
 
     public ContainerTransitionOrderTests()
@@ -43,7 +43,7 @@ public class ContainerTransitionOrderTests : IDisposable
         // and entry lookups return null, so the entry behaviors pass the element through
         // unchanged and only the transition prefixes are exercised.
         var context = new FakeTabContext();
-        Func<IAccessibleElement, IContainerContext> finder = el => el == inside ? context : null;
+        Func<IAccessibleElement, IContainerContext?> finder = el => el == inside ? context : null;
         _host.ContainerKinds = new List<ContainerKind>
         {
             TestHostSpec.TableKind(finder),
@@ -129,8 +129,8 @@ public class ContainerTransitionOrderTests : IDisposable
     private class FakeTabContext : IContainerContext
     {
         public object Scope => new object();
-        public IAccessibleElement GetFirstChild() => null;
+        public IAccessibleElement? GetFirstChild() => null;
         public bool HandlesDirection(NavigationDirection direction) => false;
-        public IAccessibleElement Navigate(IAccessibleElement current, NavigationDirection direction) => null;
+        public IAccessibleElement? Navigate(IAccessibleElement current, NavigationDirection direction) => null;
     }
 }

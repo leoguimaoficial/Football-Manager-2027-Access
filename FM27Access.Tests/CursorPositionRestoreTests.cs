@@ -8,7 +8,7 @@ public class CursorPositionRestoreTests : IDisposable
     private readonly List<FakeElement> _elements = new();
     private int _panelIdCounter;
     private readonly TestHostSpec _host;
-    private Func<object, string, int, IAccessibleElement> _findByAnnouncement;
+    private Func<object, string, int, IAccessibleElement?> _findByAnnouncement;
 
     public CursorPositionRestoreTests()
     {

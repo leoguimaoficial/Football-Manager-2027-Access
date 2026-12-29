@@ -32,7 +32,7 @@ public class DisplayTextTests
     // one, so no test leaks profile state into another.
     private static T WithProfile<T>(
         Func<IAccessibleElement, bool> headingFn,
-        Func<IAccessibleElement, string> renameFn,
+        Func<IAccessibleElement, string?> renameFn,
         Func<T> action)
     {
         var prev = NavigationManager.Host;

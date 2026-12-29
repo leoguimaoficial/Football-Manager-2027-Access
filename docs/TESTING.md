@@ -1,5 +1,19 @@
 # FM27 Access testing
 
+## Clean compiler diagnostics
+
+The clean solution build reported 233 warnings. Of these, 229 concerned
+nullable values in test fixtures and shared production sources. The other
+four covered an unreachable branch, a dispatcher flag with implicit initial
+state, an unused test field and reversed xUnit assertion arguments.
+
+Clean Release and Debug builds passed with zero warnings and errors,
+including Debug with developer tools. Companion, installer and game-inspect
+also built in both configurations. The 1,673 core tests and 64 installer
+tests passed in both configurations, along with 133 JavaScript tests.
+The new session test covers missing, empty and valid credentials.
+The build profile check and dispatcher source comparison passed.
+
 ## Editable search response time
 
 With the list closed before each search, eight alternating Lisboa and

@@ -22,6 +22,7 @@ public class CoachSeasonStatsTests
     public void ReadsTheBlockAsStatisticValueRows()
     {
         var rows = CoachSeasonStats.Build(Keeper, "0", out _);
+        Assert.NotNull(rows);
 
         Assert.Equal(new[] { "Saves", "0" }, rows[0]);
         Assert.Equal(new[] { "Held", "0%" }, rows[1]);

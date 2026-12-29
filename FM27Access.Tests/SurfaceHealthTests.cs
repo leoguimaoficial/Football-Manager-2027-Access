@@ -1,4 +1,5 @@
 using FM27Access.Navigation;
+using FM27Access.Plugin.Server;
 
 namespace FM27Access.Tests;
 
@@ -11,12 +12,34 @@ namespace FM27Access.Tests;
 public class SurfaceHealthTests
 {
     [Fact]
+    public void ProtectedRoutesRequireAConfiguredSession()
+    {
+        string[] request = ["GET /body HTTP/1.1", "Host: 127.0.0.1:8787", "Cookie: fm27session="];
+        try
+        {
+            RuntimeSurface.Configure(null);
+            Assert.False(RuntimeSurface.Authorize(request, "/body"));
+            Assert.True(RuntimeSurface.Authorize(request, "/health"));
+            RuntimeSurface.Configure("");
+            Assert.False(RuntimeSurface.Authorize(request, "/body"));
+            RuntimeSurface.Configure("test-session");
+            Assert.False(RuntimeSurface.Authorize(request, "/body"));
+            request[2] = "Cookie: fm27session=test-session";
+            Assert.True(RuntimeSurface.Authorize(request, "/body"));
+        }
+        finally
+        {
+            RuntimeSurface.Configure(null);
+        }
+    }
+
+    [Fact]
     public void RuntimeAndHostAttributeVersionMatchTheCompiledMod()
     {
         var assembly = typeof(FM27Access.Speech.BuildProfile).Assembly;
         var info = System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(assembly);
         Assert.NotNull(info);
-        Assert.Equal(info.InformationalVersion.Split('+')[0], FM27Access.Speech.BuildProfile.Version);
+        Assert.Equal(FM27Access.Speech.BuildProfile.Version, info.InformationalVersion.Split('+')[0]);
     }
 
     private const long Fresh = 100;                       // drained a moment ago

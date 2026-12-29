@@ -123,6 +123,11 @@ $dispatcherRest=$dispatcherRest.Replace('        public Action Reject { get; }'+
 $dispatcherRest=$dispatcherRest.Replace('        var work = new Work($"{caller}:{line}", () =>','        _queue.Enqueue(new Work($"{caller}:{line}", () =>')
 $expandedTry="            try`n            {`n                result = fn();`n            }"
 $dispatcherRest=$dispatcherRest.Replace($expandedTry,'            try { result = fn(); }')
+# Normalize only the reviewed nullable annotations and explicit default state.
+$dispatcherRest=$dispatcherRest.Replace("#nullable enable`n",'').Replace('public static volatile bool Ready = false;', 'public static volatile bool Ready;')
+$dispatcherRest=$dispatcherRest.Replace('volatile string? _actionLabel;', 'volatile string _actionLabel;').Replace('volatile string? _slowestActionLabel;', 'volatile string _slowestActionLabel;')
+$dispatcherRest=$dispatcherRest.Replace('Ticket? _runningTicket;', 'Ticket _runningTicket;').Replace('string? caller = null', 'string caller = null')
+$dispatcherRest=$dispatcherRest.Replace('T result = default!; // A successful wait and no error guarantee fn assigned the result.', 'T result = default;').Replace('Exception? error = null;', 'Exception error = null;')
 if($dispatcherRest -ne $dispatcherBaseline){throw 'Dispatcher changed outside its stopped-lifecycle guard.'}
 $adapted+=@{file=$dispatcherRelative;identityRenameOnly=$false;adaptation='F169 atomic stop/enqueue gate, rejection callbacks and three stop checks; exact remaining FM26 source. Actual linked dispatcher lifetime/producer-race tests provide behavioral evidence.'}
 # The native submenu controller belongs to a recycled row. Additional FM27

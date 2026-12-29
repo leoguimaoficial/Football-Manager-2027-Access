@@ -9,8 +9,8 @@ public class ElementClassifierTests
 
     private static ElementDescriptor Desc(
         string typeName,
-        string[] interfaces = null,
-        string[] ussClasses = null,
+        string[]? interfaces = null,
+        string[]? ussClasses = null,
         bool hasTextContent = false,
         bool isTextElementSubclass = false,
         ElementClassification? parentClassification = null,

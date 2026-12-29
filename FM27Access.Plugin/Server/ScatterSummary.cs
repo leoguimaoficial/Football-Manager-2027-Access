@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -33,9 +34,9 @@ internal static class ScatterSummary
 
     internal sealed class Result
     {
-        public string[] Headers;
+        public required string[] Headers;
         public List<List<string>> Rows = new();
-        public string Quadrant;     // null when the team sits exactly on an average line
+        public string? Quadrant;     // null when the team sits exactly on an average line
     }
 
     // Mod-authored chrome.
@@ -54,8 +55,8 @@ internal static class ScatterSummary
     /// vertical measure's average, bit 1 above the horizontal measure's (verified against the drawn
     /// quadrant labels on all three team scatter cards).
     /// </summary>
-    internal static Result Build(IReadOnlyList<Point> points, Axis y, Axis x, IReadOnlyList<string> quadrants,
-        string teamHeader, out string reason)
+    internal static Result? Build(IReadOnlyList<Point> points, Axis y, Axis x, IReadOnlyList<string> quadrants,
+        string teamHeader, out string? reason)
     {
         reason = null;
         if (points.Count < 2) { reason = $"{points.Count} points"; return null; }
@@ -77,7 +78,7 @@ internal static class ScatterSummary
         return result;
     }
 
-    private static bool Matches(IReadOnlyList<Point> points, Axis axis, Func<Point, double> value, out string reason)
+    private static bool Matches(IReadOnlyList<Point> points, Axis axis, Func<Point, double> value, out string? reason)
     {
         reason = null;
         double sum = 0, min = double.MaxValue, max = double.MinValue;
@@ -104,9 +105,9 @@ internal static class ScatterSummary
 
     internal sealed class PlayersResult
     {
-        public string[] ContextHeaders;
+        public required string[] ContextHeaders;
         public List<List<string>> ContextRows = new();
-        public string[] PlayerHeaders;
+        public required string[] PlayerHeaders;
         public List<List<string>> PlayerRows = new();
         public List<int> PlayerPoints = new();   // the point index behind each player row
     }
@@ -126,7 +127,7 @@ internal static class ScatterSummary
     /// player. Same completeness check as <see cref="Build"/>; zero of our players is allowed (the
     /// group context still reads).
     /// </summary>
-    internal static PlayersResult BuildPlayers(IReadOnlyList<Point> points, Axis y, Axis x, IReadOnlyList<string> quadrants, out string reason)
+    internal static PlayersResult? BuildPlayers(IReadOnlyList<Point> points, Axis y, Axis x, IReadOnlyList<string> quadrants, out string? reason)
     {
         reason = null;
         if (points.Count < 2) { reason = $"{points.Count} points"; return null; }

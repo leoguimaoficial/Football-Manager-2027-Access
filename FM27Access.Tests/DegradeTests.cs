@@ -25,7 +25,7 @@ public class DegradeTests
     [Fact]
     public void Control_ReturnsUnknownControlMarker_AndLogsReason()
     {
-        string result = null;
+        string? result = null;
         var logged = CaptureWarn(() => result = Degrade.Control("dropdown reflection contract missing"));
 
         Assert.Equal(Degrade.UnknownControl, result);
@@ -35,7 +35,7 @@ public class DegradeTests
     [Fact]
     public void Value_ReturnsUnavailableMarker_AndLogsReason()
     {
-        string result = null;
+        string? result = null;
         var logged = CaptureWarn(() => result = Degrade.Value("score read failed"));
 
         Assert.Equal(Degrade.Unavailable, result);
@@ -45,7 +45,7 @@ public class DegradeTests
     [Fact]
     public void Read_ReturnsUnreadableMarker_AndLogsReason()
     {
-        string result = null;
+        string? result = null;
         var logged = CaptureWarn(() => result = Degrade.Read("announcement read failed"));
 
         Assert.Equal(Degrade.Unreadable, result);

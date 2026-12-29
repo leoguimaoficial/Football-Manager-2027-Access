@@ -22,7 +22,7 @@ public class EntityLinkNameTests
     [Fact]
     public void ReadsTheNameAndTheRecordItNames()
     {
-        Assert.True(EntityLinkName.TryParse(Link(ArmanPayload, "Arman Durmiši"), out int reference, out string name));
+        Assert.True(EntityLinkName.TryParse(Link(ArmanPayload, "Arman Durmiši"), out int reference, out var name));
         Assert.Equal(0x0101706c, reference);
         Assert.Equal("Arman Durmiši", name);
     }

@@ -67,7 +67,7 @@ public static class BallLocation
     // has their right hand toward +X. Confirmed live in-game (2026-07-02) — the spoken flank matched the
     // action on the first check. Flip this one flag if a future engine build proves the ball coordinate
     // uses the opposite handedness.
-    private const bool RightWingIsPositiveXWhenAttackingUpfield = true;
+    private static readonly bool RightWingIsPositiveXWhenAttackingUpfield = true;
 
     // The touchline drones fall silent across a narrower central lane than the spoken flank's central
     // third: half its depth, so the lane is the middle SIXTH of the half-width either side of centre.

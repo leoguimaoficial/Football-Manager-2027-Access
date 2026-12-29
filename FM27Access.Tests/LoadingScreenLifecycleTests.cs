@@ -5,7 +5,7 @@ namespace FM27Access.Tests;
 public class LoadingScreenLifecycleTests : IDisposable
 {
     private readonly List<string> _spoken = new();
-    private FakeElement _first;
+    private FakeElement? _first;
 
     public LoadingScreenLifecycleTests()
     {

@@ -80,7 +80,7 @@ public class MatchClockTests
         // 11 seconds after the second-half kick-off the clock reads 45:11, not the raw
         // engine 46:50 that carries the first-half overrun.
         double? display = MatchClock.DisplaySeconds(2810.0, Starts, Ends);
-        Assert.Equal("45:11", MatchClock.Format(display.Value, 0, MatchClockState.Playing));
+        Assert.Equal("45:11", MatchClock.Format(Assert.IsType<double>(display), 0, MatchClockState.Playing));
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public class MatchClockTests
     {
         // 2 minutes into second-half stoppage: 45:00 + 45:00 played + 2:00 = 92:00.
         double? display = MatchClock.DisplaySeconds(2799 + 2700 + 120, Starts, Ends);
-        Assert.Equal("92:00 +4", MatchClock.Format(display.Value, 4, MatchClockState.Playing));
+        Assert.Equal("92:00 +4", MatchClock.Format(Assert.IsType<double>(display), 4, MatchClockState.Playing));
     }
 
     [Fact]

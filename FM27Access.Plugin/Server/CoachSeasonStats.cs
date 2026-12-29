@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -22,7 +23,7 @@ internal static class CoachSeasonStats
 
     /// <param name="texts">The block's visible texts in order, without the ring's own figure.</param>
     /// <param name="ringFigure">The figure printed inside the ring.</param>
-    internal static List<List<string>> Build(IReadOnlyList<string> texts, string ringFigure, out string reason)
+    internal static List<List<string>>? Build(IReadOnlyList<string> texts, string ringFigure, out string? reason)
     {
         reason = null;
         if (texts.Count < 4 || texts.Count % 2 != 0) { reason = $"{texts.Count} texts, not a headline, a gauge and pairs"; return null; }

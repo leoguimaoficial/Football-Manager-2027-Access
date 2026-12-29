@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,7 +18,7 @@ internal static class LastMatchTables
 {
     internal sealed class Table
     {
-        public string[] Headers;
+        public required string[] Headers;
         public List<List<string>> Rows = new();
     }
 
@@ -52,8 +53,8 @@ internal static class LastMatchTables
     /// draw). Declines unless each side's shots sum to the card's printed total for that side, which
     /// proves the shot lists, their order (home first) and the rounding all match what is printed.
     /// </summary>
-    internal static Table XgStory(IReadOnlyList<Shot> home, IReadOnlyList<Shot> away,
-        string homeName, string awayName, string printedTotals, out string reason)
+    internal static Table? XgStory(IReadOnlyList<Shot> home, IReadOnlyList<Shot> away,
+        string homeName, string awayName, string printedTotals, out string? reason)
     {
         reason = null;
         var m = PrintedPair.Match(printedTotals ?? "");
@@ -116,7 +117,7 @@ internal static class LastMatchTables
         return t;
     }
 
-    private static string FormatLike(string printed, double value) => RadarColumns.FormatLike(printed, value);
+    private static string FormatLike(string printed, double value) => RadarColumns.FormatLike(printed, value)!;
 
     // ---------------------------------------------------------------- match momentum
 
@@ -156,8 +157,8 @@ internal static class LastMatchTables
     /// team contradicts the side its sign puts on top: then the sign convention is not what was
     /// verified, and naming a team could be wrong.
     /// </summary>
-    internal static Table Momentum(IReadOnlyList<Period> periods, IReadOnlyList<Goal> goals,
-        string homeName, string awayName, string valueHeader, out string reason)
+    internal static Table? Momentum(IReadOnlyList<Period> periods, IReadOnlyList<Goal> goals,
+        string homeName, string awayName, string valueHeader, out string? reason)
     {
         reason = null;
         if (periods.Count == 0) { reason = "no periods"; return null; }
@@ -213,7 +214,7 @@ internal static class LastMatchTables
     internal sealed class MapPlayer
     {
         public int Number;
-        public string Name;              // null where the card names nobody (the opposition)
+        public string? Name;              // null where the card names nobody (the opposition)
         public int Combinations;
         public int CompletionPercent;
         public List<(int ReceiverNumber, double Strength)> Links = new();
@@ -247,7 +248,7 @@ internal static class LastMatchTables
         foreach (var p in players)
         {
             var row = new List<string> { p.Number.ToString(CultureInfo.InvariantCulture) };
-            if (named) row.Add(p.Name);
+            if (named && p.Name != null) row.Add(p.Name);
             row.Add(p.Combinations.ToString(CultureInfo.InvariantCulture));
             row.Add(p.CompletionPercent.ToString(CultureInfo.InvariantCulture) + "%");
             table.Rows.Add(row);
@@ -270,7 +271,7 @@ internal static class LastMatchTables
     /// <see cref="LinkStrengthNote"/>). Players are named where the card names them, otherwise by
     /// shirt number. Declines when a link's receiver is not a player on this map.
     /// </summary>
-    internal static Table PassMapLinks(IReadOnlyList<MapPlayer> players, out string reason)
+    internal static Table? PassMapLinks(IReadOnlyList<MapPlayer> players, out string? reason)
     {
         reason = null;
         var byNumber = new Dictionary<int, MapPlayer>();
@@ -306,14 +307,14 @@ internal static class LastMatchTables
     }
 
     private static string Who(MapPlayer p, bool named)
-        => named ? p.Name : p.Number.ToString(CultureInfo.InvariantCulture);
+        => named && p.Name != null ? p.Name : p.Number.ToString(CultureInfo.InvariantCulture);
 
     // A compact accessible reading of a native bottom-left-origin texture. Values
     // are shares of plotted intensity, not possession, touches or minutes played.
-    internal static Table HeatMap(IReadOnlyList<double[]> columns)
+    internal static Table? HeatMap(IReadOnlyList<double[]?>? columns)
     {
-        if (columns == null || columns.Count < 3 || columns[0] == null || columns[0].Length < 3) return null;
-        int height = columns[0].Length;
+        if (columns == null || columns.Count < 3 || columns[0] is not { Length: >= 3 } first) return null;
+        int height = first.Length;
         var areas = new double[3, 3];
         double total = 0;
         for (int x = 0; x < columns.Count; x++)

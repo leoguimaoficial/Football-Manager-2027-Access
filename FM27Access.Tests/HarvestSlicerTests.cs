@@ -20,7 +20,7 @@ public class HarvestSlicerTests
         public int Harvested;
         public int Yields;
         public readonly List<int> Caps = new();
-        public Action<int> BeforeSlice;          // fires with the slice number, to script mid-harvest change
+        public Action<int>? BeforeSlice;          // fires with the slice number, to script mid-harvest change
 
         public HarvestSlicer.Ops Ops() => new()
         {

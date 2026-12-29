@@ -24,6 +24,7 @@ public class ScatterSummaryTests
         var points = new[] { new P(1, 10, false), new P(3, 30, true), new P(2, 20, false) };
 
         var r = ScatterSummary.Build(points, Y, X, Quadrants, "Cagliari Calcio", out _);
+        Assert.NotNull(r);
 
         Assert.Equal(new[] { "Measure", "Cagliari Calcio", "League average", "Highest", "Lowest", "Rank, highest first" }, r.Headers);
         Assert.Equal(new[] { "Won", "30.00", "20.00", "30.00", "10.00", "1st of 3" }, r.Rows[0]);
@@ -41,6 +42,7 @@ public class ScatterSummaryTests
         var points = new[] { new P(x, y, true), new P(4 - x, 40 - y, false), new P(2, 20, false) };
 
         var r = ScatterSummary.Build(points, Y, X, Quadrants, "T", out _);
+        Assert.NotNull(r);
 
         Assert.Equal(ScatterSummary.QuadrantPrefix + expected, r.Quadrant);
     }
@@ -50,7 +52,9 @@ public class ScatterSummaryTests
     {
         var points = new[] { new P(1, 10, false), new P(2, 20, true), new P(3, 30, false) };
 
-        Assert.Null(ScatterSummary.Build(points, Y, X, Quadrants, "T", out _).Quadrant);
+        var result = ScatterSummary.Build(points, Y, X, Quadrants, "T", out _);
+        Assert.NotNull(result);
+        Assert.Null(result.Quadrant);
     }
 
     [Fact]
@@ -80,7 +84,9 @@ public class ScatterSummaryTests
         var points = new[] { new P(1, 30, false), new P(3, 30, true), new P(2, 0, false) };
         var y = new ScatterSummary.Axis("Won", 20, 0, 30);
 
-        Assert.Equal("1st of 3", ScatterSummary.Build(points, y, X, Quadrants, "T", out _).Rows[0][5]);
+        var result = ScatterSummary.Build(points, y, X, Quadrants, "T", out _);
+        Assert.NotNull(result);
+        Assert.Equal("1st of 3", result.Rows[0][5]);
     }
 
     [Fact]
@@ -90,6 +96,7 @@ public class ScatterSummaryTests
         var points = new[] { new P(3, 10, true), new P(2, 20, false), new P(1, 30, true) };
 
         var r = ScatterSummary.BuildPlayers(points, Y, X, Quadrants, out _);
+        Assert.NotNull(r);
 
         Assert.Equal(new[] { "Measure", "Average", "Highest", "Lowest" }, r.ContextHeaders);
         Assert.Equal(new[] { "Won", "20.00", "30.00", "10.00" }, r.ContextRows[0]);
@@ -106,6 +113,7 @@ public class ScatterSummaryTests
         var points = new[] { new P(1, 10, false), new P(2, 20, false), new P(3, 30, false) };
 
         var r = ScatterSummary.BuildPlayers(points, Y, X, Quadrants, out _);
+        Assert.NotNull(r);
 
         Assert.Equal(2, r.ContextRows.Count);
         Assert.Empty(r.PlayerRows);

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 
 namespace FM27Access.Plugin.Server;
@@ -20,7 +21,7 @@ internal static class EntityLinkName
     private const char Split = '\x02';
     private static readonly byte[] RefTag = { (byte)'f', (byte)'e', (byte)'r', (byte)'d' };
 
-    internal static bool TryParse(string link, out int reference, out string name)
+    internal static bool TryParse(string? link, out int reference, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? name)
     {
         reference = 0;
         name = null;

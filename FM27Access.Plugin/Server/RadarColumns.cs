@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -29,8 +30,8 @@ internal static class RadarColumns
     /// (<paramref name="labelHeader"/> then the legend names), or null with <paramref name="reason"/>
     /// set, leaving <paramref name="rows"/> untouched.
     /// </summary>
-    internal static string[] TryWiden(List<List<string>> rows, IReadOnlyList<Axis> axes,
-        IReadOnlyList<string> legend, string labelHeader, out string reason)
+    internal static string[]? TryWiden(List<List<string>> rows, IReadOnlyList<Axis> axes,
+        IReadOnlyList<string> legend, string labelHeader, out string? reason)
     {
         reason = null;
         if (legend.Count < 2) { reason = $"legend names {legend.Count} series"; return null; }
@@ -62,7 +63,12 @@ internal static class RadarColumns
             for (int s = 1; s < series.Length; s++)
             {
                 if (series[s] is not double v) { reason = $"\"{row[0]}\" has no figure for {legend[s]}"; return null; }
-                cells[s - 1] = FormatLike(row[1], v);
+                if (FormatLike(row[1], v) is not string formatted)
+                {
+                    reason = $"Cannot format the figure for {legend[s]}.";
+                    return null;
+                }
+                cells[s - 1] = formatted;
             }
             added.Add(cells);
         }
@@ -82,7 +88,7 @@ internal static class RadarColumns
     /// the shape is the check: every axis named, exactly <paramref name="seriesCount"/>
     /// series, every value present — or null with <paramref name="reason"/>.
     /// </summary>
-    internal static List<List<string>> ValueTable(IReadOnlyList<Axis> axes, int seriesCount, out string reason)
+    internal static List<List<string>>? ValueTable(IReadOnlyList<Axis> axes, int seriesCount, out string? reason)
     {
         reason = null;
         if (axes.Count == 0) { reason = "no axes"; return null; }
@@ -114,7 +120,7 @@ internal static class RadarColumns
     /// the competition linked whatever league it is). Null unless there is exactly one link with a
     /// non-empty name, so a caption of another shape never names a column.
     /// </summary>
-    internal static string LinkedName(string raw)
+    internal static string? LinkedName(string? raw)
     {
         if (string.IsNullOrEmpty(raw)) return null;
         var links = LinkElement.Matches(raw);
@@ -128,7 +134,7 @@ internal static class RadarColumns
     /// <paramref name="printed"/>, or null when <paramref name="printed"/> is not a plain figure
     /// (a grouping separator, a unit, a sign other than a leading minus).
     /// </summary>
-    internal static string FormatLike(string printed, double value)
+    internal static string? FormatLike(string? printed, double value)
     {
         if (string.IsNullOrEmpty(printed)) return null;
         int mark = printed.LastIndexOfAny(new[] { '.', ',' });

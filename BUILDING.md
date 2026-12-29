@@ -21,6 +21,9 @@ See docs/PRODUCTION_RELEASE.md for current qualification; a ZIP is not a release
 # Building FM27 Access
 
 Use PowerShell 7 on Windows. The local SDK version is pinned by global.json.
+All .NET projects treat compiler and analyzer warnings as errors. Run
+rebuilds of the solution and the installer sequentially because both
+write the shared Speech assembly to the same configuration directory.
 
     ./scripts/setup.ps1
     ./scripts/restore.ps1

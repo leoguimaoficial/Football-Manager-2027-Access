@@ -1,3 +1,4 @@
+#nullable enable
 using System.Net;
 using System.Text.Json;
 namespace FM27Access.Plugin.Server;
@@ -5,10 +6,10 @@ namespace FM27Access.Plugin.Server;
 // Deployment/session boundary. Screen walking, HTML, handles and actions remain FM26's.
 internal static class RuntimeSurface
 {
-    private static string session;
+    private static string? session;
     private static readonly string Instance=Guid.NewGuid().ToString("N");
     private static string coreMvid="";
-    internal static void Configure(string value,string module=""){session=value;coreMvid=module;}
+    internal static void Configure(string? value,string module=""){session=value;coreMvid=module;}
     internal static string Health()=>JsonSerializer.Serialize(new{protocol=1,adapter="fm26-original-core",instance=Instance,screen=MainThreadDispatcher.Health().ToString(),pid=Environment.ProcessId,coreMvid,version=FM27Access.Speech.BuildProfile.Version,developerTools=FM27Access.Speech.BuildProfile.DeveloperTools});
     internal static string Cookie=>"Set-Cookie: fm27session="+session+"; HttpOnly; SameSite=Strict; Path=/";
     internal static bool Authorize(string[] lines,string path)
@@ -23,12 +24,14 @@ internal static class RuntimeSurface
         if(!headers.TryGetValue("Host",out var h)||h!=host)return false;
         if(headers.TryGetValue("Origin",out var origin)&&origin!="http://"+host)return false;
         if(headers.TryGetValue("Sec-Fetch-Site",out var site)&&site=="cross-site")return false;
-        return path is "/" or "/health"||headers.TryGetValue("Cookie",out var cookie)&&cookie.Split(';').Any(p=>p.Trim()=="fm27session="+session);
+        if (path is "/" or "/health") return true;
+        return !string.IsNullOrEmpty(session) && headers.TryGetValue("Cookie", out var cookie)
+            && cookie.Split(';').Any(p => p.Trim() == "fm27session=" + session);
     }
     // AggregateSignature retains FM26's unit separator between panel identities.
     // HTTP field values cannot contain that control character. Encode only at
     // transport and decode in the companion before comparing with SSE tokens.
-    internal static string BodyHeader(string token,string title,int? historyIndex=null,string language="und",string historyOrigin=null)=>"X-FM-Token: "+WebUtility.UrlEncode(Clean(token))+"\r\nX-FM-Title: "+WebUtility.UrlEncode(title)
+    internal static string BodyHeader(string token,string title,int? historyIndex=null,string language="und",string? historyOrigin=null)=>"X-FM-Token: "+WebUtility.UrlEncode(Clean(token))+"\r\nX-FM-Title: "+WebUtility.UrlEncode(title)
         +(historyIndex.HasValue?"\r\nX-FM-History-Index: "+historyIndex.Value.ToString(System.Globalization.CultureInfo.InvariantCulture):"")
         +(historyOrigin != null ? "\r\nX-FM-History-Origin: " + WebUtility.UrlEncode(historyOrigin) : "")
         +"\r\nX-FM-Language: "+DocumentLanguage.FromNative(language);

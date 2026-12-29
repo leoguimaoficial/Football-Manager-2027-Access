@@ -13,16 +13,16 @@ public class ChartSeriesNamingTests
     }
 
     // A line's plotted history, oldest first.
-    private static List<IReadOnlyList<string>> Series(params string[][] lines)
+    private static List<IReadOnlyList<string?>> Series(params string?[][] lines)
     {
-        var list = new List<IReadOnlyList<string>>();
+        var list = new List<IReadOnlyList<string?>>();
         foreach (var l in lines) list.Add(l);
         return list;
     }
 
-    private static string[] Flat(string value, int points = 12)
+    private static string?[] Flat(string? value, int points = 12)
     {
-        var a = new string[points];
+        var a = new string?[points];
         for (int i = 0; i < points; i++) a[i] = value;
         return a;
     }

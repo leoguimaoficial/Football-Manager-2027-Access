@@ -24,6 +24,7 @@ public class LastMatchTablesTests
         var away = new[] { S(23.0, 0.19) };
 
         var t = LastMatchTables.XgStory(home, away, "Cagliari", "Lille", "0.80 - 0.19", out _);
+        Assert.NotNull(t);
 
         Assert.Equal(new[] { "Minute", "Team", "Chance xG", "Result", "Cagliari xG", "Lille xG" }, t.Headers);
         Assert.Equal(new[] { "10", "Cagliari", "0.50", "", "0.50", "0.00" }, t.Rows[0]);
@@ -50,6 +51,7 @@ public class LastMatchTablesTests
     public void XgStoryKeepsHomeFirstAtTheSameMoment()
     {
         var t = LastMatchTables.XgStory(new[] { S(30, 0.1) }, new[] { S(30, 0.2) }, "A", "B", "0.10 - 0.20", out _);
+        Assert.NotNull(t);
 
         Assert.Equal("A", t.Rows[0][1]);
         Assert.Equal("B", t.Rows[1][1]);
@@ -59,6 +61,7 @@ public class LastMatchTablesTests
     public void XgStoryMarksOwnGoalsAsSuch()
     {
         var t = LastMatchTables.XgStory(new[] { S(30, 0.1, goal: true, ownGoal: true) }, new LastMatchTables.Shot[0], "A", "B", "0.10 - 0.00", out _);
+        Assert.NotNull(t);
 
         Assert.Equal("Own goal", t.Rows[0][3]);
     }
@@ -78,6 +81,7 @@ public class LastMatchTablesTests
         var periods = new[] { P(0.48, Side.Home), P(-0.33, Side.Away), P(0, Side.None) };
 
         var t = LastMatchTables.Momentum(periods, new LastMatchTables.Goal[0], "Cagliari", "Lille", "Danger of Possession", out _);
+        Assert.NotNull(t);
 
         Assert.Equal(new[] { "Period", "On top", "Danger of Possession", "Goals" }, t.Headers);
         Assert.Equal(new[] { "1st half 1", "Cagliari", "0.48", "" }, t.Rows[0]);
@@ -103,6 +107,7 @@ public class LastMatchTablesTests
         var goals = new[] { new LastMatchTables.Goal(1, Side.Away, 56), new LastMatchTables.Goal(1, Side.Home, 58) };
 
         var t = LastMatchTables.Momentum(periods, goals, "Cagliari", "Lille", "X", out _);
+        Assert.NotNull(t);
 
         Assert.Equal("", t.Rows[0][3]);
         Assert.Equal("Lille goal 56; Cagliari goal 58", t.Rows[1][3]);
@@ -135,6 +140,7 @@ public class LastMatchTablesTests
         var goals = new[] { new LastMatchTables.Goal(0, Side.Home, 35), new LastMatchTables.Goal(0, Side.Away, 34) };
 
         var t = LastMatchTables.Momentum(periods, goals, "Cagliari", "Qarabag", "X", out _);
+        Assert.NotNull(t);
 
         Assert.Equal("Qarabag goal 34; Cagliari goal 35", t.Rows[0][3]);
     }
@@ -152,6 +158,7 @@ public class LastMatchTablesTests
         var players = new[] { M(4, (19, 0.0), (21, 0.35)), M(19, (4, 1.0)), M(21) };
 
         var t = LastMatchTables.PassMapLinks(players, out _);
+        Assert.NotNull(t);
 
         Assert.Equal(new[] { "From", "To", "Strength" }, t.Headers);
         Assert.Equal(new[] { "19", "4", "100" }, t.Rows[0]);
@@ -187,6 +194,7 @@ public class LastMatchTablesTests
     {
         var map = new[] { new[] { 1d, 0, 2 }, new[] { 0d, 3, 0 }, new[] { 4d, 0, 0 } };
         var table = LastMatchTables.HeatMap(map);
+        Assert.NotNull(table);
         Assert.Equal(new[] { "Area", "Left", "Centre", "Right" }, table.Headers);
         Assert.Equal(new[] { "Top", "20%", "0%", "0%" }, table.Rows[0]);
         Assert.Equal(new[] { "Middle", "0%", "30%", "0%" }, table.Rows[1]);
@@ -201,6 +209,7 @@ public class LastMatchTablesTests
         map[0][0] = 1;
         map[3][4] = 3;
         var table = LastMatchTables.HeatMap(map);
+        Assert.NotNull(table);
         Assert.Equal(new[] { "Top", "0%", "0%", "75%" }, table.Rows[0]);
         Assert.Equal(new[] { "Bottom", "25%", "0%", "0%" }, table.Rows[2]);
     }
@@ -209,6 +218,7 @@ public class LastMatchTablesTests
     public void HeatMapEmptyIntensityDoesNotInventActivity()
     {
         var table = LastMatchTables.HeatMap(new[] { new double[3], new double[3], new double[3] });
+        Assert.NotNull(table);
         foreach (var row in table.Rows) Assert.Equal(new[] { "0%", "0%", "0%" }, row.GetRange(1, 3));
     }
 
@@ -219,6 +229,7 @@ public class LastMatchTablesTests
         {
             new[] { double.MaxValue / 4, 0, 0 }, new double[3], new double[3]
         });
+        Assert.NotNull(table);
         Assert.Equal(new[] { "Bottom", "100%", "0%", "0%" }, table.Rows[2]);
     }
 

@@ -67,11 +67,11 @@ internal sealed class HarvestSlicer
     internal sealed class Ops
     {
         /// <summary>Dispatch one slice, capped at this many rows, and report what it did.</summary>
-        public Func<int, Slice> RunSlice;
+        public required Func<int, Slice> RunSlice;
         /// <summary>Hand the frame back between slices.</summary>
-        public Action Yield;
+        public required Action Yield;
         /// <summary>Monotonic clock in milliseconds, for the overall budget only.</summary>
-        public Func<long> NowMs;
+        public required Func<long> NowMs;
     }
 
     private readonly int _targetSliceMs;

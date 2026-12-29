@@ -213,7 +213,6 @@ public class HandlerStackTests
     private class OrderTrackingHandler : IInputHandler
     {
         private readonly FakeBridge _bridge;
-        private bool _activated;
 
         public OrderTrackingHandler(string name, FakeBridge bridge)
         {
@@ -232,7 +231,6 @@ public class HandlerStackTests
 
         public void OnActivate()
         {
-            _activated = true;
             // Snapshot: bridge shouldn't have our key disabled yet
             WasActiveWhenDisableCalled = !_bridge.DisabledKeys.Contains(KeyboardKey.Enter);
         }

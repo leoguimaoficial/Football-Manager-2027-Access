@@ -13,7 +13,7 @@ public class PanelReloadInPlaceTests : IDisposable
 {
     private readonly List<string> _spoken = new();
     private readonly TestHostSpec _host;
-    private FakeElement _first;
+    private FakeElement? _first;
 
     // Distinct instances of the same game panel share an identity, as PanelID.ID does in-game.
     private sealed class GamePanel

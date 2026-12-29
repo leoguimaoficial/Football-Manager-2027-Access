@@ -5,13 +5,13 @@ namespace FM27Access.Tests;
 public class NavigationManagerContextTests : IDisposable
 {
     private readonly List<string> _spoken = new();
-    private IAccessibleElement _nextStopResult;
-    private IContainerContext _contextResult;
-    private IAccessibleElement _firstStopResult;
-    private Func<IContainerContext, IContainerContext> _parentContext;
-    private Func<object, NavigationDirection, IAccessibleElement> _afterContainer;
-    private Func<IAccessibleElement, IContainerContext> _tabGroupContext;
-    private Func<IAccessibleElement, IContainerContext> _tableKindContext;
+    private IAccessibleElement? _nextStopResult;
+    private IContainerContext? _contextResult;
+    private IAccessibleElement? _firstStopResult;
+    private Func<IContainerContext, IContainerContext?>? _parentContext;
+    private Func<object, NavigationDirection, IAccessibleElement?>? _afterContainer;
+    private Func<IAccessibleElement, IContainerContext?>? _tabGroupContext;
+    private Func<IAccessibleElement, IContainerContext?>? _tableKindContext;
 
     public NavigationManagerContextTests()
     {
@@ -441,21 +441,21 @@ public class NavigationManagerContextTests : IDisposable
         private readonly bool _handlesDown;
         private readonly bool _exitsUp;
         private readonly bool _exitsDown;
-        private readonly IAccessibleElement _navigateResult;
-        private readonly string _boundaryAnnouncement;
+        private readonly IAccessibleElement? _navigateResult;
+        private readonly string? _boundaryAnnouncement;
 
         public object Scope { get; }
 
         public FakeContext(
-            IAccessibleElement navigateResult,
+            IAccessibleElement? navigateResult,
             bool handlesLeft = false,
             bool handlesRight = false,
             bool handlesUp = false,
             bool handlesDown = false,
             bool exitsUp = false,
             bool exitsDown = false,
-            object scope = null,
-            string boundaryAnnouncement = null)
+            object? scope = null,
+            string? boundaryAnnouncement = null)
         {
             _navigateResult = navigateResult;
             _handlesLeft = handlesLeft;
@@ -468,9 +468,9 @@ public class NavigationManagerContextTests : IDisposable
             _boundaryAnnouncement = boundaryAnnouncement;
         }
 
-        public string GetBoundaryAnnouncement(NavigationDirection direction) => _boundaryAnnouncement;
+        public string? GetBoundaryAnnouncement(NavigationDirection direction) => _boundaryAnnouncement;
 
-        public IAccessibleElement GetFirstChild() => _navigateResult;
+        public IAccessibleElement? GetFirstChild() => _navigateResult;
 
         public bool HandlesDirection(NavigationDirection direction) => direction switch
         {
@@ -488,28 +488,28 @@ public class NavigationManagerContextTests : IDisposable
             _ => false,
         };
 
-        public IAccessibleElement Navigate(IAccessibleElement current, NavigationDirection direction)
+        public IAccessibleElement? Navigate(IAccessibleElement current, NavigationDirection direction)
             => _navigateResult;
     }
 
     private class FakeTabContext : IContainerContext
     {
         public object Scope => new object();
-        public IAccessibleElement GetFirstChild() => null;
+        public IAccessibleElement? GetFirstChild() => null;
         public bool HandlesDirection(NavigationDirection direction) => true;
         public bool ExitsOnBoundary(NavigationDirection direction) =>
             direction == NavigationDirection.Up || direction == NavigationDirection.Down;
-        public IAccessibleElement Navigate(IAccessibleElement current, NavigationDirection direction) => null;
-        public IAccessibleElement WrapForContext(IAccessibleElement element) => null;
+        public IAccessibleElement? Navigate(IAccessibleElement current, NavigationDirection direction) => null;
+        public IAccessibleElement? WrapForContext(IAccessibleElement element) => null;
     }
 
     // A table whose cursor sits at the exit boundary: ExitTableIfAtBoundary always exits.
     private class FakeTableContext : IContainerContext
     {
         public object Scope { get; } = new object();
-        public IAccessibleElement GetFirstChild() => null;
+        public IAccessibleElement? GetFirstChild() => null;
         public bool HandlesDirection(NavigationDirection direction) => true;
-        public IAccessibleElement Navigate(IAccessibleElement current, NavigationDirection direction) => null;
+        public IAccessibleElement? Navigate(IAccessibleElement current, NavigationDirection direction) => null;
         public bool IsAtExitBoundary(IAccessibleElement current, NavigationDirection direction) => true;
     }
 }
