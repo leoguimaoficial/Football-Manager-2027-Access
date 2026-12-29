@@ -4,6 +4,14 @@ using FM27Access.Speech;
 
 namespace FM27Access.Navigation;
 
+/// <summary>Optional shared read for controls whose primary and secondary
+/// text come from the same live subtree. A profile rename only replaces
+/// the primary text. Specialized controls can keep their separate readers.</summary>
+public interface IButtonTextReader
+{
+    bool TryReadButtonText(bool includePrimary, out string primary, out string description);
+}
+
 /// <summary>
 /// The single source of truth for an element's visible text on the HTML surface. Both the
 /// initial render and the live re-read call this, so the text they compare can never drift
@@ -86,8 +94,18 @@ public static class DisplayText
         // DescriptionOf. The empty-primary fallback matches the other label roles.
         if (role == "button")
         {
-            var primary = Clean(rename ?? PrimaryLabel(el));
-            var description = Clean(el.GetDescription());
+            string primary, description;
+            if (el is IButtonTextReader reader
+                && reader.TryReadButtonText(rename == null, out var title, out var detail))
+            {
+                primary = Clean(rename ?? (string.IsNullOrEmpty(title) ? el.GetAnnouncement() : title));
+                description = Clean(detail);
+            }
+            else
+            {
+                primary = Clean(rename ?? PrimaryLabel(el));
+                description = Clean(el.GetDescription());
+            }
             buttonState = el.GetState() ?? "";
             var states = buttonState.Length == 0 ? Array.Empty<string>()
                 : buttonState.Split(new[] { ", " }, StringSplitOptions.None);

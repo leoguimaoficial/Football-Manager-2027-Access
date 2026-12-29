@@ -2778,7 +2778,7 @@ internal static class HtmlRenderer
     // and candidates screens are grids of tiles whose whole content — the facility ratings, the
     // squad size and average age, the next five fixtures, the staff counts — is the description.
     // Without inlining they read as a column of bare tile names.
-    private static readonly string[] DescriptionInlinePanels =
+    private static readonly HashSet<string> DescriptionInlinePanels = new(StringComparer.Ordinal)
     {
         "Data Hub",
         "SquadYouthSetupReport",
@@ -2793,15 +2793,14 @@ internal static class HtmlRenderer
     {
         if (el is not Adapters.PluginAdapterBase a) return null;
         if (!InDescriptionInlinePanel(a.BackingElement)) return null;
-        if (DisplayText.HasInlinedDescription(el)) return null;
         var desc = DisplayText.DescriptionOf(el);
         return string.IsNullOrEmpty(desc) ? null : desc;
     }
 
     private static bool InDescriptionInlinePanel(UnityEngine.UIElements.VisualElement el)
     {
-        foreach (var panel in DescriptionInlinePanels)
-            if (ElementBridge.IsInPanel(el, panel)) return true;
+        for (var parent = el; parent != null; parent = parent.hierarchy.parent)
+            if (DescriptionInlinePanels.Contains(parent.name)) return true;
         return false;
     }
 

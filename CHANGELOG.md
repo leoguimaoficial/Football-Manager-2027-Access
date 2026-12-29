@@ -10,6 +10,10 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- The Companion reads button names and descriptions together. Live updates
+  reuse the current panel selection for player and team names and look up
+  calendar details and menu values directly.
+
 - The Companion spends less time checking panels and streamed tables
   during screen updates. Opening messages and navigating history reuse
   the current history read. Calendar navigation looks up the relevant tabs

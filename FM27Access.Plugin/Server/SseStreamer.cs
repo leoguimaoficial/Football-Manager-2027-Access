@@ -513,7 +513,7 @@ internal static class SseStreamer
                                     // guard below) rather than killing the game — the crashing gate still runs
                                     // on the /body render a real change triggers.
                                     var set = InteractivePanels.CurrentOrNull();
-                                    snap = LiveValues.Snapshot();
+                                    snap = LiveValues.Snapshot(set);
                                     valuesReadAt = NativeValueRevision.Next();
                                     if (set == null) t = null;
                                     else

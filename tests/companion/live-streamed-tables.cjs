@@ -30,7 +30,17 @@ const { default: AxeBuilder } = require('@axe-core/playwright');
       await poll(async () => await page.title() === 'Base de dados de Jogadores', 'player database');
       await settled();
     }
-    const first = await snapshot();
+    // Native player status can bind after the first 50 rows appear. Establish
+    // the baseline on two matching reads before testing the selection inverse.
+    let first = await snapshot();
+    await poll(async () => {
+      await page.evaluate(() => FM.core.refresh(false, true));
+      await settled();
+      const current = await snapshot();
+      const stable = current.length === 50 && JSON.stringify(first) === JSON.stringify(current);
+      first = current;
+      return stable;
+    }, 'complete native player rows');
     assert.equal(first.length, 50);
     assert.equal(await buttons('Previous page').first().isDisabled(), true);
     await toggle();

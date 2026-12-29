@@ -39,49 +39,48 @@ internal sealed class CalendarEventAdapter : ButtonAdapter
         var eventNode = node == null ? null : Server.BindingRecords.FindNode(node, "Event", 3);
         var record = eventNode == null ? null : Server.BindingRecords.RecordOf(Server.BindingRecords.ValueOf(eventNode));
         if (record == null) return null;
-        var fields = Server.BindingRecords.Fields(record);
         // FM27 also draws this aggregate in unnamed component templates. Its
         // own three-category record identifies it; tile size/name does not.
         bool trainingSummary = Server.BindingRecords.NumberOf(
-            Server.BindingRecords.Field(fields, "SessionType1")) != null;
+            Server.BindingRecords.ReadField(record, "SessionType1")) != null;
         if (!namedCompactLayout && !trainingSummary) return null;
+        if (trainingSummary && image.name is not ("PersonImage" or "CompetitionIcon"))
+            return TrainingCategory(image);
         if (image.name == "PersonImage")
         {
-            var player = Server.BindingRecords.Field(fields, "Player");
+            var player = Server.BindingRecords.ReadField(record, "Player");
             if (Server.BindingRecords.PersonOf(player) == null)
                 return Speech.Degrade.Read("calendar portrait has no bound Player reference");
             return Server.PlayerNameRequests.NameForEntity(eventNode.Key, player, image) ?? Speech.Degrade.Unreadable;
         }
         if (image.name == "CompetitionIcon")
             return Server.PlayerNameRequests.NameForEntity(eventNode.Key,
-                Server.BindingRecords.Field(fields, "Competition"), image);
-        // The aggregate tile's three glyphs show categories, not three session
-        // captions. Non-training events retain their own reference/name path.
-        if (trainingSummary)
-        {
-            var sprite = SpriteHelper.ReadSpriteName(image);
-            if (sprite == null) return null;
-            if (sprite.StartsWith("training physical_", System.StringComparison.OrdinalIgnoreCase)) return "Physical training";
-            if (sprite.StartsWith("training general_", System.StringComparison.OrdinalIgnoreCase)) return "General training";
-            // The aggregate has no SessionName; this observed native category
-            // glyph carries real information, just like the existing families.
-            if (sprite.StartsWith("training set pieces_", System.StringComparison.OrdinalIgnoreCase)) return "Set-piece training";
-            if (sprite.StartsWith("abroad-plane_", System.StringComparison.OrdinalIgnoreCase)) return "Travel";
-            if (sprite.StartsWith("in-possession_", System.StringComparison.OrdinalIgnoreCase)) return "In-possession training";
-            if (sprite.StartsWith("out-of-possession_", System.StringComparison.OrdinalIgnoreCase)) return "Out-of-possession training";
-            if (sprite == "miscellaneous") return "Miscellaneous training";
-            return null; // Rest and other established assets retain SpriteHelper's mapping.
-        }
-        var name = Server.BindingRecords.TextOf(Server.BindingRecords.Field(fields, "SessionName"));
+                Server.BindingRecords.ReadField(record, "Competition"), image);
+        var name = Server.BindingRecords.TextOf(Server.BindingRecords.ReadField(record, "SessionName"));
         if (!string.IsNullOrWhiteSpace(name)) return name;
         if (SpriteHelper.ReadSpriteName(image)?.StartsWith("national_", System.StringComparison.OrdinalIgnoreCase) == true)
             return "Internationals";
-        var opponent = Server.BindingRecords.Field(fields, "TeamOpponent");
+        var opponent = Server.BindingRecords.ReadField(record, "TeamOpponent");
         if (Server.BindingRecords.TeamOf(opponent) == null) return null;
         name = Server.PlayerNameRequests.NameForEntity(eventNode.Key, opponent, image);
         if (string.IsNullOrWhiteSpace(name)) return null;
-        var venue = Server.BindingRecords.TextOf(Server.BindingRecords.Field(fields, "MatchVenue"));
+        var venue = Server.BindingRecords.TextOf(Server.BindingRecords.ReadField(record, "MatchVenue"));
         return string.IsNullOrWhiteSpace(venue) ? name : name + ", " + venue;
+    }
+
+    // The aggregate tile's three glyphs show categories, not three session captions.
+    private static string TrainingCategory(VisualElement image)
+    {
+        var sprite = SpriteHelper.ReadSpriteName(image);
+        if (sprite == null) return null;
+        if (sprite.StartsWith("training physical_", System.StringComparison.OrdinalIgnoreCase)) return "Physical training";
+        if (sprite.StartsWith("training general_", System.StringComparison.OrdinalIgnoreCase)) return "General training";
+        if (sprite.StartsWith("training set pieces_", System.StringComparison.OrdinalIgnoreCase)) return "Set-piece training";
+        if (sprite.StartsWith("abroad-plane_", System.StringComparison.OrdinalIgnoreCase)) return "Travel";
+        if (sprite.StartsWith("in-possession_", System.StringComparison.OrdinalIgnoreCase)) return "In-possession training";
+        if (sprite.StartsWith("out-of-possession_", System.StringComparison.OrdinalIgnoreCase)) return "Out-of-possession training";
+        if (sprite == "miscellaneous") return "Miscellaneous training";
+        return null; // Rest and other established assets retain SpriteHelper's mapping.
     }
 
     internal static bool IsCompactPortrait(VisualElement image)

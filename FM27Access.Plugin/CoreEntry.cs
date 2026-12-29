@@ -355,7 +355,7 @@ public static class CoreEntry
                     if (wizardStep != null) return wizardStep;
 
                     var profile = OriginalProfiles.ForElement(el);
-                    if (profile == null) return null;
+                    if (profile == null || profile.Renames.Count == 0) return null;
                     return profile.TryGetRename(BuildMatchInfo(el));
                 },
                 IsHidden = current =>
@@ -467,7 +467,7 @@ public static class CoreEntry
 
         var profile = OriginalProfiles.ForElement(element);
         if (profile == null) return false;
-        return profile.IsHeading(BuildMatchInfo(element));
+        return profile.Headings.Count != 0 && profile.IsHeading(BuildMatchInfo(element));
     }
 
     /// <summary>

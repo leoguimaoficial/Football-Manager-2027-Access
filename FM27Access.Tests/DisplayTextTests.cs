@@ -6,7 +6,7 @@ namespace FM27Access.Tests;
 public class DisplayTextTests
 {
     // A configurable accessible element. Each field stands in for one live read.
-    private sealed class Fake : IAccessibleElement
+    private class Fake : IAccessibleElement
     {
         public string RoleValue = "button";
         public string LabelValue = "";
@@ -30,6 +30,65 @@ public class DisplayTextTests
         public string GetDescription() => DescriptionValue;
         public void Activate() { }
         public bool IsVisible() => true;
+    }
+
+    private sealed class PairedButton : Fake, IButtonTextReader
+    {
+        public bool SupportsPair = true;
+        public int Reads;
+        public bool IncludedPrimary;
+
+        public bool TryReadButtonText(bool includePrimary, out string primary, out string description)
+        {
+            Reads++;
+            IncludedPrimary = includePrimary;
+            primary = includePrimary ? PrimaryValue : "";
+            description = DescriptionValue;
+            return SupportsPair;
+        }
+    }
+
+    [Fact]
+    public void PairedButtonReadsBothPartsOnceAndObservesTheNextBinding()
+    {
+        var button = new PairedButton { PrimaryValue = "One", DescriptionValue = "First", StateValue = "selected" };
+        WithHeading(_ => false, () =>
+        {
+            Assert.Equal("One, First, selected", DisplayText.Of(button));
+            Assert.Equal(1, button.Reads);
+            Assert.True(button.IncludedPrimary);
+            button.PrimaryValue = "Two";
+            button.DescriptionValue = LongSubtitle;
+            button.StateValue = "disabled";
+            Assert.Equal("Two", DisplayText.Of(button));
+            Assert.Equal(2, button.Reads);
+            Assert.Equal(2, button.StateReads);
+            Assert.Equal(LongSubtitle, DisplayText.DescriptionOf(button));
+            return true;
+        });
+    }
+
+    [Fact]
+    public void RenameReplacesOnlyThePrimaryPartOfAPairedButton()
+    {
+        var button = new PairedButton { PrimaryValue = "Original", DescriptionValue = "Detail" };
+        Assert.Equal("Profile, Detail", WithProfile(_ => false, _ => "Profile", () => DisplayText.Of(button)));
+        Assert.False(button.IncludedPrimary);
+        Assert.Equal(1, button.Reads);
+    }
+
+    [Fact]
+    public void PairedButtonPreservesAnnouncementFallbackAndSpecializedReaders()
+    {
+        var button = new PairedButton { AnnouncementValue = "Native caption", DescriptionValue = "Detail" };
+        WithHeading(_ => false, () =>
+        {
+            Assert.Equal("Native caption, Detail", DisplayText.Of(button));
+            button.SupportsPair = false;
+            button.PrimaryValue = "Specialized";
+            Assert.Equal("Specialized, Detail", DisplayText.Of(button));
+            return true;
+        });
     }
 
     // The heading/rename profile policy lives on the global host; swap in a host carrying

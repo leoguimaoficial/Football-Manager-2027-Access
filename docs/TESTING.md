@@ -1,5 +1,41 @@
 # FM27 Access testing
 
+## Live values and native labels
+
+Steam 27314995, Portuguese Arsenal career, one browser client. Six samples
+per screen per Debug build. The table compares median durations of the
+live value snapshot on Unity's main thread. The baseline is the preceding
+panel-selection run on the same career. Both runs tracked the same counts.
+
+| Screen | Sources | Before (ms) | After (ms) |
+| --- | ---: | ---: | ---: |
+| Portal | 102 | 16.26 | 12.35 |
+| Agenda | 49 | 5.58 | 4.87 |
+| Arsenal | 26 | 4.40 | 4.08 |
+| Player Database | 37 | 8.61 | 6.56 |
+
+Messages took 3.61 ms for 22 sources in the final run. A separate five-sample
+breakdown on Portal measured 10.22 to 6.16 ms for 28 ordinary buttons and
+4.14 to 1.97 ms for 21 images. The live comparison
+checked both text parts of 79 ordinary buttons, the exact native fields of
+26 dropdowns and six properties per calendar image across 21 images. It
+compared the entity-name scope with a fresh panel selection and verified
+that the scoped set was released. The FM Menu reopened with identical
+options and returned focus on Escape. Five axe audits passed. Run
+`node tests/companion/live-value-observations.cjs` from Portal.
+
+The senior and U21 calendar test retained all 42 training days and the
+original selections. Four message openings passed. Six transitions between
+Agenda and Arsenal preserved focus with Chromium at fourfold CPU throttling,
+including delayed incoming, outgoing and command responses.
+
+The first database run caught a player status arriving after the initial
+table. The repeated run passed. The test now requires two matching native
+reads before taking the baseline. The exact comparisons after selection,
+inverse selection and paging passed with the original 50 rows restored.
+Release built with warnings as errors. All 1,689 C# and 148 JavaScript
+tests passed.
+
 ## Panel selection and streamed screen checks
 
 Steam 27314995, Portuguese Arsenal career, one browser client. Six samples

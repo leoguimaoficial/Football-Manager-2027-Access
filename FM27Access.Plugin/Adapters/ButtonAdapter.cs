@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 
 namespace FM27Access.Plugin.Adapters;
 
-internal class ButtonAdapter : PluginAdapterBase
+internal class ButtonAdapter : PluginAdapterBase, FM27Access.Navigation.IButtonTextReader
 {
     // The honest degrade marker for a button with no readable label. Shared with the server's
     // provisional-compose detection (SseStreamer's marker retry), which re-reads a page that
@@ -416,13 +416,31 @@ internal class ButtonAdapter : PluginAdapterBase
     // the full label must override this too.
     protected virtual bool SplitsLabel => true;
 
-    // Both re-collect live rather than caching a split.
+    // Only the ordinary adapter owns both halves of this split. Subclasses
+    // can supply independent captions, tooltips or menu-specific labels.
+    public bool TryReadButtonText(bool includePrimary, out string primary, out string description)
+    {
+        primary = description = null;
+        if (GetType() != typeof(ButtonAdapter)) return false;
+        if (includePrimary) primary = ScopedNativeLabel();
+        var texts = new System.Collections.Generic.List<string>();
+        CollectTextsTagsLast(texts);
+        description = DescriptionFrom(texts);
+        if (includePrimary && primary == null) primary = PrimaryFrom(texts);
+        return true;
+    }
+
     public override string GetPrimaryLabel()
     {
         if (!SplitsLabel) return GetLabel();
         if (ScopedNativeLabel() is { } scopedLabel) return scopedLabel;
         var texts = new System.Collections.Generic.List<string>();
         CollectTextsTagsLast(texts);
+        return PrimaryFrom(texts);
+    }
+
+    private string PrimaryFrom(System.Collections.Generic.List<string> texts)
+    {
         ApplyContinueContext(texts);
         return texts.Count > 0 ? texts[0] : GetLabel();
     }
@@ -438,9 +456,11 @@ internal class ButtonAdapter : PluginAdapterBase
         if (!SplitsLabel) return "";
         var texts = new System.Collections.Generic.List<string>();
         CollectTextsTagsLast(texts);
-        if (texts.Count <= 1) return "";
-        return string.Join(", ", texts.GetRange(1, texts.Count - 1));
+        return DescriptionFrom(texts);
     }
+
+    private static string DescriptionFrom(System.Collections.Generic.List<string> texts)
+        => texts.Count <= 1 ? "" : string.Join(", ", texts.GetRange(1, texts.Count - 1));
 
     // The game's Speak-To answer template prefixes a dialogue option with a category tag chip
     // ("Target", conversation tone tags) inside a "...-button-tag" frame that comes first in
@@ -564,10 +584,11 @@ internal class ButtonAdapter : PluginAdapterBase
         try
         {
             var textEl = root.TryCast<TextElement>();
-            if (textEl != null && !string.IsNullOrEmpty(textEl.text))
+            var text = textEl?.text;
+            if (!string.IsNullOrEmpty(text))
             {
                 if (name == NewsBodyNodeName && newsBodyIndex < 0) newsBodyIndex = texts.Count;
-                (name == LeadTextNodeName ? leadTexts : texts).Add(textEl.text);
+                (name == LeadTextNodeName ? leadTexts : texts).Add(text);
                 return;
             }
         }
@@ -677,14 +698,7 @@ internal class ButtonAdapter : PluginAdapterBase
                 && FM27Access.Navigation.MessageViewHistory.Current.SlotAt(index.Value) != null;
     }
 
-    // Let Unity find the first named slot without marshalling every unrelated
-    // child to managed code. Q can also match its root, which is outside the
-    // original descendant-only contract.
-    private VisualElement StateSlot(string name)
-    {
-        var slot = Element.Q<VisualElement>(name);
-        return slot?.Pointer == Element.Pointer ? FindByName(Element, name) : slot;
-    }
+    private VisualElement StateSlot(string name) => FindNamedDescendant(Element, name);
 
     // The wrapper can remain visible even when the game has removed the icon.
     private bool HasVisibleIcon(string name)

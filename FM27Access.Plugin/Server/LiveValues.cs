@@ -123,8 +123,9 @@ internal static class LiveValues
         return DisplayText.Of(el);
     }
 
-    internal static Dictionary<string, string> Snapshot()
+    internal static Dictionary<string, string> Snapshot(IReadOnlyList<InteractivePanels.PanelView> panels)
     {
+        using var read = new PlayerNameRequests.PanelRead(panels);
         var snap = LiveSnapshot.Build(_sources, ReadValue, out var failures);
         if (failures != null)
             foreach (var f in failures)

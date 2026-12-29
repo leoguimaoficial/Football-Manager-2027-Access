@@ -158,6 +158,26 @@ internal static class BindingRecords
     internal static SI.Core.TypedValue Field(Dictionary<string, SI.Core.TypedValue> fields, string name)
         => fields.TryGetValue(name, out var v) ? v : null;
 
+    // A single property lookup need not materialize every bound value. Resolve
+    // against the current native registry and verify the name before using its
+    // key. Keep the enumerated path for an unavailable or ambiguous identifier.
+    internal static SI.Core.TypedValue ReadField(SI.Core.Record record, string name)
+    {
+        var registry = SI.Bindable.Reference.Core.PropertyIdentifierSet.Instance;
+        try
+        {
+            var chars = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<char>(name.ToCharArray());
+            var id = registry.GetID(new Il2CppSystem.ReadOnlySpan<char>(chars));
+            if (registry.HasID(id.ID) && registry.GetInfo(id)?.Name == name)
+                return record.TryGetValue(id.ID, out var value) ? value : null;
+        }
+        catch (Il2CppInterop.Runtime.Il2CppException)
+        {
+            // Older property registries can reject a missing name.
+        }
+        return Field(Fields(record), name);
+    }
+
     internal static SI.Core.Record RecordOf(SI.Core.TypedValue tv) => tv?.Get()?.TryCast<SI.Core.Record>();
 
     internal static Il2CppSystem.Collections.Generic.List<SI.Core.TypedValue> ListOf(SI.Core.TypedValue tv)

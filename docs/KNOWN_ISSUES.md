@@ -8,6 +8,12 @@ and Epic launch checks and some multiplayer and Draft scenarios are pending.
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
 
+## Live value reads
+
+The December 28 measurements cover individual Unity reads on Steam. The
+browser slowdown exercises navigation under delay. Lower-end hardware and
+manual NVDA speech remain unverified for these changes.
+
 ## Panel and table checks
 
 The December 28 measurements cover native reads on one Steam installation.

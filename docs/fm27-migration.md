@@ -1,3 +1,17 @@
+## Live labels and calendar bindings
+
+Ordinary buttons expose a single live text read to DisplayText. Keep the
+profile rename, the description cutoff, announcement fallback and state
+order. Specialized adapters retain their own caption and description readers.
+Use a descendant-only native query for named dropdown fields and reuse the
+same field when reading its secondary value.
+
+Calendar icons resolve the requested property through the native identifier
+registry and check its name. Use the enumerated record when the registry
+cannot resolve the identifier. Entity names share the current interactive
+set for one render or value snapshot. Keep binding keys, language and exact
+reference checks. A streamed yield starts a new observation.
+
 ## Panel selection and streamed screen checks
 
 Build the native panel index once per selection. The first visible, active,

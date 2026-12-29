@@ -82,10 +82,28 @@ internal static class PlayerNameRequests
         return NameFor(Entities, NativeScope("native-entities:"), parent, entity, reference.CombinedIndexAndType, owner);
     }
 
+    // A render or value snapshot already selected the exact interactive panels
+    // on this Unity dispatch. Reuse them for entity lookups within that read.
+    // Never retain the panel set across a native command or a streamed yield.
+    private static IReadOnlyList<InteractivePanels.PanelView> _readPanels;
+
+    internal readonly struct PanelRead : IDisposable
+    {
+        private readonly IReadOnlyList<InteractivePanels.PanelView> _previous;
+
+        internal PanelRead(IReadOnlyList<InteractivePanels.PanelView> panels)
+        {
+            _previous = _readPanels;
+            _readPanels = panels;
+        }
+
+        public void Dispose() => _readPanels = _previous;
+    }
+
     private static string NativeScope(string prefix)
     {
         var scope = new System.Text.StringBuilder(prefix);
-        foreach (var view in InteractivePanels.Current())
+        foreach (var view in _readPanels ?? InteractivePanels.Current())
         {
             var panel = view.Panel;
             var root = panel.m_bindingRoot?.TryCast<SI.Bindable.BindingRoot>();

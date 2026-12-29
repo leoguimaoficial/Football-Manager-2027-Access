@@ -191,18 +191,22 @@ internal class DropdownAdapter : PluginAdapterBase
     // use name="label".
     // A named menu button has no separate selected-value field. The database
     // selector has a secondary value and remains a value-changing dropdown.
-    public bool IsActionMenu => FindSelectionFieldLabel()!=null && FindSelectionFieldSecondary()==null;
+    public bool IsActionMenu => FindSelectionFieldLabel(out var selection) != null
+        && FindSelectionFieldSecondary(selection) == null;
 
-    private string FindSelectionFieldLabel()
+    private string FindSelectionFieldLabel() => FindSelectionFieldLabel(out _);
+
+    private string FindSelectionFieldLabel(out VisualElement selectionField)
     {
+        selectionField = null;
         // FM27's leading-icon value template binds the selected choice into
         // "label" (roles/focus in training's shared table), rather than "text".
         // It is not a static menu title. Let the existing value-name path and
         // column-header relabeling handle it, including value confirmation.
         if (Element.name == "dropdown-base-regular-leading-icon-label") return null;
-        var selectionField = FindByName(Element, "SelectionField");
+        selectionField = FindNamedDescendant(Element, "SelectionField");
         if (selectionField == null) return null;
-        var labelEl = FindByName(selectionField, "label");
+        var labelEl = FindNamedDescendant(selectionField, "label");
         // FM27 also leaves a menu's fixed localized SIText unnamed. Verify
         // its own constant TranslationID binding, so an ordinary bound value
         // never becomes the field name and a nearby table header is not borrowed.
@@ -234,11 +238,9 @@ internal class DropdownAdapter : PluginAdapterBase
     // "dropdown-base-regular-trailing-icon-label-secondary") names the field in "label" ("Total
     // Player Count") and shows the live count in "secondary" ("44690"); the plain menu dropdowns
     // (the main-menu "More") carry no "secondary", so this returns null for them.
-    private string FindSelectionFieldSecondary()
+    private static string FindSelectionFieldSecondary(VisualElement selectionField)
     {
-        var selectionField = FindByName(Element, "SelectionField");
-        if (selectionField == null) return null;
-        var secondaryEl = FindByName(selectionField, "secondary");
+        var secondaryEl = FindNamedDescendant(selectionField, "secondary");
         if (secondaryEl == null) return null;
         var texts = new System.Collections.Generic.List<string>();
         CollectAllTexts(secondaryEl, texts);
@@ -381,7 +383,7 @@ internal class DropdownAdapter : PluginAdapterBase
         // selection so it reads "Currency, dropdown, £ - UK Pound Sterling". A value-named
         // dropdown (no row label) has no distinct value to add, so it keeps the choice index
         // and count, the orientation a user browsing a bare toolbar dropdown relies on.
-        var selfLabel = FindSelectionFieldLabel();
+        var selfLabel = FindSelectionFieldLabel(out var field);
         // Reuse ComboboxAdapter's labelled-value contract for a profile rename
         // as well. Otherwise an officially displayed selection becomes only
         // "1 of 1" after the profile supplies its accessible field name.
@@ -424,7 +426,7 @@ internal class DropdownAdapter : PluginAdapterBase
         // dropdown, 44690, 3 of 4" rather than dropping the count the SelectionField label split off.
         if (selfLabel != null)
         {
-            var secondary = FindSelectionFieldSecondary();
+            var secondary = FindSelectionFieldSecondary(field);
             if (!string.IsNullOrEmpty(secondary))
                 return indexOfCount != null ? $"{secondary}, {indexOfCount}" : secondary;
         }

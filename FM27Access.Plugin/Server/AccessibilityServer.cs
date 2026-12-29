@@ -904,6 +904,7 @@ internal static class AccessibilityServer
             }
 
             var panels = InteractivePanels.Current();
+            using var nameRead = new PlayerNameRequests.PanelRead(panels);
             var active = NavigationManager.GetActivePanel();
 
             string tok = ServerText.ScreenToken(panels);
@@ -1037,6 +1038,7 @@ internal static class AccessibilityServer
                         || prior.Pointer != view.Panel.Pointer).Any())) throw new ForegroundOpeningException();
             if (language != DocumentLanguage.FromNative(SI.Translation.TranslationManager.CurrentLanguage))
                 throw new InvalidOperationException("The game language changed while this screen was loading.");
+            using var nameRead = new PlayerNameRequests.PanelRead(foreground);
             // Consolidations that need the rows a streamed table only has once the load above has
             // run: the walk can mark what belongs together, but not join it.
             foreach (var (panel, _, _, _, items) in sections)

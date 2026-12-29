@@ -105,6 +105,14 @@ internal abstract class PluginAdapterBase : AccessibleElementBase
     protected static bool LooksLikeTemplateId(string s) =>
         s != null && s.IndexOf(' ') < 0 && AuditRules.LooksLikeDeveloperId(s);
 
+    // Unity can match the root as well. Preserve the descendant-only rule
+    // when a nested control has the same name as its wrapper.
+    protected static VisualElement FindNamedDescendant(VisualElement root, string name)
+    {
+        var match = root.Q<VisualElement>(name);
+        return match?.Pointer == root.Pointer ? FindByName(root, name) : match;
+    }
+
     protected static VisualElement FindByName(VisualElement parent, string name)
     {
         int count = parent.hierarchy.childCount;
@@ -128,9 +136,10 @@ internal abstract class PluginAdapterBase : AccessibleElementBase
         try
         {
             var textEl = root.TryCast<TextElement>();
-            if (textEl != null && !string.IsNullOrEmpty(textEl.text))
+            var text = textEl?.text;
+            if (!string.IsNullOrEmpty(text))
             {
-                texts.Add(textEl.text);
+                texts.Add(text);
                 return;
             }
         }

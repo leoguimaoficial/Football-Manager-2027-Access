@@ -167,23 +167,29 @@ internal static class SpriteHelper
     // unnamed portraits/decorative images must still be ignored.
     internal static bool IsFixturePlayerEvent(VisualElement element)
     {
-        if(element?.GetIl2CppType().Name!="SIImage")return false;
-        SI.Bindable.IReadOnlyNode node=null;
-        var ancestor=element.parent;
-        for(int depth=0;ancestor!=null&&depth<6;depth++,ancestor=ancestor.parent)
-            if((node=Server.BindingRecords.NodeOf(ancestor))!=null)break;
-        if(node==null)return false;
-        var value=Server.BindingRecords.FindNode(node,"Event",0);
-        if(value==null||Server.BindingRecords.NumberOf(Server.BindingRecords.ValueOf(value))==null)return false;
-        bool events=false;
-        for(int depth=0;ancestor!=null&&depth<20;depth++,ancestor=ancestor.parent)
+        if (element?.GetIl2CppType().Name != "SIImage") return false;
+        SI.Bindable.IReadOnlyNode node = null;
+        var ancestor = element.parent;
+        for (int depth = 0; ancestor != null && depth < 6; depth++, ancestor = ancestor.parent)
+            if ((node = Server.BindingRecords.NodeOf(ancestor)) != null) break;
+        if (node == null) return false;
+
+        // Most images are outside the ratings list. Only enumerate a binding's
+        // children once the same owner and list bounds have been established.
+        bool events = false;
+        for (int depth = 0; ancestor != null && depth < 20; depth++, ancestor = ancestor.parent)
         {
-            if(ancestor.GetIl2CppType().Name=="StreamedObjectList")
+            if (ancestor.GetIl2CppType().Name == "StreamedObjectList")
             {
-                if(!events&&ancestor.name!="PlayerEvents")return false;
-                events=true;
+                if (!events && ancestor.name != "PlayerEvents") return false;
+                events = true;
             }
-            if(ancestor.name=="PlayerRatings")return events;
+            if (ancestor.name == "PlayerRatings")
+            {
+                if (!events) return false;
+                var value = Server.BindingRecords.FindNode(node, "Event", 0);
+                return value != null && Server.BindingRecords.NumberOf(Server.BindingRecords.ValueOf(value)) != null;
+            }
         }
         return false;
     }

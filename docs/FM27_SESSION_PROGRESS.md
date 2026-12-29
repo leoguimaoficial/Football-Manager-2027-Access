@@ -1,5 +1,15 @@
 # FM27 Access session progress
 
+## Live value reads — 2026-12-28
+
+Steam 27314995, disposable Arsenal career. Game 32964 ran the initial
+measurements and Plugin reloads. The shared Navigation change required a
+closed-game installation with receipt replacement. Game 3888 ran the
+final local Debug module `dd6218e8-4790-48e3-a615-501e49a763f9`.
+Both sessions closed without saving. The Companion closed, all six original
+saves and 35 installed files matched their hashes and the disposable copy
+was removed. See TESTING for the timing and regression results. Local commit only.
+
 ## Repeated native reads — 2026-12-28
 
 Steam game 7760 used a disposable Arsenal copy and the installed permanent
