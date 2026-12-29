@@ -74,11 +74,12 @@ FM.core = {
       }
     });
   },
-  // A refresh requested while one is in flight is coalesced into a single follow-up
-  // refresh, never dropped. pendingHard keeps a coalesced hard refresh hard: the flows that
+  // A refresh requested while one is in flight is coalesced into a single follow-up.
+  // pendingHard keeps a coalesced hard refresh hard: the flows that
   // need a full replace (pitch move, date pick) need it precisely because a morph leaves the
   // focused element's text stale, so the follow-up must not downgrade to a morph.
   pending: false,
+  pendingScreen: null,
   pendingHard: false,
   // pendingNeutral keeps a coalesced refresh neutral ONLY if every coalesced request was: a
   // user-initiated request folded into a background one must still restore position.
@@ -524,14 +525,24 @@ FM.core = {
   // Re-read the screen, unless a dropdown is open on it: wiping an open list out from under the
   // player mid-browse loses their place in it, so the re-read is parked until that resolves. How
   // every server-pushed screen change lands.
-  refreshOrDefer: function (neutral) {
-    if (FM.core.dd) { FM.core.ddpend = true; } else { FM.core.refresh(false, neutral); }
+  refreshOrDefer: function (neutral, screenToken) {
+    if (FM.core.dd) { FM.core.ddpend = true; } else { FM.core.refresh(false, neutral, screenToken); }
+  },
+  acknowledgeHistoryScreen: function (body, hard, neutral) {
+    // Require the full token, including the name revision. A missing index,
+    // a provisional destination or another kind of update still needs a read.
+    if (!FM.core.pending || !body.t || FM.core.pendingScreen !== body.t
+        || FM.core.pendingHard || hard || neutral
+        || !FM.core.historyArrived(FM.core.historyMove, body.history, body.t)) return;
+    FM.core.pending = false;
+    FM.core.pendingScreen = null;
   },
 
   drainPendingRefresh: function () {
     if (!FM.core.pending) { return false; }
     var hard = FM.core.pendingHard, neutral = FM.core.pendingNeutral;
     FM.core.pending = false;
+    FM.core.pendingScreen = null;
     FM.core.pendingHard = false;
     FM.core.refresh(hard, neutral);
     return true;
@@ -553,7 +564,7 @@ FM.core = {
   // genuinely focused element still keeps focus (the morph preserves it). Remembered positions
   // are for arriving on another screen. A same-screen action may come from browse mode with
   // no DOM focus; restoring the previous control there would interrupt the reader.
-  refresh: function (hard, neutral) {
+  refresh: function (hard, neutral, screenToken) {
     // A same-screen refresh must not dismantle a live native dropdown. SSE already
     // defers its refresh requests; direct/action callers need the same contract.
     // Screen changes abandon the old interaction before reaching this method.
@@ -563,7 +574,15 @@ FM.core = {
     // The assistant rebinds its two priority tables over several game frames.
     // Keep action-triggered settle updates fresh while that rebind completes.
     if (FM.takers && FM.takers.settleUntil > Date.now() && document.querySelector('table[data-takers]')) { hard = true; }
-    if (FM.core.refreshing || (FM.msgview && FM.msgview.opening > 0)) {
+    // A history press can expose an intermediate panel while the game is
+    // restoring its tab or message. Coalesce its events and command reply
+    // before starting the expensive body read for the final destination.
+    if (FM.core.refreshing || (FM.msgview && FM.msgview.opening > 0)
+        || (FM.core.historyMove && FM.core.historyMove.inFlight)) {
+      // Only a queue consisting solely of screen notifications can be
+      // satisfied by the matching history body already on the wire.
+      FM.core.pendingScreen = screenToken && (!FM.core.pending || FM.core.pendingScreen)
+        ? screenToken : null;
       FM.core.pendingNeutral = FM.core.pending ? (FM.core.pendingNeutral && !!neutral) : !!neutral;
       FM.core.pending = true; FM.core.pendingHard = FM.core.pendingHard || !!hard; return;
     }
@@ -630,6 +649,7 @@ FM.core = {
       // control. The surviving Back button belongs to that transition, not a
       // new cursor choice: do not overwrite the destination while it is pending.
       var pendingMove = FM.core.historyMove;
+      FM.core.acknowledgeHistoryScreen(b, hard, neutral);
       var arriving = FM.core.historyArrived(pendingMove, FM.core.historyIndex, FMTOKEN)
         || !!(pendingMove && pendingMove.inFlight && pendingMove.fromKey
           && FM.core.historyKey(FM.core.historyIndex, FMTOKEN) !== pendingMove.fromKey);
@@ -961,12 +981,17 @@ FM.core = {
       var sent = send();
       if (!sent || typeof sent.then !== 'function') { move.inFlight = false; return sent; }
       return sent.finally(function () {
-        if (FM.core.historyMove !== move) { return; }
+        move.inFlight = false;
+        // New input may cancel the focus handoff. Still release a screen
+        // update already requested by the game, without restoring old focus.
+        if (FM.core.historyMove !== move) {
+          if (!FM.core.refreshing) FM.core.drainPendingRefresh();
+          return;
+        }
         // A native same-index return exposes an intermediate Inbox before the
         // verified message opens. Consume focus only AFTER that own command's
         // observed completion, then read one final authoritative body.
-        move.inFlight = false;
-        FM.core.refresh();
+        if (!FM.core.drainPendingRefresh()) FM.core.refresh();
       });
     }).catch(function (error) {
       if (FM.core.historyMove !== move) { return; }
@@ -5494,11 +5519,11 @@ FMES.addEventListener('screen', function (e) {
   // A menu just opened (companion-driven opens set this too, before their own resync advances
   // FMTOKEN; this covers in-game opens where SSE is the only signal): its first stop takes focus.
   if (nowMenu && !wasMenu) { FM.contextmenu.wantFirst = true; }
-  // Always re-read: the server only emits 'screen' on a real identity change, and an optimistic
+  // Request a new read: an optimistic
   // post-action refresh may have already advanced FMTOKEN to a half-built version of the new
   // screen, so deduping on e.data === FMTOKEN would leave the surface stuck on that partial read.
   if (identityChanged) { FM.core.abandonInteractionForScreenChange(); }
-  FM.core.refreshOrDefer();
+  FM.core.refreshOrDefer(false, e.data);
 });
 // Settle: the server saw the panel's structure change within the short window after a navigation
 // (content that populated late). Re-read the screen; morph patches it in gently so the cursor is

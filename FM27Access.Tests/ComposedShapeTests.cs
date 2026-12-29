@@ -5,6 +5,15 @@ namespace FM27Access.Tests;
 
 public class ComposedShapeTests
 {
+    [Theory]
+    [InlineData(true, 601, true)]
+    [InlineData(true, 600, false)]
+    [InlineData(true, 0, false)]
+    [InlineData(false, 2000, false)]
+    public void OnlyAnActiveComposeWithTimeForAnotherTickCanDeferRecovery(
+        bool composing, long remaining, bool expected)
+        => Assert.Equal(expected, ComposedShape.CanDefer(composing, remaining));
+
     [Fact]
     public void FinalNativeShapeCannotProveAnEarlierPartialBodyContainsItsNewControls()
     {

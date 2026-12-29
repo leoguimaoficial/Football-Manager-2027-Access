@@ -1,3 +1,13 @@
+## History navigation
+
+While a native Back or Forward command is outstanding, queue screen events
+until the command completes. A confirmed history position and an exact
+screen token, including the names revision, allow the completed read to
+cover the queued event. Preserve structural and hard refresh requests.
+During settling, an active composition can defer the forced check by one
+tick when more than 600 ms remain. The next check still requires a fresh
+and complete composition receipt to skip the read.
+
 ## Calendar readiness
 
 The friendly controller exposes only August through October in the tested

@@ -315,6 +315,85 @@ test('an expired, cancelled or non-forward native return cannot overwrite a newe
  assert.equal(s.core.historyTarget(4,token,''),'new-choice');
 });
 
+test('only a confirmed destination can satisfy a queued screen event', () => {
+ const {core} = create(true);
+ core.historyMove = {from: 8, direction: 'back', fromKey: '8|123'};
+ core.refreshing = true;
+ const token = '456#binding:1\x1fnames:4';
+ core.refreshOrDefer(false, token);
+ core.acknowledgeHistoryScreen({t: token, history: null});
+ assert.equal(core.pending, true);
+ core.acknowledgeHistoryScreen({t: token.replace('names:4', 'names:3'), history: 7});
+ assert.equal(core.pending, true);
+ core.acknowledgeHistoryScreen({t: token, history: 7});
+ assert.equal(core.pending, false);
+ assert.equal(core.pendingScreen, null);
+});
+
+test('a matching history response preserves other refreshes and newer input', () => {
+ const {core} = create(true);
+ const body = {t: '456', history: 7};
+ core.historyMove = {from: 8, direction: 'back', fromKey: '8|123'};
+ core.refreshing = true;
+ core.refreshOrDefer(false, body.t);
+ core.refreshOrDefer(true);
+ core.acknowledgeHistoryScreen(body);
+ assert.equal(core.pending, true);
+ assert.equal(core.pendingScreen, null);
+ core.pending = false;
+ core.refreshOrDefer(false, body.t);
+ core.historyMove = null;
+ core.acknowledgeHistoryScreen(body);
+ assert.equal(core.pending, true);
+});
+
+for (const direction of ['back', 'forward']) {
+ test('one final history read coalesces the command and native updates for ' + direction, async () => {
+  const {core} = create(true);
+  core.historyReady = true;
+  const refresh = core.refresh;
+  const reads = [];
+  core.refresh = function (hard, neutral) {
+   if (core.historyMove?.inFlight) return refresh(hard, neutral);
+   reads.push([hard, neutral]);
+  };
+  let finish;
+  const reply = new Promise(resolve => finish = resolve);
+  const work = core.historyCommand(direction, () => reply.then(() => core.refresh()));
+  await Promise.resolve();
+  core.refreshOrDefer(true);
+  core.refresh(true, true);
+  assert.deepEqual(reads, []);
+  assert.equal(core.pending, true);
+  finish();
+  await work;
+  assert.deepEqual(reads, [[true, false]]);
+  assert.equal(core.pending, false);
+  assert.equal(core.historyMove.inFlight, false);
+ });
+}
+
+test('cancelling a history handoff releases a deferred screen update without reviving focus', async () => {
+ const {core} = create(true);
+ core.historyReady = true;
+ const refresh = core.refresh;
+ let reads = 0;
+ core.refresh = function (hard, neutral) {
+  if (core.historyMove?.inFlight) return refresh(hard, neutral);
+  reads++;
+ };
+ let finish;
+ const work = core.historyCommand('back', () => new Promise(resolve => finish = resolve));
+ await Promise.resolve();
+ core.refreshOrDefer();
+ core.historyMove = null;
+ finish();
+ await work;
+ assert.equal(reads, 1);
+ assert.equal(core.historyMove, null);
+ assert.equal(core.pending, false);
+});
+
 function openingRefresh(){const context={FM:{msgview:{opening:1}}};vm.runInNewContext(source.slice(start,end+3),context);return context.FM.core;}
 
 function nativeOrigin(active,owner='world',history=false){

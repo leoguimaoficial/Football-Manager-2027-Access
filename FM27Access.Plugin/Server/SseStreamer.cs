@@ -922,6 +922,12 @@ internal static class SseStreamer
                                 stableTicks = 0;
                                 settleForced = false;
                             }
+                            else if (ComposedShape.CanDefer(CompanionComposeInFlight, settleDeadline - now))
+                            {
+                                // A history return may already be harvesting the destination.
+                                // Keep the forced check armed until its receipt is available.
+                                ServerText.LogBackground("forced restructure deferred: companion compose in flight");
+                            }
                             else
                             {
                                 // Guaranteed re-read after a navigation/step change, in case its content
@@ -956,7 +962,7 @@ internal static class SseStreamer
                                 settleSig = shape;
                                 stableTicks = 0;
                             }
-                            else if (CompanionComposeInFlight && settleDeadline - now > 600)
+                            else if (ComposedShape.CanDefer(CompanionComposeInFlight, settleDeadline - now))
                             {
                                 // The client is fetching this content RIGHT NOW; a restructure would
                                 // only make it fetch again. Hold the decision one tick (no emit, no

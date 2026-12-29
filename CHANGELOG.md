@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Back and Forward now combine overlapping screen updates while the game
+  restores the destination. Late names and controls still trigger a refresh.
+
 - Searchable lists show results as soon as the game binds the current
   choices. Reopening a verified search after Escape restores its results.
   Enter and Down can highlight the first result while the search is running.

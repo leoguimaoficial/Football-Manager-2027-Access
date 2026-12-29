@@ -1,5 +1,30 @@
 # FM27 Access testing
 
+## History screen refreshes
+
+On Steam with the local Debug runtime and a disposable career copy, we
+measured from the key press to the confirmed destination and completed
+refresh. The first shortcut and button round trips between Agenda and
+Portal produced these observations. Body requests include the settle period.
+
+| Navigation | Before (ms) | After (ms) | Body requests before | Body requests after |
+| --- | ---: | ---: | ---: | ---: |
+| Shortcut to Portal | 3337 | 2803 | 3 | 2 |
+| Shortcut to Agenda | 2388 | 2319 | 2 | 2 |
+| Button to Portal | 2734 | 2356 | 2 | 2 |
+| Button to Agenda | 2395 | 1656 | 2 | 1 |
+
+These are individual observations. Native timing and the arrival of new
+names vary between runs. The live history test held each history response
+until the screen event was queued and verified zero intermediate body reads.
+It also checked one command per move, the Agenda axe audit and focus on the
+message text and original news row during same-slot navigation.
+
+All 1,677 core and 138 JavaScript tests passed. Release built with warnings
+treated as errors. Manual NVDA testing remains pending. After closing the
+game and Companion, all six original saves and 35 deployment files matched
+their recorded hashes.
+
 ## Clean compiler diagnostics
 
 The clean solution build reported 233 warnings. Of these, 229 concerned

@@ -24,4 +24,9 @@ internal sealed class ComposedShape
     // not turn its own harvest-induced shape into an endless refetch loop.
     internal bool MatchesNativeShape(string currentShape,long now,long ttl)
         => Shape==currentShape && now-AtMs<=ttl;
+
+    // Leave time for another full tick before the settle window expires.
+    // The next check still needs a fresh, complete receipt to skip a read.
+    internal static bool CanDefer(bool composing, long remainingMs)
+        => composing && remainingMs > 600;
 }
