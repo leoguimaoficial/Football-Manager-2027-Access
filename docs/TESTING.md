@@ -1,5 +1,42 @@
 # FM27 Access testing
 
+## Shared screen and audio reads — December 29
+
+Steam 27314995, Portuguese Arsenal career, August 17. A single browser client
+sampled seven main-thread dispatches per screen before and after reloading
+the Debug Plugin. Times in microseconds include the native match lookup and
+the subsequent audio read on the same frame. They measure that part of the
+poll, which runs every 125 ms, rather than total navigation latency.
+
+| Screen | Before median | After median | Audio read alone |
+| --- | ---: | ---: | ---: |
+| Portal | 2,873 | 1,552 | 1,353 to 5 |
+| Agenda | 2,749 | 1,407 | 1,379 to 4 |
+| Arsenal | 2,863 | 1,416 | 1,426 to 5 |
+| Player Database | 2,962 | 1,437 | 1,438 to 5 |
+| Messages | 2,752 | 1,353 | 1,368 to 3 |
+
+Run `node tests/companion/live-idle-reads.cjs` outside a match. The probe
+checks the native frame stamps, silent audio, missing slice, possession gap,
+motion, commentary and score. The first probe used the wrong tuple index for
+the slice. The corrected probe reads the integer at Rest.Item7.
+
+Five neutral refreshes per screen preserved the rendered text and control
+states in each run. Across builds, 2,386 of 2,390 compared elements matched.
+The four differences reflected one message marked read and the unread total
+falling from nine to eight. Median refresh times in ms were 83 to 83 for
+Messages, 411 to 394 for Agenda, 393 to 386 for Arsenal and 729 to 779
+for Player Database. These samples show mixed end-to-end results.
+
+The native controls check covered 79 buttons, 26 dropdowns and 21 calendar
+images, including menu cancellation and exact focus. Six held or ordinary
+screen transitions passed with fourfold browser CPU throttling. Four inbox
+openings each used one body. Message search and cancellation restored focus.
+The database restored the first 50 rows after selection and paging. Squad
+opened with one body from Portal and Agenda, switched to the 26-player U21
+team and restored the original 27-player table. Release built with warnings
+treated as errors. All 1,700 C# and 148 Companion cases passed.
+
 ## Squad opening — December 29
 
 Steam 27314995, Portuguese Arsenal career, August 17, one browser client.

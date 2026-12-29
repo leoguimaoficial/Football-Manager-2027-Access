@@ -1825,7 +1825,7 @@ internal static class HtmlRenderer
             }
             catch (Exception ex) { Log.Warn($"[AccessibilityServer] Term value composition failed, state kept: {ex.Message}"); }
 
-            if (ServerText.IsDisabled(el))
+            if (ServerText.IsDisabled(el, state))
             {
                 string did = LiveValues.AllocateId(ServerHandles.KeyFor(el));
                 LiveValues.TrackContractValue(did, el, valueNamed);
@@ -1903,6 +1903,7 @@ internal static class HtmlRenderer
         if (el is Adapters.ButtonAdapter dutyAction && IsResponsibilityFooter(dutyAction.BackingElement))
             sb.Append(" data-fm-responsibility-footer");
         if (el is Adapters.ButtonAdapter historyButton
+            && historyButton.BackingElement.name is "BackButton" or "ForwardButton"
             && ElementBridge.IsInPanel(historyButton.BackingElement, "OverviewTitleBar"))
         {
             var direction = historyButton.BackingElement.name switch
@@ -1984,7 +1985,7 @@ internal static class HtmlRenderer
     internal static string ButtonDisplay(IAccessibleElement el)
         => ButtonDisplay(el, out _);
 
-    private static string ButtonDisplay(IAccessibleElement el, out string state)
+    internal static string ButtonDisplay(IAccessibleElement el, out string state)
     {
         string label = DisplayText.Of(el, out state);
         state ??= ServerText.State(el);
@@ -2073,11 +2074,8 @@ internal static class HtmlRenderer
         foreach (var renderer in FeatureRenderers)
             if (renderer.CanRender(el)) { renderer.Render(sb, el); return; }
 
-        string label = ServerText.Label(el);
-        string state = ServerText.State(el);
-        long stateReadAt = NativeValueRevision.Next();
-
-        switch (ServerText.SafeRole(el))
+        string role = ServerText.SafeRole(el);
+        switch (role)
         {
             case "button":
             {
@@ -2102,16 +2100,18 @@ internal static class HtmlRenderer
             case "toggle":
             case "radio button":
             {
+                string state = ServerText.State(el);
+                long stateReadAt = NativeValueRevision.Next();
                 // A toggle the game has greyed out ("Only sell transfer listed players" while
                 // "Reject all offers" is picked) renders genuinely disabled, matching the disabled
                 // treatment dropdowns already get. Rendered live it offered a click that silently
                 // did nothing, which reads to the player as a setting they successfully changed.
-                bool off = ServerText.IsDisabled(el);
+                bool off = ServerText.IsDisabled(el, state);
                 string id = off
                     ? LiveValues.RegisterReadOnly(el)
                     : ServerHandles.Register(new ServerHandles.StopHandle { El = el }, el);
                 LiveValues.Track(id, el);
-                string inputType = ServerText.SafeRole(el) == "radio button" ? "radio" : "checkbox";
+                string inputType = role == "radio button" ? "radio" : "checkbox";
                 string nameAttr = inputType == "radio" ? " name=\"fm-radio\"" : "";
                 bool on = state == "checked" || state == "on" || state == "selected";
                 sb.Append("<p><label><input type=\"").Append(inputType).Append("\"").Append(nameAttr)
@@ -2173,6 +2173,7 @@ internal static class HtmlRenderer
 
             case "slider":
             {
+                string label = ServerText.Label(el);
                 string id = ServerHandles.Register(new ServerHandles.StopHandle { El = el }, el);
                 LiveValues.Track(id,el);
                 var (val, low, high, step) = ServerText.SliderRange(el);
@@ -2215,14 +2216,14 @@ internal static class HtmlRenderer
                         break;
                     }
                 }
-                bool cbDisabled = ServerText.IsDisabled(el);
+                string cbValue = ServerText.State(el);
+                bool cbDisabled = ServerText.IsDisabled(el, cbValue);
                 string id = cbDisabled
                     ? LiveValues.RegisterReadOnly(el)
                     : ServerHandles.Register(new ServerHandles.StopHandle { El = el }, el);
                 sb.Append("<p>").Append(ServerText.Escape(DisplayText.Of(el))).Append(" combobox ");
                 // The live value follows the name and role, mirroring the speech announcement
                 // ("Place Of Birth, combobox, London"); empty for a value-named combobox.
-                string cbValue = ServerText.State(el);
                 if (!string.IsNullOrEmpty(cbValue))
                     sb.Append(ServerText.EscapeText(cbValue)).Append(" ");
                 if (cbDisabled)
@@ -2239,6 +2240,9 @@ internal static class HtmlRenderer
 
             case "dropdown" when el is Adapters.DropdownAdapter:
             {
+                string label = ServerText.Label(el);
+                string state = ServerText.State(el);
+                long stateReadAt = NativeValueRevision.Next();
                 // A real select: C quick-nav finds it and the screen reader treats it
                 // as a combo box. It holds only the current value until focused, when
                 // the client populates the live options from /dropdown/open.
@@ -2254,7 +2258,7 @@ internal static class HtmlRenderer
                 // handle and emit the native disabled attribute, so the screen reader announces it as
                 // unavailable and the client never tries to open the game popup (which would NRE on a
                 // disabled menu). A read-only id keeps its value live and focus stable across refresh.
-                if (ServerText.IsDisabled(el))
+                if (ServerText.IsDisabled(el, state))
                 {
                     string did = LiveValues.RegisterReadOnly(el);
                     sb.Append("<p><select id=\"").Append(did)
@@ -2281,6 +2285,8 @@ internal static class HtmlRenderer
 
             case "searchable dropdown" when el is Adapters.SearchableDropdownAdapter:
             {
+                string label = ServerText.Label(el);
+                string state = ServerText.State(el);
                 // An ARIA editable combobox: one search box that filters the game's huge list
                 // (debounced as-you-type, round-tripped through /searchdropdown/filter) into the
                 // listbox below it. Focus stays in the box; Down/Up move aria-activedescendant
@@ -2290,7 +2296,7 @@ internal static class HtmlRenderer
                 string name = ServerText.RenameOr(el, null) ?? label;
                 // Disabled searchable dropdown: a plain disabled box, no data-sdd/handlers, so it
                 // announces as unavailable and the client never opens the game search popup.
-                if (ServerText.IsDisabled(el))
+                if (ServerText.IsDisabled(el, state))
                 {
                     string sdid = LiveValues.RegisterReadOnly(el);
                     sb.Append("<p><input id=\"").Append(sdid).Append("\" disabled aria-label=\"")
@@ -2357,12 +2363,14 @@ internal static class HtmlRenderer
                   // ("1, range 1 to 999") and a number input silently discards any value it cannot
                   // parse — the field then read as empty, a lie about a box plainly holding a number.
                   .Append(" <input type=\"text\" inputmode=\"numeric\" value=\"")
-                  .Append(ServerText.EscapeText(state)).Append("\" readonly></label></p>");
+                  .Append(ServerText.EscapeText(ServerText.State(el))).Append("\" readonly></label></p>");
                 break;
             }
 
             case "progress bar":
             {
+                string label = ServerText.Label(el);
+                string state = ServerText.State(el);
                 string id = LiveValues.RegisterReadOnly(el);
                 // ARIA progressbar does not take its accessible name from its
                 // contents. Retain the original markup/value contract and give

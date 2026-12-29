@@ -97,12 +97,12 @@ internal static class LiveValues
         // Publish the name, context and native availability in the same update.
         if (ContinueSurface.RibbonOwner(el) is { } ribbon)
         {
-            var text = HtmlRenderer.ButtonDisplay(el);
+            var text = HtmlRenderer.ButtonDisplay(el, out var state);
             return System.Text.Json.JsonSerializer.Serialize(new
             {
                 text,
                 context = ContinueSurface.RibbonContext(el, ribbon, text),
-                enabled = el.CanActivate && !ServerText.IsDisabled(el),
+                enabled = el.CanActivate && !ServerText.IsDisabled(el, state),
             });
         }
         // History commands can restore a toggle after the action's body render.
@@ -150,8 +150,7 @@ internal static class LiveValues
                 _sources.Remove(f.Key);
                 _contractValueSources.Remove(el);
             }
-        DropStaleMarkerSources(snap);
-        NoteSubjectHeals(snap);
+        CheckSources(snap);
         return snap;
     }
 
@@ -165,22 +164,17 @@ internal static class LiveValues
     // "healed late, quietly" from "the bind never landed". Log the first few marker-to-text
     // transitions with their latency; their ABSENCE in a log that shows the compose degrade is
     // itself the finding. Capped so a big inbox healing at once cannot spam.
-    private static void NoteSubjectHeals(Dictionary<string, string> snap)
+    private static void NoteSubjectHeal(string key, string value)
     {
-        foreach (var pair in snap)
+        if (value == Degrade.Unreadable)
         {
-            if (!_sources.TryGetValue(pair.Key, out var el) || el is not Adapters.MessageSubjectValue)
-                continue;
-            if (pair.Value == Degrade.Unreadable)
-            {
-                if (!_pendingSubjectHeals.ContainsKey(pair.Key))
-                    _pendingSubjectHeals[pair.Key] = System.Environment.TickCount64;
-            }
-            else if (_pendingSubjectHeals.Remove(pair.Key, out var since) && _subjectHealLogs < 5)
-            {
-                _subjectHealLogs++;
-                Log.Info($"[LiveValues] message subject heal landed {System.Environment.TickCount64 - since}ms after tracking ('{pair.Key}').");
-            }
+            if (!_pendingSubjectHeals.ContainsKey(key))
+                _pendingSubjectHeals[key] = System.Environment.TickCount64;
+        }
+        else if (_pendingSubjectHeals.Remove(key, out var since) && _subjectHealLogs < 5)
+        {
+            _subjectHealLogs++;
+            Log.Info($"[LiveValues] message subject heal landed {System.Environment.TickCount64 - since}ms after tracking ('{key}').");
         }
     }
 
@@ -204,7 +198,7 @@ internal static class LiveValues
     // refetch — the map must be rebuilt against the live elements before this screen has honest
     // values again. Detachment is only probed for entries already reading as the marker (rare), so
     // an ordinary tick pays nothing extra.
-    private static void DropStaleMarkerSources(Dictionary<string, string> snap)
+    private static void CheckSources(Dictionary<string, string> snap)
     {
         List<string> stale = null;
         foreach (var pair in snap)
@@ -216,19 +210,21 @@ internal static class LiveValues
             // and the unreadable marker a mid-bind message subject cell is tracked with. A
             // detached source stuck on either can never push anything better, so both earn the
             // drop-and-refetch.
-            if (!changedLink)
+            bool marker = pair.Value == Adapters.ButtonAdapter.UnlabeledIconButton
+                || pair.Value == Degrade.Unreadable;
+            if (changedLink || (marker && IsDetached(el)))
             {
-                if (pair.Value != Adapters.ButtonAdapter.UnlabeledIconButton
-                    && pair.Value != Degrade.Unreadable) continue;
-                if (!IsDetached(el)) continue;
+                (stale ??= new List<string>()).Add(pair.Key);
+                continue;
             }
-            (stale ??= new List<string>()).Add(pair.Key);
+            if (el is Adapters.MessageSubjectValue) NoteSubjectHeal(pair.Key, pair.Value);
         }
         if (stale == null) return;
 
         foreach (var key in stale)
         {
             snap.Remove(key);
+            _pendingSubjectHeals.Remove(key);
             if (_sources.TryGetValue(key, out var source)) _contractValueSources.Remove(source);
             _sources.Remove(key);
         }

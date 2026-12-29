@@ -8,6 +8,12 @@ and Epic launch checks and some multiplayer and Draft scenarios are pending.
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
 
+## Shared screen and audio reads
+
+The December 29 timings cover the native match check and audio read outside
+matches. The slowdown applied to the browser only. Live match playback,
+physical low-end hardware and manual NVDA speech remain outside this run.
+
 ## Squad opening
 
 The December 29 measurements cover the Portuguese Arsenal career on Steam.

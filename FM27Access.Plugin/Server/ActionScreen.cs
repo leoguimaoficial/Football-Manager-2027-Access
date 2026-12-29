@@ -12,6 +12,7 @@ internal static class ActionScreen
         // form commands send the screen snapshot they were rendered against.
         if (string.IsNullOrEmpty(expected)) return true;
         if (string.IsNullOrEmpty(current) || current == "?") return false;
+        if (string.Equals(expected, current, StringComparison.Ordinal)) return true;
         return string.Equals(Identity(expected), Identity(current), StringComparison.Ordinal);
     }
 

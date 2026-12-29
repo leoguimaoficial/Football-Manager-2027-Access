@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Outside matches, the Companion skips the playback controller search when
+  the game reports no match. It also reads fewer native control properties
+  when building screens and updating live values.
 - Squad opens faster from the Portal and Calendar. The Companion waits for
   the selected team and its ability ratings, reads the title bar as the
   table finishes loading and avoids repeated reads of the same report.

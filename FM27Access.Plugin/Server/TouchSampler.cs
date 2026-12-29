@@ -443,7 +443,7 @@ internal static class TouchSampler
         if (_resolveBackoff-- > 0) return false;
         _resolveBackoff = ResolveBackoffFrames;
 
-        _ctrl = UnityEngine.Object.FindObjectOfType<FM.Match.MatchPlaybackController>();
+        _ctrl = MatchBallLocation.CurrentController();
         // No playback controller means sampling cannot run. Avoid a second
         // whole-scene search on every idle retry (notably at the main menu).
         if (_ctrl == null)
@@ -452,7 +452,7 @@ internal static class TouchSampler
             _matches = null;
             return false;
         }
-        _match = UnityEngine.Object.FindObjectOfType<FM.Match.Match>();
+        _match = MatchBallLocation.CurrentMatch();
         if (_ctrl == null || _match == null)
         {
             _ctrl = null;

@@ -1,3 +1,17 @@
+## Shared screen and match reads
+
+The match check, touch sampler and audio readers share the current Unity
+frame's scene lookups. Cache a successful lookup, including an empty result,
+only for that frame. The ball and possession readers require a match before
+looking for playback. The sampler retains its controller-first retry and
+the existing backoff. Keep the audio cadence for match entry and playback.
+
+Generic control rendering reads the properties needed by each role. Reuse
+the observed state for disabled checks and keep the revision alongside the
+native value it describes. Live values check stale sources and message
+subject recovery in one pass, dropping detached markers before recording
+recovery. Identical valid action tokens bypass name-segment parsing.
+
 ## Squad arrival and streamed ratings
 
 The game can keep the outgoing report visible after OpenSubtabEvent. For

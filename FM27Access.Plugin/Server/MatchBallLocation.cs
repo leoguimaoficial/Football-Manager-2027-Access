@@ -191,19 +191,19 @@ internal static class MatchBallLocation
         int frame = UnityEngine.Time.frameCount;
         if (frame != _matchScanFrame)
         {
-            _matchScanFrame = frame;
             _frameMatch = UnityEngine.Object.FindObjectOfType<FM.Match.Match>();
+            _matchScanFrame = frame;
         }
         return _frameMatch;
     }
 
-    private static FM.Match.MatchPlaybackController CurrentController()
+    internal static FM.Match.MatchPlaybackController CurrentController()
     {
         int frame = UnityEngine.Time.frameCount;
         if (frame != _ctrlScanFrame)
         {
-            _ctrlScanFrame = frame;
             _frameCtrl = UnityEngine.Object.FindObjectOfType<FM.Match.MatchPlaybackController>();
+            _ctrlScanFrame = frame;
         }
         return _frameCtrl;
     }
@@ -301,7 +301,7 @@ internal static class MatchBallLocation
         try
         {
             return MainThreadDispatcher.Invoke(
-                () => UnityEngine.Object.FindObjectOfType<FM.Match.Match>() != null);
+                () => CurrentMatch() != null);
         }
         catch (Exception ex)
         {
@@ -416,7 +416,7 @@ internal static class MatchBallLocation
     private static PossessionSnapshot ReadPossessionSnapshot()
     {
         var match = CurrentMatch();
-        var ctrl = CurrentController();
+        var ctrl = match == null ? null : CurrentController();
         if (match == null || ctrl == null) return PossessionSnapshot.OfGap("not in a match");
 
         var mType = match.GetType();
@@ -1726,7 +1726,9 @@ internal static class MatchBallLocation
     {
         gap = null;
         var match = CurrentMatch();
-        var ctrl = CurrentController();
+        // The audio stream also runs outside matches. Only search for playback
+        // when the shared frame lookup found a match.
+        var ctrl = match == null ? null : CurrentController();
         if (match == null || ctrl == null)
         {
             // The companion only routes these keys here while the scoreboard is on the page, so this is
