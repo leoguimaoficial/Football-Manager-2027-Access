@@ -1,3 +1,21 @@
+## Panel selection and streamed screen checks
+
+Build the native panel index once per selection. The first visible, active,
+non-loading instance of a panel ID determines interactivity. The first
+non-closing navigation entry for its exact pointer determines whether it
+reaches the foreground. Keep original layer membership by pointer before
+merging FM27 title and body layers. Rebuild after each dispatch or native
+action.
+
+The final streamed check collects both signatures in one traversal. A table
+root belongs to both. Recycled descendants belong to the full signature.
+The walk signature includes the stable results header where applicable.
+Compare that signature against the earlier walk to detect late changes.
+
+Use the same visible grid and matching button binding for tab navigation
+and history restoration. Reuse the history read used for reconciliation
+within a single operation. Read again after a command or a transition.
+
 ## Screen observations and control state
 
 Interactive set selection uses native ownership, visibility and geometry.

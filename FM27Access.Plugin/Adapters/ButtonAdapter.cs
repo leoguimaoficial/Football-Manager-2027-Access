@@ -667,16 +667,14 @@ internal class ButtonAdapter : PluginAdapterBase
 
     internal bool VirtualHistoryAvailable()
     {
-        if (!ElementBridge.IsInPanel(Element, "OverviewTitleBar")) return false;
         var direction = Element.name switch { "BackButton" => "back", "ForwardButton" => "forward", _ => null };
-        if (direction == null) return false;
-        if (Server.ReplacedMessageHistory.HasVirtualMove(direction)) return true;
-        Server.MessageViewSurface.ObserveHistory();
-        var live = Server.GameHistory.TryRead();
+        if (direction == null || !ElementBridge.IsInPanel(Element, "OverviewTitleBar")) return false;
+        var index = Server.MessageViewSurface.ObserveHistory();
+        if (index.HasValue && Server.ReplacedMessageHistory.HasVirtualMove(direction, index.Value)) return true;
         return direction == "back" ? Server.MessageViewSurface.IsOpen()
-            : live != null && !Server.MessageViewSurface.IsOpen()
+            : index.HasValue && !Server.MessageViewSurface.IsOpen()
                 && FM27PanelCatalog.GetForegroundPanel()?.name == "PortalMessagesTool"
-                && FM27Access.Navigation.MessageViewHistory.Current.SlotAt(live.Value.Index) != null;
+                && FM27Access.Navigation.MessageViewHistory.Current.SlotAt(index.Value) != null;
     }
 
     // Let Unity find the first named slot without marshalling every unrelated

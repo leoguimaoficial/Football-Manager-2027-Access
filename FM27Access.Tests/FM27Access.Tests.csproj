@@ -51,8 +51,10 @@
     <Compile Include="..\FM27Access.Plugin\Server\RuntimeSurface.cs" Link="Server\RuntimeSurface.cs" />
     <Compile Include="..\FM27Access.Plugin\Server\DocumentLanguage.cs" Link="Server\DocumentLanguage.cs" />
     <Compile Include="..\FM27Access.Plugin\Server\ActionScreen.cs" Link="Server\ActionScreen.cs" />
+    <Compile Include="..\FM27Access.Plugin\NativePanelIndex.cs" Link="NativePanelIndex.cs" />
     <Compile Include="..\FM27Access.Plugin\Server\MainThreadDispatcher.cs" Link="Server\MainThreadDispatcher.cs" />
     <Compile Include="..\FM27Access.Plugin\Server\ComposedShape.cs" Link="Server\ComposedShape.cs" />
+    <Compile Include="..\FM27Access.Plugin\Server\ShapeNodes.cs" Link="Server\ShapeNodes.cs" />
     <Compile Include="..\FM27Access.Plugin\Server\RadarColumns.cs" Link="Server\RadarColumns.cs" />
     <Compile Include="..\FM27Access.Plugin\Server\CoachSeasonStats.cs" Link="Server\CoachSeasonStats.cs" />
     <Compile Include="..\FM27Access.Plugin\Server\LastMatchTables.cs" Link="Server\LastMatchTables.cs" />

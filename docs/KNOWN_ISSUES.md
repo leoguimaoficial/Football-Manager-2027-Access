@@ -8,6 +8,13 @@ and Epic launch checks and some multiplayer and Draft scenarios are pending.
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
 
+## Panel and table checks
+
+The December 28 measurements cover native reads on one Steam installation.
+The delayed navigation run slowed the browser and held individual responses.
+Performance on lower-end hardware and manual NVDA speech remain unverified
+for this change.
+
 ## Navigation under load
 
 The delayed navigation test throttled Chromium and held real responses.

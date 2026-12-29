@@ -10,6 +10,11 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- The Companion spends less time checking panels and streamed tables
+  during screen updates. Opening messages and navigating history reuse
+  the current history read. Calendar navigation looks up the relevant tabs
+  directly in the game.
+
 - The Companion reads button states once per label and resolves panel
   titles when needed. A delayed navigation reply can use the completed
   destination already on screen, avoiding another full refresh.

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FM27Access.Navigation;
 using SI.Bindable;
+using NativeHistory = (int Index, int Count, string Shape, bool CanBack, bool CanForward);
 
 namespace FM27Access.Plugin.Server;
 
@@ -107,67 +108,80 @@ internal static class ReplacedMessageHistory
     // true means this is our same-slot virtual message, not a normal FM26 slot.
     internal static bool NoteOpened(string subject, bool restoring)
     {
-        Observe();
+        var h = Observe(readCursor: true);
         Pending = null;
-        var h = GameHistory.TryRead();
         if (h == null) return false;
         if (Entries.TryGetValue(h.Value.Index, out var existing))
         {
-            if (!existing.Inbox.Matches(FM27PanelCatalog.GetForegroundPanel())) return false;
+            var foreground = FM27PanelCatalog.GetForegroundPanel();
+            if (!existing.Inbox.Matches(foreground)) return false;
             if (!restoring || MessageVerificationKey.Id(existing.Subject) != MessageVerificationKey.Id(subject))
             {
                 existing.SourceIndex = h.Value.Index;
                 existing.SourceToken = ServerText.ScreenToken(InteractivePanels.Current());
             }
             existing.Subject = subject;
-            RememberOwner(existing, FM27PanelCatalog.GetForegroundPanel());
+            RememberOwner(existing, foreground);
             existing.Steps.OpenMessage(restoring);
             return true;
         }
-        CapturePending(subject, armed: false);
+        CapturePending(subject, armed: false, h.Value);
         return false;
     }
 
     // Only a validated command INSIDE the current native reading pane arms a
     // replacement/rewind. Opening a message or pressing history is not such an
     // action: an ordinary native Back must never turn Portal into its attachment.
-    internal static void BeforeContentAction(string subject) => CapturePending(subject, armed: true);
-
-    private static void CapturePending(string subject, bool armed)
+    internal static void BeforeContentAction(string subject)
     {
         Pending = null;
-        var h = GameHistory.TryRead();
-        if (h == null) return;
+        if (GameHistory.TryRead() is { } history)
+            CapturePending(subject, armed: true, history);
+    }
+
+    private static void CapturePending(string subject, bool armed,
+        NativeHistory history)
+    {
         var manager = FM.UI.PanelHistoryManagerModule.Instance?.PanelHistoryManager;
         var nodes = manager?.m_history;
         var panel = FM27PanelCatalog.GetForegroundPanel();
-        if (nodes == null || h.Value.Index >= nodes.Count || panel?.name != "PortalMessagesTool") return;
-        var snapshot = new PanelHistorySnapshot(nodes[h.Value.Index]);
+        if (nodes == null || history.Index >= nodes.Count || panel?.name != "PortalMessagesTool") return;
+        var snapshot = new PanelHistorySnapshot(nodes[history.Index]);
         if (!snapshot.Matches(panel))
         {
-            if (!Entries.TryGetValue(h.Value.Index, out var existing)
+            if (!Entries.TryGetValue(history.Index, out var existing)
                 || !existing.Inbox.Matches(panel) || !SameOwner(existing, panel)) return;
             snapshot = existing.Inbox;
         }
         if (!MessageVerificationKey.Id(subject).HasValue) return;
-        Pending = new Entry { Index = h.Value.Index, SourceIndex = h.Value.Index, Count = h.Value.Count,
+        Pending = new Entry { Index = history.Index, SourceIndex = history.Index, Count = history.Count,
             SourceToken = ServerText.ScreenToken(InteractivePanels.Current()),
-            Prefix = Prefix(h.Value.Shape, h.Value.Index + 1), Subject = subject,
+            Prefix = Prefix(history.Shape, history.Index + 1), Subject = subject,
             Manager = manager.Pointer, Inbox = snapshot, Armed = armed };
         if (armed)
         {
-            Pending.SourceKeys = new (uint, uint)[h.Value.Index + 1];
-            for (int i = 0; i <= h.Value.Index; i++)
+            Pending.SourceKeys = new (uint, uint)[history.Index + 1];
+            for (int i = 0; i <= history.Index; i++)
                 Pending.SourceKeys[i] = (nodes[i].PanelID, nodes[i].Identifier);
         }
         RememberOwner(Pending, panel);
     }
 
-    internal static void Observe()
+    internal static NativeHistory? Observe(bool readCursor = false)
     {
         if (ActiveReplay != null && Environment.TickCount64 >= ActiveReplay.Until)
             ReleaseReplay();
+        // Ordinary screens have no composite message history to reconcile.
+        // Do not rebuild the native history string for every screen poll.
+        if (Entries.Count == 0 && Pending == null)
+            return readCursor ? GameHistory.TryRead() : null;
         var h = GameHistory.TryRead();
+        Reconcile(h);
+        return h;
+    }
+
+    private static void Reconcile(NativeHistory? h)
+    {
         var manager = FM.UI.PanelHistoryManagerModule.Instance?.PanelHistoryManager;
         var nodes = manager?.m_history;
         if (h == null || nodes == null) { Reset(); return; }
@@ -206,7 +220,8 @@ internal static class ReplacedMessageHistory
         var destination = new PanelHistorySnapshot(node);
         // A new binding of the same Inbox is not an attachment destination.
         if (destination.Panel == pending.Inbox.Panel) { Pending = null; return; }
-        if (!destination.Matches(FM27PanelCatalog.GetForegroundPanel())) return;
+        var foreground = FM27PanelCatalog.GetForegroundPanel();
+        if (!destination.Matches(foreground)) return;
         int sourceIndex = pending.Index;
         if (reused)
             Speech.Log.Info($"[ReplacedMessageHistory] Native destination reused an earlier slot: {sourceIndex}->{h.Value.Index}, count {pending.Count}->{h.Value.Count}.");
@@ -216,7 +231,7 @@ internal static class ReplacedMessageHistory
         pending.Destination = destination;
         pending.Prefix = Prefix(h.Value.Shape, pending.Index + 1);
         pending.Steps.Arrive(ReplacedMessageStep.Position.Destination);
-        RememberOwner(pending, FM27PanelCatalog.GetForegroundPanel());
+        RememberOwner(pending, foreground);
         Entries[pending.Index] = pending;
         MessageViewHistory.Current.Drop(sourceIndex);
         Pending = null;
@@ -229,22 +244,18 @@ internal static class ReplacedMessageHistory
         if (Entries.TryGetValue(index, out var entry)) entry.Steps.DismissMessage();
     }
 
-    internal static bool HasVirtualMove(string direction)
+    internal static bool HasVirtualMove(string direction, int index)
     {
-        Observe();
-        var h = GameHistory.TryRead();
-        return h != null && Entries.TryGetValue(h.Value.Index, out var entry)
+        return Entries.TryGetValue(index, out var entry)
             && IsAtExpectedPanel(entry)
             && entry.Steps.Plan(direction == "back") != ReplacedMessageStep.Move.Game;
     }
 
     // Cursor provenance only, never an action destination. The original Inbox
     // slot can disappear when a native attachment reuses an earlier slot.
-    internal static string CursorOrigin()
+    internal static string CursorOrigin(int index)
     {
-        Observe();
-        var h = GameHistory.TryRead();
-        return h != null && Entries.TryGetValue(h.Value.Index, out var entry)
+        return Entries.TryGetValue(index, out var entry)
             && MessageVerificationKey.Id(entry.Subject) is int messageId && IsAtExpectedPanel(entry)
                 ? System.Text.Json.JsonSerializer.Serialize(new {
                     index = entry.SourceIndex, token = entry.SourceToken, message = messageId.ToString(System.Globalization.CultureInfo.InvariantCulture)
@@ -269,9 +280,8 @@ internal static class ReplacedMessageHistory
     // most ONE native navigation command and retain the same press deadline.
     internal static MoveRequest Begin(bool back)
     {
-        Observe();
+        var h = Observe(readCursor: true);
         Pending = null;
-        var h = GameHistory.TryRead();
         if (h == null || !Entries.TryGetValue(h.Value.Index, out var entry) || !IsAtExpectedPanel(entry)) return null;
         var move = entry.Steps.Plan(back);
         if (move == ReplacedMessageStep.Move.Game) return null;
@@ -298,9 +308,8 @@ internal static class ReplacedMessageHistory
 
     internal static void LeaveForNativeMove(string direction)
     {
-        Observe();
+        var h = Observe(readCursor: true);
         Pending = null;
-        var h = GameHistory.TryRead();
         if (h == null || !(direction == "back" ? h.Value.CanBack : h.Value.CanForward)
             || !Entries.TryGetValue(h.Value.Index, out var entry) || !IsAtExpectedPanel(entry)
             || entry.Steps.Current == ReplacedMessageStep.Position.Destination) return;
@@ -371,9 +380,9 @@ internal static class ReplacedMessageHistory
             {
                 int state = MainThreadDispatcher.Invoke(() =>
                 {
-                    Observe();
+                    var history = Observe(readCursor: true);
                     if (!Entries.TryGetValue(_entry.Index, out var current) || !ReferenceEquals(current, _entry)
-                        || GameHistory.TryRead()?.Index != _entry.Index) return -1;
+                        || history?.Index != _entry.Index) return -1;
                     if (_replay?.Failed == true) return -1;
                     if (_replay != null && !_replay.Complete) return 0;
                     if (!_target.Matches(FM27PanelCatalog.GetForegroundPanel())) return 0;

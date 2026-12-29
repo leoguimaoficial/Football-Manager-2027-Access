@@ -145,12 +145,12 @@ internal static class MessageViewSurface
     /// look, so a push that happens between two looks is caught by the later one; observing per panel
     /// load would put game reflection on a hot path for no extra correctness.
     /// </summary>
-    internal static void ObserveHistory()
+    internal static int? ObserveHistory()
     {
-        ReplacedMessageHistory.Observe();
-        var live = GameHistory.TryRead();
+        var live = ReplacedMessageHistory.Observe(readCursor: true);
         if (live != null)
             MessageViewHistory.Current.Observe(live.Value.Index, live.Value.Count, live.Value.Shape);
+        return live?.Index;
     }
 
     /// <summary>Folded into the screen token so the SSE poll re-renders on open and close. The

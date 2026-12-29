@@ -1,5 +1,17 @@
 # FM27 Access session progress
 
+## Repeated native reads — 2026-12-28
+
+Steam game 7760 used a disposable Arsenal copy and the installed permanent
+Debug assemblies. The local developer probes compared the starting module
+`533d3293-3176-451e-9bbb-0c97647ccf3a` with the final hot reload
+`4e06b6c8-6ba4-49eb-9874-ddf0c9baf924`. The tab regression initially
+expected a different career's team IDs and five weeks. It passed with the
+current IDs and six weeks. See TESTING for measurements and coverage.
+The game closed without saving, the Companion closed, the six original
+saves and 35 installed files matched their hashes, and the disposable
+copy was removed. Local commit only.
+
 ## Screen updates under delay — 2026-12-28
 
 The permanent Navigation change required a closed-game installation.

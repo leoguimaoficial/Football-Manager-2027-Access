@@ -29,8 +29,8 @@ internal static class FM27PanelCatalog
                 var entry=native[l];int rank=(int)entry.Layer;
                 if(!result.TryGetValue(rank,out var view)){view=new(rank,new(),new(),entry.Description?.HasClosablePanels==true);result.Add(rank,view);}
                 var open=entry.Open;var closing=entry.Closing;
-                if(open!=null)for(int i=0;i<open.Count;i++)if(open[i]!=null)view.Open.Add(open[i]);
-                if(closing!=null)for(int i=0;i<closing.Count;i++)if(closing[i]!=null)view.Closing.Add(closing[i]);
+                if(open!=null)for(int i=0;i<open.Count;i++)if(open[i] is { } panel)view.Open.Add(panel);
+                if(closing!=null)for(int i=0;i<closing.Count;i++)if(closing[i] is { } panel)view.Closing.Add(panel);
             }
         }
         return result.Values.ToList();
@@ -59,9 +59,12 @@ internal static class FM27PanelCatalog
         return nativeToRole.TryGetValue(layer,out int role)?role:32+layer;
     }
     internal static List<LayerView> GetLayers(PanelManager manager)
+        => MergeLayers(GetNativeLayers(manager));
+
+    private static List<LayerView> MergeLayers(List<LayerView> native)
     {
         nativeToRole??=NamedLayers().ToDictionary(p=>p.Value,p=>Roles[p.Key]);
-        var native=GetNativeLayers(manager);var indexed=new SortedDictionary<int,LayerView>();
+        var indexed=new SortedDictionary<int,LayerView>();
         foreach(var view in native)
         {
             int role=nativeToRole.TryGetValue(view.Layer,out int known)?known:32+view.Layer;
@@ -75,6 +78,50 @@ internal static class FM27PanelCatalog
         int maximum=indexed.Count==0?0:indexed.Keys.Max();var result=new List<LayerView>();
         for(int i=0;i<=maximum;i++)result.Add(indexed.TryGetValue(i,out var view)?view:new(i,new(),new()));
         return result;
+    }
+
+    // Share the enumeration only inside this selection. A new dispatch,
+    // native action or render validation starts with a new observation.
+    internal sealed class Selection
+    {
+        internal readonly List<LayerView> Layers;
+        private readonly NativePanelIndex _index = new();
+        private readonly int _menuTitle;
+        private readonly int _menu;
+
+        internal Selection(PanelManager manager)
+        {
+            var native = GetNativeLayers(manager);
+            Layers = MergeLayers(native);
+            _menuTitle = (int)PanelLayerSettings.GetLayer("MenuTitle");
+            _menu = (int)PanelLayerSettings.GetLayer("Menu");
+            foreach (var layer in native)
+            foreach (var panel in layer.Open)
+            {
+                var id = panel.PanelID;
+                bool eligible = id != null && panel.IsVisible && panel.IsActive && !panel.IsLoading;
+                _index.AddPanel(id?.ID ?? 0, panel.Pointer, layer.Layer, eligible);
+            }
+            if (!native.Any(layer => layer.Open.Count != 0)) return;
+            var navigation = UnityEngine.Object.FindObjectOfType<FM.UI.FMNavigationManager>()
+                ?? throw new InvalidOperationException("Native navigation manager is not ready.");
+            var highest = navigation.HighestNavigationSortOrder;
+            foreach (var pair in navigation.m_openedPanelsToNavigationSortOrder)
+            {
+                var entries = pair.Value;
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    var entry = entries[i];
+                    if (entry.Closing || entry.PanelElement is not { } element) continue;
+                    _index.AddNavigation(element.Pointer, pair.Key >= highest);
+                }
+            }
+        }
+
+        internal bool IsInteractive(PanelID id) => _index.IsInteractive(id.ID);
+        internal bool IsTitleBar(Panel panel)
+            => panel.parent?.name == "Title" || _index.IsInLayer(panel.Pointer, _menuTitle);
+        internal bool IsFullMenu(Panel panel) => _index.IsInLayer(panel.Pointer, _menu);
     }
     internal static bool IsOpenAndInteractive(PanelManager manager,PanelID id)
     {

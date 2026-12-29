@@ -1,5 +1,34 @@
 # FM27 Access testing
 
+## Panel selection and streamed screen checks
+
+Steam 27314995, Portuguese Arsenal career, one browser client. Six samples
+per screen per Debug build on Unity's main thread. Each value is a median in
+milliseconds. The shape comparison measures two separate walks before the
+change and one combined walk afterward. These are individual operations.
+
+| Screen | Panels before | Panels after | Shapes before | Shapes after |
+| --- | ---: | ---: | ---: | ---: |
+| Portal | 8.86 | 1.77 | 17.42 | 9.82 |
+| Agenda | 9.59 | 1.97 | 8.67 | 5.85 |
+| Arsenal | 9.62 | 1.91 | 12.97 | 10.66 |
+| Player Database | 9.43 | 1.89 | 15.36 | 12.01 |
+
+All 24 paired captures agreed with both independent signatures. The live
+panel check also compared interactivity, title and menu ownership for six
+panels per observation. Five new unit cases cover duplicates, hidden and
+replaced panels, streamed descendants, nested tables and projected headers.
+
+The native tab regression used the actual Arsenal senior and U21 IDs and
+six weeks of training. It checked 42 days, the original focus, history and
+the inverse selections. The database test restored the original 50 rows
+after paging and toggling selection twice. Four message openings each
+required one body. Search, Close, Escape, same-slot history and delayed
+Back and Forward preserved focus. Six screen changes passed with Chromium
+at fourfold CPU throttling, including held command, incoming and outgoing
+responses. The scoped axe audits passed. Release built with zero warnings
+and all 1,686 C# and 148 JavaScript tests passed.
+
 ## Screen updates and delayed navigation
 
 Steam 27314995, Portuguese Arsenal career, one browser client and local

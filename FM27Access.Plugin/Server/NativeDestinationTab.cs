@@ -79,36 +79,26 @@ internal sealed class NativeDestinationTab
     internal static NativeDestinationTab Prepare(GameWorldTabsAndBookmarksModule module,
         PanelID destination, int objectId, SI.Bindable.Events.OpenPanelEventContext opening)
     {
-        if (opening?.m_argumentBindings == null) return null;
+        var arguments = opening?.m_argumentBindings;
+        if (arguments == null || arguments.Length == 0) return null;
         NativeDestinationTab request = null;
         string sourcePath = null;
         foreach (var view in InteractivePanels.Current())
         {
             if (view.Panel.PanelID?.ID != destination.ID) continue;
-            var stack = new Stack<VisualElement>();
-            stack.Push(view.Panel);
-            while (stack.Count > 0)
+            foreach (var (path, group) in VisibleTabs(view.Panel))
             {
-                var element = stack.Pop();
-                if (!ElementBridge.IsVisibleInHierarchy(element)) continue;
-                var grid = element.TryCast<TabbedGridLayoutElement>();
-                var group = grid?.m_buttons;
-                if (group != null && ElementBridge.IsVisibleInHierarchy(group))
-                    foreach (var argument in opening.m_argumentBindings)
-                    {
-                        if (argument == null || string.IsNullOrEmpty(argument.name)
-                            || argument.name != grid.SelectionBinding.m_path
-                            || argument.name != group.SelectionBinding.m_path) continue;
-                        if (request != null)
-                            throw new InvalidOperationException("The destination's local tab is ambiguous. Refresh the screen.");
-                        sourcePath = argument.path.m_path;
-                        if (string.IsNullOrEmpty(sourcePath))
-                            throw new InvalidOperationException("The destination's local-tab parameter is not bound. Refresh the screen.");
-                        request = new NativeDestinationTab(SI.Core.GameSubsystems.Get<BindingSubsystem>(),
-                            destination, objectId, view.Panel, group);
-                    }
-                for (int i = element.hierarchy.childCount - 1; i >= 0; i--)
-                    stack.Push(element.hierarchy[i]);
+                foreach (var argument in arguments)
+                {
+                    if (argument?.name != path) continue;
+                    if (request != null)
+                        throw new InvalidOperationException("The destination's local tab is ambiguous. Refresh the screen.");
+                    sourcePath = argument.path.m_path;
+                    if (string.IsNullOrEmpty(sourcePath))
+                        throw new InvalidOperationException("The destination's local-tab parameter is not bound. Refresh the screen.");
+                    request = new NativeDestinationTab(SI.Core.GameSubsystems.Get<BindingSubsystem>(),
+                        destination, objectId, view.Panel, group);
+                }
             }
         }
         if (request == null) return null;
@@ -231,6 +221,20 @@ internal sealed class NativeDestinationTab
         HistoryTabs[key] = new RememberedTabs(key, values, fixture);
     }
 
+    // Navigation and history require the same visible grid and button binding.
+    private static IEnumerable<(string Path, ButtonGroup Group)> VisibleTabs(SI.Bindable.Panel panel)
+    {
+        foreach (var grid in NativeTreeQuery.All<TabbedGridLayoutElement>(panel))
+        {
+            if (!ElementBridge.IsVisibleInHierarchy(grid)) continue;
+            var group = grid.m_buttons;
+            if (group == null || !ElementBridge.IsVisibleInHierarchy(group)) continue;
+            var path = grid.SelectionBinding.m_path;
+            if (!string.IsNullOrEmpty(path) && path == group.SelectionBinding.m_path)
+                yield return (path, group);
+        }
+    }
+
     // Restore only selections actually observed before leaving this exact node,
     // through the SAME native option mapping and tab adapter as navigation.
     internal sealed class HistorySelection
@@ -321,19 +325,11 @@ internal sealed class NativeDestinationTab
                     if (CalendarFixturePresentation.IsTable(table) && ElementBridge.IsVisibleInHierarchy(table))
                         fixtureLists.Add(table);
             }
-            foreach (var grid in NativeTreeQuery.All<TabbedGridLayoutElement>(panel))
+            if (paths.Count == 0) return groups;
+            foreach (var (path, group) in VisibleTabs(panel))
             {
-                if (!ElementBridge.IsVisibleInHierarchy(grid)) continue;
-                var group = grid?.m_buttons;
-                if (group != null && ElementBridge.IsVisibleInHierarchy(group))
-                {
-                    var path = grid.SelectionBinding.m_path;
-                    if (!string.IsNullOrEmpty(path) && path == group.SelectionBinding.m_path && paths.Contains(path))
-                    {
-                        if (!groups.TryAdd(path, group))
-                            throw new InvalidOperationException("The history destination's local tab is ambiguous.");
-                    }
-                }
+                if (paths.Contains(path) && !groups.TryAdd(path, group))
+                    throw new InvalidOperationException("The history destination's local tab is ambiguous.");
             }
             return groups;
         }

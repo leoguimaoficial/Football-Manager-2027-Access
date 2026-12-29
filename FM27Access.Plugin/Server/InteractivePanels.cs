@@ -203,8 +203,8 @@ internal static class InteractivePanels
         // dialog case. Distinct panels (a title bar and its content, differently named) are unaffected.
         var raw = new List<(SI.Bindable.Panel Panel, int Layer, bool Visible, bool Interactive, InteractivePanelSet.PanelRect Bounds, bool IsTitleBar)>();
         var seen = new Dictionary<string, int>();
-        var pm = PanelManager.Instance;
-        var layers = FM27PanelCatalog.GetLayers(pm);
+        var selection = new FM27PanelCatalog.Selection(PanelManager.Instance);
+        var layers = selection.Layers;
         for (int i = 0; i < layers.Count; i++)
         {
             var open = layers[i].Open;
@@ -222,14 +222,14 @@ internal static class InteractivePanels
                     continue;
 
                 bool visible = ElementBridge.IsVisible(panel);
-                bool interactive = FM27PanelCatalog.IsOpenAndInteractive(pm,panel.PanelID);
+                bool interactive = selection.IsInteractive(panel.PanelID);
                 var wb = panel.worldBound;
                 var bounds = new InteractivePanelSet.PanelRect(wb.x, wb.y, wb.width, wb.height);
                 // The title bar is the panel parented in its layer's "Title" region (vs "Body" for
                 // content) — a stable PanelManager layer-template name, so this holds on every screen
                 // regardless of language or which title bar variant is up. A transient null parent
                 // mid-transition reads as "not the title bar", which only ever costs lead position.
-                bool isTitleBar = FM27PanelCatalog.IsTitleBar(panel);
+                bool isTitleBar = selection.IsTitleBar(panel);
 
                 // 27.2 mounts the live match body on a separate native layer.
                 // Its own navigation entry qualifies it as base match content.
@@ -267,9 +267,9 @@ internal static class InteractivePanels
         // no geometry and remain above the same navigation focus frontier.
         // Keep this native distinction out of FM26's permanent layer model.
         if (raw.Exists(r => r.Visible && r.Interactive && r.Layer == InteractivePanelSet.LayerMenu
-            && FM27PanelCatalog.IsFullMenu(pm, r.Panel)))
+            && selection.IsFullMenu(r.Panel)))
             raw.RemoveAll(r => r.Layer == InteractivePanelSet.LayerMenu
-                && !FM27PanelCatalog.IsFullMenu(pm, r.Panel));
+                && !selection.IsFullMenu(r.Panel));
 
         // Entity links can open a Report above a full Menu document. The latter
         // remains mounted (including its own title strip), but the native catalog
@@ -278,7 +278,7 @@ internal static class InteractivePanels
         bool foregroundAboveMenu = raw.Exists(r => r.Visible && r.Interactive
             && r.Layer > InteractivePanelSet.LayerMenu);
         if (foregroundAboveMenu)
-            raw.RemoveAll(r => !r.Interactive && FM27PanelCatalog.IsFullMenu(pm, r.Panel));
+            raw.RemoveAll(r => !r.Interactive && selection.IsFullMenu(r.Panel));
 
         // The post-match tunnel interview opens as a SIBLING of the portal screen on the same Menu
         // layer — not on a card/modal layer — while the real screen is a full-screen takeover: the

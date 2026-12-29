@@ -890,8 +890,9 @@ internal static class AccessibilityServer
                         MessageViewSurface.CompleteDelivery();
                         // Capture the receipt and cursor while the verified pane is still
                         // on this frame. A separate dispatch can race the next selection.
-                        var shape = noteShape ? CaptureComposedShape(InteractivePanels.CurrentOrNull()) : null;
-                        if (noteShape) history = ReadBodyHistory(msgToken, message: true);
+                        var currentPanels = noteShape ? InteractivePanels.Current() : null;
+                        var shape = CaptureComposedShape(currentPanels);
+                        if (noteShape) history = ReadBodyHistory(msgToken, message: true, panels: currentPanels);
                         return (msgBuilt, msg.Title, msgToken, rendered, shape);
                     }
                 }
@@ -1046,16 +1047,15 @@ internal static class AccessibilityServer
             string b = RenderSectionsToBody(sections, preservePageHandles: MessageViewSurface.IsOpen(),
                                             withScoreHeading: true);
             if (messageKey != null) MessageViewSurface.CompleteDelivery();
-            var currentPanels = noteShape ? InteractivePanels.CurrentOrNull() : null;
-            string s = noteShape ? CaptureComposedShape(currentPanels) : null;
+            var currentPanels = noteShape ? InteractivePanels.Current() : null;
+            var (s, walkedShape) = CaptureStreamedShapes(currentPanels);
             // The final native shape does not prove that the earlier walk
             // contained its new content. Reuse the bounded FM26 marker retry;
             // otherwise the settle gate suppresses the needed re-read because
             // it sees this final shape as already served to the companion.
-            string walkedShape = noteShape ? CaptureComposedShape(currentPanels, excludeStreamedRows: true) : null;
-            if (fastShape != null && walkedShape != null && fastShape != walkedShape)
+            if (fastShape != null && fastShape != walkedShape)
                 b += HtmlRenderer.ProvisionalComment;
-            if (noteShape) history = ReadBodyHistory(token, readAt, messageKey != null);
+            if (noteShape) history = ReadBodyHistory(token, readAt, messageKey != null, currentPanels);
             return (b, s);
         }, ComposeTimeoutMs);
 #if FM27_DEVELOPER_TOOLS
@@ -1145,6 +1145,20 @@ internal static class AccessibilityServer
         {
             Log.Warn($"[Compose] shape capture failed, skipping restructure suppression: {ex.Message}");
             return null;
+        }
+    }
+
+    private static (string Full, string Walk) CaptureStreamedShapes(IReadOnlyList<InteractivePanels.PanelView> set)
+    {
+        if (set == null) return default;
+        try
+        {
+            return ScreenWalker.CaptureStreamedShapes(set);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"[Compose] Streamed shape capture failed, skipping restructure suppression: {ex.Message}");
+            return default;
         }
     }
 
@@ -1337,10 +1351,16 @@ internal static class AccessibilityServer
         return false;
     }
 
-    private static BodyHistory ReadBodyHistory(string token, long readAt = 0, bool message = false)
-        => ServerText.ScreenToken(InteractivePanels.Current()) == token
-            ? new BodyHistory(GameHistory.TryRead()?.Index, ReplacedMessageHistory.CursorOrigin(), readAt, message)
-            : default;
+    private static BodyHistory ReadBodyHistory(string token, long readAt = 0, bool message = false,
+        IReadOnlyList<InteractivePanels.PanelView> panels = null)
+    {
+        // ScreenToken has reconciled the virtual entries on this dispatch.
+        // The provenance must refer to the exact index placed in the header.
+        if (ServerText.ScreenToken(panels ?? InteractivePanels.Current()) != token) return default;
+        var index = GameHistory.TryRead()?.Index;
+        var origin = index.HasValue ? ReplacedMessageHistory.CursorOrigin(index.Value) : null;
+        return new BodyHistory(index, origin, readAt, message);
+    }
 
     private static (string body, string header) BuildBody(string query, string requestBody)
     {

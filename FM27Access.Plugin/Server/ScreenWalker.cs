@@ -22,10 +22,10 @@ internal static class ScreenWalker
     // after each navigation. Read live, never cached.
     internal static string ShapeSignature(object panelObj, bool excludeStreamedRows = false)
     {
-        var nodes = new List<(string name, int childCount)>();
+        var nodes = new ShapeNodes(excludeStreamedRows);
         if (TutorialContent.RootFor(panelObj) is VisualElement panel)
-            CollectShape(panel, nodes, excludeStreamedRows: excludeStreamedRows);
-        return ScreenShape.Compose(nodes);
+            CollectShape(panel, nodes);
+        return nodes.Signature();
     }
 
     // The aggregate shape across the interactive set (Phase 3, plan §7.4): each panel's own shape,
@@ -39,8 +39,23 @@ internal static class ScreenWalker
         return AggregateSignature.Combine(parts);
     }
 
-    private static void CollectShape(VisualElement el, List<(string name, int childCount)> nodes,
-        bool foldedContent = false, bool excludeStreamedRows = false, bool columnSummary = false,
+    internal static (string Full, string Walk) CaptureStreamedShapes(IReadOnlyList<InteractivePanels.PanelView> set)
+    {
+        var full = new List<string>(set.Count);
+        var walk = new List<string>(set.Count);
+        foreach (var pv in set)
+        {
+            var nodes = new ShapeNodes(captureBoth: true);
+            if (TutorialContent.RootFor(pv.Panel) is VisualElement panel)
+                CollectShape(panel, nodes);
+            full.Add(nodes.Signature());
+            walk.Add(nodes.Projection.Signature());
+        }
+        return (AggregateSignature.Combine(full), AggregateSignature.Combine(walk));
+    }
+
+    private static void CollectShape(VisualElement el, ShapeNodes nodes,
+        bool foldedContent = false, bool columnSummary = false,
         bool streamedContent = false)
     {
         if (!ElementBridge.IsVisible(el)) return;
@@ -64,11 +79,6 @@ internal static class ScreenWalker
         // A message row can acquire its native command after its text binds.
         // Observe that structural capability without treating a disabled real
         // command as information or forcing refreshes for ordinary selections.
-        if (typeName == "SIButton" && el.name == "NewsItemButton")
-            // Filters can replace the command owner while retaining identical
-            // labels/structure. The old native button must not remain served.
-            nodes.Add(("message-action-ready:" + el.Pointer, Adapters.MessageButtonAdapter.HasNativeAction(
-                el.TryCast<SI.Bindable.SIButton>()) ? 1 : 0));
         // A native button can finish binding its callback after its caption and
         // children arrive (shared confirmation dialogs do this). That changes
         // readonly content into a command without changing the visual tree.
@@ -78,6 +88,10 @@ internal static class ScreenWalker
         if (typeName == "SIButton")
         {
             var button = el.TryCast<SI.Bindable.SIButton>();
+            // Filters can replace a message's command owner without changing
+            // the row's label or structure. Preserve both readiness signals.
+            if (el.name == "NewsItemButton")
+                nodes.Add(("message-action-ready:" + el.Pointer, Adapters.MessageButtonAdapter.HasNativeAction(button) ? 1 : 0));
             nodes.Add((streamedContent ? "button-command-ready" : "button-command-ready:" + el.Pointer,
                 button != null && (button.CanSubmit || Adapters.NativeButtonCommand.HasBoundCommand(el)) ? 1 : 0));
         }
@@ -86,17 +100,19 @@ internal static class ScreenWalker
         // window does not invalidate content captured by that earlier walk.
         // Full SSE shape observation still includes them; only the cross-frame
         // walk/render boundary excludes them. The loader validates its schema.
-        if (excludeStreamedRows && typeName == "StreamedTable")
+        if (typeName == "StreamedTable")
         {
             // The results title can bind before the new stat column when
             // this card reuses its table. Keep the actual column header in
             // the compose check while excluding the rows the harvest moves.
-            if (Adapters.CompetitionStatsCategoryAdapter.IsResultsTable(el)
+            var projected = nodes.ExcludeStreamedRows ? nodes : nodes.Projection;
+            if (projected != null && Adapters.CompetitionStatsCategoryAdapter.IsResultsTable(el)
                 && FindChildNamed(el, "ScrollView_Headers") is { } headers)
-                CollectShape(headers, nodes, foldedContent: true, streamedContent: true);
-            return;
+                CollectShape(headers, projected, foldedContent: true, streamedContent: true);
+            nodes = nodes.TableChildren();
+            if (nodes == null) return;
+            streamedContent = true;
         }
-        streamedContent |= typeName == "StreamedTable";
         // Live match charts draw their series as geometry, without adding a
         // text leaf per sample. Reuse the structural update gate for actual
         // new chances/changed momentum, not a continuously advancing clock.
@@ -165,7 +181,7 @@ internal static class ScreenWalker
         if (typeName == "SIText" && (foldedContent || Adapters.CompetitionStatsCategoryAdapter.IsResultsTitle(el)))
             nodes.Add(("folded-label:" + (el.TryCast<TextElement>()?.text ?? ""), 0));
         for (int i = 0; i < childCount; i++)
-            CollectShape(el.hierarchy[i], nodes, foldedContent, excludeStreamedRows, columnSummary, streamedContent);
+            CollectShape(el.hierarchy[i], nodes, foldedContent, columnSummary, streamedContent);
     }
 
     // Walk the active panel into ordered render items: navigation stops and tables.

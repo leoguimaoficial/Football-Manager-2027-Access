@@ -1,10 +1,46 @@
 using System;
 using FM27Access.Navigation;
+using FM27Access.Plugin.Server;
 
 namespace FM27Access.Tests;
 
 public class ScreenShapeTests
 {
+    [Fact]
+    public void JointCaptureKeepsTheTableRootAndFollowingSiblingsInBothSignatures()
+    {
+        var capture = new ShapeNodes(captureBoth: true);
+        capture.Add(("panel", 2));
+        capture.Add(("table", 1));
+        var children = Assert.IsType<ShapeNodes>(capture.TableChildren());
+        children.Add(("row", 1));
+        children.Add(("text-ready", 1));
+        capture.Add(("footer", 0));
+
+        Assert.Equal(ScreenShape.Compose(Nodes(("panel", 2), ("table", 1), ("row", 1),
+            ("text-ready", 1), ("footer", 0))), capture.Signature());
+        Assert.Equal(ScreenShape.Compose(Nodes(("panel", 2), ("table", 1), ("footer", 0))),
+            Assert.IsType<ShapeNodes>(capture.Projection).Signature());
+    }
+
+    [Fact]
+    public void ProjectedHeaderIsIndependentOfRecycledRowsAndNestedTables()
+    {
+        var capture = new ShapeNodes(captureBoth: true);
+        capture.Add(("table", 2));
+        var projected = Assert.IsType<ShapeNodes>(capture.Projection);
+        projected.Add(("folded-label:Goals", 0));
+        var children = Assert.IsType<ShapeNodes>(capture.TableChildren());
+        children.Add(("header", 1));
+        children.Add(("table", 1));
+        Assert.IsType<ShapeNodes>(children.TableChildren()).Add(("row", 0));
+        Assert.Equal(ScreenShape.Compose(Nodes(("table", 2), ("folded-label:Goals", 0))),
+            projected.Signature());
+        Assert.Equal(ScreenShape.Compose(Nodes(("table", 2), ("header", 1), ("table", 1), ("row", 0))),
+            capture.Signature());
+        Assert.Null(projected.TableChildren());
+    }
+
     private static (string, int)[] Nodes(params (string name, int childCount)[] n) => n;
 
     [Fact]
