@@ -1,5 +1,15 @@
 # FM27 Access session progress
 
+## Streamed table refreshes — 2026-12-28
+
+Steam game 36556 used a disposable Arsenal copy. The owned desktop Companion
+closed before timing to isolate the single browser client. The same game
+session ran the original Debug module and the updated Plugin
+`90443bb9-238d-4812-9670-3a515d5a168d` with the installed permanent assembly
+revision and SourceLink inputs from d72fe95. The game closed without saving.
+All six original saves and 35 deployment files matched their hashes. The
+disposable copy was removed. See the testing record for the paired results.
+
 ## Message opening — 2026-12-28
 
 The first launch used the FM26 identifier from the historical guide. Both

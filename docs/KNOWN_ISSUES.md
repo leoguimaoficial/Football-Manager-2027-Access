@@ -8,6 +8,11 @@ and Epic launch checks and some multiplayer and Draft scenarios are pending.
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
 
+## Streamed table performance
+
+The local Portal and Agenda timings cover neutral refreshes. Performance
+on lower-spec hardware and spoken NVDA timing remain unverified.
+
 ## Message opening
 
 The local inbox tests eliminated duplicate reads for the measured openings.

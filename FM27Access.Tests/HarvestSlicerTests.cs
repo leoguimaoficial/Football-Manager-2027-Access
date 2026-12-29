@@ -7,6 +7,29 @@ namespace FM27Access.Tests;
 
 public class HarvestSlicerTests
 {
+    [Fact]
+    public void ReadyCellsDoNotStartAStallWait()
+    {
+        var pending = new HarvestSlicer.PendingRows();
+        pending.Observe(4, 0, 100);
+        Assert.Empty(pending.Indices);
+        Assert.Equal(0, pending.RemainingWait(100, 250));
+    }
+
+    [Fact]
+    public void LaterSlicesKeepTheFirstCountAndGiveNewRowsTheirFullWait()
+    {
+        var pending = new HarvestSlicer.PendingRows();
+        pending.Observe(4, 2, 100);
+        pending.Observe(4, 1, 180);
+        Assert.Equal(2, pending[4]);
+        Assert.Equal(170, pending.RemainingWait(180, 250));
+        pending.Observe(7, 1, 240);
+        Assert.Equal(250, pending.RemainingWait(240, 250));
+        Assert.Equal(0, pending.RemainingWait(500, 250));
+        Assert.Equal(new[] { 4, 7 }, pending.Indices);
+    }
+
     // A scripted table: RowsReady rows waiting to be harvested, each costing PerRowMs of main-thread
     // time. Each slice takes up to its cap, reports the time that implies, and says whether the cap
     // cut it short. The clock only advances by the work — the driver's own yield is free here, so a

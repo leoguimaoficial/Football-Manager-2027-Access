@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace FM27Access.Plugin.Server;
 
@@ -31,6 +32,25 @@ namespace FM27Access.Plugin.Server;
 /// </summary>
 internal sealed class HarvestSlicer
 {
+    // Record the first observation of each binding row during the same
+    // sliced walk that collects ready rows. A later slice can encounter
+    // a new row, so the shared wait starts at the newest observation.
+    internal sealed class PendingRows
+    {
+        private readonly Dictionary<int, int> _counts = new();
+        private long _lastObserved;
+
+        internal void Observe(int index, int count, long now)
+        {
+            if (count > 0 && _counts.TryAdd(index, count)) _lastObserved = now;
+        }
+
+        internal int this[int index] => _counts[index];
+        internal IEnumerable<int> Indices => _counts.Keys;
+        internal long RemainingWait(long now, int stillMs)
+            => _counts.Count == 0 ? 0 : Math.Max(0, stillMs - (now - _lastObserved));
+    }
+
     /// <summary>What one dispatched slice did.</summary>
     internal readonly struct Slice
     {

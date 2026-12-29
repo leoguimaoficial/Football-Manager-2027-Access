@@ -1,3 +1,13 @@
+## Streamed table harvesting
+
+The shared table reader now observes pending cells while harvesting ready
+rows in slices, including after native scrolling. Each pending index keeps
+its first count. The most recently observed new index gets the full stall
+window before the reader checks the counts again. A changed row count
+restarts the observations. The attachment check shares the row-count
+dispatch, and matching headers share the footer dispatch. Keep the native
+record checks, bounded retries and 50-row paging.
+
 ## Message opening
 
 The native row command checks the active flip page at 16 ms intervals

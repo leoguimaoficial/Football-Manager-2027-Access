@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Large tables refresh faster in the Portal, Calendar and player database.
+  The Companion checks each row's readiness while collecting its values.
+
 - Opening a message now checks the reading pane sooner and avoids a second
   read when the game reports the same completed message. Focus goes directly
   to the new text, including when two messages use the same reading pane.

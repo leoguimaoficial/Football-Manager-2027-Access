@@ -1,5 +1,32 @@
 # FM27 Access testing
 
+## Streamed table refreshes
+
+Steam 27314995, Portuguese Arsenal career, local Debug, one Companion
+client. Measured from a neutral refresh to completion of the body request
+and DOM update. Each run compared table rows, cell text, control labels,
+availability and checked states, and verified focus after each refresh.
+
+| Screen | Samples per version | Before median | After median |
+| --- | ---: | ---: | ---: |
+| Agenda, 45 fixtures | 5 | 748 ms | 527 ms |
+| Portal, 45 fixtures and 20 standings rows | 6 | 1,039 ms | 853 ms |
+
+Agenda samples in ms were 538, 746, 790, 748, 810 and 527, 513, 541,
+481, 742. Portal samples were 975, 1171, 877, 901, 1186, 1103 and 858,
+919, 848, 1091, 801, 827. The first Portal comparison had different
+sender menus and unread state after navigation. Reloading the baseline
+in the same session reproduced the three sender menus. The paired runs
+above used that state and matched across all three tables.
+
+The 45 Agenda radio controls supported selection and exact inverse with
+Space. The player database passed checkbox selection and inverse, two
+50-row pages, pager focus and exact first-page restoration. Run
+`node tests/companion/live-streamed-tables.cjs` on a disposable career.
+Four axe audits passed across the measured screens and database pages.
+Release built with warnings as errors. All 1,679 core and 142 JavaScript
+tests passed. These timings are local observations.
+
 ## Opening messages
 
 On Steam in a disposable Portuguese career, the local Debug Companion

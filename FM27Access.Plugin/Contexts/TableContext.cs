@@ -912,7 +912,7 @@ internal sealed class TableContext : IContainerContext
     /// </summary>
     public List<KeyValuePair<int, TableRow>> SweepReadyRows(
         int startIdx, System.Func<int, bool> skip, int endIdx, int maxRows,
-        bool logDuplicates, out bool hitCap)
+        bool logDuplicates, Server.HarvestSlicer.PendingRows pendingRows, out bool hitCap)
     {
         hitCap = false;
         var result = new List<KeyValuePair<int, TableRow>>();
@@ -946,7 +946,12 @@ internal sealed class TableContext : IContainerContext
                 var contentVE = new VisualElement(((Il2CppSystem.Object)content).Pointer);
                 var row = FindRowContent(contentVE);
                 if (row == null) continue;
-                if (CountPendingCells(row) != 0) continue;
+                int pending = CountPendingCells(row);
+                if (pending != 0)
+                {
+                    pendingRows?.Observe(idx, pending, Environment.TickCount64);
+                    continue;
+                }
                 var model = BuildRowModel(row, idx);
                 if (HasUnresolvedDropdown(model)) continue;
                 result.Add(new KeyValuePair<int, TableRow>(idx, model));
@@ -977,47 +982,6 @@ internal sealed class TableContext : IContainerContext
         // as not-ready for a required row. Optional footer cells must use only
         // the actual pending-binding count, not this row-shell inference.
         return new NativeBindingReadiness(bound, notReady);
-    }
-
-    /// <summary>
-    /// Pending (not-ready) cell counts for every realized row with data index in
-    /// [<paramref name="startIdx"/>, <paramref name="endIdx"/>] the caller does not already hold,
-    /// in ONE pass over the virtualised window. The snapshot half of the streamed loader's stall
-    /// detection: per-index <see cref="PendingCellsAt"/> rescans the whole active window per row,
-    /// which priced an 11-row snapshot at ~400ms of IL2CPP marshalling alone. Ready rows (pending
-    /// 0) are omitted — the loader's next harvest captures those with their values.
-    /// </summary>
-    public Dictionary<int, int> PendingCountsInWindow(int startIdx, int endIdx, System.Func<int, bool> skip)
-    {
-        var counts = new Dictionary<int, int>();
-        var virtList = GetVirtualisedList();
-        if (virtList == null) return counts;
-        try
-        {
-            var vl = new SI.UI.VirtualisedList(((Il2CppSystem.Object)virtList).Pointer);
-            int activeCount = vl.GetActiveCount();
-            for (int i = 0; i < activeCount; i++)
-            {
-                var virtElem = vl.GetActiveItem(i);
-                if (virtElem == null) continue;
-                int idx = virtElem.Index;
-                if (idx < startIdx || idx > endIdx) continue;
-                if (skip != null && skip(idx)) continue;
-                if (counts.ContainsKey(idx)) continue;
-                var content = _virtualisedElementContentProperty.GetValue(virtElem);
-                if (content == null) continue;
-                var contentVE = new VisualElement(((Il2CppSystem.Object)content).Pointer);
-                var row = FindRowContent(contentVE);
-                if (row == null) continue;
-                int pending = CountPendingCells(row);
-                if (pending > 0) counts[idx] = pending;
-            }
-        }
-        catch (System.Exception e)
-        {
-            Speech.Log.Warn($"[Table] PendingCountsInWindow failed after {counts.Count} row(s): {e.GetType().Name}: {e.Message}");
-        }
-        return counts;
     }
 
     /// <summary>
