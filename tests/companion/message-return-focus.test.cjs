@@ -124,3 +124,62 @@ test('native search return restores disclosure context without moving a newer ch
  s.context.FMTOKEN='Portal';s.document.activeElement=chosen;s.document.getElementById=id=>id===opener.id?opener:null;
  s.view.restoreSearchDisclosure();assert.equal(s.focus(),'new-choice');assert.equal(s.context.FM.core.revealedInput.field,'query-field');assert.equal(s.context.FM.core.revealedInput.opener,opener.id);
 });
+
+function openingDelivery(id='22') {
+ const s=create({same:true});
+ const token='Messages\x1fmsgview:open\x1fnames:3';
+ const core=s.context.FM.core;
+ const body={id:'body-text',focus(){s.document.activeElement=this;}};
+ s.context.FMTOKEN=token;
+ s.document.querySelector=selector=>selector==='[data-fm-message-view-id]'
+  ? {getAttribute:()=>id} : selector==='[data-fm-msg-body]' ? body : null;
+ Object.assign(core,{historyReady:true,historyKey:()=>token,screenEventOwner:'Messages'});
+ Object.assign(s.view,{returnMessageId:'22',wantBody:true});
+ return {...s,core,token,reply:{t:token,completeMessage:true}};
+}
+
+test('a matching screen notification during the message read is covered by the completed modal',()=>{
+ const s=openingDelivery();
+ Object.assign(s.core,{pending:true,pendingScreen:s.token});
+ assert.equal(s.view.acknowledgeOpen(s.reply,false,false),true);
+ assert.equal(s.core.pending,false);
+ assert.equal(s.core.pendingScreen,null);
+ s.view.focusBody();
+ assert.equal(s.focus(),'body-text');
+ assert.equal(s.view.consumeOpenEvent(s.token),false);
+});
+
+test('a completed message can cover one delayed opening notification only',()=>{
+ const s=openingDelivery();
+ s.view.acknowledgeOpen(s.reply,false,false);
+ s.view.focusBody();
+ assert.equal(s.view.consumeOpenEvent(s.token),true);
+ assert.equal(s.view.consumeOpenEvent(s.token),false);
+});
+
+test('a changed names revision or a close invalidates a delayed notification',()=>{
+ for(const close of [false,true]){
+  const s=openingDelivery();
+  s.view.acknowledgeOpen(s.reply,false,false);
+  s.view.focusBody();
+  if(close)s.view.beginClose();
+  assert.equal(s.view.consumeOpenEvent(close?s.token:s.token.replace('names:3','names:4')),false);
+  assert.equal(s.view.consumeOpenEvent(s.token),false);
+ }
+});
+
+test('a provisional or different message, structural update, hard refresh or unknown history retains the read',()=>{
+ for(const change of ['provisional','wrong id','structure','hard','history','names','missing body']){
+  const s=openingDelivery(change==='wrong id'?'23':'22');
+  Object.assign(s.core,{pending:true,pendingScreen:s.token});
+  if(change==='provisional')s.reply.completeMessage=false;
+  if(change==='structure')s.core.pendingScreen=null;
+  if(change==='hard')s.core.pendingHard=true;
+  if(change==='history')s.core.historyReady=false;
+  if(change==='names')s.core.pendingScreen=s.token.replace('names:3','names:4');
+  if(change==='missing body')s.document.querySelector=()=>null;
+  s.view.acknowledgeOpen(s.reply,false,false);
+  assert.equal(s.core.pending,true,change);
+  assert.equal(s.view.deliveredOpen,null,change);
+ }
+});

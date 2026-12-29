@@ -318,7 +318,9 @@ internal static class MessageViewSurface
                     Degrade.Note($"message view: pane never showed \"{expected}\" within budget");
                     return "Message did not open.";
                 }
-                System.Threading.Thread.Sleep(OpenStepMs);
+                // Poll on the next available frame while the player is waiting
+                // for the body. Keep the native flip, identity and deadline checks.
+                System.Threading.Thread.Sleep(16);
             }
         }
         catch (Exception ex)

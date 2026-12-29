@@ -580,7 +580,7 @@ FM.core = {
     if (FM.core.refreshing || (FM.msgview && FM.msgview.opening > 0)
         || (FM.core.historyMove && FM.core.historyMove.inFlight)) {
       // Only a queue consisting solely of screen notifications can be
-      // satisfied by the matching history body already on the wire.
+      // satisfied by a matching destination body already on the wire.
       FM.core.pendingScreen = screenToken && (!FM.core.pending || FM.core.pendingScreen)
         ? screenToken : null;
       FM.core.pendingNeutral = FM.core.pending ? (FM.core.pendingNeutral && !!neutral) : !!neutral;
@@ -607,7 +607,8 @@ FM.core = {
       var history = r.headers.get('X-FM-History-Index');
       var origin = r.headers.get('X-FM-History-Origin');
       if (origin !== null) { origin = JSON.parse(decodeURIComponent(origin.replace(/\+/g, ' '))); }
-      return r.text().then(function (h) { return { h: h, t: t, title: title, language: language, origin: origin, history: history === null ? null : parseInt(history, 10) }; });
+      var completeMessage = r.headers.get('X-FM-Message-Complete') === '1';
+      return r.text().then(function (h) { return { h: h, t: t, title: title, language: language, origin: origin, completeMessage: completeMessage, history: history === null ? null : parseInt(history, 10) }; });
     }).then(function (b) {
       clearTimeout(abortTimer);
       // A native arrival can overtake a response already on the wire. Leave
@@ -779,6 +780,7 @@ FM.core = {
         FM.core.speechNotice(false);
       }
       if (b.t) { FMTOKEN = b.t; }
+      var openingMessage = FM.msgview && FM.msgview.acknowledgeOpen(b, hard, neutral);
       FM.core.retireToggles(seq);
       FM.core.retireButtonActions(seq);
       if (FM.core.provisionalFocus && FM.core.provisionalFocus.owner !== FM.core.screenIdentity(FMTOKEN)) { FM.core.provisionalFocus = null; }
@@ -805,7 +807,9 @@ FM.core = {
       if (!menuHandoff && !restoredPitch && (historyReturn && historyTarget || f || FM.core.blur || changedOwner && !neutral)) {
         var original = FM.core.provisionalFocus;
         var ready = original && Date.now() <= original.until && FM.core.canFocus(document.getElementById(original.origin));
-        var target = historyReturn ? historyTarget : ready ? original.origin
+        // The message hook owns the first focus. A previous message shares
+        // the same screen identity and can have the same body control id.
+        var target = historyReturn ? historyTarget : openingMessage ? null : ready ? original.origin
           : (f && document.getElementById(f)) ? f : FM.core.pos[FM.core.screenIdentity(FMTOKEN)];
         if (target) {
           var el = document.getElementById(target);
@@ -2847,6 +2851,7 @@ FM.messages = {
 // the modal keeps Escape for itself.
 FM.msgview = {
   opening: 0, // dispatched opens retain their native handles until the replies finish
+  deliveredOpen: null, // one matching screen event may still be on its way
   pendingOpen: null, // undispatched intent while an actual body is being replaced
   viewObserved: false,
   wantBody: false,   // focus the message body on the next refresh (set on a successful open)
@@ -2859,6 +2864,37 @@ FM.msgview = {
   searchReturn: null,
 
   active: function () { return hasMsgView(FMTOKEN); },
+
+  acknowledgeOpen: function (body, hard, neutral) {
+    FM.msgview.deliveredOpen = null;
+    var core = FM.core;
+    var id = FM.msgview.returnMessageId;
+    if (!body.t || !hasMsgView(body.t) || hasMenu(body.t)
+        || !FM.msgview.wantBody || FM.msgview.viewObserved || !id) return false;
+    var owner = document.querySelector('[data-fm-message-view-id]');
+    if (!owner || owner.getAttribute('data-fm-message-view-id') !== id
+        || !document.querySelector('[data-fm-msg-body]')) return false;
+    // Only the exact completed modal may cover the opening notification.
+    // A restructure, a different names revision or another action still reads.
+    if (body.completeMessage && core.historyReady && !hard && !neutral
+        && !core.pendingHard && !core.pendingNeutral) {
+      if (core.pending && core.pendingScreen === body.t) {
+        core.pending = false;
+        core.pendingScreen = null;
+      } else if (!core.pending && core.screenEventOwner !== core.screenIdentity(body.t)) {
+        FM.msgview.deliveredOpen = body.t;
+      }
+    }
+    return true;
+  },
+
+  consumeOpenEvent: function (token) {
+    var delivered = FM.msgview.deliveredOpen;
+    FM.msgview.deliveredOpen = null;
+    return !!delivered && token === delivered && token === FMTOKEN
+      && !FM.core.refreshing && !FM.core.pending && !FM.core.dd
+      && !(FM.dropdown && FM.dropdown.pending) && FM.msgview.viewObserved && !FM.msgview.opening;
+  },
 
   observeToken: function (token, fromBody) {
     if (!token) { return; }
@@ -2902,6 +2938,7 @@ FM.msgview = {
   returnScreen: function (token) { return FM.core.screenIdentity(stripMsgView(token)); },
 
   beginClose: function () {
+    FM.msgview.deliveredOpen = null;
     var origin = FM.msgview.searchReturn;
     if (!origin) { return; }
     if (FM.core.historyKey(0, stripMsgView(FMTOKEN)) === origin.key) { FM.msgview.searchReturn = null; return; }
@@ -2974,6 +3011,7 @@ FM.msgview = {
 
   openNow: function (id) {
     if (FM.msgview.opening) { return; }
+    FM.msgview.deliveredOpen = null;
     // After simulation, the first email can be opened while Portal Overview is still transitioning
     // into Messages; its filter DOM is not yet a reliable description of the destination. Defer
     // deciding whether this is an Unread flow until close, when the destination inbox has settled.
@@ -3013,7 +3051,7 @@ FM.msgview = {
         // handler's main-thread steps. Flush its coalesced read only after the
         // reply, including uncertain transport outcomes. Never replay.
         var hard = FM.core.pendingHard;
-        FM.core.pending = false; FM.core.pendingHard = false; FM.core.pendingNeutral = false;
+        FM.core.pending = false; FM.core.pendingScreen = null; FM.core.pendingHard = false; FM.core.pendingNeutral = false;
         FM.core.refresh(hard);
       });
   },
@@ -5432,6 +5470,7 @@ if (typeof FM_CAPABILITIES === 'undefined' || FM_CAPABILITIES.matchAudio !== fal
 // FMTOKEN, committing the outgoing screen's focus under the old token before adopting the new
 // one from the /body response. EventSource auto-reconnects if the stream drops.
 var FMES = new EventSource('/events');
+FMES.addEventListener('open', function () { FM.msgview.deliveredOpen = null; });
 // EventSource auto-reconnects if the stream drops; the server's first tick on a fresh connection
 // re-sends 'screen' (its lastToken resets to null), so a reconnect re-reads on its own.
 // An open cascading context menu folds a "menu:" segment into the screen token (ServerText
@@ -5475,6 +5514,7 @@ FMES.addEventListener('screen', function (e) {
   var nowMenu = hasMenu(e.data);
   var wasMsg = hasMsgView(FMTOKEN);
   var nowMsg = hasMsgView(e.data);
+  if (FM.msgview.consumeOpenEvent(e.data)) return;
   // Closing the Message view over the stashed list page: restore it instantly (the menu-close
   // pattern), focus returning to the screen's remembered position — the row that opened the
   // message. A base mismatch (the screen beneath changed, e.g. the view self-closed after an

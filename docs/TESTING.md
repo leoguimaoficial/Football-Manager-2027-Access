@@ -1,5 +1,37 @@
 # FM27 Access testing
 
+## Opening messages
+
+On Steam in a disposable Portuguese career, the local Debug Companion
+client measured Enter to focus on the requested message text. Each run
+opened the third, second, third and first inbox rows, closing with Escape.
+The body count includes requests until the message settled, before close.
+
+| Message | Before (ms) | After (ms) | Body requests before | Body requests after |
+| --- | ---: | ---: | ---: | ---: |
+| Text | 368 | 247 | 2 | 1 |
+| One table row | 455 | 584 | 2 | 1 |
+| Text again | 292 | 236 | 2 | 1 |
+| Twenty table rows | 958 | 856 | 2 | 1 |
+
+The four observations reduced eight reads to four. The one-row message
+was slower in this run. A separate seven-open trace on the final module
+also used one read per open, with focus times of 281–889 ms. Table harvest
+and native binding times vary. These are local measurements, not a speed
+guarantee. Run `node tests/companion/live-message-open.cjs` on a disposable
+Portuguese career. Reading changes the in-memory unread state.
+
+The live checks covered the exact native record, one command, text focus,
+Escape, Close, filtered search and unread removal. The return-focus driver
+used the exact disposable filename and the current pressed-button filters
+in a local copy. Holding a real body before dispatch allowed Tab to cancel
+the pending action. Holding the command prevented a competing read. The
+history test passed Back, Forward and exact row return. Nine axe audits
+passed across the message, search, return-focus and history checks.
+
+All 1,677 core and 142 JavaScript tests passed. Release built with warnings
+as errors. Manual NVDA speech remains unverified.
+
 ## History screen refreshes
 
 On Steam with the local Debug runtime and a disposable career copy, we

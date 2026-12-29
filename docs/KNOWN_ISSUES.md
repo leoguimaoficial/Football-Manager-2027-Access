@@ -8,6 +8,12 @@ and Epic launch checks and some multiplayer and Draft scenarios are pending.
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
 
+## Message opening
+
+The local inbox tests eliminated duplicate reads for the measured openings.
+Native flips and embedded tables still vary in duration. Spoken NVDA timing
+and performance on the reporter's hardware remain unverified.
+
 ## Live match substitutions
 
 The Steam test reproduced stale player cards and a missing pending notice.

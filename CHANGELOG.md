@@ -10,6 +10,10 @@ Version 0.1.0 is the first public release.
 
 ### Fixed
 
+- Opening a message now checks the reading pane sooner and avoids a second
+  read when the game reports the same completed message. Focus goes directly
+  to the new text, including when two messages use the same reading pane.
+
 - Back and Forward now combine overlapping screen updates while the game
   restores the destination. Late names and controls still trigger a refresh.
 

@@ -1,5 +1,19 @@
 # FM27 Access session progress
 
+## Message opening — 2026-12-28
+
+The first launch used the FM26 identifier from the historical guide. Both
+FM26 starts were closed before loading a career. The local FM27 Steam
+manifest identifies app 4530370. Game 13680 ran the disposable copy of
+the Arsenal career. The receipt-guarded reload used the installed permanent
+assembly revision and SourceLink inputs from d72fe95. Final Debug Plugin
+`86d40edd-5353-403c-9bfb-00c13419039d` ran with developer tools enabled.
+
+The game and Companion closed without saving. All six original saves and
+35 deployment files matched their hashes. The disposable copy was removed.
+See the testing record for the opening measurements and the local driver
+adjustments. Local commit only.
+
 ## Live match substitutions — 2026-12-28
 
 The local Debug plugin `93f9a783-2563-4a23-a361-2cc3a5fc4eb1` was reloaded

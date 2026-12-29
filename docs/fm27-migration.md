@@ -1,3 +1,18 @@
+## Message opening
+
+The native row command checks the active flip page at 16 ms intervals
+between Unity dispatches. The frame, owner, NewsItem, subject and deadline
+checks remain in place. For a companion message read, capture the native
+history position and cursor origin on the rendering frame, including after
+the final streamed table validation. The inline path also records its shape.
+
+The response signals completeness only with the native shape, a confirmed
+history position and no provisional markers. The client checks the rendered
+NewsItem and body before consuming a matching queued or late screen event
+once. A change of names revision, structural update, reconnect or hard
+refresh still requests a read. The first focus belongs to the message body
+unless explicit history restoration has an exact target.
+
 ## History navigation
 
 While a native Back or Forward command is outstanding, queue screen events

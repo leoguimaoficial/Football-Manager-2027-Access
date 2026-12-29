@@ -663,7 +663,8 @@ internal static class AccessibilityServer
 
     private sealed class ForegroundOpeningException : Exception { }
 
-    private static (string body, string title, string token, string shape, string language) ComposeBody(bool noteShape = false)
+    private static (string body, string title, string token, string shape, string language,
+        (int? Index, string Origin)? history) ComposeBody(bool noteShape = false)
     {
         long deadline = Environment.TickCount64 + ComposeTimeoutMs;
         do
@@ -679,15 +680,17 @@ internal static class AccessibilityServer
         // A genuinely slow native opening retains ordinary loading feedback,
         // not the background title/controls or a fabricated successful command.
         string loading = ServerText.Escape(LoadingMessage);
-        return ($"<div data-fm-native-loading><h1>{loading}</h1></div>", LoadingMessage, "?", null, "en");
+        return ($"<div data-fm-native-loading><h1>{loading}</h1></div>", LoadingMessage, "?", null, "en", null);
     }
 
-    private static (string body, string title, string token, string shape, string language) ComposeCurrentBody(bool noteShape)
+    private static (string body, string title, string token, string shape, string language,
+        (int? Index, string Origin)? history) ComposeCurrentBody(bool noteShape)
     {
 #if FM27_DEVELOPER_TOOLS
         var composeTiming = System.Diagnostics.Stopwatch.StartNew();
 #endif
         string language = "und";
+        (int? Index, string Origin)? messageHistory = null;
         string messageKey = null;
         IntPtr messagePage = IntPtr.Zero;
         // fastBody is non-null only on the fast path (RenderSectionsToBody never returns null), so it
@@ -882,8 +885,11 @@ internal static class AccessibilityServer
                         }
                         string rendered = RenderSectionsToBody(msgBuilt, preservePageHandles: true);
                         MessageViewSurface.CompleteDelivery();
-                        return (msgBuilt, msg.Title, msgToken,
-                                rendered, (string)null);
+                        // Capture the receipt and cursor while the verified pane is still
+                        // on this frame. A separate dispatch can race the next selection.
+                        var shape = noteShape ? CaptureComposedShape(InteractivePanels.CurrentOrNull()) : null;
+                        if (noteShape) messageHistory = ReadBodyHistory(msgToken);
+                        return (msgBuilt, msg.Title, msgToken, rendered, shape);
                     }
                 }
             }
@@ -940,7 +946,7 @@ internal static class AccessibilityServer
         Log.Debug($"[ComposeTiming] capture={composeTiming.ElapsedMilliseconds}ms streamed={fastBody == null} sections={sections.Count}");
 #endif
         if (fastBody != null)
-            return (fastBody, title, token, fastShape, language);
+            return (fastBody, title, token, fastShape, language, messageHistory);
 
         // Streamed path: load each streamed table across frames, then render in a second Invoke.
         // Each section's loads run under that section's own profile: streamed rows bake their cell
@@ -1042,12 +1048,13 @@ internal static class AccessibilityServer
             string walkedShape = noteShape ? CaptureComposedShape(currentPanels, excludeStreamedRows: true) : null;
             if (fastShape != null && walkedShape != null && fastShape != walkedShape)
                 b += HtmlRenderer.ProvisionalComment;
+            if (messageKey != null && noteShape) messageHistory = ReadBodyHistory(token);
             return (b, s);
         }, ComposeTimeoutMs);
 #if FM27_DEVELOPER_TOOLS
         Log.Debug($"[ComposeTiming] complete={composeTiming.ElapsedMilliseconds}ms");
 #endif
-        return (streamedBody, title, token, streamedShape, language);
+        return (streamedBody, title, token, streamedShape, language, messageHistory);
     }
 
     // The Match Controller toggle lives in the score bug at the top of the page, but the transport
@@ -1323,6 +1330,11 @@ internal static class AccessibilityServer
         return false;
     }
 
+    private static (int? Index, string Origin) ReadBodyHistory(string token)
+        => ServerText.ScreenToken(InteractivePanels.Current()) == token
+            ? (GameHistory.TryRead()?.Index, ReplacedMessageHistory.CursorOrigin())
+            : (null, null);
+
     private static (string body, string header) BuildBody(string query, string requestBody)
     {
         string token = "?";
@@ -1341,7 +1353,8 @@ internal static class AccessibilityServer
             if (companion) SseStreamer.CompanionComposeBegin();
             try
             {
-                (string body, string title, token, string shape, string language) = ComposeBody(noteShape: companion);
+                (string body, string title, token, string shape, string language, var messageHistory) = ComposeBody(noteShape: companion);
+                bool completeMessage = false;
                 if (shape != null)
                 {
                     // Provisional: the page rendered a gap the game may simply not have filled yet —
@@ -1353,16 +1366,16 @@ internal static class AccessibilityServer
                         || body.Contains(HtmlRenderer.TableNotLoadedNote)
                         || body.Contains(HtmlRenderer.ProvisionalComment);
                     SseStreamer.NoteComposedShape(shape, provisional);
+                    completeMessage = !provisional && messageHistory?.Index != null;
                 }
                 ComposeBreaker.NoteSucceeded();
                 // FM27 recreates a history page's BindingRoot on return. Keep
                 // cursor memory attached to its actual native history slot,
                 // only when this body still describes the interactive page.
-                var history = MainThreadDispatcher.Invoke(() =>
-                    ServerText.ScreenToken(InteractivePanels.Current()) == token
-                        ? (GameHistory.TryRead()?.Index, ReplacedMessageHistory.CursorOrigin())
-                        : ((int?)null, (string)null));
-                return (body, RuntimeSurface.BodyHeader(token,title,history.Item1,language,history.Item2));
+                var history = messageHistory ?? MainThreadDispatcher.Invoke(() => ReadBodyHistory(token));
+                string header = RuntimeSurface.BodyHeader(token, title, history.Index, language, history.Origin);
+                if (completeMessage) header += "\r\nX-FM-Message-Complete: 1";
+                return (body, header);
             }
             finally
             {
@@ -1434,7 +1447,7 @@ internal static class AccessibilityServer
         string html;
         try
         {
-            var (body, title, token, _, language) = ComposeBody();
+            var (body, title, token, _, language, _) = ComposeBody();
             html = HtmlRenderer.WrapShell(title, token, body, language);
         }
         catch (Exception ex)
