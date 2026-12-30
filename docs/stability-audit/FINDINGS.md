@@ -187,3 +187,7 @@ P1, FM.search. A failed old filter interrupted a new query. A simultaneous focus
 ## RACE-026 — Repeated native tab activation
 
 P1, FM.core.act. The normal activation guard excluded native tabs. A held key and another press before the reply submitted three actions. Corrected in 450cf14. The renderer remains the shared FM26 component.
+
+## PERF-001 — Per-screen cursor memory grows with distinct bindings
+
+P2 investigation, FM.core.pos at 3300f42. In the synthetic report sequence, the number of retained entries followed the number of distinct screen tokens. Forced collection restored a stable DOM size while cursor entries persisted. This map provides exact return focus. Measure actual binding reuse and retention across a career boundary before selecting any eviction or reset policy. No production change.

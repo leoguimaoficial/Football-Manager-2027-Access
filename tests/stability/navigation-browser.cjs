@@ -5,6 +5,7 @@ const { chromium } = require('../companion/node_modules/playwright');
 const read = name => fs.readFileSync(require.resolve('../../FM27Access.Plugin/Server/' + name), 'utf8');
 const seed = Number(process.argv[2] ?? 2731);
 const count = Number(process.argv[3] ?? 128);
+const uniqueReports = process.argv[4] === 'reports';
 assert.ok(Number.isSafeInteger(seed) && Number.isSafeInteger(count) && count >= 1 && count <= 10000);
 
 async function run() {
@@ -46,7 +47,7 @@ async function run() {
       const mode = next() >>> 29;
       totals[mode]++;
       const first = 'Report' + (index % 7);
-      const last = mode === 0 ? owner : 'Page' + (index % 13);
+      const last = mode === 0 ? owner : uniqueReports ? '42#binding:' + index : 'Page' + (index % 13);
       const step = {index, mode, owner, first, last};
       const result = await page.evaluate(async ({index,mode,owner,first,last}) => {
         const initial = performance.now();
@@ -101,10 +102,14 @@ async function run() {
       samples.push(result.elapsed);
       owner = last;
       if (index % 100 === 99 || index === count - 1) {
+        if (uniqueReports && (index % 1000 === 999 || index === count - 1)) {
+          await tools.send('HeapProfiler.collectGarbage');
+        }
         const {metrics} = await tools.send('Performance.getMetrics');
         const stats = Object.fromEntries(metrics.filter(m => ['JSHeapUsedSize','Nodes','JSEventListeners','TaskDuration'].includes(m.name))
           .map(m => [m.name, m.value]));
-        console.log(JSON.stringify({seed, index:index+1, ...stats, rss:process.memoryUsage().rss}));
+        const positions = await page.evaluate(() => Object.keys(FM.core.pos).length);
+        console.log(JSON.stringify({seed, index:index+1, ...stats, positions, rss:process.memoryUsage().rss}));
       }
       if (performance.now() - started > 90000) throw Error('Run budget exceeded');
     }
