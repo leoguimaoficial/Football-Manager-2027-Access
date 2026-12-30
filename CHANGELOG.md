@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Roll back an installation or update if a staged file changes during copying, preserving the previous files and receipts.
 - Retry a busy screen once after the server cooldown, even when the game stays on the same page.
 - Keep the waiting message inside the existing Companion page and restore the screen when the game becomes ready.
 - Keep labels on the previous page intact while the Companion retries a failed screen change.

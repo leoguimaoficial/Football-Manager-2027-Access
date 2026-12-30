@@ -325,7 +325,15 @@ public sealed class InstallationService
                     // Copy to a sibling and atomically replace; the journal is durable before any destination changes.
                     string temporary = Distribution.Target(root, pair.Key + ".fm27access-new");
                     if (File.Exists(temporary)) throw new IOException("Pending destination file preserved.");
-                    try { File.Copy(pair.Value, temporary, false); File.Move(temporary, target, true); }
+                    try
+                    {
+                        File.Copy(pair.Value, temporary, false);
+                        // Recovery recognizes only the journaled before and after bytes.
+                        // Reject a changed source before replacing the destination.
+                        if (Distribution.Hash(temporary) != entry.AfterHash)
+                            throw new InvalidDataException("Staging changed during installation.");
+                        File.Move(temporary, target, true);
+                    }
                     finally { if (File.Exists(temporary)) File.Delete(temporary); }
                 }
                 i++; fault?.Invoke(i);

@@ -209,6 +209,33 @@ public sealed class InstallationTests
         foreach (var file in f.Manifest.Files) Assert.False(File.Exists(Distribution.Target(f.Game, file.Path)));
         Assert.False(File.Exists(InstallationStateService.StatePath(f.Game, "journal.json")));
     }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task StagingChangeDuringCopyPreservesEveryPreviousFile(bool update)
+    {
+        using var f = new Fixture();
+        if (update)
+        {
+            await f.Service().InstallAsync(f.Game, f.Staged, f.Manifest, null, default);
+            Fixture.Write(f.Staged, Distribution.PluginRoot + "FM27Access.Plugin.dll", "new payload");
+            f.Build("0.2.0");
+        }
+
+        string[] Files() => Directory.EnumerateFiles(f.Game, "*", SearchOption.AllDirectories)
+            .Where(path => path != InstallationStateService.StatePath(f.Game, "operation.lock"))
+            .OrderBy(path => path, StringComparer.Ordinal).ToArray();
+        var previous = Files().ToDictionary(path => path, File.ReadAllBytes);
+        var next = f.Manifest.Files.Where(file => file.Kind == "mod").ElementAt(1);
+        var service = f.Service(step =>
+        {
+            if (step == 1) Fixture.Write(f.Staged, next.Path, "changed during transaction");
+        });
+        await Assert.ThrowsAsync<InvalidDataException>(() => service.InstallAsync(f.Game, f.Staged, f.Manifest, null, default));
+        Assert.Equal(previous.Keys.ToArray(), Files());
+        foreach (var file in previous) Assert.Equal(file.Value, File.ReadAllBytes(file.Key));
+    }
+
     [Fact] public async Task UpdateFailureRestoresOldVersionAndBytes()
     {
         using var f = new Fixture(); await f.Service().InstallAsync(f.Game, f.Staged, f.Manifest, null, default);
