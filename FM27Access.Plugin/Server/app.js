@@ -4740,6 +4740,7 @@ FM.navigator = {
     if (items.indexOf(item) < 0) {
       var target = FM.navigator.matches.length ? FM.navigator.matches[0] : items[0];
       if (target) { FM.navigator.focusTreeItem(target); }
+      else { input.focus(); }
     }
   },
 

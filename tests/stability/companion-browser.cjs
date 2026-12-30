@@ -191,6 +191,28 @@ async function run() {
     assert.equal(await saveCount(), 3);
     await reply('/save', 'saving not available right now');
     await reply('/speak', '');
+    const navigator = `<main><h1>Navigator</h1>
+      <p><input id="fmnavq" type="text" data-nav="1" data-home="page" aria-label="Search"
+        aria-controls="fmnav-tree" oninput="FM.navigator.filter(this)" autocomplete="off"></p>
+      <ul role="tree" id="fmnav-tree" aria-label="Destinations">
+        <li role="treeitem" id="fmnav-t0" tabindex="0" aria-level="1" data-uid="1" data-filter="squad">Squad</li>
+        <li role="treeitem" id="fmnav-t1" tabindex="-1" aria-level="1" data-uid="2" data-filter="inbox">Inbox</li>
+      </ul></main>`;
+    await stream('screen', 'navigator');
+    await body(navigator, 'navigator');
+    await page.locator('#fmnav-t0').press('z');
+    assert.equal(await page.locator('#fmnavq').inputValue(), 'z');
+    assert.deepEqual(await page.evaluate(() => FM.navigator.treeItems().map(item => item.id)), []);
+    assert.equal(await focus(), 'fmnavq');
+    await reply('/speak?text=No%20matches', '');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#fmnavq').inputValue(), '');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await focus(), 'fmnav-t0');
+    await page.keyboard.press('i');
+    assert.equal(await focus(), 'fmnav-t1');
+    await page.keyboard.press('Escape');
+    assert.equal(await focus(), 'fmnav-t1');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate')).length, 1);
