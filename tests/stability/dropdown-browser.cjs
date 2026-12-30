@@ -120,6 +120,19 @@ async function run() {
     await reply(27, '<main><h1>World</h1><p><select id="region" data-dd="1" aria-label="Region"><option>Asia</option></select></p></main>');
     assert.equal(await region.innerText(), 'Asia');
     assert.equal(await region.evaluate(el => el === document.activeElement), true);
+    await region.press('Enter');
+    await region.press('Escape');
+    await reply(28, 'No dropdown is open. Refresh the screen.');
+    assert.equal((await urls()).length, 29);
+    await region.press('Enter');
+    await region.press('Escape');
+    await page.evaluate(() => requests[29].reject(new Error('Lost opening')));
+    await reply(30, '');
+    assert.deepEqual((await urls()).slice(29), [
+      '/dropdown/open?id=region&screen=team', '/dropdown/close?id=region'
+    ]);
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
+    assert.equal(await region.evaluate(el => el === document.activeElement), true);
     assert.deepEqual(errors, []);
     console.log('PASS: dropdown continuation, expand, collapse, cancellation and same-owner reopen');
   } finally {

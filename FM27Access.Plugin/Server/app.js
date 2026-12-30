@@ -1910,13 +1910,18 @@ FM.dropdown = {
     }
     FM.core.requestText('/dropdown/open?id=' + encodeURIComponent(p.id) + '&screen=' + encodeURIComponent(FMTOKEN)).then(function (h) {
       if (!FM.dropdown.adopt(p)) { return; }
-      if (h.charAt(0) !== '<') { FM.core.say(h); resumeRefresh(); return; }
+      var live = document.getElementById(p.id);
+      var wanted = !p.cancelled && FM.dropdown.is(live) && document.activeElement === live;
+      if (h.charAt(0) !== '<') {
+        if (wanted) { FM.core.say(h); }
+        resumeRefresh();
+        return;
+      }
       // The server opened a session, but the page may have moved on: the user escaped, focus
       // left, or a refresh replaced the select (a fresh render mints new ids - hence the
       // re-resolve by id rather than the closure node). Close the orphaned game popup instead
       // of populating a control the user is no longer on.
-      var live = document.getElementById(p.id);
-      if (p.cancelled || !live || !FM.dropdown.is(live) || document.activeElement !== live) {
+      if (!wanted) {
         FM.core.command('/dropdown/close?id=' + encodeURIComponent(p.id), resumeRefresh);
         return;
       }
@@ -1936,7 +1941,7 @@ FM.dropdown = {
         // A failed reply can follow a successful native popup open. Close
         // only this owner, so an unseen menu cannot block the next action.
         FM.core.command('/dropdown/close?id=' + encodeURIComponent(p.id), resumeRefresh);
-        FM.core.say('The dropdown could not be confirmed.');
+        if (!p.cancelled && document.activeElement === p.el) { FM.core.say('The dropdown could not be confirmed.'); }
       }
     });
   },
@@ -2446,8 +2451,8 @@ FM.player = {
     var idx = s.getAttribute('data-index');
     FM.core.requestText('/dropdown/expand?path=&index=' + idx + '&id=' + FM.dropdown.own()).then(function (h) {
       if (!FM.dropdown.adopt(p)) { return; }
+      if (p.cancelled || !s.isConnected || document.activeElement !== s) { return; }
       if (h.charAt(0) !== '<') { FM.core.say(h); return; }
-      if (p.cancelled || !s.isConnected) { return; }
       var cur = s.options[s.selectedIndex] ? s.options[s.selectedIndex].text : '';
       s.setAttribute('data-orig', cur);
       s.innerHTML = h;
@@ -2455,7 +2460,9 @@ FM.player = {
       s.setAttribute('data-path', idx);
       FM.dropdown.replay(s, p.keys);
     }).catch(function () {
-      if (FM.dropdown.adopt(p)) { FM.core.say('The submenu did not open.'); }
+      if (FM.dropdown.adopt(p) && !p.cancelled && document.activeElement === s) {
+        FM.core.say('The submenu did not open.');
+      }
     });
   },
 

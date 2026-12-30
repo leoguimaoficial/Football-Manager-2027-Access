@@ -670,6 +670,17 @@ async function run() {
     await reply('/player/panel?id=card', sub('Role', 2) + sub('Duty', 4));
     const role = page.getByRole('combobox', {name:'Role'});
     const duty = page.getByRole('combobox', {name:'Duty'});
+    const priorSubmenu = await page.evaluate(() => requests.length);
+    await role.press('Enter');
+    await page.keyboard.press('Escape');
+    await reply('/dropdown/expand?path=&index=2&id=card', 'No submenu here.');
+    assert.equal(await page.evaluate(() => requests.length), priorSubmenu + 1);
+    await role.press('Enter');
+    await page.keyboard.press('Tab');
+    await reply('/dropdown/expand?path=&index=2&id=card', '<option value="0">Forward</option>');
+    assert.equal(await page.evaluate(() => requests.length), priorSubmenu + 2);
+    assert.equal(await duty.evaluate(el => el === document.activeElement), true);
+    assert.equal(await role.getAttribute('data-loaded'), null);
     await role.press('Enter');
     await reply('/dropdown/expand?path=&index=2&id=card', '<option value="0">Forward</option>');
     await reply('/speak?text=Forward', '');
