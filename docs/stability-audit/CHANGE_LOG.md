@@ -1631,3 +1631,15 @@ P1, same origin and command. The hidden results case originally returned five ro
 ## BUG-043 — Require one visible lobby title
 
 P1, same origin and command. Five additional failures are in artifacts/stability-lobby-headers.log. Check the known native header containers and accept one visible, nonblank caption. The 32-case fixture passed in artifacts/stability-lobby-final.log. All 57 combined commands and Release passed. Offline UI trees only. Online services, a live second client and manual NVDA remain pending. Rollback with git revert -m 1 6142740.
+
+## BUG-044 — Resolve a unique visible league list and frame
+
+P1, origin 6142740 with 8cdad0f. Run `pwsh -NoProfile -File tests/stability/league-owner.ps1`. A hidden list, duplicate list and hidden frame were misread. The new checks preserve the valid row, reject duplicate frames and skip hidden alternatives. Rollback with git revert -m 1 b172b43.
+
+## BUG-045 — Require a unique visible control and nation
+
+P0 model, same origin and command. Two visible nation sections previously produced an actionable row. Competing remove or rule controls also selected the first target. A hidden alternative leaves the current control available. The model asserted zero foreign removals. Rollback with git revert -m 1 b172b43.
+
+## BUG-046 — Exclude repeated indices from direct and batch reads
+
+P1, same origin and command. The batch and direct readers both returned the first duplicate. Skip ambiguous entries, keep other indices and recover when the duplicate leaves. Nine new failures are in artifacts/stability-league-probe.log. All 36 cases passed in artifacts/stability-league-final.log. The 58-command gate and Release passed. Native league choices and manual NVDA remain pending. Rollback with git revert -m 1 b172b43.

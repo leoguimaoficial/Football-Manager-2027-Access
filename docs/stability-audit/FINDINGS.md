@@ -1183,3 +1183,15 @@ P1, OnlineLobbySurface.ReadSearchState. A hidden table still supplied five rows.
 ## BUG-043 — Hidden or competing lobby headers masked the current title
 
 P1, OnlineLobbySurface.TitleElement. The first hidden frame masked the current password, guest, syncing and server titles. Two visible frames also selected an arbitrary caption. Fixed in 6142740.
+
+## BUG-044 — Hidden or competing league lists supplied the wrong row
+
+P1, LeagueTableContext. A hidden list still supplied an action and a second active list was ignored. A hidden row preceding a valid row also suppressed its controls. Resolve only unique visible list and frame owners. Fixed in b172b43.
+
+## BUG-045 — Multiple nations or controls allowed an arbitrary league action
+
+P0 model, LeagueTableContext.RealizeControl. The first visible nation, remove button or dropdown won despite a competing control. Refuse ambiguous targets and leave an unknown nation disabled. Fixed in b172b43.
+
+## BUG-046 — Ambiguous data indices survived league table loading
+
+P1, LeagueTableContext. Duplicate active indices were rejected by action validation but accepted by the displayed row readers. Both now reject ambiguous indices while preserving other rows. Fixed in b172b43.
