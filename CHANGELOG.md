@@ -13,6 +13,7 @@ Version 0.1.0 is the first public release.
 - Announce a lost player menu response and recover the current screen without submitting the role choice again.
 - Cancel a pending popup request when navigation invalidates it during a screen refresh.
 - Resume screen updates when a dropdown fails to open or is cancelled before its options arrive.
+- Preserve a full screen refresh deferred by a popup so the next read updates the focused control correctly.
 
 ## [0.10.0] - 2026-12-29
 

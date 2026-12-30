@@ -578,6 +578,45 @@ test('a body overtaken by a native screen event cannot replace the title or focu
  assert.deepEqual(calls.at(-1),[true,false]);
  assert.equal(core.pending,false);
 });
+for (const caseName of ['queued hard', 'in-flight hard', 'soft']) {
+test('a ' + caseName + ' refresh deferred by a popup is applied once', async () => {
+ const {context, core} = create(true);
+ context.AbortController = AbortController;
+ context.FMTOKEN = 'match';
+ context.FM.dropdown = {pending: null};
+ context.FM.dialog = {beforeRefresh() {}};
+ context.FM.conversation = {restore() {}};
+ const body = {id: '', matches: () => false};
+ const root = {};
+ context.document = {body, activeElement: body, getElementById: id => id === 'fmroot' ? root : null,
+  querySelector: () => null};
+ const reads = [];
+ context.Idiomorph = {morph() { reads.push('morph'); }};
+ core.replaceBody = () => reads.push('replace');
+ context.fetch = async () => ({
+  ok: true,
+  headers: {get: name => name === 'X-FM-Token' ? 'match' : null},
+  text: async () => '<button>Pause</button>'
+ });
+ core.refresh(caseName === 'in-flight hard');
+ core.refresh(caseName === 'queued hard');
+ context.FM.dropdown.pending = {id: 'picker'};
+ await core.bodyRequest;
+ assert.equal(core.ddpend, true);
+ context.FM.dropdown.pending = null;
+ core.refresh();
+ await core.bodyRequest;
+ const first = caseName === 'soft' ? 'morph' : 'replace';
+ assert.deepEqual(reads, [first]);
+ assert.equal(core.pendingHard, false);
+ assert.equal(core.pendingScreen, null);
+ assert.equal(core.ddpend, false);
+ core.refresh();
+ await core.bodyRequest;
+ assert.deepEqual(reads, [first, 'morph']);
+});
+}
+
 test('an in-place body read does not revive a remembered control while the reader is browsing', async () => {
  const {context, core, logs} = create(true);
  const body = {id: '', matches: () => false};

@@ -637,7 +637,9 @@ FM.core = {
     // defers its refresh requests; direct/action callers need the same contract.
     // Screen changes abandon the old interaction before reaching this method.
     if (FM.core.dd || (FM.dropdown && FM.dropdown.pending)) {
-      FM.core.ddpend = true; return;
+      FM.core.ddpend = true;
+      FM.core.pendingHard = FM.core.pendingHard || !!hard;
+      return;
     }
     // The assistant rebinds its two priority tables over several game frames.
     // Keep action-triggered settle updates fresh while that rebind completes.
@@ -653,6 +655,12 @@ FM.core = {
         ? screenToken : null;
       FM.core.pendingNeutral = FM.core.pending ? (FM.core.pendingNeutral && !!neutral) : !!neutral;
       FM.core.pending = true; FM.core.pendingHard = FM.core.pendingHard || !!hard; return;
+    }
+    // A body deferred by a popup may have carried a required full replace.
+    // Consume that requirement on the first actual read, not on a later event.
+    if (!FM.core.pending && FM.core.pendingHard) {
+      hard = true;
+      FM.core.pendingHard = false;
     }
     FM.core.refreshing = true;
     FM.core.dd = null; FM.core.ddpend = false; FM.core.player = null;
@@ -699,8 +707,11 @@ FM.core = {
       if (FM.core.screenIdentity(b.t) === FM.core.screenIdentity(FMTOKEN)
           && (FM.core.dd || (FM.dropdown && FM.dropdown.pending))) {
         FM.core.ddpend = true;
+        FM.core.pendingHard = FM.core.pendingHard || !!hard;
         FM.core.refreshing = false;
         FM.core.pending = false;
+        FM.core.pendingScreen = null;
+        FM.core.pendingNeutral = false;
         return;
       }
       if (b.title !== null) {
