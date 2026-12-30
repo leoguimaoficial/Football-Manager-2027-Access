@@ -64,6 +64,10 @@ internal static class TouchPossession
     {
         lock (Gate)
         {
+            // The sampler runs on Unity, where the audio read is stamped.
+            // A stream still processing the previous pass must not feed this one.
+            if (inReplay != _inReplayPass || (inReplay && fresh))
+                _lastStreamRead = NativeValueRevision.Next();
             if (inReplay && (!_inReplayPass || fresh)) ReplayTracker.Reset();
 #if FM27_DEVELOPER_TOOLS
             if (inReplay != _inReplayPass || (inReplay && fresh))
@@ -169,6 +173,9 @@ internal static class TouchPossession
     {
         lock (Gate)
         {
+            // Discard queued evidence sampled before the gap, even when no
+            // newer stream has reached this gate yet.
+            _lastStreamRead = NativeValueRevision.Next();
             ClearClaims(reason);
         }
     }

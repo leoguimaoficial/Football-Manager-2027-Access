@@ -24,6 +24,7 @@ $project = @'
     <Compile Include="../../FM27Access.Plugin/Server/PossessionArbiter.cs" />
     <Compile Include="../../FM27Access.Plugin/Server/TurnoverClaim.cs" />
     <Compile Include="../../FM27Access.Plugin/Server/TouchPossession.cs" />
+    <Compile Include="../../FM27Access.Plugin/Server/NativeValueRevision.cs" />
     <Compile Include="../../FM27Access.Plugin/Server/LastTouchTracker.cs" />
   </ItemGroup>
 </Project>
@@ -92,6 +93,45 @@ $cases = @'
         }
         Check("seed 3620, 10000 observations and 20000 late gaps", wrong == 0);
     }
+    private static void TestPassBoundaries()
+    {
+        const CueControl none = CueControl.None;
+        const PossessionHolder own = PossessionHolder.Reference, opp = PossessionHolder.Opposition;
+        TouchPossession.Heartbeat(10000);
+        long current = NativeValueRevision.Next();
+        TouchPossession.ObserveStream(current, 10000, own, null, none, none);
+        long pending = NativeValueRevision.Next();
+        TouchPossession.Reset("playback gap");
+        TouchPossession.ObserveStream(pending, 10001, opp, true, none, none);
+        Check("late read after gap", TouchPossession.Snapshot(10001).Holder == PossessionHolder.None
+            && TouchPossession.Snapshot(10001).Restarter == PossessionHolder.None);
+        TouchPossession.ObserveStream(NativeValueRevision.Next(), 10002, own, null, none, none);
+        Check("new observation after gap", TouchPossession.Snapshot(10002).Holder == own);
+
+        pending = NativeValueRevision.Next();
+        TouchPossession.SetReplayPass(true);
+        TouchPossession.ObserveStream(pending, 10003, opp, null, none, none);
+        Check("live read cannot enter replay", TouchPossession.Snapshot(10003).Holder == PossessionHolder.None);
+        var replay = NativeValueRevision.Next();
+        TouchPossession.ObserveStream(replay, 10004, opp, null, none, none);
+        Check("current replay receives its own read", TouchPossession.Snapshot(10004).Holder == opp);
+        pending = NativeValueRevision.Next();
+        TouchPossession.SetReplayPass(true, fresh: true);
+        TouchPossession.ObserveStream(pending, 10005, opp, null, none, none);
+        Check("old angle cannot populate fresh replay", TouchPossession.Snapshot(10005).Holder == PossessionHolder.None);
+        TouchPossession.ObserveStream(NativeValueRevision.Next(), 10006, opp, null, none, none);
+        pending = NativeValueRevision.Next();
+        TouchPossession.SetReplayPass(false);
+        TouchPossession.ObserveStream(pending, 10007, opp, null, none, none);
+        Check("replay cannot replace live claim", TouchPossession.Snapshot(10007).Holder == own);
+        TouchPossession.ResetAfterGoal(pending);
+        Check("late replay goal cannot clear live claim", TouchPossession.Snapshot(10008).Holder == own);
+        pending = NativeValueRevision.Next();
+        TouchPossession.SetReplayPass(false);
+        TouchPossession.ObserveStream(pending, 10009, opp, null, none, none);
+        Check("same pass still accepts current read", TouchPossession.Snapshot(10009).Holder == opp);
+    }
+
     private static int Main()
     {
         const CueControl none = CueControl.None, own = CueControl.InControl, loss = CueControl.HardLoss;
@@ -121,6 +161,7 @@ $cases = @'
         Check("no repeat edge", !Replay(ref last, 4, false, 5));
         Check("dead period clears replay state", !Replay(ref last, -1, false, 6) && last == null);
         TestInterleavedSamples();
+        TestPassBoundaries();
         return failures;
     }
 }
