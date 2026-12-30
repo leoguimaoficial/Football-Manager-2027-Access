@@ -733,3 +733,14 @@ Run `node tests/stability/navigation-browser.cjs 3510 1000000 paced 300` from 10
 ## Table profile cost — 31e8c9a
 
 A controlled microbenchmark used the production TableReadFrame and ProfileRegistry with an inline dispatcher, synthetic panel names and a direct reference path that activates and restores the same two profiles. Four warm-up pairs and 21 alternating measured pairs of 20,000 reads each. All one million reads matched their expected panel and restored speech. The direct path took 0.865–1.196 ms with a 1.124 ms median. The scoped path took 4.147–4.947 ms with a 4.331 ms median. Its 1,920,000 allocated bytes per batch correspond to 96 bytes per invocation, versus zero in the direct fixture. The median difference is approximately 0.160 microseconds per synthetic invocation. The inline driver excludes Unity binding access, the actual dispatcher queue and frame waits. No native timing inference. Log artifacts/stability-profile-benchmark.log.
+
+## Combined gate audioRecovery — 76d7939
+
+70 commands and Release passed. 1755 mod, seven script suites, 73 installer, 275 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. 23 focused audio tests passed. A thousand failed starts left zero active sources and emitted one diagnostic before recovery. A 10,000-cycle graph run with seed 3560 exercised 140,000 synthetic events and rendered 5,120,000 frames offline. No device playback. Staged tree 015edd2dbf17c29878f768ef66a9094577e23a1e. Logs artifacts/stability-gateaudioRecovery-*.log and stability-audioRecovery-build.log.
+
+- seed=3566 frames=50000 valid=20086 rejected=29914 elapsedMs=419
+- seed=3568 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4546 handles=275
+- {"seed":3569,"count":2000,"totals":[262,246,246,251,258,245,248,244],"pauses":0,"idleMs":0,"reads":3754,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3061.1814}
+- {"seed":3570,"count":10000,"totals":[1215,1250,1256,1264,1258,1262,1259,1236],"reads":13777,"updates":18771,"maxRetained":2}
+- elapsedMs=5027 rounds=215 executed=1408 expected=1408 expired=160 rejected=152 thrown=21 peak=8 pending=0 p95ms=36.363 handles=289 privateBytes=10629120 cpuMs=281 gc2=0
+- {"seed":3572,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

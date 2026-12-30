@@ -1712,3 +1712,15 @@ P1 model, origin bd38a6a. Run `pwsh -NoProfile -File tests/stability/profile-wal
 ## RACE-128 — Scope each table read to its own main-thread dispatch
 
 P1 model, origin 2067c88. Run `pwsh -NoProfile -File tests/stability/streamed-window.ps1`. A controlled profile change between slices produced 78 mismatches on row and header reads (artifacts/stability-stream-labels-before.log). The corrected fixture exercises the production table, fixture, dispatcher wrapper and profile registry. It passed all 20 window cases, including rebinds and maximum indices, with zero mismatches and zero retained foreign profiles. A thrown read restored speech. The first driver build needed nullable annotations for the existing TestHostSpec. After correction, the full gate, explicit Debug developer build and Release passed. The same wrapper covers the remaining three loaders. The actual Unity frame timing, native labels and manual NVDA remain pending. Rollback with git revert 31e8c9a.
+
+## BUG-049 — Release partial drone sources before retry
+
+Run `node --test tests/companion/audio-startup.test.cjs`. The injected second start failure previously threw and left one source active, with 3 running after recovery. The corrected path left zero active before the next update and 2 after recovery. See artifacts/stability-audio-start-failure-before.log and stability-audio-bed-final.log. Device output remains untested. Rollback with git revert 76d7939.
+
+## BUG-050 — Release partial pressure sources before retry
+
+Run `node --test tests/companion/audio-startup.test.cjs`. The injected second start failure previously threw and left one source active, with 4 running after recovery. The corrected path left zero active before the next update and 3 after recovery. See artifacts/stability-audio-start-failure-before.log and stability-audio-bed-final.log. Device output remains untested. Rollback with git revert 76d7939.
+
+## STAB-003 — Keep screen events available after audio cleanup fails
+
+The startup fixture injects graph and close failures. The original event stream did not open. The corrected run opened it and cleared every partial bus. See artifacts/stability-audio-bed-final.log. Rollback with git revert 76d7939.

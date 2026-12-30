@@ -1267,3 +1267,15 @@ P1 model, AccessibilityServer. An interrupted multi-panel read left the first wa
 ## RACE-128 — Streamed table reads used an unrelated speech profile
 
 P1 model, StreamedTableLoader and FixtureScheduleLoader. A second panel could restore its speech profile between frames, leaving the first table’s rows and headers under the wrong rules. Each load now passes its owner to the dispatcher wrapper, which restores current speech in a finally scope. Fixed in 31e8c9a.
+
+## BUG-049 — Partial drone startup retained an active loop
+
+P2 controlled Web Audio. A failure on the second source escaped the level update and retained the first looping source. Subsequent updates accumulated silent loops. Publish the gain set only after every source starts. Stop and disconnect the partial graph on failure and log once per failure episode. Fixed in 76d7939.
+
+## BUG-050 — Partial pressure startup retained an active loop
+
+P2 controlled Web Audio. A failure on the second source escaped the level update and retained the first looping source. Subsequent updates accumulated silent loops. Publish the gain set only after every source starts. Stop and disconnect the partial graph on failure and log once per failure episode. Fixed in 76d7939.
+
+## STAB-003 — Audio cleanup failure interrupted browser startup
+
+P1 controlled startup. A synchronous close failure during graph initialization escaped the startup guard and prevented the event stream from opening. Clear partial node references and handle both synchronous and asynchronous close failures. Fixed in 76d7939.
