@@ -827,3 +827,11 @@ P0, SingleAttributeChart.Reduce and CellHandle. The automatic reduction created 
 ## EXP-023 — Chart reduction can click the wrong kind of control
 
 P0, the same path activated a replacement button or rechecked a now-clear toggle. Candidate cbe944b on codex/stability-attribute-chart.
+
+## EXP-024 — An incomplete relationship can hide the mentoring key
+
+P1, MentoringDiagram. A visible but unbound arrow was discarded while other arrows produced a table and hid the legend. Candidate 20c9cdb on codex/stability-mentoring-matrix.
+
+## EXP-025 — A mentoring table can misrepresent its players or directed pairs
+
+P1, repeated person ids, duplicate edges and self-relationships produced a misleading matrix. Candidate 20c9cdb on codex/stability-mentoring-matrix.
