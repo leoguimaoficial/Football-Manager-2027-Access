@@ -636,3 +636,43 @@ EXP-048 through EXP-051 from codex/stability-card-leaf at 2817c7a integrated at 
 - {"seed":3479,"count":10000,"totals":[1234,1302,1249,1212,1274,1243,1246,1240],"reads":13767,"updates":18704,"maxRetained":2}
 - elapsedMs=5023 rounds=196 executed=1328 expected=1328 expired=112 rejected=128 thrown=17 peak=8 pending=0 p95ms=33.518 handles=266 privateBytes=10350592 cpuMs=234 gc2=0
 - {"seed":3481,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## Combined gate overlay1 — 5e88de9
+
+66 commands and Release passed. 1755 mod, seven script suites, 73 installer, 271 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The transient overlay check covered 10,000 transitions at seed 3495. The 67 core tests preserved exact native and message positions, with a bounded recent overlay set. No live screen reader or actual game was involved. Staged tree 7b0f90728aee62256ae9a4051c2b18d7bfe8e5b8. Logs artifacts/stability-gateoverlay1-*.log and stability-overlay1-build.log.
+
+- seed=3502 frames=50000 valid=20126 rejected=29874 elapsedMs=393
+- seed=3504 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4647 handles=275
+- {"seed":3505,"count":2000,"totals":[245,267,241,257,245,260,238,247],"pauses":0,"idleMs":0,"reads":3759,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3045.4683999999997}
+- {"seed":3506,"count":10000,"totals":[1228,1188,1229,1244,1248,1251,1322,1290],"reads":13893,"updates":18874,"maxRetained":2}
+- elapsedMs=5027 rounds=212 executed=1384 expected=1384 expired=128 rejected=184 thrown=18 peak=8 pending=0 p95ms=33.287 handles=298 privateBytes=10584064 cpuMs=250 gc2=0
+- {"seed":3508,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined table accessibility — 0997581 versus 573003e
+
+The integrated client and baseline completed 2400 measured transitions with all focused control, row count and accessible name assertions. Chromium 149.0.7827.55 on the workstation documented above. The commands below used four fresh pages per profile in alternating order. Eight warmups per page. First presentation and warm DOM, hard replacement and accessibility timings are in milliseconds. Heap is in bytes after collection. The two measurements in each cell are in chronological order.
+
+- `node tests/stability/table-latency.cjs 573003e 0997581 50 100 1`
+- `node tests/stability/table-latency.cjs 573003e 0997581 200 100 1`
+- `node tests/stability/table-latency.cjs 573003e 0997581 50 100 4`
+- `node tests/stability/table-latency.cjs 573003e 0997581 200 100 4`
+- `node tests/stability/table-latency.cjs 0997581 573003e 50 200 4`
+
+| Rows × samples, CPU | Client | First | DOM p50 | Replace p50 | AX p50 | AX p95 | Heap | Listeners |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 50 × 100, 1× | 573003e | 42.76 / 40.824 | 1.3 / 1.3 | 2.2 / 2.2 | 4.596 / 4.445 | 6.501 / 5.796 | 1657952 / 1668940 | 95 / 95 |
+| 50 × 100, 1× | 0997581 | 44.158 / 41.996 | 1.4 / 1.3 | 2.2 / 2.2 | 4.596 / 4.475 | 6.177 / 5.651 | 1720476 / 1718992 | 99 / 99 |
+| 200 × 100, 1× | 573003e | 55.003 / 48.693 | 4.7 / 4.8 | 7.5 / 7.7 | 12.646 / 13.161 | 20.783 / 20.739 | 1697812 / 1655860 | 245 / 245 |
+| 200 × 100, 1× | 0997581 | 51.353 / 51.923 | 4.9 / 5.5 | 7.5 / 8.3 | 13.448 / 15.987 | 21.415 / 27.966 | 1760968 / 1731536 | 249 / 249 |
+| 50 × 100, 4× | 573003e | 204.199 / 190.197 | 8.5 / 8.7 | 13.6 / 13.8 | 23.735 / 24.629 | 43.528 / 30.17 | 1658116 / 1658116 | 95 / 95 |
+| 50 × 100, 4× | 0997581 | 195.28 / 191.621 | 8.7 / 9 | 13.8 / 14.2 | 24.332 / 24.783 | 29.386 / 50.304 | 1731228 / 1718880 | 99 / 99 |
+| 200 × 100, 4× | 573003e | 245.88 / 218.734 | 30.4 / 30.6 | 47.1 / 47.4 | 78.532 / 78.552 | 95.741 / 103.909 | 1698632 / 1698776 | 245 / 245 |
+| 200 × 100, 4× | 0997581 | 238.197 / 240.503 | 31.5 / 30.3 | 47 / 46.6 | 78.076 / 77.538 | 101.917 / 94.281 | 1719536 / 1761500 | 249 / 249 |
+| 50 × 200, 4×, reversed | 573003e | 185.611 / 181.854 | 8.5 / 8.3 | 13.7 / 13.5 | 23.841 / 23.37 | 36.584 / 31.82 | 1671632 / 1671632 | 95 / 95 |
+| 50 × 200, 4×, reversed | 0997581 | 210.656 / 194.734 | 8.7 / 8.6 | 14 / 13.4 | 24.833 / 23.903 | 37.759 / 32.576 | 1724884 / 1735636 | 99 / 99 |
+
+The 200-row normal CPU candidate reached 27.966 ms accessibility p95 in one trial, with the other at 21.415 ms. The baseline pair was 20.783 and 20.739 ms. Recheck this profile under reversed order before accepting a directional conclusion. Under 4× slowdown the candidate p95 at 200 rows was 101.917 and 94.281 ms, against 95.741 and 103.909 ms. The longer reversed 50-row comparison showed smaller gaps. The runs retained four additional listeners per page and the same number of nodes. Logs artifacts/stability-combined-table-*.log. Browser measurements exclude native table loading and screen-reader speech.
+
+## Overlay history — 0997581 versus 5e88de9
+
+The original and candidate each completed 10,000 transitions at seed 3495 with 18,721 reads, 1248 injected errors and no queued work. Both yielded 0.2 ms median and 0.5 ms p95. After forced collection, the original grew from 867 to 8727 history positions and from 2,027,044 to 2,540,380 JS heap bytes between transitions 1000 and 10,000. The candidate stayed at 512 positions and grew from 2,013,464 to 2,045,620 bytes. Both ended with 22 nodes, 49 listeners and 512 recent fallback positions. Runner RSS at the end was 167,145,472 and 167,165,952 bytes. The reduction applies to the browser heap. Logs artifacts/stability-overlay-original.log and stability-overlay-after.log.

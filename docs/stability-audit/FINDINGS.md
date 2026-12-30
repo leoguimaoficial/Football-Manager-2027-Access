@@ -1243,3 +1243,7 @@ P1, Companion. The player could change or become disabled while an earlier sessi
 ## RACE-124 — A leaf selected from a detached or disabled card
 
 P1, Companion. A detached, disabled or aria-disabled owner could still submit a root selection. Close the old session and report the change. Fixed in 0997581.
+
+## PERF-004 — Repeated overlay signatures retain obsolete cursors
+
+P2, Companion history. Repeated changes to a single filter produced a history entry per signature at a fixed native slot. The integrated client 5e88de9 bounds recent overlay positions and releases their message metadata. Native and message destinations retain their separate history entries.

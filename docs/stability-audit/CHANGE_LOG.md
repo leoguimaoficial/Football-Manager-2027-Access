@@ -1691,3 +1691,8 @@ P1, same origin and command. Five failures are recorded in artifacts/stability-c
 ## RACE-124 — Refuse a stale root leaf and close its native session
 
 P1, same origin and command. Three stale owners previously sent a selection (artifacts/stability-card-stale-before.log). All 85 player command tests passed in artifacts/stability-card-final.log. The full client browser fixture also passed at artifacts/stability-card-browser-final.log. The 65-command combined gate and Release passed. Native card selection, navigation and manual NVDA require a disposable session. Rollback with git revert -m 1 0997581.
+
+## PERF-004 — Bound temporary overlay positions
+
+- P2, origin 0997581. Run `node tests/stability/navigation-browser.cjs 3495 10000 overlays` and `node --test tests/companion/core-history.test.cjs`. The first harness trial used a raw token as its title. Chromium normalized the separator to whitespace, so the fixture now renders a title with spaces and retains the exact transport token. The original retained 8727 entries, and the focused history test failed at 515 instead of 514.
+- A recent set tracks only filter, menu and bookmark editor signatures. Evicting the oldest temporary entry also discards its message metadata. The branch reset and truncation paths release those keys. Exact native history and the base message cursor survived all 512 overlay changes. A long-unused overlay can lose its own temporary cursor. All 67 core tests and both synthetic workloads passed. Rollback with git revert 5e88de9.
