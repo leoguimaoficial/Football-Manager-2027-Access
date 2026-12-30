@@ -286,3 +286,9 @@
 - P1, origin 990623b, candidate cf55d72. Run `node tests/stability/companion-browser.cjs`. Hold Alt and repeat the left bracket keydown twice. The fixture received three Back requests. Expected one.
 - Cause — the global listener cleared the pending handoff before handling keyboard repeats. Consume repeated history chords and history button keydowns before that reset. Keep new presses, ordinary keys and native direction handling.
 - Verification — Chromium passed the held chord, a new Forward press, the native history button and the dialog Back button. Seed 2739 passed 2000 navigation transitions. 64 focused, 210 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. Native history and NVDA pending. Rollback with git revert cf55d72.
+
+## RACE-021 — Prevent repeated navigation from a held shortcut
+
+- P1, origin 7a057c4, candidate 3be57ba. Run `node tests/stability/companion-browser.cjs`. Send three keydowns before release for Alt+H, Alt+C and Ctrl+1 separately. Each produced three requests instead of one.
+- Cause — keyboard repeats reached the regular handlers. Extend the early check to those shortcuts and the existing bookmark slot mapping. Preserve navigation on separate presses and leave all server commands unchanged.
+- Verification — Chromium recorded one request per held shortcut. Seed 2740 passed 1000 transitions. Seven focused, 210 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No real vacation, bookmark or game action. Rollback with git revert 3be57ba.

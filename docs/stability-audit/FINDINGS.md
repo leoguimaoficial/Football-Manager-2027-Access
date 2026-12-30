@@ -151,3 +151,7 @@ P1, FM.dropdown and FM.player. A close response could remove another menu or mov
 ## RACE-020 — Held history chord dispatches more than once
 
 P1, FM.nav and global key handling. A held Back chord sent repeated commands and displaced the first focus handoff. Corrected in cf55d72.
+
+## RACE-021 — Repeated navigation shortcuts
+
+P1, keyboard dispatch. Holding a calendar, vacation or bookmark shortcut sent repeated requests. Corrected in 3be57ba. The browser fixture intercepted every request.
