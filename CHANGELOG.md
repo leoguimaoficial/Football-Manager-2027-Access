@@ -17,6 +17,7 @@ Version 0.1.0 is the first public release.
 - Refresh tactical controls after changes to team and opposition instructions, including when a reply is lost.
 - Preserve confirmed substitutions when the player menu closes late and recover from a temporary interruption while reading the new player.
 - Recover from an interrupted dropdown value read without choosing the option again or announcing a stale value.
+- Verify a dropdown choice against its original value binding when the menu reports an error after the selection.
 - Preserve existing BepInEx configuration encoding and stop before changing a file that cannot be decoded.
 - Start the installer with the system language or bundled guide when the corresponding saved record is empty.
 - Verify the date on the original field after a late error from the calendar confirmation button.

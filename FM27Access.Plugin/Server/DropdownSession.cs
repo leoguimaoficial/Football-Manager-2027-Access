@@ -374,11 +374,20 @@ internal static class DropdownSessionManager
                         ? level.Choices : null;
                     bool committed;
                     try { committed = level.Adapter.ConfirmSelection(index, valueChoices, out valueKey); }
-                    catch (Exception ex) when (playerChange != null)
+                    catch (Exception ex) when (playerChange != null || valueKey != 0)
                     {
                         // The selection callback can run before the menu throws.
-                        // Only the original position can confirm the player's arrival.
-                        LogError("Player selection interrupted: " + Diagnose(ex));
+                        // A captured value binding can also verify an ordinary choice.
+                        LogError("Selection interrupted: " + Diagnose(ex));
+                        if (playerChange == null)
+                        {
+                            CloseCurrentOnMainThread();
+                            if (level.SelectedIndex == index)
+                                return (Label: (string)null, Err: "The dropdown selection could not be confirmed.",
+                                    Defer: false, Now: (bool?)null);
+                            valueAdapter = level.Adapter;
+                            return (Label: label, Err: (string)null, Defer: false, Now: nowChecked);
+                        }
                         return (Label: label, Err: (string)null, Defer: true, Now: nowChecked);
                     }
                     if (valueKey != 0) valueAdapter = level.Adapter;

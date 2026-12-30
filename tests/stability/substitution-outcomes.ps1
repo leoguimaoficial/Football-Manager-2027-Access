@@ -52,7 +52,7 @@ namespace FM27Access.Plugin.Adapters
         }
         public bool ConfirmSelection(int index, List<string> choices, out ulong key)
         {
-            key = Fixture.Mode is "value" or "ordinary-value" ? 1UL : 0UL;
+            key = Fixture.Mode is "value" or "ordinary-value" or "bound-applied" or "bound-stale" or "bound-same" ? 1UL : 0UL;
             if (Fixture.Mode == "refused") return false;
             Dispatch();
             return true;
@@ -65,7 +65,7 @@ namespace FM27Access.Plugin.Adapters
             if (Fixture.Mode is "normal" or "late-error" or "value" or "hide" or "read" or "unreadable" or "cleanup" or "dispatch")
                 Fixture.Slot.Player = "Bia";
             if (Fixture.Mode == "delayed-error") Fixture.Pending = 2;
-            if (Fixture.Mode is "late-error" or "delayed-error" or "unknown-error" or "ordinary-error")
+            if (Fixture.Mode is "late-error" or "delayed-error" or "unknown-error" or "ordinary-error" or "bound-applied" or "bound-stale" or "bound-same")
                 throw new InvalidOperationException("Native callback error");
         }
         public void HideEntireHierarchy()
@@ -73,7 +73,8 @@ namespace FM27Access.Plugin.Adapters
             Fixture.Hides++;
             if (Fixture.Mode == "hide") throw new InvalidOperationException("Close failed");
         }
-        public (int,string) ReadValueBinding(ulong key) => (-1, null);
+        public (int,string) ReadValueBinding(ulong key) => Fixture.Mode is "bound-applied" or "bound-same"
+            ? (0, "Replacement") : (-1, null);
     }
 }
 namespace FM27Access.Speech
@@ -110,7 +111,9 @@ namespace FM27Access.Plugin.Server
     {
         public static bool Confirm(Func<(int,string)> read, int index, string label, out string caption)
         {
-            caption = read().Item2; return false;
+            var value = read();
+            caption = value.Item2;
+            return value.Item1 == index && caption == label;
         }
     }
     static class MainThreadDispatcher
@@ -146,6 +149,7 @@ namespace FM27Access.Plugin.Server
             public List<string> Choices = ["Replacement"];
             public bool[] HasChildren = [false], Checked = null;
             public bool ScrollMode = false;
+            public int SelectedIndex = Fixture.Mode == "bound-same" ? 0 : 1;
         }
         public static string Mode;
         public static int Calls, Pending, Hides, Clock, Reads, Cleanup;
@@ -176,7 +180,7 @@ $cases = @'
                 Console.WriteLine($"quick={quick} mode={mode} actual={Slot.Player} calls={Calls} hides={Hides} reply={reply} pass={pass}");
                 if (!pass) failed++;
             }
-            foreach (var mode in new[] { "ordinary-value", "ordinary-error", "refused" })
+            foreach (var mode in new[] { "ordinary-value", "ordinary-error", "refused", "bound-applied", "bound-stale", "bound-same" })
             {
                 Mode = mode;
                 Calls = Pending = Hides = Clock = 0;
@@ -184,7 +188,7 @@ $cases = @'
                 _levels = [new Level()];
                 string reply = Select("", 0, "owner");
                 bool pass = _levels == null && Calls == (mode == "refused" ? 0 : 1)
-                    && reply.Contains(mode == "refused" ? "Nothing was changed" :
+                    && reply.Contains(mode == "bound-applied" ? "Replacement selected" : mode == "refused" ? "Nothing was changed" :
                         mode == "ordinary-error" ? "Something went wrong" : "could not be confirmed");
                 Console.WriteLine($"ordinary mode={mode} calls={Calls} reply={reply} pass={pass}");
                 if (!pass) failed++;
