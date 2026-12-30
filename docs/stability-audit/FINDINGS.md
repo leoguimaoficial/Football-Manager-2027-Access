@@ -843,3 +843,11 @@ P1, TeamFormReader.ReadList. A missing binding or chronological slot collapsed t
 ## EXP-027 — A hidden form list can replace the visible result
 
 P1, TeamFormReader.FindTyped. The named wrapper path used the first list even when hidden. Candidate 57c4f22 on codex/stability-team-form.
+
+## EXP-028 — Hidden positions can displace visible recruitment controls
+
+P0, PositionPicker. The capture could choose a hidden indicator or hidden button for the visible position. Candidate 4d80b9f on codex/stability-position-picker.
+
+## EXP-029 — An ambiguous position picker omits choices
+
+P1, repeated slots, multiple buttons, unnamed and unsupported positions produced a partial grid. Candidate 4d80b9f on codex/stability-position-picker.
