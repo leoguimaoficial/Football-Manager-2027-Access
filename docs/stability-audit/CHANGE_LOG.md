@@ -1146,3 +1146,9 @@
 - P1, origin 6e3769a, candidate 9dced59. Run `node tests/stability/pitch-browser.cjs`. Tab out from the player menu and the movement grid. Both stayed visible (artifacts/stability-pitch-tab-before and stability-pitch-tab-before2).
 - Close the local interaction when focus moves outside its menu or grid, without taking focus from the new destination. A pending move still owns its response, and moves inside one widget preserve its state.
 - After, both cases closed and Shift+Tab returned to the source player. Pending moves and the existing keyboard and focus checks passed. All 19 targeted commands passed including seeds 3056 and 3057. Release and cumulative gate 53 passed. Controlled Chromium only. Rollback with git revert 9dced59.
+
+## A11Y-074 — Resolve the live pitch destination at completion
+
+- P1, origin 0b5e60a, candidate d1f1069. Run `node tests/stability/pitch-browser.cjs`. Move Ana, replace the grid and deliver the swap. Focus ended on the document instead of bc-MCR (artifacts/stability-pitch-pending-before.log).
+- Resolve the destination cell through the actual current pitch after its source has been revalidated. Preserve deliberate focus changes.
+- After, a confirmed move reached Ana, a refusal returned to the source and a user who pressed Tab retained Next. All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3063 and 10,000 value transitions at seed 3064. Release passed. Controlled Chromium only. Rollback with git revert d1f1069.

@@ -747,3 +747,7 @@ P1, FM.pitch.key. Holding Enter to open the menu immediately sent the role actio
 ## A11Y-073 — Tab leaves the pitch menu or the destination grid open
 
 P1, FM.pitch. Tab reached the next control, but both the local menu and the movement grid remained available to the reader instead of restoring the browse grid. Fixed in 9dced59.
+
+## A11Y-074 — A replaced destination cell loses focus after a move
+
+P1, FM.pitch.doMove. The destination grid was rebuilt while a response was outstanding. Its focused replacement was treated as a focus departure and the confirmed move left focus on the document. Fixed in d1f1069.
