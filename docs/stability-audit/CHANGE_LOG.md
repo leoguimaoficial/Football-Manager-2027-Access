@@ -159,3 +159,11 @@
 - Cause — each cancellation queued another job and failed closes entered a recovery path that sent another close.
 - Fix — share the same pending cancellation for the current input and use the common failure handler to resync after releasing ownership. Do not send a second close after an uncertain response. Preserve distinct searches and the separate selection recovery.
 - Verification — 40 focused, 188 JS, nine distribution, 1718 mod and seven script suites passed. Release build clean, ten browser cases passed. Real combobox and NVDA pending. Rollback with git revert a1a1d92.
+
+## RACE-011 — Discard obsolete refresh retries
+
+- P1, origin 59c7059, candidate 86e7860. A failed full refresh could replace a newer screen after the user's recovery, risking lost reading position.
+- Reproduction — `node --test tests/companion/core-history.test.cjs`. Fail a hard refresh, complete a newer read before the old timer, advance the clock to 1500 ms. Three reads instead of two. See artifacts/stability-retry-red.log.
+- Cause — the scheduled retry did not verify its fetch sequence.
+- Fix — check the original sequence at the timer boundary and retain the required full replace for the next actual read. Preserve the existing three retries on persistent failure.
+- Verification — 63 focused, 190 JS, nine distribution, 1718 mod, seven script suites and 73 installer tests passed. Release build clean. Ten browser tests and 20 guide editions passed. No native game or NVDA. Rollback with git revert 86e7860.

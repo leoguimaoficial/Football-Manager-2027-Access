@@ -75,3 +75,7 @@ P1, FM.msgview. Repeated Escape submitted three close requests and a delayed ref
 ## RACE-010 — Search cancellation repeated after failure
 
 P1, FM.search.cancel. Repeated cancellation, a lost reply or navigation before a failed reply could send a second close. Fixed in a1a1d92. Controlled transport only.
+
+## RACE-011 — Superseded body retries
+
+P1, Companion core.refresh. A retry timer could issue an obsolete full replacement after a successful recovery. Fixed in 86e7860. Controlled clocks and transport only.
