@@ -2040,3 +2040,9 @@ The five pending changes passed together in memory. The resulting client SHA256 
 All five edits were applied in order to copies of the six affected source and test files under artifacts/stability-proposed-five. The first text patches for the player and Calendar changes ended on partial lines. The full-line versions are artifacts/stability-player-loss-apply.txt, SHA256 B36E55EA9923E51F04F7B12B8DA2458208B2A246E7B897020962FD287AB1505F, and artifacts/stability-calendar-focus-apply.txt, SHA256 C29EB869E54221449C83B3D3EC67E47414F871AD888C7DCC839D6675211CDE50. Use these two apply files instead of their earlier pending files.
 
 The resulting client matches the five-change browser run at SHA256 ba53b7901b9aed3b70207ac540f98b96bdb38b1773a7e32d5535f0f0e3ac13c2. The renderer matches the tested model after normalizing line endings. All four test scripts match the isolated suites. The working branch and frozen browser inputs remained untouched by this rehearsal.
+
+## Three-hour checkpoint of the six-hour workload — seed 4651
+
+By 10851.835 s, all 2774 expected activations had executed across 22656 transitions, 42445 reads and 2814 injected failures. All 354 samples had zero queued requests. The full run was still active. The conversation had reached 20 active hours.
+
+The first and latest 20-sample windows after five minutes averaged 101.99 to 116.88 MiB of browser private memory, 234.06 to 249.33 MiB of browser working set, 102.59 to 109.15 MiB of runner RSS and 2.49 to 2.70 MiB of JS heap. DOM node means moved from 3432.85 to 3190.05. Listener means moved from 59.5 to 58.75. Mean handle counts stayed at 247 and 1,674. The runner buffer and renderer heap fluctuate between collections. The browser working set still rises, so use separate comparison runs to distinguish browser retention from data held by the application.
