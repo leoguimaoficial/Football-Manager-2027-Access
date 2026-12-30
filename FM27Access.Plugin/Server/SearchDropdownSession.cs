@@ -31,6 +31,7 @@ internal static class SearchDropdownSession
     private const int FilterSettleMs = 120;    // text set -> binding re-filters -> rows rebind
     private const int FilterRetries = 4;       // an empty read may be "not rendered yet"
     private const int FilterRetryMs = 50;
+    private const string ClosedMessage = "No search is open. Refresh the screen.";
 
     // Main-thread-owned, like DropdownSessionManager._levels;
     // request-thread null checks are serialized by DropdownSessionManager.SessionGate, which
@@ -49,7 +50,7 @@ internal static class SearchDropdownSession
     private static string ValidateOwner(string owner)
     {
         if (string.IsNullOrEmpty(owner)) return null;
-        if (_adapter == null) return "No search is open. Refresh the screen.";
+        if (_adapter == null) return ClosedMessage;
         return owner == _ownerId ? null : "Stale search state. Close and reopen the search.";
     }
 
@@ -97,24 +98,25 @@ internal static class SearchDropdownSession
         {
             string stale = ValidateOwner(owner);
             if (stale != null) return stale;
-            if (_adapter == null) return "No search is open. Refresh the screen.";
-
-            var progress = MainThreadDispatcher.Invoke<SearchFilterProgress>(() =>
+            var (active, progress) = MainThreadDispatcher.Invoke(() =>
             {
+                // A render can close the session between the request thread's
+                // ownership check and any later main-thread slice.
+                if (_adapter == null) return (false, (SearchFilterProgress)null);
                 _choices.Clear();
                 var last = _lastFilter;
                 _lastFilter = null;
                 if (!string.IsNullOrEmpty(query) && _adapter.HasNativeFilter)
-                    return _adapter.BeginFilter(query, last);
+                    return (true, _adapter.BeginFilter(query, last));
                 _adapter.SetSearchText(query);
-                return null;
+                return (true, (SearchFilterProgress)null);
             });
+            if (!active) return ClosedMessage;
             List<string> choices = null;
             if (progress != null)
             {
                 if (!WaitFor(() =>
                 {
-                    if (_adapter == null) return true;
                     choices = _adapter.ReadNativeFilter(progress);
                     if (choices == null) return false;
                     _choices = choices;
@@ -129,7 +131,8 @@ internal static class SearchDropdownSession
                 Thread.Sleep(FilterSettleMs);
                 for (int attempt = 0; attempt < FilterRetries; attempt++)
                 {
-                    choices = MainThreadDispatcher.Invoke(() => _adapter.ReadFilteredChoices());
+                    choices = MainThreadDispatcher.Invoke(() => _adapter?.ReadFilteredChoices());
+                    if (choices == null) return ClosedMessage;
                     if (choices.Count > 0) break;
                     Thread.Sleep(FilterRetryMs);
                 }
@@ -137,8 +140,12 @@ internal static class SearchDropdownSession
 
             // The native snapshot is complete. Formatting its managed strings
             // needs no additional Unity frame.
-            if (progress == null)
-                MainThreadDispatcher.Invoke(() => _choices = choices);
+            if (progress == null && !MainThreadDispatcher.Invoke(() =>
+            {
+                if (_adapter == null) return false;
+                _choices = choices;
+                return true;
+            })) return ClosedMessage;
             if (choices.Count == 0)
             {
                 return string.IsNullOrEmpty(query)
@@ -231,7 +238,11 @@ internal static class SearchDropdownSession
         long start = Environment.TickCount64;
         while (true)
         {
-            if (MainThreadDispatcher.Invoke(conditionOnMainThread)) return true;
+            // Closing during a wait is terminal, even when the original
+            // visibility or filter deadline still has time left.
+            var ready = MainThreadDispatcher.Invoke(() => _adapter == null ? (bool?)null : conditionOnMainThread());
+            if (!ready.HasValue) return false;
+            if (ready.Value) return true;
             if (Environment.TickCount64 - start >= timeoutMs) return false;
             Thread.Sleep(FrameMs);
         }
