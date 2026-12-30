@@ -2300,6 +2300,31 @@ async function run() {
     await body(protectedPage.replace('aria-label="Protected"', 'aria-label="Different field"'), 'protected-form');
     assert.equal(await entry.inputValue(), '');
     assert.equal(await entry.getAttribute('aria-label'), 'Different field');
+    const secured = (context) => protectedPage
+      .replace('type="password"', 'type="password" data-fm-command-context="' + context + '"')
+      .replace('</main>', '<button id="join" type="button" onclick="act(\'join\')">Join</button></main>');
+    for (const result of ['accepted','refused']) {
+      await page.evaluate(() => FM.core.refresh());
+      await body(secured('first'), 'protected-form');
+      await entry.fill('fixture-only-' + result);
+      const start = await page.evaluate(() => requests.length);
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      assert.deepEqual(await page.evaluate(i => requests.slice(i).map(r => r.url), start),
+        ['/settext?id=entry&screen=protected-form&protected=1&context=first']);
+      await reply('/settext?id=entry', result === 'accepted' ? 'Password updated.' : 'That protected field changed.');
+      await reply('/speak', '');
+      assert.equal(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/activate')).length, start), 0);
+      await reply('/body', secured(result === 'accepted' ? 'first' : 'second'),
+        {'X-FM-Token':'protected-form','X-FM-History-Index':'4'});
+      if (result === 'accepted') await reply('/activate?id=join', 'Activated Join');
+      else await reply('/speak?text=The%20text%20change', '');
+      await body(secured('second'), 'protected-form');
+      assert.equal(await entry.inputValue(), '');
+      assert.equal(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/activate')).length, start),
+        result === 'accepted' ? 1 : 0);
+      assert.equal(await page.evaluate(i => requests.slice(i).some(r => r.url.includes('fixture-only-')), start), false);
+    }
     await stream('screen','menu-visit','450');
     await body(actions,'menu-visit');
     await contextEvent('#ana',2);

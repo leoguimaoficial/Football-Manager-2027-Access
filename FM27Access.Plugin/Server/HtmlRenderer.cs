@@ -2162,7 +2162,8 @@ internal static class HtmlRenderer
                     sb.Append(" aria-required=\"true\"");
                 if (password)
                 {
-                    sb.Append(" autocomplete=\"off\"");
+                    sb.Append(" autocomplete=\"off\" data-fm-command-context=\"")
+                      .Append(ServerHandles.StopHandle.ProtectedFieldContext(tf)).Append('"');
                     if (!string.IsNullOrEmpty(tf.GetCurrentText()))
                     {
                         bool portuguese = DocumentLanguage.FromNative(SI.Translation.TranslationManager.CurrentLanguage)

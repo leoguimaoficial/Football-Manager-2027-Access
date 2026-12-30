@@ -1278,7 +1278,9 @@ FM.core = {
             return 'The current screen changed. Try again.';
           }
           if (FM.core.refreshing || FM.core.pending || FM.core.refreshFails
-              || !replies.every(function (reply) { return typeof reply === 'string' && reply.startsWith('Set to '); })) {
+              || !replies.every(function (reply) {
+                return reply === 'Password updated.' || typeof reply === 'string' && reply.startsWith('Set to ');
+              })) {
             return 'The text change could not be confirmed. Check the current field before trying again.';
           }
           var live = document.getElementById(control.id);
@@ -1593,12 +1595,18 @@ FM.core = {
     var field = document.getElementById(id);
     if (field && field.type === 'text' && field.hasAttribute('data-fm-command-context') && field.defaultValue === v) return;
     var path = '/settext?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN);
-    if (protectedValue) return FM.core.sayPost(path + '&protected=1', { body: v });
+    if (protectedValue) {
+      var protectedAction = FM.core.sayPost(path + '&protected=1', { body: v });
+      return field ? FM.core.trackTextAction(protectedAction) : protectedAction;
+    }
+    if (field && field.type === 'password') return;
     var edit = field && field.type === 'text'
       && FM.core.beginValueEdit(id, FM.core.screenIdentity(FMTOKEN), field.getAttribute('data-fm-command-context'));
     if (edit) edit.guard.submittedValue = v;
     var action = FM.core.sayPost(path + '&value=' + encodeURIComponent(v), null, edit);
-    if (!edit) return action;
+    return edit ? FM.core.trackTextAction(action) : action;
+  },
+  trackTextAction: function (action) {
     FM.core.textActions.add(action);
     // The write can finish before the body that identifies its next action.
     // Keep the gate until that read settles, including a failed response.

@@ -1354,6 +1354,8 @@ internal static class ServerHandles
         public virtual int? ContextMenuLinkIndex() => null;
 
         public virtual string SetText(string v) => "Not a text field.";
+        public virtual string SetPublicText(string v) => SetText(v);
+        public virtual string SetProtectedText(string v, string context) => "That protected field changed. Refresh the screen.";
         public virtual string SetValue(string v) => "Not adjustable.";
         // Choose option <opt> of a two-option segmented control. Returns "ok" on success — the
         // literal FM.ti.commit expects — or a message to speak. Selecting is by option, not a flip,
@@ -1535,8 +1537,44 @@ internal static class ServerHandles
                 return v=="Escape"?"Shortcut capture cancelled.":"Set to "+capture.GetCurrentText();
             }
             if (El is Adapters.TextFieldAdapter tf)
-                return tf.SetText(v) ? (tf.IsPassword ? "Password updated." : "Set to " + v) : "Could not set this field.";
+            {
+                // A synchronous change callback can replace the field before
+                // feedback is built. Never echo a value that was protected.
+                bool wasPassword = tf.IsPassword;
+                if (!tf.SetText(v)) return "Could not set this field.";
+                return wasPassword || tf.IsPassword ? "Password updated." : "Set to " + v;
+            }
             return "Not a text field.";
+        }
+
+        public override string SetPublicText(string v)
+            => El is Adapters.TextFieldAdapter field && field.IsPassword
+                ? "That field is protected. Refresh the screen." : SetText(v);
+
+        internal static string ProtectedFieldContext(Adapters.TextFieldAdapter field)
+        {
+            // Bind the edit to the native field, even when its DOM id and caption are reused.
+            var owner = "protected:" + field.BackingElement.Pointer;
+            return System.Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(owner)));
+        }
+
+        public override string SetProtectedText(string v, string context)
+        {
+            if (El is not Adapters.TextFieldAdapter field || !field.IsPassword
+                || context != ProtectedFieldContext(field))
+                return base.SetProtectedText(v, context);
+            if (!field.BackingElement.enabledInHierarchy) return "That field is disabled.";
+            try
+            {
+                return field.SetText(v) ? "Password updated." : "Could not set this field.";
+            }
+            catch (Exception ex)
+            {
+                // A native callback can include the submitted text in its error.
+                Degrade.Note($"Protected edit could not be confirmed ({ex.GetType().Name}).");
+                return "The protected change could not be confirmed. Check the current field.";
+            }
         }
 
         public override string SetValue(string v)

@@ -416,7 +416,9 @@ internal static class AccessibilityServer
             ["/contextmenu"] = Action(q => ServerHandles.OpenContextMenu(Query.Str(q, "id"), Query.Str(q, "screen"))),
             ["/describe"] = Action(q => ServerHandles.Describe(Query.Str(q, "id"))),
             ["/settext"] = Action((q, body) => ServerHandles.Run(Query.Str(q, "id"),
-                h => h.SetText(Query.Str(q, "protected") == "1" ? body : Query.Str(q, "value")),
+                h => Query.Str(q, "protected") == "1"
+                    ? h.SetProtectedText(body, Query.Str(q, "context"))
+                    : h.SetPublicText(Query.Str(q, "value")),
                 Query.Str(q, "screen"), Query.Str(q, "context"))),
             ["/setvalue"] = Action(q => ServerHandles.Run(Query.Str(q, "id"), h => h.SetValue(Query.Str(q, "value")), Query.Str(q, "screen"), Query.Str(q, "context"))),
             ["/step"] = Action(q => ServerHandles.Step(Query.Str(q, "id"), Query.Int(q, "dir"), Query.Str(q, "screen"), Query.Str(q, "context"))),
