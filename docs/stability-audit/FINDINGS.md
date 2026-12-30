@@ -655,3 +655,15 @@ P1, FM.dropdown.load. Enter on Role during a date change sent an open request af
 ## RACE-074 — A player card sends a close command for a calendar
 
 P1, FM.player.toggle. Activating Ana while a date was being committed emitted a dropdown close for the calendar. The player card also needed to verify its label after a full rebuild. Fixed in 2c8030c.
+
+## EXP-006 — A dropdown retries after losing its native screen
+
+P0, DropdownSessionManager.WaitForPopupWithReshow. Teardown left 155 unnecessary polls. A changed panel still received a second ShowPopup. Candidate e672e0a on codex/stability-dropdown-owner.
+
+## EXP-007 — A stale dropdown scrolls or prepares a choice after a screen change
+
+P0, DropdownSessionManager.ResolveAndPop. The old owner could still scroll and report readiness after its binding changed. Candidate e672e0a on codex/stability-dropdown-owner.
+
+## EXP-008 — A disabled dropdown can reopen and prepare a selection
+
+P0, DropdownSessionManager. A control disabled after initial opening still accepted a retry and row preparation. Candidate cffd91c on codex/stability-dropdown-owner.

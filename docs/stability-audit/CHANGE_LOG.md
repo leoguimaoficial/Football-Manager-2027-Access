@@ -1023,3 +1023,14 @@
 - P1, origin f7f8777, candidate 2c8030c. Run `node tests/stability/calendar-browser.cjs`. Press Enter on a date and then Ana. The client sent /dropdown/close?id=when before the date reply (artifacts/stability-race74-before.log).
 - Close an idle calendar locally. For a pending date, wait for confirmation and the refreshed body, then verify focus, visit, control and player label. Reject the delayed opening if the card now shows another player.
 - After, five cases passed covering refusal, confirmation, Escape, a different player with the same id and an idle calendar. All 16 targeted commands passed with seed 2987. Release and cumulative gate 49 passed. Controlled Chromium only. Rollback with git revert 2c8030c.
+
+## EXP-006 and EXP-007 — Keep dropdown work on the original screen
+
+- P0, origin 57ffdad, candidate e672e0a on codex/stability-dropdown-owner. Run `pwsh -NoProfile -File tests/stability/dropdown-owner.ps1`. The controlled dispatcher exercises production visibility, choice preparation and action identity logic with a simulated binding change. The original polled 155 times in 2821 ms after closure, issued a second ShowPopup after a panel change and returned success on stale choice preparation even after scrolling. Logs stability-dropowner-before and stability-dropowner-after2. The baseline used a minimal path stub. The candidate fixture also uses the production path resolver.
+- Stop visibility waits on closure, recheck the panel before retry and on visibility, and validate action ownership inside the path resolution that precedes scrolling or selection. Keep the original deadlines. Avoid reading the full screen signature on each idle popup poll.
+- After, ten assertions passed including name-only revisions, initial and mid-wait closure, stale visibility and stale choices. The closed case stopped after one observation. The unchanged owner still reopened once. All 17 targeted commands passed, seed 2992 and Release. Native panel changes, popup timing and actual selection remain unverified. Revert e672e0a after reverting its dependent change.
+
+## EXP-008 — Recheck disabled owners
+
+- P0, origin e672e0a, candidate cffd91c. The same fixture disabled the control after opening. Before, both the retry and scroll preparation succeeded. After, neither ran and all twelve scenarios passed (artifacts/stability-dropdisabled-before and stability-dropdisabled-after).
+- Recheck availability before a retry and during path resolution. Apply the initial availability check to player cards as well. That initial card check is source-reviewed and compiled. Native disabled controls and player cards require confirmation. Rollback with git revert cffd91c.
