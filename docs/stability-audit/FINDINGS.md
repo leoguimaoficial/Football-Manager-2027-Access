@@ -1391,3 +1391,7 @@ P2 model, AccessibilityServer.BuildRoutes and SurfaceStartupHtml. During dispatc
 ## A11Y-084 — Recovery after a waiting page dropped the keyboard position
 
 P1 controlled Companion, FM.core.refresh. A temporary waiting fragment removed the active button. A same-screen event then recovered the page with focus on the document. Preserve a single target for the current visit and history position, requiring the same actionable control and no intervening input. Fixed in 373a9fa.
+
+## RACE-147 — An idle screen stayed busy after the cooldown expired
+
+P1 controlled Companion and server model. The busy response was HTTP success, so the ordinary failure recovery path had no timer. When the screen stayed still, no later notification was guaranteed. Return the existing cooldown on busy responses and allow one read per consecutive busy episode. Fixed in c4482ae.

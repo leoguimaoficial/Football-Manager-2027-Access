@@ -1032,3 +1032,14 @@ Post-warmup resource samples from the same run. The columns give minimum, maximu
 - {"seed":3849,"count":10000,"totals":[1225,1223,1211,1306,1237,1209,1319,1270],"reads":13878,"updates":18825,"maxRetained":2}
 - elapsedMs=5014 rounds=228 executed=1424 expected=1424 expired=208 rejected=192 thrown=15 peak=8 pending=0 p95ms=33.403 handles=300 privateBytes=10706944 cpuMs=344 gc2=0
 - {"seed":3851,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate idleProbe — c4482ae
+
+78 commands and Release passed. 1760 mod, seven script suites, 73 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The timeout response carried the existing 15-second cooldown and the browser recovered an idle screen once. A separately frozen dispatcher run continued on a382cb8. Staged tree e0f1fc404865d59f8efccdf2073115833b95fce6. Logs artifacts/stability-gateidleProbe-*.log and stability-idleProbe-build.log.
+
+- seed=3865 frames=50000 valid=19894 rejected=30106 elapsedMs=490
+- seed=3867 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4573 handles=275
+- {"seed":3868,"count":2000,"totals":[244,261,237,249,253,262,267,227],"pauses":0,"idleMs":0,"reads":3763,"p50ms":0.30000001192092896,"p95ms":0.800000011920929,"elapsedMs":3340.7089}
+- {"seed":3869,"count":10000,"totals":[1298,1228,1263,1249,1235,1245,1220,1262],"reads":13681,"updates":18739,"maxRetained":2}
+- elapsedMs=5041 rounds=230 executed=1440 expected=1440 expired=160 rejected=240 thrown=24 peak=8 pending=0 p95ms=33.445 handles=307 privateBytes=10952704 cpuMs=359 gc2=0
+- {"seed":3871,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
