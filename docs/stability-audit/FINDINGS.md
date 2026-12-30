@@ -43,3 +43,11 @@ P1, Companion FM.msgview.restoreUnreadFocus. After the unread origin disappeared
 ## A11Y-006 — Failed speech suppressed the next request
 
 P1, SpeechPipeline. A failed output attempt was recorded before the backend accepted it. An explicit repeat within 50 ms was suppressed. Backward clock changes could also suppress speech beyond that window. Fixed in 221bb94. Confirmed with controlled speech output and a synthetic clock.
+
+## STAB-001 — Audio startup blocks the screen stream
+
+P1, Companion. Simulated AudioContext constructor failure stopped execution before EventSource creation. Fixed in abadd64. Production device and match checks pending.
+
+## RACE-006 — Reconnect during sustained audio
+
+Investigating. SseStreamer initializes lastContested and lastAir to off on each connection. Check the already-active client after a disconnect that misses the stop signal. Test both current and stopped state, including fresh connection and duplicate starts.

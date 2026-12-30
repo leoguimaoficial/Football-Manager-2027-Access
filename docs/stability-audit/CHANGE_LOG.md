@@ -96,3 +96,11 @@
 - Cause — dedup history and diagnostics were written before output. The wall clock could move backward.
 - Fix — use monotonic elapsed time and retain only successful output. Keep the 50 ms window, filtering, queued versus interrupt behavior and exception propagation. No automatic retry.
 - Verification — 11 focused, 1713 mod, seven script suites, 175 JS and nine distribution cases passed. Release build clean. The regression checks 49 ms, 50 ms, a backward jump, failure, repeat and the observer. Real Prism and NVDA pending. Rollback with git revert 221bb94.
+
+## STAB-001 — Keep the screen stream available on audio faults
+
+- P1, origin e928484, candidate abadd64. A synchronous audio startup exception interrupted the remaining client startup, preventing screen updates.
+- Reproduce with `node --test tests/companion/audio-startup.test.cjs` using the production startup block and a failing constructor. Exit 1, one passed and one failed. The exception occurred before the stream opened. See artifacts/stability-audio-red.log.
+- Cause — FM.audio.init ran before EventSource without isolating device and routing construction.
+- Fix — build the routing graph before publishing the context. Log errors, close a partial context and leave the screen stream available. Preserve all gain nodes, decoded buffer names and active gesture listeners.
+- Verification — four focused, 179 JS, nine distribution, 1713 mod and seven script suites passed. Release build clean. Ten Chromium interaction cases passed. Simulated failure and routing only, real device and NVDA pending. Rollback with git revert abadd64. Next check reconnect and late audio buffers.
