@@ -763,3 +763,11 @@ P1, FM.pitch.restoreMenu required a move handle even for an unchanged role or in
 ## RACE-081 — A cancelled instruction read ignored new input
 
 P1, Escape marked the in-flight read cancelled and a new key could not reactivate it. Leaving the select also left old movement keys eligible on return. Discard abandoned keys and reuse the read only on renewed input. Fixed in 5e6f5ac.
+
+## EXP-018 — A replacement instruction editor accepts an old action
+
+P0, TeamInstructions.WithPairEditor. The read and click paths searched for any active card again. A replacement panel or a changed binding with identical option names received the old click. A later replacement could also falsely confirm the selection. Candidate 14adcbb on codex/stability-pair-editor.
+
+## EXP-019 — A disabled instruction option receives a simulated click
+
+P1, TeamInstructions.RemoteSet. The option lookup matched the label without checking the button's enabled state. Candidate 14adcbb on codex/stability-pair-editor.
