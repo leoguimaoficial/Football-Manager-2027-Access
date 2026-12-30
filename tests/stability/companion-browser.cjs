@@ -1058,6 +1058,44 @@ async function run() {
     assert.equal(await focus(), 'Tacklesup');
     await body(conditions(['Tackles','Assists']), 'rules');
     assert.equal(await focus(), 'TacklesValue');
+    const slider = (value, label) => '<main><h1>Speed</h1><label>Playback <input type="range" id="speed" ' +
+      'min="1" max="4" step="1" value="' + value + '" aria-valuetext="' + label +
+      '" onchange="setvalue(\'speed\',this.value)"></label></main>';
+    await stream('screen', 'speed');
+    await body(slider(2, '1x'), 'speed');
+    await page.locator('#speed').focus();
+    const speed = (at, value, text) => stream('values', JSON.stringify({__fm_value_at:at,
+      speed:JSON.stringify({value, min:1, max:4, step:1, text})}));
+    await speed(100, 3, '1.5x');
+    assert.equal(await page.locator('#speed').inputValue(), '3');
+    assert.equal(await page.locator('#speed').getAttribute('aria-valuetext'), '1.5x');
+    await page.keyboard.press('ArrowLeft');
+    await speed(101, 3, '1.5x');
+    assert.equal(await page.locator('#speed').inputValue(), '2');
+    assert.equal(await page.locator('#speed').getAttribute('aria-valuetext'), null);
+    for (const hard of [false, true]) {
+      await page.evaluate(hard => FM.core.refresh(hard), hard);
+      await body(slider(3, '1.5x'), 'speed');
+      assert.equal(await page.locator('#speed').inputValue(), '2');
+      assert.equal(await page.locator('#speed').getAttribute('aria-valuetext'), null);
+      assert.equal(await focus(),'speed');
+    }
+    await speed(102, 2, '1x');
+    assert.equal(await page.locator('#speed').getAttribute('aria-valuetext'), '1x');
+    await reply('/setvalue?id=speed', 'Set to 1x');
+    await reply('/speak?text=Set%20to%201x', '');
+    await body(slider(2,'1x'),'speed');
+    assert.equal(await focus(),'speed');
+    await speed(103, 4, '2x');
+    await speed(102, 2, '1x');
+    assert.equal(await page.locator('#speed').inputValue(), '4');
+    assert.equal(await page.locator('#speed').getAttribute('aria-valuetext'), '2x');
+    await page.keyboard.press('ArrowLeft');
+    await reply('/setvalue?id=speed', 'That slider is disabled.');
+    await reply('/speak?text=That%20slider', '');
+    await body(slider(4,'2x'),'speed');
+    assert.equal(await page.locator('#speed').inputValue(), '4');
+    assert.equal(await page.locator('#speed').getAttribute('aria-valuetext'), '2x');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

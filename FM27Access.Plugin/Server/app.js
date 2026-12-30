@@ -36,10 +36,18 @@ FM.core = {
   deliveredScreen: null,
   confirmedScreen: null,
   screenEventRevision: 0,
-  // FM26 0.2.17: an older body must not undo an optimistic checkbox press.
+  // An older body must not undo a pending checkbox or slider change.
   // Retire the guard only after a body fetched after the activation reply lands.
   fetchSeq: 0,
   toggles: {},
+  beginValueEdit: function (id, owner) {
+    var guard = FM.core.toggles[id];
+    if (!guard || guard.owner !== owner) {
+      guard = FM.core.toggles[id] = { pending: 0, seq: 0, owner: owner };
+    }
+    guard.pending++;
+    return { id: id, guard: guard };
+  },
   answerToggle: function (id, expected) {
     var guard = FM.core.toggles[id];
     if (!guard || expected && guard !== expected) { return; }
@@ -314,6 +322,15 @@ FM.core = {
       // values have different read lifetimes and retain their own contracts.
       if (!next.hasAttribute('data-fm-value-at') || previous.hasAttribute('data-loaded')
           || next.hasAttribute('data-loaded')) { return; }
+    } else if (previous.tagName === 'INPUT' && previous.type === 'range' && next.type === 'range') {
+      if (FM.core.toggleGuarded(previous.id, seq, token)) {
+        next.value = previous.value;
+        next.setAttribute('value', previous.value);
+        var caption = previous.getAttribute('aria-valuetext');
+        if (caption !== null) { next.setAttribute('aria-valuetext', caption); }
+        else { next.removeAttribute('aria-valuetext'); }
+      }
+      return;
     } else if (previous.tagName !== 'INPUT'
         || (previous.type !== 'checkbox' && previous.type !== 'radio') || previous.type !== next.type) { return; }
     // Value revisions only describe controls on the same native screen.
@@ -874,7 +891,7 @@ FM.core = {
           // even though the incoming native body correctly contains checked.
           // An open native dropdown is already protected by the session gate
           // above. Its closed value must follow the game even while focused.
-          var preserveEdit = !!(activeEdit && (activeEdit.matches('input:not([type=radio]):not([type=checkbox]), textarea, select:not([data-dd],[data-ti])') || activeEdit.isContentEditable));
+          var preserveEdit = !!(activeEdit && (activeEdit.matches('input:not([type=radio]):not([type=checkbox]):not([type=range][onchange^="setvalue("]), textarea, select:not([data-dd],[data-ti])') || activeEdit.isContentEditable));
           // A recycled field id on another screen must show that screen's
           // native value, even when the previous field was still being edited.
           if (preserveEdit && FM.core.screenIdentity(b.t || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)) {
@@ -1188,15 +1205,18 @@ FM.core = {
 
   // An action whose reply IS the feedback (a stepper's new value, a slider's clamped value,
   // "Set to X", or an error). Speak the reply and resync while the same screen is current.
-  sayPost: function (u, options) {
+  sayPost: function (u, options, edit) {
     var owner = FM.core.screenIdentity(FMTOKEN);
     return FM.core.command(u, function (t) {
+      if (edit) { FM.core.answerToggle(edit.id, edit.guard); }
       // A completed edit on a departed form must not speak over the new
       // screen or start a second read there. Name updates keep the same owner.
       if (owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
       FM.core.say(t);
       FM.core.refresh();
-    }, null, options);
+    }, function () {
+      if (edit) { FM.core.answerToggle(edit.id, edit.guard); }
+    }, options);
   },
 
   rememberNativeAction: function (id, dropdownOwner) {
@@ -1237,17 +1257,10 @@ FM.core = {
       var owner = FM.core.screenIdentity(FMTOKEN);
       var buttonAction = FM.core.beginButtonAction(history, owner);
       FM.core.rememberNativeAction(id);
-      var checkbox = history && history.type === 'checkbox';
-      if (checkbox) {
-        var guard = FM.core.toggles[id];
-        if (!guard || guard.owner !== owner) {
-          guard = FM.core.toggles[id] = { pending: 0, seq: 0, owner: owner };
-        }
-        guard.pending++;
-      }
+      var edit = history && history.type === 'checkbox' && FM.core.beginValueEdit(id, owner);
       return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
         if (buttonAction) { buttonAction.replySeq = FM.core.fetchSeq; }
-        if (checkbox) { FM.core.answerToggle(id, guard); }
+        if (edit) { FM.core.answerToggle(id, edit.guard); }
         // The new screen may already have an action on the same id. Complete
         // the original bookkeeping without clearing its successor's handoff.
         if (owner !== FM.core.screenIdentity(FMTOKEN)) {
@@ -1264,7 +1277,7 @@ FM.core = {
       }, function () {
         if (buttonAction) { buttonAction.replySeq = FM.core.fetchSeq; }
         if (menuMove) { FM.contextmenu.cancelMove(menuMove); }
-        if (checkbox) { FM.core.answerToggle(id, guard); }
+        if (edit) { FM.core.answerToggle(id, edit.guard); }
       });
     };
     if (closingMessage) { return FM.msgview.requestClose(send); }
@@ -1299,7 +1312,12 @@ FM.core = {
     return protectedValue ? FM.core.sayPost(path + '&protected=1', { body: v })
       : FM.core.sayPost(path + '&value=' + encodeURIComponent(v));
   },
-  setvalue: function (id, v) { FM.core.sayPost('/setvalue?id=' + encodeURIComponent(id) + '&value=' + encodeURIComponent(v) + '&screen=' + encodeURIComponent(FMTOKEN)); },
+  setvalue: function (id, v) {
+    var field = document.getElementById(id);
+    var edit = field && field.type === 'range' && FM.core.beginValueEdit(id, FM.core.screenIdentity(FMTOKEN));
+    return FM.core.sayPost('/setvalue?id=' + encodeURIComponent(id) + '&value=' + encodeURIComponent(v)
+      + '&screen=' + encodeURIComponent(FMTOKEN), null, edit);
+  },
   step: function (id, d) {
     var active = document.activeElement;
     if (active && (active.id === id + '_up' || active.id === id + '_dn')) {
@@ -4842,6 +4860,10 @@ function fmmsg(id) { return FM.messages.open(id); }
 function fmattrs(tid) { return FM.attrs.sort(tid); }
 
 // --- Wiring ---
+document.addEventListener('input', function (e) {
+  var field = e.target;
+  if (field.matches('input[type=range][onchange^="setvalue("]')) { field.removeAttribute('aria-valuetext'); }
+});
 
 document.addEventListener('mousedown', function (e) {
   var s = e.target;
@@ -6610,8 +6632,11 @@ FMES.addEventListener('values', function (e) {
       try {
         var range = JSON.parse(m[id]);
         if (!Number.isFinite(range.value) || !Number.isFinite(range.min) || !Number.isFinite(range.max)) { continue; }
+        if (valueAt < (Number(el.getAttribute('data-fm-value-at')) || 0)) { continue; }
+        if (FM.core.toggleGuarded(id, FM.core.fetchSeq) && Number(el.value) !== range.value) { continue; }
         el.min = range.min; el.max = range.max; el.step = range.step > 0 ? range.step : 'any';
-        if (document.activeElement !== el) { el.value = range.value; }
+        el.value = range.value;
+        el.setAttribute('data-fm-value-at', valueAt);
         if (range.text) { el.setAttribute('aria-valuetext', range.text); } else { el.removeAttribute('aria-valuetext'); }
       } catch (error) { FM.core.clog('Slider value update failed: ' + error.message); }
     }
