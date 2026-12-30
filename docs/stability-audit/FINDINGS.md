@@ -643,3 +643,7 @@ P1, SearchDropdownSession.Open and Filter. A controlled render between dispatche
 ## EXP-005 — A closed search publishes retired choices
 
 P1, SearchDropdownSession.Filter. The legacy search returned a selectable Porto item and retained one choice after teardown between reading and publishing. The closed session rejected the later selection. Isolated candidate 0434ead on codex/stability-search-session.
+
+## RACE-072 — A search typed during date confirmation is lost
+
+P1, FM.search.waitForDropdown and FM.core.replaceBody. A new search took ownership before the accepted date could trigger its hard refresh. The next filter was never delivered. Fixed in 8d99f5c.
