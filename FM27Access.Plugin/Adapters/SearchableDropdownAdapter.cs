@@ -192,11 +192,19 @@ internal class SearchableDropdownAdapter : PluginAdapterBase
         var widget = Element.Cast<FM.UI.Widgets.FMSearchableCombobox>();
         var filter = widget.m_filterDropdown;
         var choices = filter.m_choices;
-        if (choices == null || !progress.Ready(GetSearchText(), choices.Pointer, filter.ChoicesPending))
+        if (choices == null)
+        {
+            progress.ResetWindow();
             return null;
+        }
+        if (!progress.Ready(GetSearchText(), choices.Pointer, filter.ChoicesPending)) return null;
         if (choices.Count == 0) return new List<string>();
         var rows = filter.m_streamedDropdownList?.ListElement;
-        if (!widget.m_filterOpen || filter.m_floatingElement?.IsVisible != true || rows == null) return null;
+        if (!widget.m_filterOpen || filter.m_floatingElement?.IsVisible != true || rows == null)
+        {
+            progress.ResetWindow();
+            return null;
+        }
         int count = rows.GetActiveCount();
         if (!progress.WindowReady(choices.Pointer, choices.Count, count)) return null;
         var labels = new string[count];

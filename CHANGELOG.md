@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Wait for a stable search result list after the game temporarily clears or resizes it.
 - Report an incomplete table when a row disappears during reading or a page ends before the game's reported row count.
 - Keep earlier descriptions and Continue status readings from interrupting a newly reopened screen.
 - Reveal the first matching menu item with Down Arrow even if its branch was collapsed after filtering.

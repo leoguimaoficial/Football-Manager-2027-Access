@@ -36,4 +36,30 @@ public class SearchFilterProgressTests
         Assert.True(progress.WindowReady(3, 146, 8));
         Assert.False(progress.WindowReady(3, 1, 8));
     }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(9)]
+    public void AWindowInterruptedByAnInvalidFrameNeedsTwoFreshReads(int invalidCount)
+    {
+        var progress = new SearchFilterProgress("Port", 1, false);
+        Assert.False(progress.WindowReady(2, 8, 2));
+        Assert.False(progress.WindowReady(2, 8, invalidCount));
+        Assert.False(progress.WindowReady(2, 8, 2));
+        Assert.True(progress.WindowReady(2, 8, 2));
+    }
+
+    [Fact]
+    public void AChangingTotalOrPendingQueryInvalidatesThePreviousWindow()
+    {
+        var progress = new SearchFilterProgress("Port", 1, false);
+        Assert.True(progress.Ready("Port", 2, false));
+        Assert.False(progress.WindowReady(2, 146, 2));
+        Assert.False(progress.WindowReady(2, 120, 2));
+        Assert.False(progress.Ready("Port", 2, true));
+        Assert.True(progress.Ready("Port", 2, false));
+        Assert.False(progress.WindowReady(2, 120, 2));
+        Assert.True(progress.WindowReady(2, 120, 2));
+        Assert.True(progress.WindowReady(2, 1, 1));
+    }
 }
