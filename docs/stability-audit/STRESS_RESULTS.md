@@ -1817,3 +1817,14 @@ The controlled player session at 8188e25 kept the uncertain owner across a new m
 The probe `node artifacts/stability-player-loss.cjs` reproduced four failures in seven scenarios. The isolated variant `node artifacts/stability-player-loss-candidate.cjs` passed all seven. The expanded player suite in artifacts/stability-player-loss-full.cjs failed three of 89 cases against the original client. `node artifacts/stability-player-loss-full-green.cjs` passed all 89 by applying the candidate in memory. Logs artifacts/stability-player-loss-final-red.log and stability-player-loss-final-green.log. The original 85 cases remain part of the expanded test.
 
 The proposed patch is in artifacts/stability-player-loss-pending.txt, SHA256 6C5D2C7FD053E3DF6354E07974E9B0A810568018FF05ED9374838002B9528198. It routes an uncertain card closure through the existing dropdown recovery, blocks leaf and submenu requests on that uncertain session and releases its marker after a new session is adopted or the visit ends. Integrate and run the complete gate after the frozen workload. A separate post-response probe established that a new explicit playback or activation request can still be sent while an uncertain menu remains open. The pending command path already blocks queued follow-ups. Review the separate explicit gesture and its recovery boundary before deciding whether to change that behavior.
+
+## Combined gate many-identity — 3b4377a
+
+97 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 26 native selection and 17 selector/chart cases passed. The frozen browser continued on e2fbd78. Staged tree 329cf948cefd72855fd3e84bcd8cfd6a77afe461. Logs artifacts/stability-gatemany-identity-*.log and stability-many-identity-build.log.
+
+- seed=4693 frames=50000 valid=20033 rejected=29967 elapsedMs=381
+- seed=4695 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4569 handles=275
+- {"seed":4696,"count":2000,"totals":[253,256,230,274,254,232,239,262],"pauses":0,"idleMs":0,"reads":3770,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":2982.2188}
+- {"seed":4697,"count":10000,"totals":[1222,1281,1254,1312,1220,1233,1273,1205],"reads":13772,"updates":18705,"maxRetained":2}
+- elapsedMs=5013 rounds=214 executed=1344 expected=1344 expired=176 rejected=192 thrown=24 peak=8 pending=0 p95ms=34.627 handles=266 privateBytes=10895360 cpuMs=250 gc2=0
+- {"seed":4699,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}

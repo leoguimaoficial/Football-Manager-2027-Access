@@ -2200,3 +2200,19 @@ Origin 9ed1554. Run `pwsh -NoProfile -File tests/stability/move-readback.ps1`. T
 ## RACE-194 — Observe the destination category again without repeating the drop
 
 The original failed seven of 31 expectations across both paths. All 31 passed after the correction. The first fixture used an immediate change for the late case. The final fixture delayed the change by two dispatches and confirmed it. Persistent errors stopped within the original budget. Detached and disposed owners received no new drop and no success claim. Native selection, actual substitutions and speech remain pending. Rollback with git revert 0458915.
+
+## RACE-195 — Check native eligibility before a multi-select click
+
+Origin 0458915. Run `pwsh -NoProfile -File tests/stability/many-selection.ps1`. A disabled row produced one click and an activated reply. The corrected case sent zero calls. Regular add, remove, disclosure and deferred history passed. See artifacts/stability-many-identity-red.log and stability-many-identity-green.log. Rollback with git revert 3b4377a.
+
+## RACE-196 — Require the selected index and count to agree
+
+The same 26 cases include unrelated additions and removals, an already-selected row, inconsistent counts and missing, detached or throwing index collections. The original failed eight cases across both changes. The current checks report uncertainty when the target cannot be verified. Native multiple selection remains pending. Rollback with git revert 3b4377a.
+
+## RACE-197 — Observe the bound toggle again after interrupted reads
+
+Run `pwsh -NoProfile -File tests/stability/attribute-chart.ps1`. Six cases failed before the change. After the change a temporary interruption recovered on the second read. Replacement and disposal stopped observation, and a persistent error expired without a second click. See artifacts/stability-toggle-post-before.log and stability-toggle-post-after.log. Rollback with git revert 3b4377a.
+
+## RACE-198 — Retain the confirmed checkbox state when the label fails
+
+The original announced a failure when the label was unavailable. The corrected path returned the verified unchecked state. All 17 selector and chart cases passed. Real squad selection, chart binding and NVDA remain pending. Rollback with git revert 3b4377a.

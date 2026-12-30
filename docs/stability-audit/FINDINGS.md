@@ -1755,3 +1755,19 @@ P1 model. PitchMoveEngine.MoveAndSettle stopped its observation after an interru
 ## RACE-194 — A set-piece category can conceal a completed move while rebinding
 
 P1 model. The set-piece move lost confirmation when the destination header first threw. Read the original category again and require both its changed header and the requested chip. Fixed in 0458915.
+
+## RACE-195 — A disabled row can reach the multiple-selection controller
+
+P0 model. TableContext.ToggleRowSelection could dispatch on a row refused by IsItemSelectable. The original held a live controller and a valid index, but no availability check. Refuse the row before dispatch. Fixed in 3b4377a.
+
+## RACE-196 — A change in selection count can belong to a different row
+
+P1 model. An unrelated selection could increase or decrease the total and make the original row sound checked or unchecked. Observe the native indices and count before and after the single command. Fixed in 3b4377a.
+
+## RACE-197 — A transient toggle read can hide an applied selection
+
+P1 model. CellHandle.ActivateCore stopped observing on a transient native read failure after a checked-state change. Retry within the confirmation budget and recheck the row identity on each attempt. Fixed in 3b4377a.
+
+## RACE-198 — A missing checkbox label can hide the confirmed state
+
+P1 model. A supplementary announcement threw after the original toggle had changed. Use the confirmed checkbox state when the optional label cannot be read. Fixed in 3b4377a.
