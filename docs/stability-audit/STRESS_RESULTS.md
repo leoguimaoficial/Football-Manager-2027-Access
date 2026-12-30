@@ -2140,3 +2140,9 @@ The one-hour run uses the same client and fixture. Command `node --require ./art
 - {"seed":5115,"count":10000,"totals":[1251,1269,1169,1268,1256,1257,1295,1235],"reads":13852,"updates":18718,"maxRetained":2}
 - elapsedMs=5029 rounds=200 executed=1328 expected=1328 expired=96 rejected=176 thrown=18 peak=8 pending=0 p95ms=37.905 handles=261 privateBytes=10711040 cpuMs=281 gc2=0
 - {"seed":5117,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.40000003576278687}
+
+## Four-hour checkpoint — navigation seed 4651 and mixed seed 5099
+
+At 14406.683 s the frozen navigation run had 30085 transitions, 3705 of 3705 activations, 56372 reads and 3770 injected failures. The 470 samples showed zero queued work. The initial and latest twenty-sample means after five minutes showed browser private memory moving from 101.99 to 124.14 MiB, working set from 234.06 to 256.57 MiB and JS heap from 2.49 to 2.67 MiB. The DOM and listener means were 3432.85 to 3043.7 and 59.5 to 58.3. Handle counts averaged 247 for the runner and 1674 for the browser in both windows.
+
+The concurrent mixed workload had 1540 transitions, 1299 of 1299 actions, 3524 reads, 576 menu requests and all 36 ordered pairs at 881.497 s. The 28 samples had a peak JS heap of 3793180 bytes. Both workers still had time remaining. The active campaign time crossed 21 hours. Concurrent work counts once.
