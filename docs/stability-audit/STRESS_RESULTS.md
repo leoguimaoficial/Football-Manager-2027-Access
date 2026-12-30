@@ -914,3 +914,25 @@ The Chromium client on 8982ee4 passed `node tests/stability/form-browser.cjs 366
 - {"seed":3729,"count":10000,"totals":[1262,1259,1226,1200,1304,1247,1259,1243],"reads":13823,"updates":18722,"maxRetained":2}
 - elapsedMs=5024 rounds=206 executed=1384 expected=1384 expired=128 rejected=136 thrown=20 peak=8 pending=0 p95ms=37.398 handles=268 privateBytes=10575872 cpuMs=219 gc2=0
 - {"seed":3731,"count":1000,"events":14000,"frames":512000,"p50ms":0.40000003576278687,"p95ms":0.6000000238418579}
+
+## Combined gate httpAllocation — 230771d
+
+78 commands and Release passed. 1760 mod, seven script suites, 73 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 48 framing tests passed, including the exact header limit across three fragment sizes. The frozen browser run continued independently. Staged tree 3c8ce0e63e86cf2acc73d884e978a61d70994fb6. Logs artifacts/stability-gatehttpAllocation-*.log and stability-httpAllocation-build.log.
+
+- seed=3742 frames=50000 valid=20072 rejected=29928 elapsedMs=441
+- seed=3744 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4554 handles=275
+- {"seed":3745,"count":2000,"totals":[244,244,242,258,262,251,234,265],"pauses":0,"idleMs":0,"reads":3758,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3115.718}
+- {"seed":3746,"count":10000,"totals":[1203,1237,1260,1279,1243,1284,1248,1246],"reads":13740,"updates":18806,"maxRetained":2}
+- elapsedMs=5039 rounds=212 executed=1344 expected=1344 expired=176 rejected=176 thrown=24 peak=8 pending=0 p95ms=36.231 handles=269 privateBytes=10629120 cpuMs=219 gc2=0
+- {"seed":3748,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## HTTP framing allocations — 230771d
+
+The .NET 10.0.14 control used seven paired samples. Two independent trials used 21 pairs each after three warmups, alternating execution order. See artifacts/stability-http-baseline.log, stability-http-new.log and stability-http-repeat.log. Median times overlap across samples. The measured improvement is fewer allocated bytes.
+
+| Header bytes | Reads per sample | Baseline bytes | Candidate bytes | Median time before and after in ms, trial 1 | Trial 2 |
+| --- | --- | --- | --- | --- | --- |
+| 128 | 5000 | 12000000 | 11240000 | 16.811 → 16.057 | 16.196 → 16.003 |
+| 512 | 3906 | 26060832 | 23967216 | 7.745 → 7.700 | 7.894 → 7.611 |
+| 4096 | 488 | 22529984 | 20519424 | 6.312 → 6.297 | 6.371 → 6.370 |
+| 65536 | 30 | 21670848–21671048 | 19704080 | 7.308 → 7.259 | 7.790 → 7.364 |

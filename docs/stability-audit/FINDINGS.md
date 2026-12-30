@@ -1367,3 +1367,7 @@ P1 model, AccessibilityServer.BuildBody. A failed history read replaced the page
 ## RACE-145 — A future shape receipt suppressed an earlier observation
 
 P1 model, ComposedShape. A receipt issued after a tick was sampled passed the freshness test with negative age. Require a nonnegative age and retain the existing inclusive limit. Fixed in 71dd603.
+
+## PERF-005 — Temporary copies during header decoding
+
+P2, HttpRequestReader. Copying the complete header list allocated another array for each request. The local list is complete before decoding, so 230771d reads only the finished header span. The connection buffer retains subsequent body and request bytes.

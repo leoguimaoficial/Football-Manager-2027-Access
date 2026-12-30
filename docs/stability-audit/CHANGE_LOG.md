@@ -1812,3 +1812,7 @@ Before, a third receipt was recorded despite a timeout while building the histor
 ## RACE-145 — Restrict shape reuse to the sampled time window
 
 The one-millisecond future receipt was previously accepted. The corrected fixture rejected it and preserved the exact TTL boundary and partial-body behavior. Run `./.tools/dotnet/dotnet.exe test FM27Access.Tests --filter FullyQualifiedName~ComposedShapeTests`. See artifacts/stability-shape-age-before.log and stability-shape-age-after.log. Native timing pending. Rollback with git revert 71dd603.
+
+## PERF-005 — Decode complete headers directly
+
+- P2, origin 76c7edf. Run `pwsh -NoProfile -File tests/stability/http-benchmark.ps1 -Samples 21`. The control compared the unchanged reader with itself. Both subsequent paired runs matched exact request content and connection state across the four sizes. Boundary tests use fragments of 1, 4096 and 4097 bytes. Rollback with git revert 230771d.
