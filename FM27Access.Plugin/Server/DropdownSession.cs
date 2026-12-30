@@ -370,9 +370,17 @@ internal static class DropdownSessionManager
                     ? !level.Checked[index] : null;
                 if (_levels.Count == 1)
                 {
-                    var valueChoices = !level.ScrollMode && level.Checked == null && Array.IndexOf(level.HasChildren, true) < 0
+                    var valueChoices = playerChange == null && !level.ScrollMode && level.Checked == null && Array.IndexOf(level.HasChildren, true) < 0
                         ? level.Choices : null;
-                    bool committed = level.Adapter.ConfirmSelection(index, valueChoices, out valueKey);
+                    bool committed;
+                    try { committed = level.Adapter.ConfirmSelection(index, valueChoices, out valueKey); }
+                    catch (Exception ex) when (playerChange != null)
+                    {
+                        // The selection callback can run before the menu throws.
+                        // Only the original position can confirm the player's arrival.
+                        LogError("Player selection interrupted: " + Diagnose(ex));
+                        return (Label: label, Err: (string)null, Defer: true, Now: nowChecked);
+                    }
                     if (valueKey != 0) valueAdapter = level.Adapter;
                     // A refused commit never reached the code that hides the popup, so the session
                     // must stand it down itself before forgetting about it. Otherwise the popup is
@@ -396,7 +404,11 @@ internal static class DropdownSessionManager
                     }
                     return (Label: label, Err: (string)null, Defer: false, Now: nowChecked);
                 }
-                level.Adapter.ConfirmLeafSelection(index);
+                try { level.Adapter.ConfirmLeafSelection(index); }
+                catch (Exception ex) when (playerChange != null)
+                {
+                    LogError("Player selection interrupted: " + Diagnose(ex));
+                }
                 return (Label: label, Err: (string)null, Defer: true, Now: nowChecked);
             });
             if (result.Err != null) return result.Err;
@@ -414,6 +426,11 @@ internal static class DropdownSessionManager
                     // Guarded because the sleep above is a window in which the session can be torn
                     // down by another dispatched action; dereferencing a null stack here throws on
                     // the main thread, which is the expensive freeze this whole path now avoids.
+                    if (playerChange != null)
+                    {
+                        CloseCurrentOnMainThread();
+                        return null;
+                    }
                     var root = _levels != null && _levels.Count > 0 ? _levels[0] : null;
                     root?.Adapter.HideEntireHierarchy();
                     _levels = null;
@@ -432,7 +449,7 @@ internal static class DropdownSessionManager
                     return "The player change could not be confirmed. Check the current team before trying again.";
             }
             else if (valueAdapter == null) Thread.Sleep(SelectionSettleMs);
-            if (valueAdapter != null)
+            if (playerChange == null && valueAdapter != null)
             {
                 if (!DropdownReadback.Confirm(
                     () => MainThreadDispatcher.Invoke(() => valueAdapter.ReadValueBinding(valueKey)),
