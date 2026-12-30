@@ -54,7 +54,9 @@ public static class PanelOpenedObserver
         while (Pending.Count > 0 && Pending.Peek().Frame < frame)
         {
             var pending = Pending.Dequeue();
-            if (pending.Panel.panel != null) AnnounceOpened(pending.Panel);
+            // A panel can be destroyed before this frame. Its first native
+            // read belongs inside AnnounceOpened's per-panel failure guard.
+            AnnounceOpened(pending.Panel);
         }
         Server.MatchTacticalPanelOwnership.DrainPending();
         Server.NativeEditSessionRefresh.DrainPending();
@@ -195,7 +197,12 @@ internal static class NavigationEventBlocker
 [HarmonyPatch(typeof(PanelHistoryManager), "OnBackEvent")]
 public static class PanelHistoryBackPatch
 {
-    public static bool AllowNextBackEvent;
+    private static int? _explicitBackFrame;
+    public static bool AllowNextBackEvent
+    {
+        get => _explicitBackFrame.HasValue;
+        set => _explicitBackFrame = value ? UnityEngine.Time.frameCount : null;
+    }
 
     // Some in-game buttons close their screen by raising the history back event internally
     // (contract negotiation "Exit Talks" and "Cancel Negotiations", quick chat "End Chat"). A
@@ -220,14 +227,20 @@ public static class PanelHistoryBackPatch
         if (!AccessibilityMod.IsAlive) return true;
         try
         {
-            if (AllowNextBackEvent)
+            int frame = UnityEngine.Time.frameCount;
+            if (_explicitBackFrame is int armed)
             {
-                AllowNextBackEvent = false;
-                Speech.Log.Info("[PanelHistoryBackPatch] Allowed mod-triggered back navigation");
-                return true;
+                _explicitBackFrame = null;
+                // An ignored click must not authorize an unrelated back
+                // event later in the session. Keep the native click budget.
+                if (frame >= armed && frame - armed <= AllowBackWindowFrames)
+                {
+                    Speech.Log.Info("[PanelHistoryBackPatch] Allowed mod-triggered back navigation");
+                    return true;
+                }
             }
 
-            if (UnityEngine.Time.frameCount <= _allowUntilFrame)
+            if (frame >= _armedAtFrame && frame <= _allowUntilFrame)
             {
                 Speech.Log.Info("[PanelHistoryBackPatch] Allowed back navigation raised by an activated button");
                 return true;
