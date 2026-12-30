@@ -20,7 +20,7 @@ internal static class PlayerCard
         {
             ContentType = "text/html",
             LoadingBody = () => "The game is still loading.",
-            Handler = (q, b) => (DropdownSessionManager.OpenPanel(Query.Str(q, "id")), null),
+            Handler = (q, b) => (DropdownSessionManager.OpenPanel(Query.Str(q, "id"), Query.Str(q, "screen")), null),
         };
     }
 

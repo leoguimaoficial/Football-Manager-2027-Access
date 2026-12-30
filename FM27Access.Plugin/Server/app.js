@@ -2067,7 +2067,7 @@ FM.player = {
     var button = document.getElementById(id);
     if (!button) { return; }
     var opening = FM.dropdown.begin(button);
-    FM.core.requestText('/player/panel?id=' + encodeURIComponent(id)).then(function (h) {
+    FM.core.requestText('/player/panel?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN)).then(function (h) {
       if (!FM.dropdown.adopt(opening)) { return; }
       var panel = document.getElementById(id + '-panel');
       if (h.charAt(0) !== '<' || !panel || !button.isConnected) {
@@ -2103,7 +2103,7 @@ FM.player = {
         && screen === FM.core.screenIdentity(FMTOKEN)
         && button && button.isConnected && document.getElementById(id) === button;
     }
-    FM.core.requestText('/player/panel?id=' + encodeURIComponent(id)).then(function (h) {
+    FM.core.requestText('/player/panel?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN)).then(function (h) {
       if (!current()) { return; }
       var panel = document.getElementById(id + '-panel');
       if (!panel) { FM.core.player = null; FM.core.dd = null; return; }
