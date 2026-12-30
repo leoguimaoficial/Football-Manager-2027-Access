@@ -1782,6 +1782,31 @@ async function run() {
     await reply('/speak', '');
     await body(form('Club', 'Newer draft'), 'text-edit');
     assert.equal(await page.evaluate(() => requests.filter(r => r.url.startsWith('/settext?id=name&screen=text-edit')).length), 4);
+    const orderStart = await page.evaluate(() => requests.length);
+    await name.fill('Alpha');
+    await page.keyboard.press('Tab');
+    await name.fill('Beta');
+    await page.keyboard.press('Tab');
+    await reply('/settext?id=name&screen=text-edit&value=Beta', 'Set to Beta');
+    await reply('/speak?text=Set%20to%20Beta', '');
+    await body(form('Club', 'Beta'), 'text-edit');
+    await reply('/settext?id=name&screen=text-edit&value=Alpha', 'Set to Alpha');
+    assert.deepEqual(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/speak')).map(r => r.url), orderStart),
+      ['/speak?text=Set%20to%20Beta']);
+    await body(form('Club', 'Beta'), 'text-edit');
+    assert.equal(await name.inputValue(), 'Beta');
+    await name.fill('Gamma');
+    await page.keyboard.press('Tab');
+    await name.fill('Delta');
+    await page.keyboard.press('Tab');
+    await reply('/settext?id=name&screen=text-edit&value=Gamma', 'Set to Gamma');
+    await reply('/body', form('Club', 'Gamma'), {'X-FM-Token':'text-edit'});
+    await reply('/settext?id=name&screen=text-edit&value=Delta', 'Set to Delta');
+    await reply('/speak?text=Set%20to%20Delta', '');
+    await body(form('Club', 'Delta'), 'text-edit');
+    assert.deepEqual(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/speak')).map(r => r.url), orderStart),
+      ['/speak?text=Set%20to%20Beta', '/speak?text=Set%20to%20Delta']);
+    assert.equal(await name.inputValue(), 'Delta');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Avoid announcing an earlier edit after submitting a newer value for the same field.
 - Show the game's accepted text after a field regains focus, while preserving a newer draft.
 - Preserve newer live values when a page finishes loading before its screen notification.
 - Apply current values to newly loaded controls when updates arrive before the page.

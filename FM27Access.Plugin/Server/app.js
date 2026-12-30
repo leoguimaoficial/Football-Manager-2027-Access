@@ -118,10 +118,10 @@ FM.core = {
   beginValueEdit: function (id, owner, context) {
     var guard = FM.core.toggles[id];
     if (!guard || guard.owner !== owner || guard.context !== context) {
-      guard = FM.core.toggles[id] = { pending: 0, seq: 0, owner: owner, context: context };
+      guard = FM.core.toggles[id] = { pending: 0, seq: 0, owner: owner, context: context, latest: 0 };
     }
     guard.pending++;
-    return { id: id, guard: guard };
+    return { id: id, guard: guard, order: ++guard.latest };
   },
   answerToggle: function (id, expected) {
     var guard = FM.core.toggles[id];
@@ -1379,15 +1379,25 @@ FM.core = {
   sayPost: function (u, options, edit) {
     var owner = FM.core.screenIdentity(FMTOKEN);
     var revision = FM.core.screenEventRevision;
+    function latest() {
+      return !edit || FM.core.toggles[edit.id] === edit.guard && edit.guard.latest === edit.order;
+    }
     return FM.core.command(u, function (t) {
       if (edit) { FM.core.answerToggle(edit.id, edit.guard); }
       // A completed edit on a departed form must not speak over the new
       // screen or start a second read there. Name updates keep the same owner.
       if (owner !== FM.core.screenIdentity(FMTOKEN) || revision !== FM.core.screenEventRevision) { return; }
-      FM.core.say(t);
+      // Earlier submissions can finish after a newer edit. Preserve the
+      // authoritative read, but only announce the latest submitted value.
+      if (latest()) FM.core.say(t);
       FM.core.refresh();
-    }, function () {
-      if (edit) { FM.core.answerToggle(edit.id, edit.guard); }
+    }, function (err, current) {
+      if (!edit) return;
+      FM.core.answerToggle(edit.id, edit.guard);
+      if (current && !latest()) {
+        FM.core.refresh();
+        return false;
+      }
     }, options);
   },
 
