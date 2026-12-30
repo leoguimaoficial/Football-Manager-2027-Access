@@ -40,6 +40,12 @@ FM.core = {
   // Retire the guard only after a body fetched after the activation reply lands.
   fetchSeq: 0,
   toggles: {},
+  sliderDrag: null,
+  editingSlider: function (field, seq, token) {
+    return FM.core.toggleGuarded(field.id, seq, token)
+      || (FM.core.sliderDrag && FM.core.sliderDrag.field === field
+        && FM.core.screenIdentity(token || FMTOKEN) === FM.core.screenIdentity(FMTOKEN));
+  },
   beginValueEdit: function (id, owner) {
     var guard = FM.core.toggles[id];
     if (!guard || guard.owner !== owner) {
@@ -323,7 +329,7 @@ FM.core = {
       if (!next.hasAttribute('data-fm-value-at') || previous.hasAttribute('data-loaded')
           || next.hasAttribute('data-loaded')) { return; }
     } else if (previous.tagName === 'INPUT' && previous.type === 'range' && next.type === 'range') {
-      if (FM.core.toggleGuarded(previous.id, seq, token)) {
+      if (FM.core.editingSlider(previous, seq, token)) {
         next.value = previous.value;
         next.setAttribute('value', previous.value);
         var caption = previous.getAttribute('aria-valuetext');
@@ -542,6 +548,7 @@ FM.core = {
   // well, otherwise it could arrive after the new body and try to populate a detached control.
   // Same-screen restructure events still use the normal ddpend path below and never call this.
   abandonInteractionForScreenChange: function () {
+    FM.core.sliderDrag = null;
     FM.core.actionFocus = null;
     FM.core.actionRow = null;
     FM.core.revealedInput = null;
@@ -5416,6 +5423,9 @@ document.addEventListener('keydown', function (e) {
   for (var i = 0; i < hs.length; i++) { if (hs[i](e)) { return; } }
 });
 document.addEventListener('pointerdown', function (e) {
+  if (e.target.matches('input[type=range][onchange^="setvalue("]')) {
+    FM.core.sliderDrag = { field: e.target, pointerId: e.pointerId };
+  }
   FM.sim.cancel();
   var button = e.target.closest?.('button[id]');
   if (button === document.activeElement && FM.core.pendingButtonAction(button)) { return; }
@@ -5430,6 +5440,12 @@ document.addEventListener('pointerdown', function (e) {
   FM.dialog.actionOrigin = null;
   FM.msgview.cancelPendingFocus();
 }, true);
+function finishSliderDrag(e) {
+  if (FM.core.sliderDrag && FM.core.sliderDrag.pointerId === e.pointerId) { FM.core.sliderDrag = null; }
+}
+document.addEventListener('pointerup', finishSliderDrag, true);
+document.addEventListener('pointercancel', finishSliderDrag, true);
+window.addEventListener('blur', function () { FM.core.sliderDrag = null; });
 document.addEventListener('focusout', function (e) {
   var button = e.target;
   if (!button.hasAttribute('data-fm-focus-disabled')) { return; }
@@ -6633,7 +6649,7 @@ FMES.addEventListener('values', function (e) {
         var range = JSON.parse(m[id]);
         if (!Number.isFinite(range.value) || !Number.isFinite(range.min) || !Number.isFinite(range.max)) { continue; }
         if (valueAt < (Number(el.getAttribute('data-fm-value-at')) || 0)) { continue; }
-        if (FM.core.toggleGuarded(id, FM.core.fetchSeq) && Number(el.value) !== range.value) { continue; }
+        if (FM.core.editingSlider(el, FM.core.fetchSeq) && Number(el.value) !== range.value) { continue; }
         el.min = range.min; el.max = range.max; el.step = range.step > 0 ? range.step : 'any';
         el.value = range.value;
         el.setAttribute('data-fm-value-at', valueAt);
