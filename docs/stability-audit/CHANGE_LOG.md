@@ -2068,3 +2068,11 @@ The same fixture preserved the unrelated file through removal and restored the e
 ## BUG-083 — Use a separate file for each backup restoration
 
 A late failure before the receipt commit previously removed the unrelated file. The first injection at step two missed the changed plugin and was moved to final validation. The original plugin bytes and unrelated file now survive. The 82-boundary matrix passed again. See artifacts/stability-gatescratch-93.log and stability-scratch-installer.log. Rollback with git revert cc3bdb8.
+
+## BUG-084 — Validate logging ownership before update and removal
+
+Origin cc3bdb8. Run `./.tools/dotnet/dotnet.exe test installer/FM27Access.Installer.Tests -c Release --filter 'FullyQualifiedName~CorruptLoggingState|FullyQualifiedName~InconsistentRecoveryState'`. All six update and removal cases originally changed a file or receipt. All now preserve every byte in the synthetic game directory and return InvalidDataException. See artifacts/stability-state-before.log and stability-state-after.log. Rollback with git revert c0ad73e.
+
+## BUG-085 — Validate recovery targets before applying any entries
+
+The same test retained journal and target bytes across three malformed journals. The original duplicate changed the file, the empty journal removed the backup and the wrong index triggered a file error. The normal 82-boundary transaction matrix still passed. See artifacts/stability-gatestate-93.log and stability-state-installer.log. Rollback with git revert c0ad73e.

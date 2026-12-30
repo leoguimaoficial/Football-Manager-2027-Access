@@ -1623,3 +1623,11 @@ P1 isolated installer. Uninstall overwrote and removed an unrelated logging-rest
 ## BUG-083 — Rollback removed an unrelated recovery file
 
 P1 isolated installer. Recovery overwrote and moved recovery-tmp.bin. Prepare each restoration under an exclusively created name before replacing the changed destination. Fixed in cc3bdb8.
+
+## BUG-084 — An inconsistent logging receipt could cause loss of the existing configuration
+
+P1 isolated installer. A missing original configuration, contradictory existence flag or unreadable applied hash could change ownership or remove a configuration. Refuse inconsistent records before writing files. Fixed in c0ad73e.
+
+## BUG-085 — An inconsistent journal could discard the only available recovery backup
+
+P1 isolated installer. A duplicate target or an empty journal with backups allowed recovery to alter files and remove the journal. Check unique paths, sequential backup identity and the presence of entries before recovery. Fixed in c0ad73e.

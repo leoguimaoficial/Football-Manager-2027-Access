@@ -1447,3 +1447,14 @@ The five screen families ran 103, 104, 104, 109, 96 times in message, form, Cale
 - {"seed":4347,"count":10000,"totals":[1255,1306,1245,1268,1219,1243,1256,1208],"reads":13737,"updates":18650,"maxRetained":2}
 - elapsedMs=5024 rounds=215 executed=1344 expected=1344 expired=160 rejected=216 thrown=23 peak=8 pending=0 p95ms=36.526 handles=262 privateBytes=11132928 cpuMs=391 gc2=0
 - {"seed":4349,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate state — c0ad73e
+
+94 commands and Release passed. 1765 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The installer passed nine malformed-record cases and repeated the transaction matrix. Staged tree 6a1fa86b0fd7851bff0883e8620a3b92580b99cf. Logs artifacts/stability-gatestate-*.log and stability-state-build.log.
+
+- seed=4357 frames=50000 valid=19934 rejected=30066 elapsedMs=419
+- seed=4359 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4591 handles=275
+- {"seed":4360,"count":2000,"totals":[266,246,252,245,226,253,263,249],"pauses":0,"idleMs":0,"reads":3748,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3023.5998}
+- {"seed":4361,"count":10000,"totals":[1198,1249,1313,1284,1218,1269,1198,1271],"reads":13620,"updates":18827,"maxRetained":2}
+- elapsedMs=5035 rounds=212 executed=1352 expected=1352 expired=128 rejected=216 thrown=28 peak=8 pending=0 p95ms=33.589 handles=266 privateBytes=10993664 cpuMs=188 gc2=0
+- {"seed":4363,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
