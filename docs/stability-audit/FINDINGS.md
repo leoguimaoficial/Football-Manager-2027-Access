@@ -1647,3 +1647,7 @@ P1 model. StopHandle.SetValue reported success on an unchanged selection or esca
 ## BUG-086 — A nonfinite slider value was dispatched to native controls
 
 P1 model. Invariant floating-point parsing accepted NaN, infinities and overflowing input. Check finiteness before sending the value to the slider or timeline. Fixed in e588151.
+
+## RACE-173 — Three tactical commands missed the structural follow-up window
+
+P1 controlled listener. AccessibilityServer omitted segment selection and both team instruction commits from its mutation routes. The handlers could change the panel while the streamer still held the previous action baseline. Use the existing single-dispatch settle contract for all three. Fixed in 2a01aee.

@@ -2092,3 +2092,7 @@ Origin 084db62. Run `pwsh -NoProfile -File tests/stability/numeric-results.ps1`.
 ## BUG-086 — Reject invalid values before changing a slider
 
 The same harness observed eight invalid writes before correction. NaN, both infinities and overflow each produced zero writes on both controls after correction. Rollback with git revert e588151.
+
+## RACE-173 — Capture the pre-action shape for tactical changes
+
+Origin e588151. Run `pwsh -NoProfile -File tests/stability/settle.ps1`. The first run stopped at the segment selection. The expanded fixture showed nine changes without a new baseline. The final run registered all 12 mutation epochs with the matching pre-action shape, even when headers or content failed to write. The health and remote-state reads did not arm the window. See artifacts/stability-settle-tactics-repro.log and stability-settle-tactics-after.log. Native tactical follow-up remains pending. Rollback with git revert 2a01aee.

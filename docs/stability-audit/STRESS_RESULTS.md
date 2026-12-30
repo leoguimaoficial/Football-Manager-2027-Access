@@ -1486,3 +1486,14 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4385,"count":10000,"totals":[1266,1232,1238,1314,1238,1240,1308,1164],"reads":13860,"updates":18669,"maxRetained":2}
 - elapsedMs=5029 rounds=211 executed=1312 expected=1312 expired=200 rejected=176 thrown=23 peak=8 pending=0 p95ms=33.627 handles=260 privateBytes=10776576 cpuMs=156 gc2=0
 - {"seed":4387,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate settle-tactics — 2a01aee
+
+94 commands and Release passed. 1765 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 15-request fixture covered three tactical mutation routes, two observation routes, normal replies and interrupted writes. Staged tree f250e2ff8c86ff3d3024f95bb078ddbb8444d660. Logs artifacts/stability-gatesettle-tactics-*.log and stability-settle-tactics-build.log.
+
+- seed=4391 frames=50000 valid=20031 rejected=29969 elapsedMs=421
+- seed=4393 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4578 handles=275
+- {"seed":4394,"count":2000,"totals":[258,242,267,262,250,251,244,226],"pauses":0,"idleMs":0,"reads":3733,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3032.7142000000003}
+- {"seed":4395,"count":10000,"totals":[1280,1246,1166,1304,1243,1315,1254,1192],"reads":13757,"updates":18669,"maxRetained":2}
+- elapsedMs=5029 rounds=204 executed=1304 expected=1304 expired=176 rejected=152 thrown=16 peak=8 pending=0 p95ms=36.404 handles=268 privateBytes=10612736 cpuMs=297 gc2=0
+- {"seed":4397,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
