@@ -12,7 +12,7 @@ namespace FM27Access.Plugin.Server;
 internal static class NativeEditSessionRefresh
 {
     private sealed record Request(SI.Bindable.Panel Panel, ulong Scope, SIButton Button,
-        EventToPluginContext Command, int Frame, long Until);
+        EventToPluginContext Command, InteropEventIDs Operation, int Frame, long Until);
     private static Request pending;
 
     internal static void Clear() => pending = null;
@@ -26,7 +26,7 @@ internal static class NativeEditSessionRefresh
             or InteropEventIDs.EventFmxUndo or InteropEventIDs.EventFmxRedo)) return;
         var panel = FM27PanelCatalog.GetForegroundPanel();
         if (panel is null || !InPanel(button, panel)) return;
-        pending = new(panel, panel.Key.m_key, button, command, UnityEngine.Time.frameCount,
+        pending = new(panel, panel.Key.m_key, button, command, command.m_id, UnityEngine.Time.frameCount,
             Environment.TickCount64 + 20000);
     }
 
@@ -39,9 +39,18 @@ internal static class NativeEditSessionRefresh
             if (Environment.TickCount64 > request.Until || request.Panel.panel is null
                 || request.Panel.Key.m_key != request.Scope)
             { Clear(); return; }
+            // A reused panel can replace the button or its event without
+            // changing the panel's binding key. Do not renew channels for
+            // the replacement on the strength of the earlier click.
+            if (request.Button.panel is null || !InPanel(request.Button, request.Panel))
+            { Clear(); return; }
+            var events = request.Button.Events;
+            var command = events?.Count == 1 ? events[0]?.TryCast<EventToPluginContext>() : null;
+            if (command is null || command.Pointer != request.Command.Pointer || command.m_id != request.Operation)
+            { Clear(); return; }
             if (FM27PanelCatalog.GetForegroundPanel()?.Pointer != request.Panel.Pointer
-                || request.Command.m_targetReference is null) return;
-            if (request.Command.m_id == InteropEventIDs.EventFmxRevert
+                || command.m_targetReference is null) return;
+            if (request.Operation == InteropEventIDs.EventFmxRevert
                 && request.Button.enabledInHierarchy) return;
             // Revert has an observable clean-state transition. Undo/Redo can
             // leave both history buttons enabled, so do not wait for a Boolean
@@ -49,7 +58,7 @@ internal static class NativeEditSessionRefresh
             // the following Unity frame, through the same ordered FMX pipeline.
             // Do not replay the command or recreate its edit-session provider.
             Clear();
-            RenewValues(request.Panel, request.Command.m_id);
+            RenewValues(request.Panel, request.Operation);
         }
         catch (Exception ex)
         {
