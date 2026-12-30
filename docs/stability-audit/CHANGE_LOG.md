@@ -489,3 +489,9 @@
 - P1, origin ecdb2e0, candidate f17c003. Run `node tests/stability/navigator-browser.cjs`. Filter for Training, go to the parent, then press Right. The browser stayed on the parent because Overview was hidden. From a different focused leaf, filtering and pressing Tab skipped the tree.
 - Cause — the tree used the first DOM child regardless of visibility. Its single tab stop remained on a hidden item. Select a visible child and repair the entry point without moving focus from the input.
 - Verification — Chromium passed filtered arrows, Tab, hidden items, zero matches, clearing, expansion, refresh and axe. Seed 2797 passed 2000 transitions. Sixty-four focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Release clean. Native menu and manual NVDA pending. Rollback with git revert f17c003.
+
+## A11Y-031 — Restore tree focus by native destination
+
+- P1, origin 8085aac, candidate 6953dbf. Run `node tests/stability/navigator-browser.cjs`. Focus Units as the third child, reorder it to first, and refresh. The original retained the ID of the third child, now Training.
+- Cause — menu IDs represent display order. Capture the original native UID and object on same-screen reads and restore among visible items after expansion. Disambiguate with the path, falling back to the parent or search when the exact destination is missing.
+- Verification — Chromium selected the original UID after reordering, distinguished shared UIDs by object, and avoided ambiguous duplicates. The missing child returned to its parent. Axe, 64 focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2798 passed 2000 transitions. Release clean. Native history and manual NVDA pending. Rollback with git revert 6953dbf.

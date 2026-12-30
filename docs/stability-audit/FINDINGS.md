@@ -291,3 +291,7 @@ P1, FM.pitch.openActions. A refreshed formation returned a hidden menu and left 
 ## A11Y-030 — Filtering hides the keyboard entry into the menu tree
 
 P1, FM.navigator. Right Arrow targeted a hidden child, and Tab skipped the whole tree when filtering hid the old tab stop. Fixed in f17c003.
+
+## A11Y-031 — An ordinal tree ID can redirect a keyboard action after reordering
+
+P1, FM.navigator.focusBox and FM.core.refresh. A reordered menu left focus on the same ordinal ID with a different destination. Fixed in 6953dbf.
