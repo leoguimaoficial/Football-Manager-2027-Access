@@ -1855,3 +1855,11 @@ P1 model. A committed integer change was unconfirmed after a temporary range err
 ## RACE-219 — A slider or timeline adjustment could lose its confirmed result
 
 P1 model. Slider and timeline readback lost a completed change on the first interrupted observation. A changed screen, a different timeline role or disposal prevents the second read. A persistent error stays unconfirmed after two reads. Fixed in b85ed10.
+
+## RACE-220 — A disabled or detached playback control could receive a command
+
+P0 model. The shared native click path could send play, pause or settings to an unavailable control. Confirm that the button is attached, visible and enabled before dispatch. Preserve the explicit neutral toggle when the sprite is unknown. Fixed in 3b766b3.
+
+## RACE-221 — A playback callback could fail after the game changed state
+
+P1 model. The playback callback could change the native sprite before throwing. Observe the same button once and require the opposite state before confirming the direction. Missing proof leaves the action unconfirmed. Fixed in 3b766b3.

@@ -1987,3 +1987,14 @@ The four proposed changes passed together with the frozen client and the separat
 - {"seed":4787,"count":10000,"totals":[1193,1285,1280,1287,1243,1224,1303,1185],"reads":13855,"updates":18710,"maxRetained":2}
 - elapsedMs=5022 rounds=209 executed=1328 expected=1328 expired=120 rejected=224 thrown=16 peak=8 pending=0 p95ms=37.323 handles=270 privateBytes=10801152 cpuMs=297 gc2=0
 - {"seed":4789,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate playback-outcome — 3b766b3
+
+99 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 36 playback cases passed. An interrupted toggle with a verified sprite transition retained the correct direction. Unavailable controls received no clicks. Staged tree 18b0f279c2af1589d80c6d7a68b697790acc4314. Logs artifacts/stability-gateplayback-outcome-*.log and stability-playback-outcome-build.log.
+
+- seed=4791 frames=50000 valid=20075 rejected=29925 elapsedMs=401
+- seed=4793 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4573 handles=275
+- {"seed":4794,"count":2000,"totals":[247,232,268,239,258,261,225,270],"pauses":0,"idleMs":0,"reads":3732,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3062.3597}
+- {"seed":4795,"count":10000,"totals":[1262,1226,1247,1264,1247,1262,1234,1258],"reads":13721,"updates":18773,"maxRetained":2}
+- elapsedMs=5024 rounds=206 executed=1360 expected=1360 expired=160 rejected=128 thrown=19 peak=8 pending=0 p95ms=33.869 handles=264 privateBytes=10928128 cpuMs=375 gc2=0
+- {"seed":4797,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

@@ -2300,3 +2300,11 @@ Origin 7f0cee3. Run `pwsh -NoProfile -File tests/stability/numeric-results.ps1`.
 ## RACE-219 — Check the original slider role before recovering a value
 
 The 51-case fixture preserved the clamped and actual values, finite input checks, label fallback and timeline response. The two transient cases now pass for each slider type. Changes of screen and role stopped at one read. Native range timing and NVDA remain pending. Rollback with git revert b85ed10.
+
+## RACE-220 — Check availability before activating the playback strip
+
+Origin a987751. Run `pwsh -NoProfile -File tests/stability/playback-confirmation.ps1`. The original clicked disabled and detached playback controls and hidden settings. After the correction the unavailable cases sent zero clicks. The button type and missing-control checks passed. See artifacts/stability-playback-owner-red.log and stability-playback-owner-green.log. Rollback with git revert 3b766b3.
+
+## RACE-221 — Confirm an interrupted play or pause from the same button
+
+Twenty-one of 36 expectations failed on the original code. The corrected model passed both directions with one dispatch. Detachment, replacement, a hidden control and unknown state withheld confirmation. Sound settings retained the observed pause and resume behavior after an interruption. Native playback and manual reader feedback are pending. Rollback with git revert 3b766b3.
