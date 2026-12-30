@@ -663,3 +663,9 @@
 - P1, origin 32e6ccd, candidate 2f14d0e. Run `node tests/stability/companion-browser.cjs`. Start a button, radio and text action, navigate away and return. Deliver all three responses. Speech requests rose from 49 to 52 and refresh began.
 - Cause — callbacks checked only the native token. Require its current event revision for feedback while still releasing each command’s own bookkeeping.
 - Verification — the stale responses and transport failure were quiet. A current answer after a names update remained audible. Gate 30 passed. Native form behavior and manual NVDA pending. Rollback with git revert 2f14d0e.
+
+## A11Y-049 — Honor cancellation during popup and submenu loads
+
+- P1, origin 2e86847, candidate 25fe55c. Run `node tests/stability/dropdown-browser.cjs`. Press Enter, Escape and deliver an unavailable response. There were 30 requests instead of 29. Then reject the cancelled open. Only one native close should follow.
+- Cause — the refusal and failed-response paths ignored the cancelled or departed control. Check current intent before feedback or submenu population. Preserve orphaned native session closure and deferred screen recovery.
+- Verification — both cancelled cases and a player submenu after Tab passed. The first rerun timed out waiting for an extra speech request that had been eliminated. The final fixture verifies the exact remaining calls. 53 focused, 224 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2858 and panel fixture passed. Release clean. Native interactions and manual NVDA pending. Rollback with git revert 25fe55c.

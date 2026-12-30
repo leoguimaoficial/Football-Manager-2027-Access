@@ -407,3 +407,7 @@ P1, FM.contextmenu.open. A pending menu on Ana blocked a new menu on Bia after l
 ## RACE-046 — Activation feedback from an earlier visit interrupts a form
 
 P1, FM.core.act, actradio, sayPost and command. Three previous responses interrupted the new form when the player returned to the same screen. Fixed in 2f14d0e.
+
+## A11Y-049 — Cancelled dropdowns announce old failures
+
+P1, FM.dropdown.load and FM.player.subload. A cancelled opening still interrupted the player with a refusal. A delayed submenu could also announce options after the player had moved to a different field. Fixed in 25fe55c.
