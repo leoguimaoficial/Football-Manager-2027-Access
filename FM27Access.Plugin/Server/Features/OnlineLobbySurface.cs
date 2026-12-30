@@ -17,31 +17,38 @@ internal static class OnlineLobbySurface
     {
         if (panel == null) return null;
         if (IsJoinPasswordDialog(panel))
-        {
-            var titleFrame = NativeTreeQuery.All<VisualElement>(panel, "title-frame").FirstOrDefault();
-            return DirectCaption(titleFrame, "title");
-        }
+            return UniqueTitle(NativeTreeQuery.All<VisualElement>(panel, "title-frame"), "title");
         if (panel.name == CareerGuestStatus)
-        {
-            var guestHeader = NativeTreeQuery.All<VisualElement>(panel, "dashboard-focus-header-default")
-                .FirstOrDefault();
-            return DirectCaption(guestHeader, "text");
-        }
+            return UniqueTitle(NativeTreeQuery.All<VisualElement>(panel, "dashboard-focus-header-default"), "text");
         if (panel.name == "MatchSyncingPanel")
         {
             var body = NativeTreeQuery.All<VisualElement>(panel, "body")
-                .FirstOrDefault(part => part.parent?.name == "notifications-modal-dialog-default-default");
-            return DirectCaption(body, "title");
+                .Where(part => part.parent?.name == "notifications-modal-dialog-default-default");
+            return UniqueTitle(body, "title");
         }
         if (panel.name is not ("OnlineStartOrJoinReport" or "OnlineLobbyBrowser" or "NewOnlineGamePreferences"))
             return null;
 
-        var header = NativeTreeQuery.All<VisualElement>(panel, "reports-header-navigation-default-type-menu-header")
-            .FirstOrDefault();
-        if (header == null) return null;
-        var label = NativeTreeQuery.All<VisualElement>(header, "navigation-browser_tab-label-default")
-            .FirstOrDefault();
-        return DirectCaption(label, "text");
+        var labels = NativeTreeQuery.All<VisualElement>(panel, "reports-header-navigation-default-type-menu-header")
+            .SelectMany(header => NativeTreeQuery.All<VisualElement>(header, "navigation-browser_tab-label-default"));
+        return UniqueTitle(labels, "text");
+    }
+
+    private static SIText UniqueTitle(IEnumerable<VisualElement> containers, string name)
+    {
+        SIText title = null;
+        foreach (var container in containers)
+        {
+            for (int i = 0; i < container.hierarchy.childCount; i++)
+            {
+                var child = container.hierarchy[i];
+                if (child.name != name || child.TryCast<SIText>() is not { } text
+                    || !ElementBridge.IsVisibleInHierarchy(text) || string.IsNullOrWhiteSpace(text.text)) continue;
+                if (title != null) return null;
+                title = text;
+            }
+        }
+        return title;
     }
 
     internal static bool IsJoinPasswordDialog(VisualElement panel)
@@ -124,17 +131,44 @@ internal static class OnlineLobbySurface
 
     internal readonly record struct SearchState(IntPtr Owner, bool Searching, int Rows);
 
-    internal static SearchState? ReadSearchState(IReadOnlyList<InteractivePanels.PanelView> panels)
+    internal static SearchState? ReadSearchState(IReadOnlyList<InteractivePanels.PanelView> panels,
+        SearchState? previous = null)
     {
+        VisualElement servers = null;
         foreach (var entry in panels)
         {
             if (entry.Panel is not Panel panel || panel.name != "OnlineLobbyBrowser") continue;
-            var servers = NativeTreeQuery.All<VisualElement>(panel, "servers").FirstOrDefault();
-            if (servers == null || ServerSearchStatus(servers) is not { } display) return null;
-            var table = new TableContext(servers.hierarchy[1], cache: null);
-            return new SearchState(display.Pointer, ElementBridge.IsVisibleInHierarchy(display.hierarchy[0]), table.RowCount());
+            foreach (var group in NativeTreeQuery.All<VisualElement>(panel, "servers"))
+            {
+                if (!ElementBridge.IsVisibleInHierarchy(group)) continue;
+                if (servers != null) return null;
+                servers = group;
+            }
         }
-        return null;
+        if (servers == null || ServerSearchStatus(servers) is not { } display) return null;
+        var results = servers.hierarchy[1];
+        bool hasResults = ElementBridge.IsVisibleInHierarchy(results);
+        if (SearchCaption(display, out bool searching) == null || (!searching && !hasResults))
+        {
+            // An in-between switch must not erase the last observation from
+            // this owner, or the eventual ready transition will be missed.
+            return previous?.Owner == display.Pointer ? previous : null;
+        }
+        int rows = hasResults ? new TableContext(results, cache: null).RowCount() : 0;
+        return new SearchState(display.Pointer, searching, rows);
+    }
+
+    private static string SearchCaption(VisualElement display, out bool searching)
+    {
+        searching = false;
+        if (display.hierarchy.childCount != 2) return null;
+        var pending = display.hierarchy[0];
+        var ready = display.hierarchy[1];
+        if (pending.name != "SearchingText" || ready.name != "CountText") return null;
+        searching = ElementBridge.IsVisibleInHierarchy(pending);
+        if (searching == ElementBridge.IsVisibleInHierarchy(ready)) return null;
+        var text = (searching ? pending : ready).TryCast<SIText>()?.text;
+        return string.IsNullOrWhiteSpace(text) ? null : text;
     }
 
     // Keep one live source while the native switch hides/reveals its labels.
@@ -143,8 +177,7 @@ internal static class OnlineLobbySurface
     {
         public override string Role => "text";
         public override bool CanActivate => false;
-        public override string GetLabel() => DirectCaption(Element, "SearchingText")?.text
-            ?? DirectCaption(Element, "CountText")?.text ?? "";
+        public override string GetLabel() => SearchCaption(Element, out _) ?? "";
         public override string GetAnnouncement() => GetLabel();
         public override string GetState() => "";
         public override void Activate() => throw new NotSupportedException();
@@ -244,11 +277,17 @@ internal static class OnlineLobbySurface
     internal static VisualElement InviteTitleElement(VisualElement panel)
     {
         if (panel?.name != "InviteFriendsDialog") return null;
-        var template = NativeTreeQuery.All<VisualElement>(panel, "notifications-modal-dialog-default-default")
-            .FirstOrDefault();
-        if (template == null || template.hierarchy.childCount == 0) return null;
-        var title = template.hierarchy[0];
-        return title.name == "text" && title.TryCast<SI.Bindable.SIText>() != null ? title : null;
+        VisualElement title = null;
+        foreach (var template in NativeTreeQuery.All<VisualElement>(panel, "notifications-modal-dialog-default-default"))
+        {
+            if (template.hierarchy.childCount == 0) continue;
+            var candidate = template.hierarchy[0];
+            if (candidate.name != "text" || candidate.TryCast<SIText>() == null
+                || !ElementBridge.IsVisibleInHierarchy(candidate)) continue;
+            if (title != null) return null;
+            title = candidate;
+        }
+        return title;
     }
 
     internal static string InviteButtonLabel(VisualElement button)
@@ -259,8 +298,12 @@ internal static class OnlineLobbySurface
         var row = button.parent?.parent?.parent?.parent?.parent;
         if (row?.name != "TextRowMapper" || row.hierarchy.childCount == 0 || button.hierarchy.childCount == 0)
             return null;
-        var name = row.hierarchy[0].TryCast<SI.Bindable.SIText>()?.text;
-        var action = button.hierarchy[button.hierarchy.childCount - 1].TryCast<SI.Bindable.SIText>()?.text;
+        var account = row.hierarchy[0].TryCast<SIText>();
+        var caption = button.hierarchy[button.hierarchy.childCount - 1].TryCast<SIText>();
+        if (account == null || caption == null || !ElementBridge.IsVisibleInHierarchy(account)
+            || !ElementBridge.IsVisibleInHierarchy(caption)) return null;
+        var name = account.text;
+        var action = caption.text;
         return string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(action)
             ? null : ServerText.Clean(action) + ", " + ServerText.Clean(name);
     }

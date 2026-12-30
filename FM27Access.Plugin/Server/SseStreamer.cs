@@ -527,7 +527,7 @@ internal static class SseStreamer
                                         screenReadAt = NavigatorIndex.ScreenObservation(t, valuesReadAt);
                                         if (LiveValues.RenderedToken == null || ActionScreen.Matches(LiveValues.RenderedToken, t))
                                             snap = LiveValues.Snapshot(set);
-                                        lobbySearch = OnlineLobbySurface.ReadSearchState(set);
+                                        lobbySearch = OnlineLobbySurface.ReadSearchState(set, lastLobbySearch);
                                         draftChoices = ShuffleDraftSurface.ReadChoiceState(set);
                                         tacticWizardAction = ScreenWalker.ReadTacticWizardAction(set);
                                         loading = SetHasLoadingScreen(set) || SetHasSelfUpdatingPanel(set);
