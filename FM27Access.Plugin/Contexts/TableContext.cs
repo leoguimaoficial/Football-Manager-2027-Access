@@ -1645,18 +1645,16 @@ internal sealed class TableContext : IContainerContext
     // if that path breaks too.
     private static int SelectedCount(SI.UI.VirtualisedList vl)
     {
-        try
-        {
-            var sel = vl.Selection;
-            if (sel == null) return -1;
-            return sel.Cast<SI.UI.Selection<int>>().Count;
-        }
+        try { return ReadSelectedCount(vl); }
         catch (System.Exception e)
         {
             Speech.Degrade.Note($"table selected count unreadable ({e.GetType().Name})");
             return -1;
         }
     }
+
+    private static int ReadSelectedCount(SI.UI.VirtualisedList list)
+        => list.Selection?.Cast<SI.UI.Selection<int>>().Count ?? -1;
 
     /// <summary>
     /// Selects the row at <paramref name="dataIndex"/> through the list's own index-addressed selection
@@ -1671,15 +1669,7 @@ internal sealed class TableContext : IContainerContext
     {
         label = null;
         if (!IssueRowSelection(dataIndex, out var vl)) return false;
-        try
-        {
-            if (vl.SelectionInternal is not { Count: 1 } selected || selected[0] != dataIndex) return false;
-        }
-        catch (System.Exception ex)
-        {
-            Speech.Degrade.Note($"table disclosure selection unreadable ({ex.GetType().Name})");
-            return false;
-        }
+        if (ReadSelection(vl, dataIndex, many: false).Selected != true) return false;
         try { label = ReadRow(dataIndex)?.SelectionLabel; }
         catch (System.Exception ex)
         {
@@ -1708,21 +1698,31 @@ internal sealed class TableContext : IContainerContext
         return true;
     }
 
-    // A change in count can belong to a different row. Require the actual
-    // selection indices to agree with the count before reporting a toggle.
-    private static bool? SelectedRow(SI.UI.VirtualisedList list, int index, int count)
+    // Re-read the count and indices together after an interrupted observation.
+    // Neither a disagreement nor a missing selection is evidence of a change.
+    private static (int Count, bool? Selected) ReadSelection(SI.UI.VirtualisedList list, int index, bool many)
     {
-        if (count < 0) return null;
-        try
+        for (int attempt = 0; attempt < 2; attempt++)
         {
-            var selected = list.SelectionInternal;
-            return selected != null && selected.Count == count ? selected.Contains(index) : null;
+            try
+            {
+                var mode = list.SelectionMode;
+                if (many ? mode != SI.UI.VirtualisedList.SelectionModes.Many
+                    : mode is not (SI.UI.VirtualisedList.SelectionModes.One or SI.UI.VirtualisedList.SelectionModes.ExactlyOne))
+                    break;
+                int count = many ? ReadSelectedCount(list) : 1;
+                if (count < 0) break;
+                var selected = list.SelectionInternal;
+                if (selected == null || selected.Count != count) break;
+                return (count, many ? selected.Contains(index) : selected[0] == index);
+            }
+            catch (System.Exception ex)
+            {
+                Speech.Degrade.Note($"table selection unreadable ({ex.GetType().Name})");
+                if (ex is System.ObjectDisposedException or System.TimeoutException) break;
+            }
         }
-        catch (System.Exception ex)
-        {
-            Speech.Degrade.Note($"table selection indices unreadable ({ex.GetType().Name})");
-            return null;
-        }
+        return (-1, null);
     }
 
     // FM26 0.2.17: use the native ctrl-click entry for Many-mode row selectors.
@@ -1737,19 +1737,17 @@ internal sealed class TableContext : IContainerContext
         var controller = vl.Controller;
         if (controller == null || dataIndex < 0 || dataIndex >= RowCount()
             || !vl.IsItemSelectable(dataIndex)) return false;
-        int before = SelectedCount(vl);
-        bool? wasSelected = SelectedRow(vl, dataIndex, before);
+        var before = ReadSelection(vl, dataIndex, many: true);
         try { controller.UpdateSelection(true, false, dataIndex); }
         catch (System.Exception ex)
         {
             // An interrupted callback can leave the native selection changed.
             Speech.Degrade.Note($"table selection callback interrupted ({ex.GetType().Name})");
         }
-        int after = SelectedCount(vl);
-        bool? isSelected = SelectedRow(vl, dataIndex, after);
-        if (wasSelected.HasValue && isSelected.HasValue && wasSelected != isSelected
-            && after - before == (isSelected.Value ? 1 : -1))
-            nowSelected = isSelected;
+        var after = ReadSelection(vl, dataIndex, many: true);
+        if (before.Selected.HasValue && after.Selected.HasValue && before.Selected != after.Selected
+            && after.Count - before.Count == (after.Selected.Value ? 1 : -1))
+            nowSelected = after.Selected;
         if (nowSelected == null) return true;
         try
         {
