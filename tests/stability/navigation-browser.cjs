@@ -1,9 +1,12 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
+const { execFileSync } = require('node:child_process');
 const { chromium } = require('../companion/node_modules/playwright');
 const { setTimeout: delay } = require('node:timers/promises');
 
 const read = name => fs.readFileSync(require.resolve('../../FM27Access.Plugin/Server/' + name), 'utf8');
+const digest = text => createHash('sha256').update(text).digest('hex');
 const seed = Number(process.argv[2] ?? 2731);
 const count = Number(process.argv[3] ?? 128);
 const uniqueReports = process.argv[4] === 'reports';
@@ -18,6 +21,28 @@ assert.ok(Number.isSafeInteger(seed) && Number.isSafeInteger(count) && count >= 
 if (timed) assert.ok(Number.isSafeInteger(seconds) && seconds >= 1 && seconds <= 21600);
 assert.ok(Number.isInteger(cpuRate) && cpuRate >= 1 && cpuRate <= 6);
 assert.ok(Number.isInteger(heapLimit) && (heapLimit === 0 || heapLimit >= 96 && heapLimit <= 256));
+
+// Only sample the runner and the browser processes in this disposable session.
+async function sampleProcesses(browserTools) {
+  const {processInfo} = await browserTools.send('SystemInfo.getProcessInfo');
+  const browserCpuSeconds = processInfo.reduce((total, item) => total + item.cpuTime, 0);
+  const resources = process.getActiveResourcesInfo();
+  const sample = {browserCpuSeconds, browserProcesses:processInfo.length,
+    runnerTimers:resources.filter(type => type === 'Timeout').length,
+    runnerPipes:resources.filter(type => type === 'PipeWrap').length};
+  if (process.platform !== 'win32') return sample;
+  const ids = [process.pid, ...processInfo.map(item => item.id)];
+  assert.ok(ids.every(id => Number.isSafeInteger(id) && id > 0));
+  const output = execFileSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command',
+    `Get-Process -Id ${ids.join(',')} -ErrorAction SilentlyContinue | Select-Object Id,Handles,WorkingSet64 | ConvertTo-Json -Compress`],
+    {encoding:'utf8', timeout:5000, windowsHide:true});
+  const processes = [JSON.parse(output)].flat();
+  const runner = processes.find(item => item.Id === process.pid);
+  const children = processes.filter(item => item.Id !== process.pid);
+  return {...sample, runnerHandles:runner.Handles, sampledChildren:children.length,
+    browserHandles:children.reduce((total, item) => total + item.Handles, 0),
+    browserWorkingSet:children.reduce((total, item) => total + item.WorkingSet64, 0)};
+}
 
 async function run() {
   const args = heapLimit ? ['--js-flags=--max-old-space-size=' + heapLimit] : [];
@@ -50,9 +75,12 @@ async function run() {
         return new Promise((resolve, reject) => waiting.push({resolve, reject}));
       };
     });
-    await page.addScriptTag({content:read('idiomorph.min.js')});
-    await page.addScriptTag({content:read('app.js')});
+    const morph = read('idiomorph.min.js');
+    const client = read('app.js');
+    await page.addScriptTag({content:morph});
+    await page.addScriptTag({content:client});
     const tools = await page.context().newCDPSession(page);
+    const browserTools = paced ? await browser.newBrowserCDPSession() : null;
     await tools.send('Performance.enable');
     if (cpuRate > 1) await tools.send('Emulation.setCPUThrottlingRate', {rate:cpuRate});
     if (profile) {
@@ -68,7 +96,8 @@ async function run() {
     let idleMs = 0;
     let expectedActions = 0;
     let lastReport = started;
-    if (timed) console.log(JSON.stringify({seed,seconds,count,paced,started:new Date().toISOString()}));
+    if (timed) console.log(JSON.stringify({seed,seconds,count,paced,started:new Date().toISOString(),
+      browser:browser.version(),client:digest(client),morph:digest(morph),harness:digest(fs.readFileSync(__filename))}));
     let random = seed >>> 0;
     const next = () => { random = (Math.imul(random, 1664525) + 1013904223) >>> 0; return random; };
     const totals = Array(8).fill(0);
@@ -188,7 +217,8 @@ async function run() {
           await tools.send('HeapProfiler.collectGarbage');
         }
         const {metrics} = await tools.send('Performance.getMetrics');
-        const stats = Object.fromEntries(metrics.filter(m => ['JSHeapUsedSize','Nodes','JSEventListeners','TaskDuration'].includes(m.name))
+        const stats = Object.fromEntries(metrics.filter(m => ['JSHeapUsedSize','JSHeapTotalSize','Nodes','Documents',
+          'JSEventListeners','TaskDuration','ScriptDuration','LayoutCount'].includes(m.name))
           .map(m => [m.name, m.value]));
         const {positions,history,queued} = await page.evaluate(() => ({
           positions:Object.keys(FM.core.pos).length, history:Object.keys(FM.core.historyPos).length, queued:waiting.length
@@ -198,7 +228,8 @@ async function run() {
         assert.ok(rss < 512*1024*1024 && stats.JSHeapUsedSize < 256*1024*1024 && stats.Nodes < 200000);
         assert.equal(queued, 0);
         assert.deepEqual(errors, []);
-        console.log(JSON.stringify({seed, index:index+1, ...stats, positions, history, queued, rss,
+        const resources = paced ? await sampleProcesses(browserTools) : {};
+        console.log(JSON.stringify({seed, index:index+1, ...stats, ...resources, positions, history, queued, rss,
           elapsedMs:now-started, cpuMs:(usage.user+usage.system)/1000, activations:result.activations,
           failures:result.failures, pauses, idleMs, expectedActions, reads:await page.evaluate(() => reads),
           intervalP95ms:samples.slice(sampleStart).sort((a,b) => a-b)[Math.floor((samples.length-sampleStart-1)*.95)]}));
