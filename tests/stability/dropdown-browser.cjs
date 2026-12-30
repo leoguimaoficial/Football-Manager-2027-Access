@@ -32,7 +32,7 @@ async function run() {
       window.EventSource = class extends EventTarget {};
       window.requests = [];
       window.fetch = url => new Promise((resolve, reject) => requests.push({
-        url, reject, reply: text => resolve({ok:true, headers:new Headers(), text:async () => text})
+        url, reject, reply: text => resolve({ok:true, headers:new Headers({'X-FM-Token':'team'}), text:async () => text})
       }));
     });
     await page.addScriptTag({content:source('idiomorph.min.js')});
@@ -90,6 +90,22 @@ async function run() {
     assert.equal(await region.innerText(), 'World');
     assert.equal((await urls()).filter(url => url.startsWith('/dropdown/expand')).length, 3);
     assert.equal((await urls()).some(url => url.startsWith('/dropdown/select')), false);
+    await open(13);
+    await region.press('ArrowRight');
+    await reply(15, options.child);
+    await child.press('ArrowLeft');
+    await reply(16, 'No dropdown is open. Refresh the screen.');
+    assert.deepEqual((await urls()).slice(17), [
+      '/speak?text=No%20dropdown%20is%20open.%20Refresh%20the%20screen.',
+      '/dropdown/close?id=region'
+    ]);
+    await reply(17, '');
+    await reply(18, '');
+    await reply(19, '<main><h1>World</h1><p><select id="region" data-dd="1" aria-label="Region"><option>Europe</option></select></p></main>');
+    assert.equal(await region.innerText(), 'Europe');
+    assert.equal(await region.evaluate(el => el === document.activeElement), true);
+    assert.equal(await child.count(), 0);
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
     assert.deepEqual(errors, []);
     console.log('PASS: dropdown continuation, expand, collapse, cancellation and same-owner reopen');
   } finally {

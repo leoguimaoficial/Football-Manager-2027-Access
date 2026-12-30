@@ -67,6 +67,7 @@ Version 0.1.0 is the first public release.
 - Keep a checkbox selection visible while its command is pending, even when an older update arrives from the game.
 - When a dropdown changes in the game while you browse its options, Escape now shows the latest value and keeps focus on the dropdown.
 - Prevent repeated presses from loading the same options twice or reopening an old submenu after Escape.
+- Announce a refused submenu close and reload the current dropdown value so keyboard focus returns to a usable control.
 
 ## [0.10.0] - 2026-12-29
 

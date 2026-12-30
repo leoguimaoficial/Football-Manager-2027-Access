@@ -1795,6 +1795,14 @@ FM.dropdown = {
     var path = s.getAttribute('data-path') || '';
     var pp = path.indexOf('.') >= 0 ? path.substring(0, path.lastIndexOf('.')) : '';
     FM.dropdown.changeLevel(s, '/dropdown/collapse?path=' + pp + '&id=' + FM.dropdown.own(), 'The dropdown level', function (t) {
+      // Only the server's confirmation establishes that the parent is live.
+      // A stale path or a vanished session needs an authoritative reread.
+      if (t !== 'Submenu closed.') {
+        FM.core.say(t || 'The dropdown level could not be confirmed.');
+        FM.dropdown.uncertainOwner = FM.core.dd;
+        FM.dropdown.cancel(document.activeElement === s);
+        return;
+      }
       var all = document.querySelectorAll('select[data-dd][data-loaded]');
       var parent = null;
       for (var k = 0; k < all.length; k++) {
