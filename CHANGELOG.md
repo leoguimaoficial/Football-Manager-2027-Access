@@ -48,6 +48,7 @@ Version 0.1.0 is the first public release.
 - Preserve possession and replay cues across missed samples and ignore older match readings from another connection.
 - Wait for a numeric field to save and the form to refresh before confirming with Tab and Enter.
 - Keep the spoken fallback for unknown sprites while limiting repeated diagnostic messages.
+- Let a slow Companion startup finish loading before retrying a failed connection.
 - Discard queued shortcut keys when leaving and reopening the key assignment screen.
 - Keep delayed Continue, holiday and bookmark feedback from interrupting a later visit.
 - Keep descriptions, Continue status and match shortcuts tied to the current visit when a screen changes between live updates.

@@ -63,7 +63,13 @@ internal static class Program
         form.Controls.Add(web);
 
         using var retry = new System.Windows.Forms.Timer { Interval = 2000 };
-        retry.Tick += (_, _) => web.CoreWebView2?.Navigate(target);
+        retry.Tick += (_, _) =>
+        {
+            // One retry per failed navigation. A slow initial page can take
+            // longer than the timer interval to render its first table.
+            retry.Stop();
+            if (!form.IsDisposed && !form.Disposing) web.CoreWebView2?.Navigate(target);
+        };
 
         form.Load += async (_, _) =>
         {
@@ -103,13 +109,21 @@ internal static class Program
                 form.Close();
                 return;
             }
+            if (form.IsDisposed || form.Disposing) return;
 #if FM27_DEVELOPER_TOOLS
             web.CoreWebView2.Settings.AreDevToolsEnabled = true;
 #else
             web.CoreWebView2.Settings.AreDevToolsEnabled = false;
 #endif
+            ulong navigationId = 0;
+            web.CoreWebView2.NavigationStarting += (_, e) =>
+            {
+                retry.Stop();
+                navigationId = e.NavigationId;
+            };
             web.CoreWebView2.NavigationCompleted += (_, e) =>
             {
+                if (form.IsDisposed || form.Disposing || e.NavigationId != navigationId) return;
                 // Only the game server needs retrying until it's up; a fixed file/URL doesn't.
                 if (!e.IsSuccess && isServer) retry.Start();
                 else retry.Stop();
