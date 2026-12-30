@@ -13,6 +13,7 @@ function Extract([string]$text, [string]$start, [string]$stop) {
 }
 $routes = Extract $source '    private static readonly HashSet<string> MutatingPaths' '    // Activate the panel profile'
 $handler = Extract $source '    private static bool HandleRequest(' '    // --- Route table ---'
+$notices = Extract $streamer '    private sealed record StreamNotice' '    // The structural shape'
 $arm = Extract $streamer '    public static void ArmSettleAfterAction(' '    // --- SSE stream'
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
@@ -63,10 +64,8 @@ static class Query
 static class SseStreamer
 {
     public static string Shape = "before";
-    public static int Epoch => _actionEpoch;
-    public static string Baseline => _actionBaselineShape;
-    private static volatile int _actionEpoch;
-    private static volatile string _actionBaselineShape;
+    public static int Epoch => _actionNotice.Epoch;
+    public static string Baseline => _actionNotice.Value;
     public static string CaptureShapeBaseline() => Shape;
     public static void Stream(TcpClient client, Func<bool> running) => throw new InvalidOperationException();
 '@
@@ -139,6 +138,6 @@ static class Fixture
     }
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
-Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program, $arm, $fixture, $routes, $handler, '}' -join [Environment]::NewLine) -Encoding utf8
+Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program, $notices, $arm, $fixture, $routes, $handler, '}' -join [Environment]::NewLine) -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
 exit $LASTEXITCODE

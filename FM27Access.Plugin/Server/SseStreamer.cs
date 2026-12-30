@@ -63,20 +63,23 @@ internal static class SseStreamer
         lock (PossessionGate) return _turnoverClaim.HighWater;
     }
 
-    private static volatile int _actionEpoch;
-    private static volatile string _actionBaselineShape;
+    // Each stream must consume the value that belongs to the epoch it saw.
+    // Writers serialize publication only. Readers take a single immutable
+    // reference and never hold a lock across a native read or a socket write.
+    private sealed record StreamNotice(int Epoch, string Value);
+    private static readonly object PublicationGate = new();
+    private static volatile StreamNotice _actionNotice = new(0, null);
 
     // Sim arrival: the arrival report signals a screen-changing simulation so the companion
     // lands focus on the new page's content heading. The token names the arrival page — the
     // client only focuses when its rendered token matches, so a late event can never yank
     // focus on an unrelated screen. Written on the main thread, read by the SSE threads.
-    private static volatile int _simArriveEpoch;
-    private static volatile string _simArriveToken;
+    private static volatile StreamNotice _simArrival = new(0, null);
 
     public static void NotifySimArrival(string token)
     {
-        _simArriveToken = token;
-        _simArriveEpoch++;
+        lock (PublicationGate)
+            _simArrival = new StreamNotice(_simArrival.Epoch + 1, token);
     }
 
     // The structural shape the last companion-served /body reflected (noted by BuildBody for
@@ -182,8 +185,8 @@ internal static class SseStreamer
     // so the mutation's follow-up (sync or async) is detected and morphed in.
     public static void ArmSettleAfterAction(string baselineShape)
     {
-        _actionBaselineShape = baselineShape;
-        _actionEpoch++;
+        lock (PublicationGate)
+            _actionNotice = new StreamNotice(_actionNotice.Epoch + 1, baselineShape);
     }
 
     // --- SSE stream (dedicated thread per connection) ---
@@ -400,8 +403,8 @@ internal static class SseStreamer
             // Step 4: when an in-panel action arms the window, the first in-window tick re-reads
             // unconditionally (catching even a pure attribute/disabled change that the structural
             // shape hash would miss), then the window shape-gates as usual.
-            int seenEpoch = _actionEpoch;
-            int seenSimArrive = _simArriveEpoch;
+            int seenEpoch = _actionNotice.Epoch;
+            int seenSimArrive = _simArrival.Epoch;
             bool settleForced = false;
             // The next sub-tick's scheduled instant; see the sleep at the foot of the loop.
             long nextTickAt = Environment.TickCount64;
@@ -834,13 +837,9 @@ internal static class SseStreamer
                 // otherwise it arms a settle window with the pre-mutation baseline and forces the
                 // first in-window tick to re-read unconditionally. Full ticks only — consuming the
                 // epoch on a sub-tick (which skips the settle logic) would silently lose the arm.
-                bool actionArmed = false;
-                if (fullTick)
-                {
-                    int actionEpoch = _actionEpoch;
-                    actionArmed = actionEpoch != seenEpoch;
-                    if (actionArmed) seenEpoch = actionEpoch;
-                }
+                var actionNotice = _actionNotice;
+                bool actionArmed = fullTick && actionNotice.Epoch != seenEpoch;
+                if (actionArmed) seenEpoch = actionNotice.Epoch;
 
                 // Hold a provisional unlabeled marker out of the values push (see MarkerHoldTicks).
                 // Full ticks only: a sub-tick carries lastSnapshot by reference and must never be
@@ -900,7 +899,7 @@ internal static class SseStreamer
                         // late structure is caught by the shape gate below. See
                         // docs/archive/plans/refresh-step-4-perf-plan.md.
                         settleDeadline = now + SettleWindowMs;
-                        settleSig = _actionBaselineShape;
+                        settleSig = actionNotice.Value;
                         stableTicks = 0;
                         // A new native action can replace content inside the
                         // same panel (medical severity tabs do so). Its initial
@@ -1137,11 +1136,11 @@ internal static class SseStreamer
                 }
                 // A screen-changing simulation just settled: tell the companion which page to
                 // land focus on (the token is the arrival page's identity).
-                int simEpoch = _simArriveEpoch;
-                if (simEpoch != seenSimArrive)
+                var arrivalNotice = _simArrival;
+                if (arrivalNotice.Epoch != seenSimArrive)
                 {
-                    seenSimArrive = simEpoch;
-                    var simToken = _simArriveToken;
+                    seenSimArrive = arrivalNotice.Epoch;
+                    var simToken = arrivalNotice.Value;
                     if (simToken != null)
                     {
                         WriteSse(stream, $"event: simarrive\ndata: {ServerText.SseEscape(simToken)}\n\n");
