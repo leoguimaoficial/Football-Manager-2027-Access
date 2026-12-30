@@ -2502,24 +2502,31 @@ FM.player = {
   waiting: null,
   toggle: function (id) {
     if (FM.dropdown.committing || FM.dropdown.pending) { return; }
-    var selection = FM.search?.committing;
-    var search = selection || FM.search?.closing;
-    if (search) {
-      // Tab already started the search close. Let its body arrive before
-      // opening the card, so it cannot erase a newly adopted menu.
-      var request = { id: id, revision: FM.core.screenEventRevision, owner: FM.core.screenIdentity(FMTOKEN) };
+    var selection = FM.search?.committing || FM.date?.committing;
+    var pending = selection || FM.search?.closing;
+    if (pending) {
+      // Wait for the previous interaction and its body. A rebuilt card
+      // can retain its id while displaying a different player.
+      var request = { id: id, label: document.getElementById(id)?.textContent,
+        revision: FM.core.screenEventRevision, owner: FM.core.screenIdentity(FMTOKEN) };
       FM.player.waiting = request;
-      return search.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
+      return pending.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
         if (FM.player.waiting !== request) return;
         FM.player.waiting = null;
         var button = document.activeElement;
-        if ((!selection || selection.accepted) && request.revision === FM.core.screenEventRevision
-            && request.owner === FM.core.screenIdentity(FMTOKEN) && button.id === id && !button.disabled
-            && button.matches('button[onclick^="fmplayer("]')) FM.player.toggle(id);
+        if ((selection && !selection.accepted) || request.revision !== FM.core.screenEventRevision
+            || request.owner !== FM.core.screenIdentity(FMTOKEN) || button.id !== id || button.disabled
+            || !button.matches('button[onclick^="fmplayer("]')) return;
+        if (button.textContent !== request.label) {
+          FM.core.say('The player changed. Check the current card before trying again.');
+          return;
+        }
+        FM.player.toggle(id);
       });
     }
     FM.player.waiting = null;
     if (FM.core.player === id) { FM.player.collapse(id); return; }
+    if (FM.date?.openId && FM.core.dd === FM.date.openId) FM.date.close(FM.date.openId);
     if (!FM.core.dd) { FM.player.open(id); return; }
     // Some other session is open (another card, or a stray dropdown): close it, then open this.
     var previous = FM.core.dd;

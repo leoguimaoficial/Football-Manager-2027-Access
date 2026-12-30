@@ -483,6 +483,51 @@ async function run() {
       }
       assert.equal(await page.evaluate(() => FM.dropdown.waiting), null);
     }
+    const withCard = withSearch + '<button id="ana" aria-expanded="false" onclick="fmplayer(\'ana\')">Ana</button>' +
+      '<div id="ana-panel" class="fm-player-panel"></div>';
+    await page.evaluate(() => FM.core.refresh(true));
+    await reply('/body', withCard);
+    await page.locator('#when').press('Enter');
+    await reply('/date/cal', feb);
+    await page.keyboard.press('Enter');
+    const first = (await urls()).length;
+    await page.locator('#ana').press('Enter');
+    assert.deepEqual((await urls()).slice(first), []);
+    await reply('/date/set', 'Unavailable');
+    await reply('/speak?text=Unavailable', '');
+    assert.equal(await page.evaluate(() => FM.core.dd), 'when');
+    await page.locator('#when').press('Escape');
+    for (const action of ['open', 'Escape', 'replacement']) {
+      await page.locator('#when').press('Enter');
+      await reply('/date/cal', feb);
+      await page.keyboard.press('Enter');
+      const start = (await urls()).length;
+      await page.locator('#ana').press('Enter');
+      if (action === 'Escape') await page.keyboard.press('Escape');
+      await reply('/date/set', 'Set to 29/02/2028');
+      await reply('/speak', '');
+      assert.deepEqual((await urls()).slice(start).filter(url => /\/(dropdown|player)\//.test(url)), []);
+      await reply('/body', action === 'replacement' ? withCard.replace('>Ana<', '>Bia<') : withCard);
+      if (action === 'open') {
+        await reply('/player/panel?id=ana', '<p>Player details</p>');
+        assert.equal(await page.evaluate(() => FM.core.dd), 'ana');
+        await page.keyboard.press('Escape');
+        await reply('/dropdown/close?id=ana', 'Closed.');
+      } else {
+        if (action === 'replacement') await reply('/speak?text=The%20player%20changed', '');
+        assert.deepEqual((await urls()).slice(start).filter(url => /\/(dropdown|player)\//.test(url)), []);
+      }
+      assert.equal(await page.evaluate(() => FM.player.waiting), null);
+    }
+    await page.locator('#when').press('Enter');
+    await reply('/date/cal', feb);
+    const beforeCard = (await urls()).length;
+    await page.locator('#ana').press('Enter');
+    assert.deepEqual((await urls()).slice(beforeCard), ['/player/panel?id=ana']);
+    await reply('/player/panel?id=ana', '<p>Player details</p>');
+    assert.equal(await page.locator('#when').getAttribute('aria-expanded'), 'false');
+    await page.keyboard.press('Escape');
+    await reply('/dropdown/close?id=ana', 'Closed.');
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
   } finally {
