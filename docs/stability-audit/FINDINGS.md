@@ -231,3 +231,7 @@ P1, FM.tablepager. After two presses, page 3 was visible and the client requeste
 ## A11Y-022 — A single-page result loses the pager focus anchor
 
 P1, TablePagerHtml and HtmlRenderer. The browser lost focus when the page count fell to one. The client already supported a table target but the markup omitted it. Fixed in 624cc1c.
+
+## RACE-032 — An old value event reverses a pending checkbox selection
+
+P1, FMES values handler. The browser unchecked a selected player before the command completed, even though the body guard already protected the same choice. Fixed in 56c4041.
