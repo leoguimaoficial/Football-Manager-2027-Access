@@ -1301,3 +1301,15 @@
 
 - P2, origin 65ffbfc, candidate dd9c029. Run `node tests/stability/companion-browser.cjs`. The injected infinite revision replaced Porto 0–0 Braga with Invalid (artifacts/stability-score-invalid-before.log).
 - Require a nonnegative safe integer, retaining the unversioned path. After, five malformed revisions leave the original score intact and revision 405 displays Porto 1–0 Braga. All 19 targeted commands passed including 1747 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3131 and 10,000 value transitions at seed 3132. Release passed. Controlled Chromium only. Rollback with git revert dd9c029.
+
+## RACE-092 — Bind set-piece feedback to its originating visit
+
+- P1, origin aae2278. Run `node tests/stability/companion-browser.cjs`. The delayed Up response on the reused row issued an extra /body?c=1 (artifacts/stability-takers-before.log). After, the new row retains focus with no pending action or request. The ordinary move, removal and keyboard cases still pass. Rollback with git revert b6d97ef.
+
+## RACE-093 — Keep filter feedback and the delayed read in the originating inbox
+
+- P1, origin aae2278. Run `node tests/stability/inbox-browser.cjs`. The delayed response sent /speak?text=Obsolete%20filter%20result after the return (artifacts/stability-inbox-return-before.log). After, the old response sends no request. The current filter, row movement and user-choice cases pass. The isolated message fixture now loads the production visit helper. Rollback with git revert b6d97ef.
+
+## RACE-094 — Use the current menu visit for debounced results
+
+- P2, origin aae2278. Run `node tests/stability/navigator-browser.cjs`. A previous count of 37 was spoken after an HTTP-only departure and return (artifacts/stability-navigator-return-before.log). After, the timer completes silently and current counts are still reported. Controlled Chromium only. Rollback with git revert b6d97ef.

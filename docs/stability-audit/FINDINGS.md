@@ -887,3 +887,15 @@ P2, TablePaging, StreamedTableReader and StreamedTableLoader. Page-count additio
 ## BUG-014 — A malformed score revision can block all subsequent score updates
 
 P2, Companion score stream. An infinite revision replaced the score and prevented later legitimate scores from passing the ordering check. Reject invalid sequence numbers before updating the heading or the cached score. Fixed in dd9c029.
+
+## RACE-092 — An old set-piece reply refreshes a later visit
+
+P1, FM.takers.submit. A delayed reorder response could restore the previous player after a body-only departure and return with a reused button id. Check the full visit before applying feedback, focus or the follow-up read. Fixed in b6d97ef.
+
+## RACE-093 — A delayed Unread filter speaks over the reopened inbox
+
+P1, FM.msgview.refreshUnread. After returning to the same token without an intervening stream event, a previous filter reply could speak and schedule another cursor restore. Require the complete visit in the existing return guard. Fixed in b6d97ef.
+
+## RACE-094 — An old menu count speaks after the player returns
+
+P2, FM.navigator.announceCount. The pending timer could speak a stale count when the menu returned between stream ticks. Require the original visit and the live input. Fixed in b6d97ef.
