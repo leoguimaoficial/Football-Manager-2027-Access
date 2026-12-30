@@ -507,3 +507,9 @@
 - P2, origin d321c25, candidate 5a29f4b. Run `node tests/stability/navigator-browser.cjs`. Filter for tra, wait for the count, and deliver another identical body. The speech total rose from two to three. Expected no additional announcement.
 - Cause — body restoration invoked the input path and scheduled new speech on every refresh. Retain the previous result count and only announce a changed count on restoration. Explicit input still schedules feedback.
 - Verification — Chromium kept the query and produced one new announcement when the result count increased. A pending keystroke announcement survived a background read. The fixture now waits for the actual debounce to finish before checking requests. Sixty-four focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2803 passed 2000 transitions. Release clean. Manual NVDA pending. Rollback with git revert 5a29f4b.
+
+## RACE-038 — Limit navigator modal actions to one pending request
+
+- P1, origin 9484f30, candidate 22ad796. Run `node tests/stability/navigator-browser.cjs`. Press Alt+M twice before the browser opens and observe two /navigator/open requests. Exercise repeated Escape and a late failure after navigation.
+- Cause — the old one-shot focus flag did not track outstanding operations. Bind the open or close to its screen and expire stale focus requests on unrelated arrivals.
+- Verification — Chromium recorded one open and one close, focused the first menu item and discarded the stale open. The test uses encoded token headers and polls the debounce completion directly after an initial timeout. Sixty-four focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2804 passed 2000 transitions. Release clean. Native and manual NVDA pending. Rollback with git revert 22ad796.

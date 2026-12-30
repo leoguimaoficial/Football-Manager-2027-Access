@@ -303,3 +303,7 @@ P1, FM.navigator.goEl. A pending navigation request from the first screen preven
 ## A11Y-032 — A background read repeats the unchanged search count
 
 P2, FM.navigator.filter. A neutral body read repeated the search count even with the same text and results. Fixed in 5a29f4b.
+
+## RACE-038 — Repeated modal shortcuts submit duplicate navigator commands
+
+P1, FM.navigator.focusMenuTree and close. Two Alt+M responses during an unfinished open issued two requests. Repeated Escape could submit a second close. Fixed in 22ad796.
