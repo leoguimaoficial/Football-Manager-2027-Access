@@ -340,6 +340,47 @@ public sealed class InstallationTests
         using var lease = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
         await Assert.ThrowsAsync<IOException>(() => f.Service().InstallAsync(f.Game, f.Staged, f.Manifest, null, default));
     }
+    [Theory]
+    [InlineData("first")]
+    [InlineData("last")]
+    [InlineData("mixed-existing")]
+    [InlineData("hash")]
+    public async Task InterruptedExtractionPreservesOnlyEarlierFiles(string failure)
+    {
+        using var f = new Fixture();
+        string dest = Path.Combine(f.Root, "extract");
+        Fixture.Write(dest, "keep.txt", "previous");
+        var manifest = f.Manifest;
+        var last = manifest.Files[^1];
+        if (failure == "mixed-existing") Fixture.Write(dest, last.Path, "existing");
+        if (failure == "hash")
+            manifest = manifest with { Files = [.. manifest.Files[..^1], last with { Sha256 = new string('0', 64) }] };
+
+        using var cancel = new CancellationTokenSource();
+        var progress = new ExtractionProgress(p =>
+        {
+            if ((failure == "first" && p.Completed == 1) || (failure == "last" && p.Completed == p.Total))
+                cancel.Cancel();
+        });
+        var operation = () => InstallationService.ExtractAsync(f.Zip, dest, manifest, progress, cancel.Token);
+        if (failure == "mixed-existing") await Assert.ThrowsAnyAsync<IOException>(operation);
+        else if (failure == "hash") await Assert.ThrowsAsync<InvalidDataException>(operation);
+        else await Assert.ThrowsAnyAsync<OperationCanceledException>(operation);
+        Assert.Equal("previous", File.ReadAllText(Path.Combine(dest, "keep.txt")));
+        Assert.Equal(failure == "mixed-existing" ? 2 : 1, Directory.GetFiles(dest, "*", SearchOption.AllDirectories).Length);
+        if (failure == "mixed-existing") Assert.Equal("existing", File.ReadAllText(Distribution.Target(dest, last.Path)));
+        else
+        {
+            await InstallationService.ExtractAsync(f.Zip, dest, f.Manifest, null, default);
+            Assert.Equal(f.Manifest.Files.Length + 1, Directory.GetFiles(dest, "*", SearchOption.AllDirectories).Length);
+        }
+    }
+
+    private sealed class ExtractionProgress(Action<OperationProgress> callback) : IProgress<OperationProgress>
+    {
+        public void Report(OperationProgress progress) => callback(progress);
+    }
+
     [Fact] public async Task ValidPackageExtractsAndDamagedPackageFails()
     {
         using var f = new Fixture(); string dest = Path.Combine(f.Root, "extracted");

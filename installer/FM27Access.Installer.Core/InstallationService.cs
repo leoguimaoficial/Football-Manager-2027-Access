@@ -113,31 +113,42 @@ public sealed class InstallationService
         var expected = manifest.Files.ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         long total = 0; int count = 0;
-        foreach (var entry in archive.Entries)
+        var created = new List<string>();
+        try
         {
-            ct.ThrowIfCancellationRequested();
-            if (++count > 20000) throw new InvalidDataException("ZIP entry limit exceeded.");
-            if (((entry.ExternalAttributes >> 16) & 0xF000) == 0xA000 || (entry.ExternalAttributes & 0x400) != 0)
-                throw new InvalidDataException("Linked ZIP entry rejected.");
-            if (entry.FullName.EndsWith('/')) { Distribution.Relative(entry.FullName.TrimEnd('/')); continue; }
-            Distribution.Relative(entry.FullName);
-            if (!seen.Add(entry.FullName) || !expected.TryGetValue(entry.FullName, out var file) || entry.Length != file.Size)
-                throw new InvalidDataException("Unlisted, duplicate or malformed ZIP entry.");
-            string target = Distribution.Target(destination, file.Path);
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            await using (var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true))
-            await using (var input = entry.Open())
+            foreach (var entry in archive.Entries)
             {
-                byte[] buffer = new byte[81920]; long written = 0; int n;
-                while ((n = await input.ReadAsync(buffer, ct)) != 0)
-                { written += n; if (written > file.Size) throw new InvalidDataException("ZIP expanded size mismatch."); await output.WriteAsync(buffer.AsMemory(0, n), ct); }
-                if (written != file.Size) throw new InvalidDataException("Truncated ZIP entry.");
+                ct.ThrowIfCancellationRequested();
+                if (++count > 20000) throw new InvalidDataException("ZIP entry limit exceeded.");
+                if (((entry.ExternalAttributes >> 16) & 0xF000) == 0xA000 || (entry.ExternalAttributes & 0x400) != 0)
+                    throw new InvalidDataException("Linked ZIP entry rejected.");
+                if (entry.FullName.EndsWith('/')) { Distribution.Relative(entry.FullName.TrimEnd('/')); continue; }
+                Distribution.Relative(entry.FullName);
+                if (!seen.Add(entry.FullName) || !expected.TryGetValue(entry.FullName, out var file) || entry.Length != file.Size)
+                    throw new InvalidDataException("Unlisted, duplicate or malformed ZIP entry.");
+                string target = Distribution.Target(destination, file.Path);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                await using (var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true))
+                {
+                    created.Add(file.Path);
+                    await using var input = entry.Open();
+                    byte[] buffer = new byte[81920]; long written = 0; int n;
+                    while ((n = await input.ReadAsync(buffer, ct)) != 0)
+                    { written += n; if (written > file.Size) throw new InvalidDataException("ZIP expanded size mismatch."); await output.WriteAsync(buffer.AsMemory(0, n), ct); }
+                    if (written != file.Size) throw new InvalidDataException("Truncated ZIP entry.");
+                }
+                if (!Distribution.Hash(target).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Extracted file checksum mismatch.");
+                total += file.Size;
+                progress?.Report(new("extract", seen.Count, expected.Count, total, manifest.Files.Sum(f => f.Size)));
             }
-            if (!Distribution.Hash(target).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Extracted file checksum mismatch.");
-            total += file.Size;
-            progress?.Report(new("extract", seen.Count, expected.Count, total, manifest.Files.Sum(f => f.Size)));
+            ct.ThrowIfCancellationRequested();
+            if (seen.Count != expected.Count) throw new InvalidDataException("Incomplete ZIP.");
         }
-        if (seen.Count != expected.Count) throw new InvalidDataException("Incomplete ZIP.");
+        catch
+        {
+            foreach (string path in created) File.Delete(Distribution.Target(destination, path));
+            throw;
+        }
     }
 
     public Task InstallAsync(string root, string staged, DistributionManifest manifest, IProgress<OperationProgress>? progress, CancellationToken ct) => Task.Run(() =>
