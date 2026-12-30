@@ -146,7 +146,8 @@ internal sealed class LeagueTableContext
                 if (skip != null && skip(idx)) continue;
                 if (!seen.Add(idx))
                 {
-                    Log.Warn($"[LeagueTable] SweepReadyRows: duplicate data index {idx}, keeping first.");
+                    Log.Warn($"[LeagueTable] SweepReadyRows: duplicate data index {idx}, skipping both.");
+                    result.RemoveAll(pair => pair.Key == idx);
                     continue;
                 }
                 var row = UnwrapRow(_contentProperty.GetValue(virtElem));
@@ -167,25 +168,32 @@ internal sealed class LeagueTableContext
     /// ("men-rule", "men-setting", "women-rule", "women-setting", "remove"). Null while a recycled
     /// row's controls have not re-bound yet — the handle retries across frames.
     /// </summary>
-    public VisualElement RealizeControl(int dataIndex, string columnKey)
+    public VisualElement RealizeControl(int dataIndex, string columnKey, string expectedNation, bool scroll)
     {
         var vl = GetVirtualisedList();
-        if (vl == null) return null;
-        _scrollToMethod.Invoke(vl, new object[] { dataIndex });
+        if (vl == null || string.IsNullOrWhiteSpace(expectedNation)) return null;
+        if (scroll) _scrollToMethod.Invoke(vl, new object[] { dataIndex });
         var row = FindRowByDataIndex(vl, dataIndex);
-        if (row == null) return null;
+        if (row == null || !ElementBridge.IsVisibleInHierarchy(row) || CountPendingCells(row) != 0)
+            return null;
+        var nation = FindDescendantNamed(row, "league-nation");
+        if (nation == null || FirstVisibleText(nation) != expectedNation) return null;
 
+        VisualElement control;
         switch (columnKey)
         {
-            case "men-rule": return FindRuleDropdown(FindDescendantNamed(row, "league-men"));
-            case "men-setting": return FindSettingDropdown(FindDescendantNamed(row, "league-men"));
-            case "women-rule": return FindRuleDropdown(FindDescendantNamed(row, "league-women"));
-            case "women-setting": return FindSettingDropdown(FindDescendantNamed(row, "league-women"));
+            case "men-rule": control = FindRuleDropdown(FindDescendantNamed(row, "league-men")); break;
+            case "men-setting": control = FindSettingDropdown(FindDescendantNamed(row, "league-men")); break;
+            case "women-rule": control = FindRuleDropdown(FindDescendantNamed(row, "league-women")); break;
+            case "women-setting": control = FindSettingDropdown(FindDescendantNamed(row, "league-women")); break;
             case "remove":
                 var rc = FindDescendantNamed(row, "league-remove");
-                return rc != null ? FindDescendantNamed(rc, "buttons-controls-pc-default") : null;
+                control = rc != null ? FindDescendantNamed(rc, "buttons-controls-pc-default") : null;
+                break;
             default: return null;
         }
+        return control != null && ElementBridge.IsVisibleInHierarchy(control) && control.enabledInHierarchy
+            ? control : null;
     }
 
     // --- Row reading ---
@@ -328,14 +336,17 @@ internal sealed class LeagueTableContext
     {
         var vl = (SI.UI.VirtualisedList)virtList;
         int activeCount = vl.GetActiveCount();
+        VisualElement found = null;
         for (int i = 0; i < activeCount; i++)
         {
             var virtElem = vl.GetActiveItem(i);
             if (virtElem == null) continue;
             if ((int)_indexProperty.GetValue(virtElem) != dataIndex) continue;
-            return UnwrapRow(_contentProperty.GetValue(virtElem));
+            if (found != null) return null;
+            found = UnwrapRow(_contentProperty.GetValue(virtElem));
+            if (found == null) return null;
         }
-        return null;
+        return found;
     }
 
     // The active item's Content unwrapped to the row frame (the cells' parent). Null while the
@@ -344,7 +355,10 @@ internal sealed class LeagueTableContext
     {
         if (content == null) return null;
         var contentVE = new VisualElement(((Il2CppSystem.Object)content).Pointer);
-        return FindDescendantNamed(contentVE, "frame league-row") ?? contentVE;
+        VisualElement frame = null;
+        if (!FindUniqueVisible(contentVE, child => child.name == "frame league-row", ref frame))
+            return null;
+        return frame ?? contentVE;
     }
 
     private int CountPendingCells(VisualElement row)
@@ -418,27 +432,32 @@ internal sealed class LeagueTableContext
 
     private static VisualElement FindDescendantNamed(VisualElement root, string name)
     {
-        int n = root.hierarchy.childCount;
-        for (int i = 0; i < n; i++)
-        {
-            var child = root.hierarchy[i];
-            if (child.name == name) return child;
-            var deeper = FindDescendantNamed(child, name);
-            if (deeper != null) return deeper;
-        }
-        return null;
+        VisualElement match = null;
+        return FindUniqueVisible(root, child => child.name == name, ref match) ? match : null;
     }
 
     private static VisualElement FindDescendantOfType(VisualElement root, string typeName)
     {
+        VisualElement match = null;
+        return FindUniqueVisible(root, child => child.GetIl2CppType().Name == typeName, ref match) ? match : null;
+    }
+
+    private static bool FindUniqueVisible(VisualElement root, System.Func<VisualElement, bool> matches,
+        ref VisualElement match)
+    {
+        if (!ElementBridge.IsVisible(root)) return true;
         int n = root.hierarchy.childCount;
         for (int i = 0; i < n; i++)
         {
             var child = root.hierarchy[i];
-            if (child.GetIl2CppType().Name == typeName) return child;
-            var deeper = FindDescendantOfType(child, typeName);
-            if (deeper != null) return deeper;
+            if (!ElementBridge.IsVisible(child)) continue;
+            if (matches(child))
+            {
+                if (match != null) return false;
+                match = child;
+            }
+            else if (!FindUniqueVisible(child, matches, ref match)) return false;
         }
-        return null;
+        return true;
     }
 }

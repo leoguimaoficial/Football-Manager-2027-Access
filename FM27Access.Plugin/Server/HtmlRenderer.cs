@@ -3823,18 +3823,18 @@ internal static class HtmlRenderer
             sb.Append("<td>").Append(ServerText.EscapeText(r.Mode ?? "")).Append("</td>");
 
             sb.Append("<td>");
-            RenderLeagueDropdown(sb, t.List, listPath, r.DataIndex, "men-rule", r.MenRule ?? "", r.MenRuleEnabled);
+            RenderLeagueDropdown(sb, t.List, listPath, r, "men-rule", r.MenRule ?? "", r.MenRuleEnabled);
             if (!string.IsNullOrEmpty(r.MenCount)) sb.Append(' ').Append(ServerText.EscapeText(r.MenCount));
             sb.Append("</td>");
 
             sb.Append("<td>");
-            if (r.MenSetting) RenderLeagueDropdown(sb, t.List, listPath, r.DataIndex, "men-setting", r.MenSettingValue ?? "Men's setting", r.MenSettingEnabled);
+            if (r.MenSetting) RenderLeagueDropdown(sb, t.List, listPath, r, "men-setting", r.MenSettingValue ?? "Men's setting", r.MenSettingEnabled);
             sb.Append("</td>");
 
             sb.Append("<td>");
             if (r.WomenRule != null)
             {
-                RenderLeagueDropdown(sb, t.List, listPath, r.DataIndex, "women-rule", r.WomenRule, r.WomenRuleEnabled);
+                RenderLeagueDropdown(sb, t.List, listPath, r, "women-rule", r.WomenRule, r.WomenRuleEnabled);
                 if (!string.IsNullOrEmpty(r.WomenCount)) sb.Append(' ').Append(ServerText.EscapeText(r.WomenCount));
             }
             else
@@ -3845,17 +3845,21 @@ internal static class HtmlRenderer
             sb.Append("</td>");
 
             sb.Append("<td>");
-            if (r.WomenSetting) RenderLeagueDropdown(sb, t.List, listPath, r.DataIndex, "women-setting", r.WomenSettingValue ?? "Women's setting", r.WomenSettingEnabled);
+            if (r.WomenSetting) RenderLeagueDropdown(sb, t.List, listPath, r, "women-setting", r.WomenSettingValue ?? "Women's setting", r.WomenSettingEnabled);
             sb.Append("</td>");
 
             sb.Append("<td>");
             if (r.HasDelete)
             {
-                string id = ServerHandles.RegisterKey(
-                    new ServerHandles.LeagueRowHandle { List = t.List, Row = r.DataIndex, ColumnKey = "remove" },
-                    listPath + "@" + r.DataIndex + "#remove");
-                sb.Append("<button type=\"button\" id=\"").Append(id)
-                  .Append("\" onclick=\"act('").Append(id).Append("')\">Remove</button>");
+                if (string.IsNullOrWhiteSpace(r.Nation))
+                    sb.Append("<button type=\"button\" disabled>Remove</button>");
+                else
+                {
+                    string id = RegisterLeagueHandle(t.List, listPath, r, "remove", out var context);
+                    sb.Append("<button type=\"button\" id=\"").Append(id)
+                      .Append("\" data-fm-command-context=\"").Append(context)
+                      .Append("\" onclick=\"act('").Append(id).Append("')\">Remove</button>");
+                }
             }
             sb.Append("</td>");
 
@@ -4063,20 +4067,32 @@ internal static class HtmlRenderer
     // data index (LeagueRowHandle re-realises the recycled row). The current value is the accessible
     // name (the rule text, or the "…setting" label for the icon-only setting picker); options stream
     // in on open from /dropdown/open.
-    private static void RenderLeagueDropdown(StringBuilder sb, VisualElement list, string listPath, int dataIndex, string key, string label, bool enabled)
+    private static string RegisterLeagueHandle(VisualElement list, string listPath, Contexts.LeagueTableContext.Row row,
+        string key, out string context)
+    {
+        string idKey = listPath + "@" + row.DataIndex + "#" + key;
+        context = System.Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(idKey + "|" + row.Nation)));
+        return ServerHandles.RegisterKey(new ServerHandles.LeagueRowHandle
+        {
+            List = list, Row = row.DataIndex, ColumnKey = key, Nation = row.Nation, ClientContext = context,
+        }, idKey);
+    }
+
+    private static void RenderLeagueDropdown(StringBuilder sb, VisualElement list, string listPath,
+        Contexts.LeagueTableContext.Row row, string key, string label, bool enabled)
     {
         // Greyed out in-game: no handle, no data-dd, the native disabled attribute, so the open is
         // never attempted on a control the game would refuse.
-        if (!enabled)
+        if (!enabled || string.IsNullOrWhiteSpace(row.Nation))
         {
             sb.Append("<select disabled aria-label=\"")
               .Append(ServerText.EscapeText(label)).Append("\"><option selected></option></select>");
             return;
         }
-        string id = ServerHandles.RegisterKey(
-            new ServerHandles.LeagueRowHandle { List = list, Row = dataIndex, ColumnKey = key },
-            listPath + "@" + dataIndex + "#" + key);
-        sb.Append("<select id=\"").Append(id).Append("\" data-dd=\"1\" aria-label=\"")
+        string id = RegisterLeagueHandle(list, listPath, row, key, out var context);
+        sb.Append("<select id=\"").Append(id).Append("\" data-fm-command-context=\"").Append(context)
+          .Append("\" data-dd=\"1\" aria-label=\"")
           .Append(ServerText.EscapeText(label)).Append("\"><option selected></option></select>");
     }
 
