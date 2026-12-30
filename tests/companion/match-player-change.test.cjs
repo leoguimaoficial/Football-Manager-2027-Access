@@ -44,11 +44,12 @@ function setup({ card = true, change = true } = {}) {
   context.FM.dialog = { rememberOrigin() {} };
   context.FM.takers = { addCommit: () => false };
   context.FM.tablepager = {};
+  const refresh = core.refresh;
   Object.assign(core, {
     dd: owner.id, player: card ? owner.id : null, rememberRow() {}, rememberNativeAction() {},
     say: text => speech.push(text), clog() {}, refresh: () => refreshes.push(true)
   });
-  return { context, core, dropdown, player, field, button, document, panel, calls, speech, refreshes };
+  return { context, core, dropdown, player, field, button, document, panel, calls, speech, refreshes, refresh };
 }
 
 for (const outcome of ['confirmed', 'refused', 'lost', 'navigation']) {
@@ -423,6 +424,48 @@ for (const change of ['same-screen', 'new-screen', 'abandoned-before-token-chang
     }
   });
 }
+
+for (const outcome of ['refused', 'lost', 'escape']) {
+  test('a deferred screen refresh resumes after dropdown ' + outcome, async () => {
+    const s = setup({ card: false, change: false });
+    s.core.dd = null;
+    s.field.tagName = 'SELECT';
+    s.field.hasAttribute = name => name === 'data-dd';
+    s.dropdown.load(s.field, []);
+    s.refresh();
+    assert.equal(s.core.ddpend, true);
+    if (outcome === 'escape') s.dropdown.buffer('Escape');
+    if (outcome === 'lost') s.calls[0].reject(new Error('Disconnected'));
+    else s.calls[0].reply(outcome === 'escape' ? '<select></select>' : 'Unavailable');
+    await new Promise(setImmediate);
+    if (s.calls[1]) {
+      assert.equal(s.calls[1].url, '/dropdown/close?id=picker');
+      s.calls[1].reply('Dropdown closed.');
+      await new Promise(setImmediate);
+    }
+    assert.equal(s.dropdown.pending, null);
+    assert.equal(s.core.dd, null);
+    assert.equal(s.core.ddpend, false);
+    assert.equal(s.refreshes.length, 1);
+    assert.equal(s.calls.length, outcome === 'refused' ? 1 : 2);
+  });
+}
+
+test('a successful dropdown opening keeps the refresh deferred while browsing', async () => {
+  const s = setup({ card: false, change: false });
+  s.core.dd = null;
+  s.field.tagName = 'SELECT';
+  s.field.hasAttribute = name => name === 'data-dd';
+  s.field.options[0].text = 'Original';
+  s.dropdown.load(s.field, []);
+  s.refresh();
+  s.calls[0].reply('<select><option>Original</option></select>');
+  await new Promise(setImmediate);
+  assert.equal(s.core.dd, 'picker');
+  assert.equal(s.core.ddpend, true);
+  assert.equal(s.refreshes.length, 0);
+  assert.equal(s.document.activeElement, s.field);
+});
 
 test('the player menu holds off refreshes and ignores duplicate opens', async () => {
   const s = setup();

@@ -1711,16 +1711,24 @@ FM.dropdown = {
   // consumed into the replay buffer; keys pressed during the load buffer too.
   load: function (s, keys) {
     var p = FM.dropdown.begin(s, keys);
+    // An opening can park a body read before it owns a session. If it
+    // never becomes browsable there is no later commit or Escape to drain it.
+    function resumeRefresh() {
+      if (FM.core.ddpend && !FM.core.dd && !FM.dropdown.pending) {
+        FM.core.ddpend = false;
+        FM.core.refresh();
+      }
+    }
     FM.core.requestText('/dropdown/open?id=' + encodeURIComponent(p.id) + '&screen=' + encodeURIComponent(FMTOKEN)).then(function (h) {
       if (!FM.dropdown.adopt(p)) { return; }
-      if (h.charAt(0) !== '<') { FM.core.say(h); return; }
+      if (h.charAt(0) !== '<') { FM.core.say(h); resumeRefresh(); return; }
       // The server opened a session, but the page may have moved on: the user escaped, focus
       // left, or a refresh replaced the select (a fresh render mints new ids - hence the
       // re-resolve by id rather than the closure node). Close the orphaned game popup instead
       // of populating a control the user is no longer on.
       var live = document.getElementById(p.id);
       if (p.cancelled || !live || !FM.dropdown.is(live) || document.activeElement !== live) {
-        FM.core.command('/dropdown/close?id=' + encodeURIComponent(p.id), function () {});
+        FM.core.command('/dropdown/close?id=' + encodeURIComponent(p.id), resumeRefresh);
         return;
       }
       // The server closed any previous session when this one opened; mirror that in the DOM
@@ -1738,7 +1746,7 @@ FM.dropdown = {
       if (FM.dropdown.adopt(p)) {
         // A failed reply can follow a successful native popup open. Close
         // only this owner, so an unseen menu cannot block the next action.
-        FM.core.command('/dropdown/close?id=' + encodeURIComponent(p.id), function () {});
+        FM.core.command('/dropdown/close?id=' + encodeURIComponent(p.id), resumeRefresh);
         FM.core.say('The dropdown could not be confirmed.');
       }
     });

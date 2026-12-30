@@ -12,6 +12,7 @@ Version 0.1.0 is the first public release.
 - Keep the current screen and keyboard focus when a delayed player role response arrives after navigation or Escape.
 - Announce a lost player menu response and recover the current screen without submitting the role choice again.
 - Cancel a pending popup request when navigation invalidates it during a screen refresh.
+- Resume screen updates when a dropdown fails to open or is cancelled before its options arrive.
 
 ## [0.10.0] - 2026-12-29
 
