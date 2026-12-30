@@ -871,3 +871,11 @@ P1, FormRatingsReader.TryReadModel. Missing ratings and absent positions were di
 ## EXP-033 — A hidden player form can supply a previous rating
 
 P1, FormRatingsReader. Hidden streamed lists and hidden realized bindings could override the active display or the column caption. Candidate e65ea4c on codex/stability-player-form.
+
+## EXP-034 — A secondary squad flag can acquire the primary badge's action
+
+P0, StatusFlagsReader. When the visible badge was unresolved, an overflow entry appeared first and could inherit the button label. Candidate 95a8d8f on codex/stability-status-flags.
+
+## EXP-035 — A detached badge can supply another cell's status
+
+P1, StatusFlagsReader.FindExpandingList. The ancestor walk accepted a widget before proving that it belonged to the requested cell. Candidate 95a8d8f on codex/stability-status-flags.
