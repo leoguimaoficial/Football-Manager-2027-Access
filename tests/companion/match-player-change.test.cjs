@@ -19,7 +19,7 @@ function setup({ card = true, change = true } = {}) {
     closest: () => card ? null : {}, focus() { document.activeElement = this; }
   };
   const button = { id: 'card', isConnected: true, focus: field.focus, hasAttribute: () => false, setAttribute() {} };
-  const panel = { id: 'card-panel', innerHTML: '<select>' };
+  const panel = { id: 'card-panel', innerHTML: '<select>', contains: element => element === field };
   const owner = card ? button : field;
   const document = {
     activeElement: field,
@@ -359,6 +359,41 @@ test('a late role response cannot undo a completed Escape', async () => {
   assert.equal(s.core.player, null);
   assert.equal(s.core.dd, null);
   assert.equal(s.calls.length, 3);
+});
+
+test('a lost role panel response announces uncertainty and recovers without replaying the role', async () => {
+  const s = setup({ change: false });
+  s.dropdown.resolve(s.field);
+  const commit = s.dropdown.committing.promise;
+  s.calls[0].reply('Role selected');
+  await commit;
+  s.calls[1].reject(new Error('Lost reply'));
+  await new Promise(setImmediate);
+  assert.deepEqual(s.speech, ['Role selected', 'The player menu could not be confirmed.']);
+  assert.equal(s.core.player, null);
+  assert.equal(s.core.dd, null);
+  assert.equal(s.panel.innerHTML, '');
+  assert.equal(s.document.activeElement, s.button);
+  assert.equal(s.calls[2].url, '/dropdown/close?id=card');
+  s.calls[2].reply('');
+  await new Promise(setImmediate);
+  assert.equal(s.refreshes.length, 1);
+  assert.equal(s.calls.length, 3);
+});
+
+test('a stale failure leaves the new screen alone and sends no close command', async () => {
+  const s = setup({ change: false });
+  s.dropdown.resolve(s.field);
+  const commit = s.dropdown.committing.promise;
+  s.calls[0].reply('Role selected');
+  await commit;
+  s.context.FMTOKEN = '43';
+  s.core.abandonInteractionForScreenChange();
+  s.calls[1].reject(new Error('Lost reply'));
+  await new Promise(setImmediate);
+  assert.deepEqual(s.speech, ['Role selected']);
+  assert.equal(s.calls.length, 2);
+  assert.equal(s.refreshes.length, 0);
 });
 
 test('the player menu holds off refreshes and ignores duplicate opens', async () => {

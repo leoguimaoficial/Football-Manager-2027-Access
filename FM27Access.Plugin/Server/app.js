@@ -2103,7 +2103,23 @@ FM.player = {
       FM.core.dd = id;
       button.focus();
     }).catch(function (err) {
-      if (current()) { FM.dropdown.failed(encodeURIComponent(id), 'The player menu', err); }
+      if (!current()) { return; }
+      // The role was already submitted. The menu may have reopened even
+      // though its reply was lost. Retire the old controls and only close
+      // their native session before reading the authoritative screen.
+      FM.core.clog('Player menu response failed: ' + err.message);
+      FM.core.say('The player menu could not be confirmed.');
+      var panel = document.getElementById(id + '-panel');
+      var restoreFocus = panel && panel.contains(document.activeElement);
+      FM.core.dd = null;
+      FM.core.ddpend = false;
+      FM.player.teardownPanels();
+      if (restoreFocus) { button.focus(); }
+      FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {
+        if (screen === FM.core.screenIdentity(FMTOKEN) && generation === FM.dropdown.gen) {
+          FM.core.refresh();
+        }
+      });
     });
   },
 
