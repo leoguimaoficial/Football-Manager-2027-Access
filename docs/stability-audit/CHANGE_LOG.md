@@ -1134,3 +1134,9 @@
 - P1, origin c6baaa6, candidate f75f24e. Run `node tests/stability/pitch-browser.cjs`. Open a menu for a player with an empty movement id. The driver first referenced the new case before its previous reply. After placing the case last, the option lacked aria-disabled (artifacts/stability-pitch-menu-before2.log).
 - Mark unavailable actions in the menu and handle their activation locally with feedback and focus return. Check availability on each open.
 - After, the unavailable movement and role sent no game commands. The available role activated exactly once and the next player's movement was available. All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3052 and 10,000 value transitions at seed 3053. Release passed. Controlled Chromium only. Rollback with git revert f75f24e.
+
+## A11Y-072 — Require a fresh press after opening a pitch menu
+
+- P1, origin d9e4606, candidate 5bc716b. Run `node tests/stability/pitch-browser.cjs`. Hold Enter in the player grid through menu opening. The repeat sent /activate?id=ana-role&screen=tactics (artifacts/stability-pitch-held-before.log).
+- Consume repeated activation keys in pitch cells and menu items. Keep ordinary arrows and the global modifier shortcuts available.
+- After, held Enter and Space left the menu open. Modified keys did not choose a role. Repeated Enter in the movement grid kept the destination focused without dispatching a move. All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3054 and 10,000 value transitions at seed 3055. Release passed. Controlled Chromium only. Rollback with git revert 5bc716b.

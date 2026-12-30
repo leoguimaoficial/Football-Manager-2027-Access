@@ -739,3 +739,7 @@ P0, PitchActionHandle and PitchMoveSourceHandle. Without a movement phase, a rol
 ## A11Y-071 — A pitch menu offers a movement without an available source
 
 P1, FM.pitch.openActions and doAction. A cell with no movement handle exposed Change pitch position as an enabled menu item. A missing role had no feedback. Fixed in f75f24e.
+
+## A11Y-072 — A held pitch key selects the first menu action
+
+P1, FM.pitch.key. Holding Enter to open the menu immediately sent the role action on the repeated keydown. A held key could also cross into the destination grid. Fixed in 5bc716b.
