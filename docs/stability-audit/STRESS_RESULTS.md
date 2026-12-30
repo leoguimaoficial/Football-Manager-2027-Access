@@ -1282,3 +1282,14 @@ Post-warmup resource samples from the same run. The columns give minimum, maximu
 - {"seed":4124,"count":10000,"totals":[1287,1273,1209,1215,1259,1251,1249,1257],"reads":13763,"updates":18700,"maxRetained":2}
 - elapsedMs=5013 rounds=198 executed=1232 expected=1232 expired=184 rejected=168 thrown=16 peak=8 pending=0 p95ms=35.855 handles=271 privateBytes=10711040 cpuMs=406 gc2=0
 - {"seed":4126,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate frequency — 74edcfb
+
+85 commands and Release passed. 1765 mod, seven script suites, 123 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Nine routine-frequency cases passed with an original-row guard and at most one native click. Staged tree 4c0b340674f19f21c271f774a992121f2b97e27d. Logs artifacts/stability-gatefrequency-*.log and stability-frequency-build.log.
+
+- seed=4134 frames=50000 valid=20060 rejected=29940 elapsedMs=357
+- seed=4136 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4571 handles=275
+- {"seed":4137,"count":2000,"totals":[241,251,253,260,251,258,267,219],"pauses":0,"idleMs":0,"reads":3747,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3005.591}
+- {"seed":4138,"count":10000,"totals":[1245,1263,1241,1213,1332,1263,1261,1182],"reads":13860,"updates":18677,"maxRetained":2}
+- elapsedMs=5032 rounds=216 executed=1360 expected=1360 expired=216 rejected=152 thrown=19 peak=8 pending=0 p95ms=33.388 handles=274 privateBytes=10838016 cpuMs=344 gc2=0
+- {"seed":4140,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

@@ -1972,3 +1972,11 @@ Origin eb1192c. Run the same fixture. The original click changed the target and 
 ## RACE-156 — Scope quick setting verification to the originating screen
 
 Origin eb1192c. The screen-change case in the same fixture previously produced ok after one click with a matching caption on the replacement. The new result requests a check of the setting and does not dispatch again. All 18 cases passed. See artifacts/stability-instruction-final.log. Native screen coverage remains pending. Rollback with git revert f1d612c.
+
+## RACE-157 — Confirm only the original frequency control after an interrupted click
+
+Origin f1d612c. Run `pwsh -NoProfile -File tests/stability/routine-frequency.ps1`. The original committed click raised InvalidOperationException and left two ticks. The model now reports Activated after one click, leaving only the selected checkbox ticked. Throwing before the write and an unchanged control preserve the previous tick. See artifacts/stability-frequency-before.log and stability-frequency-after.log. The actual event and popup rebuild remain native checks. Rollback with git revert 74edcfb.
+
+## RACE-158 — Check frequency availability and preserve replaced rows
+
+Origin f1d612c. Run the same fixture. A disabled control received a click and a rebound, detached or replaced row could report success after the original click. The corrected cases refuse the disabled target, leave replacement controls untouched and avoid claiming success for a detached row. The normal and already selected cases still pass. See artifacts/stability-frequency-before.log and stability-frequency-after.log. Rollback with git revert 74edcfb.

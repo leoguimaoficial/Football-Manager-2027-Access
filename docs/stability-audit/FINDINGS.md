@@ -1527,3 +1527,11 @@ P1 model, TeamInstructions.RemoteSet. A callback exception returned before the e
 ## RACE-156 — A replacement screen could confirm a different instruction by the same name
 
 P1 model, TeamInstructions.Set. The live cell lookup matched by instruction and context after a screen change. Validate the screen again before menu dispatch and when reading the result. Fixed in f1d612c.
+
+## RACE-157 — A committed routine frequency could report an error after the checkbox callback
+
+P1 model, SetPieceFrequencyHandle.Activate. The native click could tick the requested frequency before throwing. Recheck the original checkbox and row after the callback and synchronize the other ticks only when the selected control is still current. An unchanged control reports uncertainty. Fixed in 74edcfb.
+
+## RACE-158 — A replacement or disabled frequency control could receive a stale action
+
+P1 model, SetPieceFrequencyHandle.Activate. A disabled checkbox still received a click. A callback could replace a row or detach the table before sibling tick cleanup. Recheck visibility, row ownership and checkbox identity before synchronizing the exclusive selection. Fixed in 74edcfb.
