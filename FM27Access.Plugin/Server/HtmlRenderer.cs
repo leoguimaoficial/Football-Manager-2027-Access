@@ -2181,9 +2181,11 @@ internal static class HtmlRenderer
                 string label = ServerText.Label(el);
                 string id = ServerHandles.Register(new ServerHandles.StopHandle { El = el }, el);
                 LiveValues.Track(id,el);
+                long stateReadAt = NativeValueRevision.Next();
                 var (val, low, high, step) = ServerText.SliderRange(el);
                 sb.Append("<p><label>").Append(ServerText.EscapeText(label))
                   .Append(" <input type=\"range\" id=\"").Append(id)
+                  .Append("\" data-fm-value-at=\"").Append(stateReadAt)
                   .Append("\" min=\"").Append(ServerText.Num(low))
                   .Append("\" max=\"").Append(ServerText.Num(high))
                   .Append("\" step=\"").Append(step > 0 ? ServerText.Num(step) : "any")

@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep the newest slider position, range and spoken value when a delayed screen refresh arrives.
 - Give returning interview and team talk answers time to load their labels after the game replaces controls in place.
 - Ask for a fresh calendar selection if the game replaces a date rule while another field is closing.
 - Require a fresh Enter or Space press to retry a refused calendar date.

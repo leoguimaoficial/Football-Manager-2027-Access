@@ -1376,6 +1376,27 @@ async function run() {
     await speed(105, 3, '1.5x');
     assert.equal(await page.locator('#speed').inputValue(), '3');
     assert.equal(await page.locator('#speed').getAttribute('aria-valuetext'), '1.5x');
+    const timedSlider = (at, value, label) => slider(value, label).replace('id="speed"', 'id="speed" data-fm-value-at="' + at + '"');
+    for (const hard of [false, true]) {
+      const at = hard ? 120 : 110;
+      await page.evaluate(hard => FM.core.refresh(hard), hard);
+      await stream('values', JSON.stringify({__fm_value_at:at,
+        speed:JSON.stringify({value:5, min:1, max:5, step:1, text:'Faster'})}));
+      await body(timedSlider(at - 1, 2, '1x'), 'speed');
+      assert.equal(await page.locator('#speed').inputValue(), '5');
+      assert.equal(await page.locator('#speed').getAttribute('max'), '5');
+      assert.equal(await page.locator('#speed').getAttribute('aria-valuetext'), 'Faster');
+      assert.equal(await focus(), 'speed');
+    }
+    await page.evaluate(() => FM.core.refresh());
+    await body(timedSlider(130, 3, '1.5x'), 'speed');
+    await speed(129, 2, '1x');
+    assert.equal(await page.locator('#speed').inputValue(), '3');
+    assert.equal(await page.locator('#speed').getAttribute('aria-valuetext'), '1.5x');
+    await stream('screen', 'other-speed');
+    await body(timedSlider(20, 1, '0.75x'), 'other-speed');
+    assert.equal(await page.locator('#speed').inputValue(), '1');
+    assert.equal(await page.locator('#speed').getAttribute('aria-valuetext'), '0.75x');
     await stream('screen', 'history-refusal');
     await body(history, 'history-refusal');
     for (const [key, path] of [['Alt+BracketLeft','/history?dir=back'], ['Enter','/activate?id=back']]) {

@@ -351,13 +351,21 @@ FM.core = {
       if (!next.hasAttribute('data-fm-value-at') || previous.hasAttribute('data-loaded')
           || next.hasAttribute('data-loaded')) { return; }
     } else if (previous.tagName === 'INPUT' && previous.type === 'range' && next.type === 'range') {
-      if (FM.core.editingSlider(previous, seq, token)) {
-        next.value = previous.value;
-        next.setAttribute('value', previous.value);
-        var caption = previous.getAttribute('aria-valuetext');
-        if (caption !== null) { next.setAttribute('aria-valuetext', caption); }
-        else { next.removeAttribute('aria-valuetext'); }
+      if (!FM.core.editingSlider(previous, seq, token)) {
+        if (!next.hasAttribute('data-fm-value-at')
+            || FM.core.screenIdentity(token || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)
+            || Number(previous.getAttribute('data-fm-value-at')) <= Number(next.getAttribute('data-fm-value-at'))) return;
+        // Restore the bounds first so the browser cannot clamp the newer value.
+        next.min = previous.min;
+        next.max = previous.max;
+        next.step = previous.step;
+        next.setAttribute('data-fm-value-at', previous.getAttribute('data-fm-value-at'));
       }
+      next.value = previous.value;
+      next.setAttribute('value', previous.value);
+      var caption = previous.getAttribute('aria-valuetext');
+      if (caption !== null) { next.setAttribute('aria-valuetext', caption); }
+      else { next.removeAttribute('aria-valuetext'); }
       return;
     } else if (previous.tagName !== 'INPUT'
         || (previous.type !== 'checkbox' && previous.type !== 'radio') || previous.type !== next.type) { return; }
