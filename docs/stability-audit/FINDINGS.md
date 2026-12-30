@@ -723,3 +723,7 @@ P1, PanelHistoryBackPatch. An unused explicit permit survived the click window i
 ## EXP-015 — An obsolete history command renews the form bindings
 
 P1, NativeEditSessionRefresh.DrainPending. The original operation still caused a renewal after a detached or moved button, a changed event or a replaced command. Candidate eb770c0 on codex/stability-edit-owner.
+
+## RACE-080 — A waiting history shortcut runs on another screen
+
+P1, FM.core.historyCommand. A Back intent waited for a confirmed index. An unrelated screen change overtook the request, and the shortcut ran against the new page. Fixed in c26a434.

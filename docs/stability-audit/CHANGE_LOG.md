@@ -1116,3 +1116,9 @@
 - P1, origin 9481130, candidate eb770c0 on codex/stability-edit-owner. Run `pwsh -NoProfile -File tests/stability/edit-owner.ps1`. The real native history orchestration used a disposable panel and event model. Each of four stale scenarios called the renewal stub once (artifacts/stability-edit-owner-before.log).
 - Keep the original operation and check attachment, panel ancestry, current event identity and action id before renewing. Retain the existing scope, foreground, target and Revert readiness checks.
 - After, ten cases passed. Undo, Redo and a clean Revert each renewed once. Stale cases and an enabled Revert did not renew. All 18 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response, seed 3040 and 10,000 live transitions at seed 3041. Both Release builds passed. Verify real edit sessions, including replacement callbacks, before integration. Rollback with git revert eb770c0.
+
+## RACE-080 — Keep history commands tied to their original visit
+
+- P1, origin c796f45, candidate c26a434. Run `node tests/stability/companion-browser.cjs`. Hold a body request, press Alt+Left Bracket, change screens and deliver the new page. The browser sent /history?dir=back on that page (artifacts/stability-history-await-before.log).
+- Check the original owner and visit after waiting for the history index. Cancel a displaced intent with feedback and preserve the existing deadline. A name-only revision remains eligible.
+- After, a change and an away-and-back transition sent no history commands. A name-only revision sent exactly one. All 17 targeted commands passed with seeds 3042 and 3043. Release and cumulative gate 52 passed. Controlled Chromium only. Rollback with git revert c26a434.
