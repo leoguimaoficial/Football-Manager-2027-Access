@@ -1516,17 +1516,17 @@ internal static class AccessibilityServer
             {
                 (string body, string title, token, string shape, string language, var captured) = ComposeBody(noteShape: companion);
                 bool complete = false;
+                bool provisional = false;
                 if (shape != null)
                 {
                     // Provisional: the page rendered a gap the game may simply not have filled yet —
                     // a control whose label was still binding, or a streamed table whose list was not
                     // realized at compose time. Neither changes the game's structural shape, so the
                     // shape gate alone would leave the player on the gap until they refresh.
-                    bool provisional = body.Contains(Adapters.ButtonAdapter.UnlabeledIconButton)
+                    provisional = body.Contains(Adapters.ButtonAdapter.UnlabeledIconButton)
                         || body.Contains(Speech.Degrade.UnknownControl)
                         || body.Contains(HtmlRenderer.TableNotLoadedNote)
                         || body.Contains(HtmlRenderer.ProvisionalComment);
-                    SseStreamer.NoteComposedShape(shape, provisional);
                     complete = !provisional && captured?.Index != null;
                 }
                 // FM27 recreates a history page's BindingRoot on return. Keep
@@ -1537,6 +1537,9 @@ internal static class AccessibilityServer
                 if (complete && history.Message) header += "\r\nX-FM-Message-Complete: 1";
                 if (complete && history.ReadAt > 0)
                     header += "\r\nX-FM-Screen-At: " + history.ReadAt.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                // A failed history read returns a status fragment. Its native
+                // shape must never certify the discarded body for the SSE loop.
+                if (shape != null) SseStreamer.NoteComposedShape(shape, provisional);
                 ComposeBreaker.NoteSucceeded(generation);
                 return (body, header);
             }

@@ -50,6 +50,7 @@ Version 0.1.0 is the first public release.
 - Keep the spoken fallback for unknown sprites while limiting repeated diagnostic messages.
 - Let a slow Companion startup finish loading before retrying a failed connection.
 - Limit retries after a slow screen to one recovery attempt and keep an earlier screen's timeout from blocking a new page.
+- Keep late screen updates available when a body read fails before the history information is ready.
 - Discard queued shortcut keys when leaving and reopening the key assignment screen.
 - Keep delayed Continue, holiday and bookmark feedback from interrupting a later visit.
 - Keep descriptions, Continue status and match shortcuts tied to the current visit when a screen changes between live updates.

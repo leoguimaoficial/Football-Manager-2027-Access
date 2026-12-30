@@ -30,6 +30,7 @@ public class ComposedShapeTests
 
     [Theory]
     [InlineData("ready",false,"ready",15000,true)]
+    [InlineData("ready",false,"ready",-1,false)]
     [InlineData("ready",false,"ready",15001,false)]
     [InlineData("old",false,"ready",1,false)]
     [InlineData("ready",true,"ready",1,false)]

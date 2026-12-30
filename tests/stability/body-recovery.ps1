@@ -61,9 +61,10 @@ namespace FM27Access.Plugin.Server
     static class SseStreamer
     {
         internal static int Composing;
+        internal static int Receipts;
         internal static void CompanionComposeBegin() => Interlocked.Increment(ref Composing);
         internal static void CompanionComposeEnd() => Interlocked.Decrement(ref Composing);
-        internal static void NoteComposedShape(string shape, bool provisional) { }
+        internal static void NoteComposedShape(string shape, bool provisional) => Interlocked.Increment(ref Receipts);
     }
     static class MainThreadDispatcher
     {
@@ -123,8 +124,10 @@ $cases = @'
             finally { release.Set(); }
             Check("successful retry commits full header", probe.Result.header.Contains("X-FM-Screen-At: 17"));
             Check("next read is allowed", Read().body.Contains("Squad") && walks == 3);
+            Check("two successful receipts", SseStreamer.Receipts == 2);
             mode = "history";
             Check("history timeout opens breaker", Read().body.Contains("History unavailable"));
+            Check("failed header cannot certify delivery", SseStreamer.Receipts == 2);
             Check("history timeout avoids repeated work", Read().body.Contains("role=\"status\"") && walks == 4);
             Advance();
             mode = "exception";

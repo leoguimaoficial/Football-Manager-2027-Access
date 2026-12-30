@@ -23,7 +23,7 @@ internal sealed class ComposedShape
     // Let the separate bounded marker retry recover its missing content; do
     // not turn its own harvest-induced shape into an endless refetch loop.
     internal bool MatchesNativeShape(string currentShape,long now,long ttl)
-        => Shape==currentShape && now-AtMs<=ttl;
+        => Shape == currentShape && now >= AtMs && now - AtMs <= ttl;
 
     // Leave time for another full tick before the settle window expires.
     // The next check still needs a fresh, complete receipt to skip a read.
