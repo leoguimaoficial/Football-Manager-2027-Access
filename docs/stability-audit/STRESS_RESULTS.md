@@ -381,3 +381,16 @@ EXP-010 from codex/stability-live-source at 8e19bd1 integrated at de986e7. 41 co
 - {"seed":3311,"count":10000,"totals":[1248,1286,1185,1244,1208,1276,1284,1269],"reads":13777,"updates":18735,"maxRetained":2}
 - elapsedMs=5026 rounds=196 executed=1264 expected=1264 expired=144 rejected=160 thrown=22 peak=8 pending=0 p95ms=45.884 handles=332 privateBytes=10592256 cpuMs=438 gc2=0
 - {"seed":3313,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
+
+## Integration 08 — e737e49
+
+EXP-011 from codex/stability-form-order at 3fbee89 integrated at e737e49. 41 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree a62be0bf1358240bb095a7b1215deab809825012. Logs artifacts/stability-gatemerge08-*.log and stability-merge08-build.log. The combined fixture preserved distinct clicks and waited for the edited form. A pending command crossed a body-only departure and return on the first merge. The transport now checks the exact visit, keeps the gate through the post-edit body and refuses a failed read. A stale-reply test now dispatches its independent action before the text write, preserving the intended lost-response check. The added cases prove no activation after a visit change, replacement or failed read.
+
+- seed=3314 frames=50000 valid=19768 rejected=30232 elapsedMs=733
+- seed=3316 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4670 handles=275
+- {"seed":3317,"count":2000,"totals":[278,258,233,248,234,249,268,232],"pauses":0,"idleMs":0,"reads":3767,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3390.5522}
+- {"seed":3318,"count":10000,"totals":[1283,1247,1240,1211,1264,1251,1297,1207],"reads":13859,"updates":18677,"maxRetained":2}
+- elapsedMs=5037 rounds=170 executed=1120 expected=1120 expired=88 rejected=152 thrown=22 peak=8 pending=0 p95ms=49.951 handles=315 privateBytes=10117120 cpuMs=297 gc2=0
+- {"seed":3320,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
+
+The first controlled failed-read mutation required correcting the isolated script runner. The final isolated version reproduced an unintended activation. The production fixture passed without the mutation.
