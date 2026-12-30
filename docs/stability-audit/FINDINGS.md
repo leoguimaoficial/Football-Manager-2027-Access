@@ -1427,3 +1427,15 @@ P1 modeled match control, PitchMoveEngine.TryMove and MoveAndSettle. An exceptio
 ## RACE-149 — Set-piece moves could report failure even after the requested chip arrived
 
 P1 modeled set-piece control, SetPieceInstructions.TryMove and SetPieceMoveHandle.Activate. An exception after dispatch prevented readback. An unrelated header change alone could also be insufficient evidence. Check both the changed header and the requested slot under the original destination. Fixed in 093fc2a.
+
+## RACE-150 — A substitution callback could report an error after changing the player
+
+P1 model, DropdownSessionManager.Select and MatchPlayerChange. Both a picker and a quick substitution leaf could report a generic error after a callback had already changed the player. Preserve the selected target and read the original position through the existing bounded watch. Keep an unknown outcome separate from a refusal. Fixed in 514ac42.
+
+## RACE-151 — A second dropdown reading could contradict a verified player change
+
+P1 model, DropdownSessionManager.Select. The ordinary dropdown index could be absent even after the requested person occupied the original position. Restrict ordinary readback to value controls and keep the existing native identity gate for substitutions. Fixed in 514ac42.
+
+## RACE-152 — A cleanup failure overwrote a confirmed quick substitution
+
+P1 model, DropdownSessionManager.Select. A quick substitution confirmed the target, but an exception closing the submenu converted the result into a generic error and triggered another hide. Use the existing main-thread close path after observing the change. Fixed in 514ac42.

@@ -1872,3 +1872,15 @@ Origin 645e692. Run `pwsh -NoProfile -File tests/stability/move-readback.ps1`. A
 ## RACE-149 — Require the requested chip at the destination after dispatch
 
 Origin 645e692. The same fixture reproduced the false failure after an applied drop. The corrected eight scenarios verified immediate and delayed arrival and rejected unrelated changes, detachment, preflight errors and native refusals. See artifacts/stability-move-repro.log and stability-move-after-final.log. Native category binding pending. Rollback with git revert 093fc2a.
+
+## RACE-150 — Read the original position after a late selection error
+
+Origin 093fc2a. Run `pwsh -NoProfile -File tests/stability/substitution-outcomes.ps1`. The first fixture had an incorrect temporary working directory. After relocating the generated folder under artifacts, both routes showed Bia on the original position with the generic error. The delayed callback was also lost. See artifacts/stability-substitution-before.log, stability-substitution-repro.log and stability-substitution-repro2.log. The corrected model sent one command and verified immediate and delayed results. Detached, modal and unchanged cases did not claim success. The stale original issued no command. See artifacts/stability-substitution-final.log. Native confirmation pending. Rollback with git revert 514ac42.
+
+## RACE-151 — Use the position as the outcome for substitutions
+
+Origin 093fc2a. The simulated picker returned a value key with no selected index and the requested person already in place. The original response announced an unconfirmed selection. The corrected case returned Replacement selected. Three ordinary control cases retained the refusal, unknown value and exception paths. Run `pwsh -NoProfile -File tests/stability/substitution-outcomes.ps1`. See artifacts/stability-substitution-repro2.log and stability-substitution-final.log. Rollback with git revert 514ac42.
+
+## RACE-152 — Preserve the verified result while closing the menu once
+
+Origin 093fc2a. The quick leaf changed to Bia and reported a menu error after two hide attempts. The corrected case closed once and announced the verified player. See artifacts/stability-substitution-repro2.log and stability-substitution-final.log. Run `pwsh -NoProfile -File tests/stability/substitution-outcomes.ps1`. The full gate included the browser substitution, delayed confirmation, failed-response and duplicate-command checks. Native and manual NVDA qualification pending. Rollback with git revert 514ac42.

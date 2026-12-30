@@ -1127,3 +1127,14 @@ Interval p95 31.599–36.541 ms with injected frame withholding. Process handles
 - {"seed":3945,"count":10000,"totals":[1264,1302,1233,1244,1213,1216,1307,1221],"reads":13833,"updates":18658,"maxRetained":2}
 - elapsedMs=5017 rounds=223 executed=1368 expected=1368 expired=208 rejected=208 thrown=16 peak=8 pending=0 p95ms=33.496 handles=273 privateBytes=10850304 cpuMs=344 gc2=0
 - {"seed":3947,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate subCommit — 514ac42
+
+81 commands and Release passed. 1760 mod, seven script suites, 90 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Twenty player-selection scenarios and three ordinary-dropdown controls passed, with no duplicate dispatch and no duplicate hide. The native game remains outside this qualification. Staged tree a1e5520477166f6905f1530db62fcbb69263388c. Logs artifacts/stability-gatesubCommit-*.log and stability-subCommit-build.log.
+
+- seed=3954 frames=50000 valid=19823 rejected=30177 elapsedMs=433
+- seed=3956 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4577 handles=275
+- {"seed":3957,"count":2000,"totals":[250,251,273,223,249,254,259,241],"pauses":0,"idleMs":0,"reads":3727,"p50ms":0.30000001192092896,"p95ms":0.800000011920929,"elapsedMs":3524.7564}
+- {"seed":3958,"count":10000,"totals":[1320,1215,1207,1250,1255,1204,1222,1327],"reads":13705,"updates":18795,"maxRetained":2}
+- elapsedMs=5028 rounds=205 executed=1328 expected=1328 expired=136 rejected=176 thrown=24 peak=8 pending=0 p95ms=33.354 handles=283 privateBytes=10637312 cpuMs=406 gc2=0
+- {"seed":3960,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
