@@ -1084,3 +1084,13 @@ The largest raw profile sample showed 69,463 nodes. A diagnostic copy of the nav
 - {"seed":3897,"count":10000,"totals":[1244,1283,1207,1286,1311,1233,1184,1252],"reads":13685,"updates":18728,"maxRetained":2}
 - elapsedMs=5038 rounds=232 executed=1424 expected=1424 expired=216 rejected=216 thrown=28 peak=8 pending=0 p95ms=33.798 handles=298 privateBytes=10948608 cpuMs=281 gc2=0
 - {"seed":3899,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## Full transaction boundaries — c86f5d1
+
+Run `pwsh -NoProfile -File artifacts/stability-transaction-matrix.ps1`. The fixture reuses the installer test's synthetic game directory and injects either a cancellation or a write failure after each applied file. The test compared the entire set of paths and file bytes before and after every interruption, including the configuration, synthetic save, unrelated mod, loader, logging receipt and installation receipt. Only the operation lock was excluded. All 82 checks passed in 13,758 ms. The 15 clean-install boundaries and 15 upgrade boundaries each yielded 30 checks. Removal covered 11 boundaries and 22 checks. See artifacts/stability-transaction-matrix.log.
+
+## Concurrent main-thread dispatch — a382cb8
+
+Run `pwsh -NoProfile -File tests/stability/dispatcher-concurrency.ps1 -Seconds 1800 -Workers 8 -Seed 3831`. Started 2026-12-30 at 12:01:32 UTC−03. The compiled fixture used the frozen dispatcher and a controlled main thread while the separate audit continued. The run completed 1800036 ms and 85689 batches. All 549656 expected executions occurred once, including 8444 deliberate callback exceptions. There were 67168 expired requests and 68688 shutdown rejections. All 685512 attempts were accounted for. Queue peak eight and zero outstanding work at all 60 samples.
+
+Interval p95 31.599–36.541 ms with injected frame withholding. Process handles 250–850, private bytes 17293312–23867392, CPU 47016 ms and 1 generation-two collections. The fixture includes its own barriers, latency storage and worker tasks. Log artifacts/stability-dispatch3831.log.
