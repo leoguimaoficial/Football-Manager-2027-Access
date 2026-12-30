@@ -355,3 +355,7 @@ P1, FM.conversation. A held answer key sent one request but the new dialogue lef
 ## A11Y-040 — A refused message replaces the reading pane return target
 
 P1, FM.messages. A failed message open replaced the return target and continued polling while the old content was visible. Fixed in 6df3dd5.
+
+## A11Y-041 — A retained inbox button changes its subject under focus
+
+P1, FM.msgview. A late inbox reorder kept the focused button connected while rebinding it to another message. Fixed in 7c6358c.

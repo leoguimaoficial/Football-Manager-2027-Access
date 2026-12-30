@@ -585,3 +585,9 @@
 - P1, origin 3090390, candidate 6df3dd5. Run `node tests/stability/inbox-browser.cjs`. Open the first message. Refuse a second message while keeping the first body. Alt+Left returned to the second item.
 - Cause — the last requested button replaced the confirmed reading position before any body update. Commit the new return target on a changed body and stop polling after an explicit refusal.
 - Verification — Alt+Left returned to the first item and the pending read cleared. The refusal was spoken and the pane refreshed once. 113 focused, 221 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2827 passed 2000 transitions. Release clean. Native message behavior and manual NVDA pending. Rollback with git revert 6df3dd5.
+
+## A11Y-041 — Follow the focused record through a second binding change
+
+- P1, origin c08dd35, candidate 7c6358c. Run `node tests/stability/inbox-browser.cjs`. Return to 22, then retain the focused button while rebinding it to 44 and moving 22 to a new button. The focused id remained new instead of moved.
+- Cause — the earlier repair required the document body to have focus. Recheck the actual record when the returned button stays focused. If the record is missing or ambiguous, use the available filter.
+- Verification — Enter opened the correct subject after the second reorder. Missing and duplicated records returned to the filter. Gate 26 passed. Native message bindings and manual NVDA pending. Rollback with git revert 7c6358c.
