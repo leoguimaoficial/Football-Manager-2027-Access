@@ -771,3 +771,7 @@ P0, TeamInstructions.WithPairEditor. The read and click paths searched for any a
 ## EXP-019 — A disabled instruction option receives a simulated click
 
 P1, TeamInstructions.RemoteSet. The option lookup matched the label without checking the button's enabled state. Candidate 14adcbb on codex/stability-pair-editor.
+
+## RACE-082 — A missed dialog replaced the current page after reconnection
+
+P1, the first event after reconnect repeated the original owner, leaving its visit revision unchanged. An earlier body from a missed intermediate dialog replaced the confirmed page. Compare every screen observation when accepting the body and preserve visit identity for live commands. Fixed in 9b044cd.
