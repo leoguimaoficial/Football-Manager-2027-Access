@@ -1350,3 +1350,9 @@
 
 - P2, origin 7ebd1bf. Run `./.tools/dotnet/dotnet.exe test FM27Access.Tests -c Release --filter 'FullyQualifiedName~OneShotTests|FullyQualifiedName~PlayedEventCursorTests|FullyQualifiedName~MatchEventWindowTests'`. Three overflow exceptions and three suppressed cues at integer extremes (artifacts/stability-slice-before.log). After, all 94 focused cases passed including the two defensive sides and prior dedupe and replay boundaries.
 - All 20 targeted commands passed including 1753 mod, seven scripts, 234 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3152 and 10,000 value transitions at seed 3153. Release passed. Synthetic slice values only. Rollback with git revert 9ac9c33.
+
+## EXP-036 — Preserve the last complete commentary window
+
+- P1, origin ee21437. Run `pwsh -NoProfile -File tests/stability/event-window.ps1` on codex/stability-event-window. The fixture extracts the five production methods and their result types with a controlled match list and classifiers. Two fixture compilation issues were corrected before the reproduction (artifacts/stability-window-before.log and stability-window-model-before.log).
+- With playback index 7 and only entry 0 available, the original methods advanced to 7. When the full list arrived, they skipped the events; an empty baseline also incorrectly succeeded. Eleven of 17 checks failed (artifacts/stability-window-actual-before.log).
+- Candidate 1cf5502 defers an incomplete observation and bounds the scan by the verified playback index. All 20 checks and 10,000 mixed windows passed. A persistent list gap could delay cues, so verify actual list length against playback during a disposable match, including a restart, a goal, a replay and a live return. Check that no cue is duplicated or sent from the simulation frontier. Keep isolated. Rollback with git revert 1cf5502.
