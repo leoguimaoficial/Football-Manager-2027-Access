@@ -681,3 +681,9 @@
 - P1, origin 9db73c6, candidate 6745803. Run `node --test tests/companion/match-player-change.test.cjs`. Queue confirmation behind a substitution, leave and return to the same screen, then deliver the selection response. Two transport requests instead of one. Original exit 1 with 49 passed and one failed. The first driver left the unexpected request unresolved until timeout. The reduced test settles it before checking the count.
 - Cause — the response marked a dropped selection accepted before its ownership check. The queued command compared only screen identity. Check the issuing visit and mark acceptance only for the currently owned commit.
 - Verification — the confirmation remained undispatched. The same test before the new token prevented playback. The current successful selection retained its legitimate follow-up. Gate 31 passed. Native match commands and manual NVDA pending. Rollback with git revert 6745803.
+
+## A11Y-050 — Preserve focus when a settled squad row changes
+
+- P1, origin 6745803, candidate 1b459fc. Run `node tests/stability/companion-browser.cjs`. Hold the two-second callback, commit a table choice, move away and Shift+Tab back. Before, exit 1, expected slot but received an empty id (artifacts/stability-tablebefore.log).
+- The callback explicitly blurred the active selector although the closed data-dd value can already morph. Keep the neutral refresh, scope it to the visit and allow name revisions. No timing change.
+- After, the selector retained focus, the value and player changed together and an old timer issued no read after leaving and returning. Browser, dropdown and seed 2864 passed. 115 focused, 226 JS, nine distribution, 1720 mod and seven script suites passed. Release clean. Native squad and manual NVDA pending. Rollback with git revert 1b459fc.

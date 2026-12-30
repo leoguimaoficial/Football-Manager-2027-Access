@@ -419,3 +419,7 @@ P1, FM.search. A failed filter on a previous visit sent a close using the curren
 ## RACE-048 — A queued confirmation survives a screen round trip
 
 P1, FM.core.requestText and FM.dropdown.resolve. An old selection could authorize another command after the player returned to the match screen. Fixed in 6745803.
+
+## A11Y-050 — A delayed squad update removes keyboard focus
+
+P1, FM.dropdown.resolve. Keyboard return to the same role selector before the delayed refresh left focus on the document body. Fixed in 1b459fc.
