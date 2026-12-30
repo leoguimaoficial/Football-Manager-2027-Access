@@ -73,6 +73,7 @@ internal sealed class PitchNameLookup
 
     private static FM.UI.FMTacticsShirt FindShirt(VisualElement element)
     {
+        if (element == null) return null;
         var shirt = element.TryCast<FM.UI.FMTacticsShirt>();
         if (shirt != null) return shirt;
         for (int i = 0; i < element.hierarchy.childCount; i++)
