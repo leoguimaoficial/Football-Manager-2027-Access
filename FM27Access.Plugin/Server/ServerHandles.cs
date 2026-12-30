@@ -2339,6 +2339,9 @@ internal static class ServerHandles
         // The sort-direction icon settles a frame or two after the click; an immediate read catches
         // a transient empty state, so the result is read after this wait.
         private const int SortSettleMs = 250;
+        // Main thread only. A new render can create another handle for
+        // the same column before the first sort has settled.
+        private static long _sortRevision;
 
         public Adapters.ColumnHeaderAdapter Header;
 
@@ -2371,7 +2374,9 @@ internal static class ServerHandles
             // after the icon settles, off the main thread, through the same Prism/NVDA channel
             // /speak uses, so the player hears it without any companion-side change. An unsorted
             // column reports "not sorted" rather than implying success.
+            var owner = ServerText.ScreenToken(InteractivePanels.Current());
             if (!Header.ClickHeader()) return "That column could not be activated. Refresh.";
+            var revision = ++_sortRevision;
             var label = ServerText.Clean(Header.GetLabel());
             var header = Header;
             System.Threading.Tasks.Task.Run(() =>
@@ -2381,6 +2386,9 @@ internal static class ServerHandles
                     System.Threading.Thread.Sleep(SortSettleMs);
                     MainThreadDispatcher.Invoke(() =>
                     {
+                        if (revision != _sortRevision || string.IsNullOrEmpty(owner)
+                            || ValidateScreen(owner) != null || !TryValidate(out _)
+                            || ServerText.Clean(header.GetLabel()) != label) return false;
                         var state = header.GetState();
                         SpeechPipeline.SpeakInterrupt(string.IsNullOrEmpty(state) ? $"{label}, not sorted" : $"{label}, {state}");
                         return true;
