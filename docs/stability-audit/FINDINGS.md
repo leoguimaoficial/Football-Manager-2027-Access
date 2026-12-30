@@ -1547,3 +1547,11 @@ P1 model, SearchDropdownSession.Open and Select. A stale request carried only th
 ## A11Y-088 — An unresolved result removed every Calendar fixture heading
 
 P1 model, FixtureScheduleSections.Build. One missing result status collapsed the entire page into a generic table. Native results now classify only their own rows. Known sections keep their original row indices, month labels and table names. Unconfirmed rows have a separate heading when at least one status is known. An entirely unreadable schedule retains the ordinary table. Fixed in 72d5e4a.
+
+## RACE-161 — An adjustment could report a failure after a changed value arrived
+
+P1 model, ServerHandles.Step and ConditionRowHandle.Step. A callback exception could bypass value observation after a native increment or decrement. Keep the one dispatch and run the existing readback with the original screen or condition owner. Fixed in fa8b52d.
+
+## RACE-162 — An unreadable condition value could be changed without a baseline
+
+P1 model, ConditionRowHandle.Step. The search row could dispatch with a missing previous value. Use the ordinary stepper’s baseline guard before the first click. Fixed in fa8b52d.

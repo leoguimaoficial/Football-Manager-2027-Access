@@ -1321,3 +1321,14 @@ Post-warmup resource samples from the same run. The columns give minimum, maximu
 The prior maintained Steam 27314995 test in docs/TESTING.md used a 45-fixture calendar. Its saved report artifacts/tests/web/streamed-fixture-schedule.json records seven played and 38 upcoming fixtures. A native competition filter left only the seven played fixtures. The reverse test restored both groups. This is prior evidence.
 
 The controlled fixture on 72d5e4a used the actual result-slot test, fixture grouping, table headings, pager and reading-view code with synthetic cells. Changing only the kick-off from 15:00 to blank retained all 38 upcoming rows. With 50 played and three future rows, the first page showed only played fixtures. Next page loaded all three upcoming fixtures with a single activation. Plain H on the Matches tab issued no Companion action. The original mixed schedule with one unresolved result had all 45 rows but no group headings. The updated fixture held each known group and displayed the unresolved row separately. Six axe audits passed. See artifacts/stability-fixture-browser-repro.log and stability-fixture-pending-after.log. Headless Chromium did not exercise NVDA browse-mode navigation.
+
+## Combined gate step-confirmation — fa8b52d
+
+87 commands and Release passed. 1765 mod, seven script suites, 123 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The controlled fixture checked ordinary steppers and search-condition adjustments in both directions. Staged tree 9e60981b171175cf6747b47b7fe6730c8f4752d1. Logs artifacts/stability-gatestep-confirmation-*.log and stability-step-confirmation-build.log.
+
+- seed=4181 frames=50000 valid=19932 rejected=30068 elapsedMs=410
+- seed=4183 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4555 handles=275
+- {"seed":4184,"count":2000,"totals":[259,225,223,216,261,260,272,284],"pauses":0,"idleMs":0,"reads":3777,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3003.5901999999996}
+- {"seed":4185,"count":10000,"totals":[1224,1256,1284,1244,1223,1269,1230,1270],"reads":13689,"updates":18793,"maxRetained":2}
+- elapsedMs=5020 rounds=230 executed=1408 expected=1408 expired=208 rejected=224 thrown=17 peak=8 pending=0 p95ms=33.279 handles=281 privateBytes=10706944 cpuMs=375 gc2=0
+- {"seed":4187,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

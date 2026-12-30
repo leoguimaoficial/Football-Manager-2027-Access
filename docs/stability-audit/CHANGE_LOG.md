@@ -1992,3 +1992,11 @@ Origin 74edcfb. Run the same fixture. A stale screen before selection previously
 ## A11Y-088 — Keep known fixtures under their headings during a partial result read
 
 Origin b2ac868. Run `node tests/stability/fixture-headings.cjs`. The first fixture needed the speech log dependency and an explicit Chromium context for axe. See artifacts/stability-fixture-before.log and stability-fixture-browser-before.log. With seven played and 38 upcoming fixtures, one unsettled result removed all heading targets while all 45 rows remained. The regression first failed with zero headings in stability-fixture-pending-before.log. The fixed fixture preserved the 45 opponents exactly once and isolated the unresolved fixture. See stability-fixture-browser-repro.log and stability-fixture-pending-after.log. Manual NVDA and the actual player conditions remain pending. Rollback with git revert 72d5e4a.
+
+## RACE-161 — Verify value changes after a callback interruption
+
+Origin 72d5e4a. Run `pwsh -NoProfile -File tests/stability/step-confirmation.ps1`. Both increase and decrease cases originally reported failure after updating the displayed value. The controlled fixture now reports the new value for an applied change, preserves the confirmation warning for a failed write and never repeats a click. A replacement screen and a rebound condition cannot confirm the old request. See artifacts/stability-step-before.log and stability-step-after.log. The native timing remains pending. Rollback with git revert fa8b52d.
+
+## RACE-162 — Require an initial value before dispatching a search adjustment
+
+Origin 72d5e4a. The same fixture supplies a missing value in both directions. The condition branch previously attempted a click, while the ordinary control already refused. The corrected branch rejects the change with no activation and preserves the disabled and limit cases. See artifacts/stability-step-before.log and stability-step-after.log. Rollback with git revert fa8b52d.
