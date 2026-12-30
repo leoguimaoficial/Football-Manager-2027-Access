@@ -28,6 +28,7 @@ Version 0.1.0 is the first public release.
 - Return to the displayed email with Alt+Left when opening another message fails. Stop polling for an explicitly refused message.
 - Follow the actual inbox message after returning from reading, even when the focused button stays in place and gets another subject.
 - Keep focus on a message attachment or control the player reaches while the reading pane is still loading.
+- Preserve the player's new position during the unread list refresh after closing a message.
 - Start still-active match cues when their audio finishes loading, without replaying completed events.
 - Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
 - Close connections accepted during server shutdown instead of starting workers for the retired session.

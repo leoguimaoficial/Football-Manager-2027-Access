@@ -3330,6 +3330,7 @@ FM.msgview = {
   unreadSourceToken: null,
   returnMessageId: null, // actual NewsItem identity, independent of panel/DOM row ids
   restoreUnreadRow: false,
+  focusRevision: 0,
   returnFocus: null,
   searchReturn: null,
 
@@ -3432,6 +3433,8 @@ FM.msgview = {
     }
   },
   cancelPendingFocus: function () {
+    FM.msgview.focusRevision++;
+    FM.msgview.restoreUnreadRow = false;
     FM.msgview.returnFocus = null;
     FM.msgview.pendingOpen = null;
     // Once the modal is visible, an explicit cursor choice wins even if
@@ -3627,6 +3630,7 @@ FM.msgview = {
       return;
     }
     var owner = FM.core.screenIdentity(FMTOKEN), revision = FM.core.screenEventRevision;
+    var focusRevision = FM.msgview.focusRevision;
     function stillReturning() {
       return owner === FM.core.screenIdentity(FMTOKEN) && revision === FM.core.screenEventRevision
         && !FM.msgview.refreshAfterClose && !FM.msgview.active();
@@ -3639,12 +3643,14 @@ FM.msgview = {
       // hook below returns focus to the same table position, never to the filter button.
       setTimeout(function () {
         if (!stillReturning()) { return; }
-        FM.msgview.restoreUnreadRow = true;
+        // The filter still needs an authoritative read. Its delayed callback
+        // cannot restore the old cursor after a new keyboard or pointer choice.
+        FM.msgview.restoreUnreadRow = focusRevision === FM.msgview.focusRevision;
         FM.core.refresh(true);
       }, 400);
     }, function () {
       if (!stillReturning()) { return false; }
-      FM.msgview.restoreUnreadRow = true;
+      FM.msgview.restoreUnreadRow = focusRevision === FM.msgview.focusRevision;
     });
   },
 

@@ -90,7 +90,7 @@ test('an old reading pane reply cannot schedule a poll for a newer message',()=>
  assert.equal(s.timers.size,1);
 });
 
-for (const change of ['after command', 'during delay', 'new message', 'same inbox']) {
+for (const change of ['after command', 'during delay', 'new message', 'same inbox', 'user choice']) {
  test('the deferred unread refresh respects its owner and visit during ' + change, async () => {
   const s = create({same:true, unread:true});
   s.filter.getAttribute = () => null;
@@ -108,8 +108,9 @@ for (const change of ['after command', 'during delay', 'new message', 'same inbo
   replies[1]('Activated Unread');
   if (change === 'during delay') s.context.FMTOKEN = 'Other';
   if (change === 'new message') s.view.open('old-last');
+  if (change === 'user choice') s.view.cancelPendingFocus();
   timers.forEach(fn => fn());
-  assert.deepEqual(reads, change === 'same inbox' ? [true] : []);
+  assert.deepEqual(reads, ['same inbox', 'user choice'].includes(change) ? [true] : []);
   assert.equal(s.view.restoreUnreadRow, change === 'same inbox');
  });
 }

@@ -193,6 +193,16 @@ async function run() {
     const text = tree.nodes.filter(node => node.role?.value === 'StaticText').map(node => node.name.value).join('');
     assert.ok(text.includes(expected));
     await audit();
+    await page.keyboard.press('Escape');
+    await reply('/message/close','');
+    const remaining = inbox([row('older',77)]).replace('</main>', '<button id="later">Later</button></main>');
+    await reply('/body',remaining,'inbox');
+    await reply('/activate?id=filter','Activated Unread');
+    await page.locator('#older').focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(),'later');
+    await reply('/body',remaining,'inbox');
+    assert.equal(await focus(),'later');
     assert.deepEqual(errors, []);
     console.log('PASS: message return, reused row, unread refresh, new open, conversation replies, keyboard and axe');
   } finally {
