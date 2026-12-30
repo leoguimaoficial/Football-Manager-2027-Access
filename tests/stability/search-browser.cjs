@@ -75,6 +75,18 @@ async function run() {
     assert.equal(await page.evaluate(() => calls.length), 4);
     assert.deepEqual(await page.evaluate(() => speech), ['São Luís selected']);
     assert.match(await page.evaluate(() => calls[3].url), /select\?index=1/);
+    await input.fill('Lis');
+    await page.keyboard.down('Enter');
+    await reply(4, '');
+    await reply(5, '<li role="option" data-index="0">Lisboa</li>');
+    await page.waitForFunction(() => document.activeElement.getAttribute('aria-activedescendant') === 'picker-lb-o0');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    assert.equal(await page.evaluate(() => calls.length), 6);
+    await page.keyboard.press('Enter');
+    await reply(6, 'Lisboa selected');
+    await page.waitForFunction(() => !FM.search.committing);
+    assert.equal(await input.inputValue(), 'Lisboa');
     assert.deepEqual(errors, []);
     console.log('PASS: stale response, Unicode, active descendant, single selection, focus and axe');
   } finally {

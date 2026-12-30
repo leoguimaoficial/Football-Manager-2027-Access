@@ -2119,7 +2119,11 @@ FM.search = {
     }
     if (e.code === 'ArrowDown') { e.preventDefault(); FM.search.move(e.target, 1); return true; }
     if (e.code === 'ArrowUp') { e.preventDefault(); FM.search.move(e.target, -1); return true; }
-    if (e.code === 'Enter') { e.preventDefault(); FM.search.commit(e.target); return true; }
+    if (e.code === 'Enter') {
+      e.preventDefault();
+      if (!e.repeat) { FM.search.commit(e.target); }
+      return true;
+    }
     if (e.code === 'Escape') { e.preventDefault(); FM.search.cancel(e.target); return true; }
     return false;
   },

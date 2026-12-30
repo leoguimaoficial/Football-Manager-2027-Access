@@ -50,6 +50,7 @@ Version 0.1.0 is the first public release.
 - Require a new Enter press to confirm a dropdown or tactical instruction after opening its options.
 - Apply screen updates deferred while browsing tactical instructions when you press Escape or move focus away.
 - Show the confirmed short value for a tactical instruction and respect a new focus choice while its reply is pending.
+- Keep the first search result highlighted until a separate Enter press confirms it.
 
 ## [0.10.0] - 2026-12-29
 
