@@ -1816,7 +1816,6 @@ FM.dropdown = {
         tmp.innerHTML = h;
         while (tmp.options.length) { var op = tmp.options[0]; tmp.remove(0); s.add(op); }
         s.selectedIndex = first;
-        s.focus();
       });
       return;
     }
@@ -1839,7 +1838,7 @@ FM.dropdown = {
         np.appendChild(c);
         var host = s.parentNode;
         host.parentNode.insertBefore(np, host.nextSibling);
-        c.focus();
+        if (document.activeElement === s) c.focus();
       });
       return;
     }
@@ -1971,7 +1970,7 @@ FM.dropdown = {
       for (var k = 0; k < all.length; k++) {
         if (all[k] !== s && (all[k].getAttribute('data-path') || '') === pp) { parent = all[k]; }
       }
-      if (parent) { parent.focus(); }
+      if (parent && document.activeElement === s) { parent.focus(); }
       var p = s.parentNode; p.parentNode.removeChild(p);
     });
   },

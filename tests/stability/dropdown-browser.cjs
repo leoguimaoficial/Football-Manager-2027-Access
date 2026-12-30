@@ -133,6 +133,31 @@ async function run() {
     ]);
     assert.equal(await page.evaluate(() => FM.core.dd), null);
     assert.equal(await region.evaluate(el => el === document.activeElement), true);
+    await page.evaluate(() => {
+      document.querySelector('#fmroot').insertAdjacentHTML('beforeend',
+        '<p><select id="country" data-dd="1" aria-label="Country"><option>Brazil</option></select></p>');
+    });
+    const country = page.locator('#country');
+    await open(31);
+    await region.press('End');
+    await region.press('Enter');
+    await page.keyboard.press('Tab');
+    await reply(33, options.more);
+    assert.equal(await country.evaluate(el => el === document.activeElement), true);
+    assert.equal(await region.inputValue(), '2');
+    await region.press('Home');
+    await region.press('ArrowRight');
+    await page.keyboard.press('Tab');
+    await reply(34, options.child);
+    assert.equal(await country.evaluate(el => el === document.activeElement), true);
+    assert.equal(await child.count(), 1);
+    await child.press('ArrowLeft');
+    await page.keyboard.press('Tab');
+    await reply(35, 'Submenu closed.');
+    assert.equal(await country.evaluate(el => el === document.activeElement), true);
+    assert.equal(await child.count(), 0);
+    await region.press('Escape');
+    await reply(36, '');
     assert.deepEqual(errors, []);
     console.log('PASS: dropdown continuation, expand, collapse, cancellation and same-owner reopen');
   } finally {
