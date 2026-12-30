@@ -1670,3 +1670,73 @@ This probe exercises the same navigation predicate and direction used by Default
 Run `pwsh -NoProfile -File tests/stability/dispatcher-concurrency.ps1 -Seconds 3600 -Workers 16 -Seed 4447`. Started 2026-12-30T18:07:30.1243260Z. Dispatcher SHA256 08FB256437CC97B07429E5DCD14E5A96732211987159ED9A44D9FE83BBC7D19C and harness SHA256 53F5056BC45A58F57863462271FAE2B8D091E63BEB31247BF389E30CDB99F9EF matched at completion. Log artifacts/stability-dispatch4447.log.
 
 3600025 ms, 152161 batches, 2434576 attempts. All 1948704 expected callbacks executed exactly once, including 15164 injected exceptions. There were 245728 expirations and 240144 shutdown rejections. All 120 samples confirmed the expected counts with zero pending and a peak queue of 16. Interval p95 31.914–41.196 ms, handles 276–798, private bytes 18870272–23035904, process CPU 170578 ms, generation-two collections 10. The controlled frame and producer barriers include intentional latency. Other builds and independent fixtures overlapped.
+
+## Cumulative comparison before the six-hour run — e2fbd78
+
+The eight sequential comparisons ran after the one-hour dispatcher exited. The managed fixtures used .NET 10.0.14, 16 logical processors and 15 alternating pairs per input. The original code is 573003e for the registry, snapshots and frames. HTTP uses 08d6722 as its reference to isolate the header allocation change after the framing fixes. The original and current versions produced matching identities, snapshot results and failures, frame bytes and parsed requests. Timings and allocations below cover one complete sample with the repetition count in each log. The logs contain the full minimum, median and maximum, all workloads and run settings.
+
+- `pwsh -NoProfile -File tests/stability/id-registry.ps1 -Samples 15`
+- `pwsh -NoProfile -File tests/stability/snapshot-benchmark.ps1 -Samples 15`
+- `pwsh -NoProfile -File tests/stability/http-benchmark.ps1 -Samples 15`
+- `pwsh -NoProfile -File tests/stability/value-frames.ps1 -Samples 15`
+- `node tests/stability/table-latency.cjs 573003e e2fbd78 50 150 1`
+- `node tests/stability/table-latency.cjs 573003e e2fbd78 200 150 1`
+- `node tests/stability/table-latency.cjs 573003e e2fbd78 50 150 4`
+- `node tests/stability/table-latency.cjs 573003e e2fbd78 200 150 4`
+
+Logs artifacts/stability-bench17-*.log.
+
+| Fixture | Workload | Median ms before / after | Bytes before / after |
+| --- | --- | ---: | ---: |
+| id-registry | distinct 10000 | 1.480 / 0.761 | 800000 / 800000 |
+| id-registry | mixed 10000 | 2.378 / 0.863 | 2144000 / 1184000 |
+| id-registry | repeated 20 | 0.009 / 0.003 | 11632 / 2512 |
+| id-registry | repeated 250 | 1.045 / 0.036 | 1525952 / 31952 |
+| id-registry | repeated 1000 | 12.809 / 0.067 | 32000032 / 150392 |
+| id-registry | repeated 2000 | 49.966 / 0.122 | 146604032 / 318392 |
+| snapshot-benchmark | 0 / dictionary / 0 | 0.283 / 0.275 | 448000 / 448000 |
+| snapshot-benchmark | 8 / dictionary / 0 | 2.209 / 2.047 | 2768000 / 1664000 |
+| snapshot-benchmark | 32 / dictionary / 0 | 8.066 / 7.675 | 4944000 / 3120000 |
+| snapshot-benchmark | 200 / dictionary / 0 | 4.032 / 3.498 | 11352000 / 3608000 |
+| snapshot-benchmark | 1000 / dictionary / 0 | 4.133 / 3.487 | 10260800 / 3140800 |
+| snapshot-benchmark | 5000 / dictionary / 0 | 6.307 / 4.973 | 9036320 / 3280320 |
+| snapshot-benchmark | 200 / stream / 0 | 5.141 / 6.103 | 11384000 / 11384000 |
+| snapshot-benchmark | 200 / dictionary / 8 | 0.373 / 0.362 | 261760 / 194400 |
+| snapshot-benchmark | 200 / dictionary / 200 | 5.468 / 5.483 | 1356160 / 1356160 |
+| http-benchmark | 128 | 23.158 / 21.399 | 12000000 / 11240000 |
+| http-benchmark | 512 | 7.972 / 7.797 | 26060832 / 23967216 |
+| http-benchmark | 4096 | 6.366 / 6.245 | 22529984 / 20519424 |
+| http-benchmark | 65536 | 7.949 / 7.626 | 21670392 / 19704048 |
+| value-frames | 50/0 | 4.967 / 4.906 | 272000 / 272000 |
+| value-frames | 50/1 | 7.573 / 7.005 | 2256000 / 1968000 |
+| value-frames | 50/5 | 6.195 / 8.482 | 4912000 / 4080000 |
+| value-frames | 50/50 | 8.041 / 7.740 | 33872000 / 31200000 |
+| value-frames | 200/0 | 1.641 / 1.635 | 68000 / 68000 |
+| value-frames | 200/1 | 1.754 / 1.739 | 536000 / 464000 |
+| value-frames | 200/20 | 2.369 / 2.321 | 3936000 / 3368000 |
+| value-frames | 200/200 | 7.808 / 7.503 | 34780000 / 32696000 |
+| value-frames | 1000/0 | 1.773 / 1.772 | 13600 / 13600 |
+| value-frames | 1000/1 | 1.808 / 1.795 | 107200 / 92800 |
+| value-frames | 1000/100 | 2.435 / 2.407 | 3401600 / 3171200 |
+| value-frames | 1000/1000 | 7.513 / 7.541 | 31901600 / 31836800 |
+
+Snapshot inputs show size, source shape and failed reads. Frames show rows and changed values. HTTP shows header bytes. After the 15-pair runs showed a slower 200-entry stream and a slower five-change frame, repeated the snapshot, frame and HTTP commands with `-Samples 31`. Logs artifacts/stability-bench17-repeat-*.log. The stream returned 5.705 versus 5.255 ms with the same 11,384,000 bytes. The five-change frame returned 2.592 versus 2.459 ms and 4,800,000 versus 3,968,000 bytes. Their earlier timing differences did not repeat. The 128-byte HTTP case had a wide spread, with 3.682–32.318 ms and 3.533–35.839 ms. The 31-pair medians were 4.040 and 3.866 ms. Interpret the allocation measurements separately from the timing variance.
+
+Chromium 149.0.7827.55 measured 150 transitions after eight warm-ups per page in original, candidate, candidate, original order. Every refresh preserved the expected focused control, accessible name, role, total rows and read count. Every fifth transition used a full replacement. The rate of four is a simulated renderer slowdown. Results below are per-page p95 in milliseconds, with both pages shown for each revision.
+
+| Rows / rate | Accessible before | Accessible after | DOM before | DOM after |
+| --- | ---: | ---: | ---: | ---: |
+| 50 / 1 | 6.432 / 6.689 | 5.552 / 6.154 | 1.900 / 1.800 | 1.800 / 2.000 |
+| 200 / 1 | 20.838 / 21.657 | 20.773 / 20.794 | 6.500 / 6.400 | 6.800 / 6.600 |
+| 50 / 4 | 36.306 / 32.412 | 32.049 / 31.980 | 13.600 / 10.300 | 10.900 / 10.600 |
+| 200 / 4 | 94.364 / 92.560 | 97.363 / 96.520 | 34.500 / 33.300 | 39.000 / 36.000 |
+
+Repeated three profiles with reversed revision arguments and the same warm-ups. Logs artifacts/stability-bench17-reversed*.log.
+
+| Rows / rate | Accessible before | Accessible after | DOM before | DOM after |
+| --- | ---: | ---: | ---: | ---: |
+| 200 / 4 | 96.403 / 95.124 | 94.955 / 93.769 | 36.400 / 34.200 | 35.400 / 36.500 |
+| 200 / 1 | 19.727 / 20.333 | 19.357 / 20.701 | 7.000 / 6.800 | 6.400 / 6.600 |
+| 50 / 4 | 33.083 / 30.960 | 32.003 / 32.786 | 10.000 / 10.400 | 11.000 / 10.400 |
+
+The 4,200 measured transitions all passed. The 200-row throttled accessible p95 was higher in the first comparison and lower in the reverse comparison. The ordering effect and overlap preclude a stable improvement or regression claim. The retained heap and listener counts are in the page logs. The test uses synthetic controls and Chromium accessibility data. Native rendering and speech onset remain open.
