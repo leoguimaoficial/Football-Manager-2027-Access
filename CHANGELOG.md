@@ -25,6 +25,7 @@ Version 0.1.0 is the first public release.
 - Verify the message in the reading pane after interrupted clicks and temporary read errors. Skip unavailable rows and cancel outdated history restores when another screen takes focus.
 - Check the current option and submenu before acting. Stop when closing a child menu replaces the parent or when the listed option has changed.
 - Confirm a newly opened match settings card after an interrupted Alt+M click. Report an uncertain result when the card cannot be verified.
+- Keep an already visible message from reopening when its identifier appears after Continue. Recover the next unread message after a temporary read error.
 - Keep focus on the loading screen when using panel navigation or Shift+Tab, and restore the waiting screen when loading finishes.
 - Recover the updated value after a temporary read error in a stepper or search condition.
 - Confirm a pitch or set-piece move after a temporary read error, with a single drop and a check of the updated position or category.

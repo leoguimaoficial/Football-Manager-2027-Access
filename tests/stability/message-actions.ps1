@@ -10,6 +10,7 @@ function Extract($file,$from,$to,$marker='') {
     $text.Substring($start,$end-$start)
 }
 $source = Extract MessageViewSurface '    internal static string OpenForRow(' '    internal static (string Title, string Key,'
+$native = Extract MessageViewSurface '    private static (IntPtr Source,' '    /// <summary>'
 $verify = Join-Path $root 'FM27Access.Plugin/Server/MessageVerificationKey.cs'
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
@@ -27,10 +28,11 @@ using FM27Access.Plugin.Server;
 class VisualElement
 {
     public string name = "PortalMessagesTool";
-    public int Pointer = 11;
+    public IntPtr Pointer = new(11);
     public T TryCast<T>() where T : class => null;
 }
-namespace SI.Bindable { class Panel {} }
+namespace SI.Bindable { class Panel : VisualElement {} }
+static class FM27PanelCatalog { public static bool IsTitleBar(SI.Bindable.Panel panel) => panel.name == "TitleBar"; }
 namespace UnityEngine { static class Time { public static int frameCount; } }
 namespace Adapters
 {
@@ -43,7 +45,7 @@ namespace Adapters
         {
             Calls++;
             if (Mode is "before" or "readonly" or "disabled") throw new InvalidOperationException();
-            if (Mode == "other") { Top = new VisualElement { name = "Other", Pointer = 12 }; return; }
+            if (Mode == "other") { Top = new VisualElement { name = "Other", Pointer = new IntPtr(12) }; return; }
             PaneId = Mode == "wrong" ? 42 : 41;
             if (Mode is "after" or "wrong" or "restore-after") throw new InvalidOperationException();
         }
@@ -78,7 +80,7 @@ static class MainThreadDispatcher
         if (action.Method.Name.Contains("RestoreByRow"))
         {
             if (Mode == "superseded") Superseded = true;
-            if (Mode == "covered") Top = new VisualElement { name = "Other", Pointer = 12 };
+            if (Mode == "covered") Top = new VisualElement { name = "Other", Pointer = new IntPtr(12) };
         }
         return action();
     }
@@ -88,7 +90,7 @@ static class ScreenWalker
     public static Adapters.MessageButtonAdapter FindMessageRowBySubject(VisualElement panel,string subject,int? id = null)
     {
         if (Mode == "lookup-superseded") Superseded = true;
-        if (Mode == "replaced") Top = new VisualElement { Pointer = 12 };
+        if (Mode == "replaced") Top = new VisualElement { Pointer = new IntPtr(12) };
         if (Mode == "missing") return null;
         return new Adapters.MessageButtonAdapter();
     }
@@ -117,7 +119,6 @@ static class MessageViewSurface
     const int OpenBudgetMs = 2500, OpenStepMs = 50, PaneGraceMs = 600;
     const string RestoreFailed = "Message unavailable.";
     static MessageSearchReturn.Origin _searchOrigin;
-    static object _nativeSelection;
     static string _panelIdentity, _firstDelivery;
     static long _paneWaitUntil;
     public static bool _open;
@@ -133,7 +134,9 @@ static class MessageViewSurface
             throw new InvalidOperationException();
         }
         if (Mode == "missing" || PaneId == 0) return null;
-        return (panel,panel,PaneId,"Subject");
+        if (Mode == "native-read" && Reads == 2) throw new InvalidOperationException();
+        var root = Mode == "new-pane" ? new VisualElement { Pointer = new IntPtr(99) } : panel;
+        return (root,panel,PaneId < 0 ? null : PaneId,Mode == "new-subject" ? "New subject" : "Subject");
     }
     public static void Reset()
     {
@@ -153,6 +156,45 @@ static class Fixture
     public static VisualElement Top;
     public static bool Superseded, Interrupted, Restore;
     public static int Reads, Calls, Opens, Drops, PaneId;
+    static void Native(string name, int initial, int? expected, int next, bool open, bool changedSubject = false)
+    {
+        Top = new VisualElement();
+        Mode = name;
+        Reads = Opens = 0;
+        PaneId = initial;
+        MessageViewSurface.Reset();
+        bool pass;
+        try
+        {
+            MessageViewSurface.ExpectNativeSelection(expected);
+            PaneId = next;
+            if (changedSubject) Mode = "new-subject";
+            if (name == "native-new-pane") Mode = "new-pane";
+            if (name == "native-away") Top = new VisualElement { name = "Other", Pointer = new IntPtr(12) };
+            MessageViewSurface.ObserveNativeSelection(Top);
+            if (name == "native-read") MessageViewSurface.ObserveNativeSelection(Top);
+            if (name == "native-away")
+            {
+                Top = new VisualElement();
+                MessageViewSurface.ObserveNativeSelection(Top);
+            }
+            pass = MessageViewSurface.IsOpen() == open && Opens == (open ? 1 : 0);
+            if (name == "native-provisional")
+            {
+                PaneId = 42;
+                MessageViewSurface.ObserveNativeSelection(Top);
+                pass &= MessageViewSurface.IsOpen() && Opens == 1;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"native={name} error={ex.GetType().Name}");
+            pass = false;
+        }
+        Console.WriteLine($"native={name} opens={Opens} pass={pass}");
+        if (!pass) NativeFailures++;
+    }
+    static int NativeFailures;
     public static int Main()
     {
         int failures = 0;
@@ -185,12 +227,24 @@ static class Fixture
             Console.WriteLine($"mode={mode} restore={restore} calls={Calls} reads={Reads} opens={Opens} drops={Drops} result={result} pass={pass}");
             if (!pass) failures++;
         }
-        return failures;
+        Native("native-provisional", -1, null, 41, false);
+        Native("native-changed", -1, null, 42, true, true);
+        Native("native-required", -1, 41, 41, true);
+        Native("native-required-wrong", -1, 42, 41, false);
+        Native("native-empty", 0, null, 41, true);
+        Native("native-same", 41, null, 41, false);
+        Native("native-next", 41, null, 42, true);
+        Native("native-same-required", 41, 41, 41, true);
+        Native("native-read", 41, null, 42, true);
+        Native("native-new-pane", -1, null, 41, true);
+        Native("native-away", 41, null, 42, false);
+        Native("native-unbound", 41, null, -1, false);
+        return failures + NativeFailures;
     }
 }
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
-Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program,$source,$cases -join [Environment]::NewLine) -Encoding utf8
+Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program,$native,$source,$cases -join [Environment]::NewLine) -Encoding utf8
 Copy-Item -LiteralPath $verify -Destination (Join-Path $work 'MessageVerificationKey.cs')
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
 exit $LASTEXITCODE

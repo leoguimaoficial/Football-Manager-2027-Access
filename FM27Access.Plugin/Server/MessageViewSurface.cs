@@ -74,7 +74,8 @@ internal static class MessageViewSurface
     private static string _firstDelivery;
     private static long _paneWaitUntil;
     private static MessageSearchReturn.Origin _searchOrigin;
-    private static (IntPtr Source, int? PreviousMessage, int? ExpectedMessage, long Until)? _nativeSelection;
+    private static (IntPtr Source, int? PreviousMessage, int? ExpectedMessage, long Until,
+        IntPtr PreviousPane, string PreviousSubject, bool Interrupted)? _nativeSelection;
 
     internal static bool IsOpen() => _open;
 
@@ -84,8 +85,9 @@ internal static class MessageViewSurface
     {
         var top = TopPanel();
         if (top == null) return;
-        _nativeSelection = (top.Pointer, top.name == PanelName ? ReadPaneId(top) : null, expectedMessage,
-            Environment.TickCount64 + OpenBudgetMs);
+        var previous = top.name == PanelName ? ReadPane(top) : null;
+        _nativeSelection = (top.Pointer, previous?.Id, expectedMessage, Environment.TickCount64 + OpenBudgetMs,
+            previous?.Root.Pointer ?? IntPtr.Zero, previous?.Subject, false);
     }
 
     // Adopt the native selection through the same modal and history as a row
@@ -103,8 +105,23 @@ internal static class MessageViewSurface
             _nativeSelection = null;
             return;
         }
-        if (top?.name != PanelName || ReadPane(top) is not { } pane || pane.Id is not int id
+        if (top?.name != PanelName) return;
+        var observed = ObservePane(top, ref pending.Interrupted);
+        _nativeSelection = pending;
+        if (observed is not { } pane || pane.Id is not int id
             || (pending.ExpectedMessage is int expected ? id != expected : id == pending.PreviousMessage)) return;
+
+        // A title can arrive before its identifier. Binding the same pane
+        // after Continue does not prove the game selected a different item.
+        // Remember that identifier so the next real selection can still open.
+        if (!pending.ExpectedMessage.HasValue && !pending.PreviousMessage.HasValue
+            && pending.Source == top.Pointer && pending.PreviousPane == pane.Root.Pointer
+            && pending.PreviousSubject == pane.Subject)
+        {
+            pending.PreviousMessage = id;
+            _nativeSelection = pending;
+            return;
+        }
 
         _nativeSelection = null;
         _searchOrigin = null;
