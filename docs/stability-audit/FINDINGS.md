@@ -307,3 +307,7 @@ P2, FM.navigator.filter. A neutral body read repeated the search count even with
 ## RACE-038 — Repeated modal shortcuts submit duplicate navigator commands
 
 P1, FM.navigator.focusMenuTree and close. Two Alt+M responses during an unfinished open issued two requests. Repeated Escape could submit a second close. Fixed in 22ad796.
+
+## BUG-004 — The right-click menu targets the wrong player
+
+P1, FM.contextmenu.owner. A right-button event over Bia’s nested label opened Ana’s menu while Ana held keyboard focus. Fixed in bf3a838.

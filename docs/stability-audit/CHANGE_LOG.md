@@ -513,3 +513,9 @@
 - P1, origin 9484f30, candidate 22ad796. Run `node tests/stability/navigator-browser.cjs`. Press Alt+M twice before the browser opens and observe two /navigator/open requests. Exercise repeated Escape and a late failure after navigation.
 - Cause — the old one-shot focus flag did not track outstanding operations. Bind the open or close to its screen and expire stale focus requests on unrelated arrivals.
 - Verification — Chromium recorded one open and one close, focused the first menu item and discarded the stale open. The test uses encoded token headers and polls the debounce completion directly after an initial timeout. Sixty-four focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2804 passed 2000 transitions. Release clean. Native and manual NVDA pending. Rollback with git revert 22ad796.
+
+## BUG-004 — Use the control under the pointer for a right-click
+
+- P1, origin 5b479c4, candidate bf3a838. Run `node tests/stability/companion-browser.cjs`. Keep Ana focused and send a right-button context event to Bia’s label. The client requested Ana. A right-click on a plain button also risked intercepting the browser menu.
+- Cause — the focused control always won. Use the actual event target and its menu-bearing ancestor for a right-button gesture. Keep the focused-control path for keyboard requests.
+- Verification — Chromium recorded the correct target, preserved the plain button's default event, opened the keyboard menu and returned focus on Escape. A separate Playwright right-click also targeted Bia. The fixture dispatches a MouseEvent to supply the intended button. Five focused cases and gate 22 passed. Native actions and manual NVDA pending. Rollback with git revert bf3a838.
