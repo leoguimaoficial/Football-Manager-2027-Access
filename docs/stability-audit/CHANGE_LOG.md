@@ -1046,3 +1046,9 @@
 - P2, origin 16e5767, candidate ff0b2c0. Run `node tests/stability/companion-browser.cjs`. Inject null, a JSON array, a shadowed hasOwnProperty, a null label and a nested object. The first run raised two browser errors (artifacts/stability-values-before.log).
 - Require a map, string display values and a valid optional revision. Iterate own keys and avoid treating inherited property names as evidence of an earlier missing element.
 - After, malformed values caused no errors, commands or label changes. A later valid update still changed the intended label, including in a mixed payload. All 16 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response and seed 2998. Release passed. Controlled Chromium only. Rollback with git revert ff0b2c0.
+
+## RACE-075 — Reconcile text and search values in native read order
+
+- P1, origin c01ffc5, candidate 43959a5. Run `node tests/stability/companion-browser.cjs`. Deliver body 220 then update 219. The current label Fresh became Old player (artifacts/stability-race75-before.log). The server supplies native observation order in X-FM-Screen-At and __fm_value_at.
+- Keep the newest plain text or input value per current id. Drop the earlier revision and reconcile newer observations after both body paths. Retire values on an owner change, a newer body, an absent element or a changed control. Keep the active editor protected.
+- After, the older event, late morph, hard replacement, search box, newer body, changed visit and focused draft all passed. The first hard-replacement driver expected a push into a focused search field. Moving focus to the card before the push restored the intended test setup (artifacts/stability-race75-after2 and after3). All 16 targeted commands passed with seed 2999. Release and cumulative gate 50 passed. Controlled Chromium only. Rollback with git revert 43959a5.

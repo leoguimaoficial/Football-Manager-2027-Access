@@ -675,3 +675,7 @@ P2, IdRegistry.Allocate. The per-render shared pool performed a quadratic number
 ## BUG-011 — Malformed live updates disrupt the Companion listener
 
 P2, the values event listener. JSON null and an unexpected property name caused two unhandled exceptions. Non-string entries could also replace a label with invalid text. Fixed in ff0b2c0.
+
+## RACE-075 — A delayed update restores an obsolete player name
+
+P1, the values listener and FM.core.refresh. An older live update rewrote the current player label. A body read before a newer event could also overwrite that event when its response arrived last. Fixed in 43959a5.
