@@ -5337,11 +5337,10 @@ FM.keycapture = {
     // Browser modifier keys are logical controls, matching the game's standard
     // <Keyboard>/ctrl, /shift and /alt bindings across either physical side.
     var id = input.id, code = /^(Control|Shift|Alt)$/.test(event.key) ? event.key : event.code;
-    var owner = FM.core.screenIdentity(FMTOKEN), revision = FM.core.screenEventRevision;
+    var currentVisit = FM.core.captureVisit();
     var label = input.getAttribute('aria-label');
     function current() {
-      return owner === FM.core.screenIdentity(FMTOKEN) && revision === FM.core.screenEventRevision
-        && document.getElementById(id) === input && input.hasAttribute('data-keycapture')
+      return currentVisit() && document.getElementById(id) === input && input.hasAttribute('data-keycapture')
         && input.getAttribute('aria-label') === label;
     }
     this.queue = this.queue.then(function () {

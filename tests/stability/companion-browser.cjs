@@ -2078,6 +2078,35 @@ async function run() {
       assert.equal(await speechCount(), beforePress + Number(afterDeparture));
       assert.equal(await page.evaluate(() => requests.filter(r => !r.finished && r.url.startsWith('/continue/press')).length), 0);
     }
+    await stream('screen','shortcut-visit');
+    await body(shortcut('Key assignment'), 'shortcut-visit');
+    const field = page.locator('#shortcut');
+    await field.focus();
+    await page.keyboard.down('Control');
+    await page.keyboard.press('KeyL');
+    await page.keyboard.up('Control');
+    await page.evaluate(() => FM.core.refresh());
+    await body(shortcut('Other key'), 'other-shortcut');
+    await page.evaluate(() => FM.core.refresh());
+    await body(shortcut('Key assignment'), 'shortcut-visit');
+    const pastCapture = await page.evaluate(() => requests.length);
+    await reply('/settext?id=shortcut&screen=shortcut-visit&value=Control', 'The binding changed.');
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 0)));
+    assert.deepEqual(await page.evaluate(start => requests.slice(start).map(r => r.url), pastCapture), []);
+    await page.evaluate(() => FM.keycapture.queue);
+    assert.equal(await focus(), 'shortcut');
+    const newCapture = await page.evaluate(() => requests.length);
+    await page.keyboard.down('Control');
+    await page.keyboard.press('KeyJ');
+    await page.keyboard.up('Control');
+    await reply('/settext?id=shortcut&screen=shortcut-visit&value=Control', 'Set to Control');
+    await reply('/settext?id=shortcut&screen=shortcut-visit&value=KeyJ', 'Set to Control+J');
+    await reply('/body', shortcut('Key assignment'), {'X-FM-Token':'shortcut-visit'});
+    await body(shortcut('Key assignment').replace('data-keycapture="1"', 'readonly data-keycapture="1"'), 'shortcut-visit');
+    await page.evaluate(() => FM.keycapture.queue);
+    assert.deepEqual(await page.evaluate(start => requests.slice(start).filter(r => r.url.startsWith('/settext')).map(r => r.url), newCapture),
+      ['/settext?id=shortcut&screen=shortcut-visit&value=Control', '/settext?id=shortcut&screen=shortcut-visit&value=KeyJ']);
+    assert.equal(await field.getAttribute('readonly'), '');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
