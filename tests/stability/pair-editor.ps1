@@ -3,7 +3,7 @@ $root = Resolve-Path (Join-Path $PSScriptRoot '../..')
 $source = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/Features/TeamInstructions.cs')
 $work = Join-Path $root ('artifacts/pair-editor-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
-$start = $source.IndexOf('    private static string RemoteState(')
+$start = $source.IndexOf('    private static string Set(string id, int optIndex, string expectedScreen)')
 $end = $source.IndexOf('    // Resolves a handle with a short retry:', $start)
 if ($start -lt 0 -or $end -le $start) { throw 'Cannot locate instruction editor operations.' }
 $operations = $source.Substring($start, $end - $start)
@@ -74,9 +74,9 @@ static class MainThreadDispatcher
 static class ServerText
 {
     public static string Clean(string text) => text;
-    public static void LogBackground(string message) => throw new Exception(message);
+    public static void LogBackground(string message) { }
 }
-static class ServerHandles { public static string ValidateScreen(string token) => null; }
+static class ServerHandles { public static string ValidateScreen(string token) => TeamInstructions.mode == "screen" ? "Screen changed" : null; }
 static class DropdownSessionManager
 {
     public static object SessionGate = new();
@@ -88,7 +88,20 @@ static class ContextMenuSurface
     public static bool SuppressCompanionView;
     public static bool HasEntries(object menu) => true;
     public static bool InvokeSingleFlaggedEntry(object menu, int bit) => true;
-    public static void Close() { }
+    public static bool InvokeEntryByName(object menu, string name)
+    {
+        if (TeamInstructions.mode == "missing") return false;
+        TeamInstructions.clicks++;
+        if (TeamInstructions.mode == "before") throw new InvalidOperationException("before commit");
+        if (TeamInstructions.mode is not ("unconfirmed" or "late")) TeamInstructions.live = name;
+        if (TeamInstructions.mode == "callback") throw new InvalidOperationException("after commit");
+        if (TeamInstructions.mode == "screen-change") TeamInstructions.mode = "screen";
+        return true;
+    }
+    public static void Close()
+    {
+        if (TeamInstructions.mode == "close") throw new InvalidOperationException("after commit");
+    }
 }
 static class Adapters
 {
@@ -104,27 +117,36 @@ static class Degrade { public static void Note(string message) { } }
 static class TeamInstructions
 {
     public static SI.Bindable.Panel card;
-    const int SearchDepthCap = 100, VerifyBudgetMs = 1, MenuFillBudgetMs = 1, CardWaitBudgetMs = 1, GoToEntryFlagBit = 8;
+    const int SearchDepthCap = 100, VerifyBudgetMs = 1, MenuFillBudgetMs = 1;
     class Option { public string Name; public string Context; }
     class TeamInstructionHandle
     {
         public string Instruction = "Supporting runs", NativeContext = "Current";
         public int? NativeId = 1;
-        public bool Remote = true;
+        public bool Remote = !quick;
+        public bool TryValidate(out string error) { error = null; return true; }
         public List<Option> Options = [new() { Name = "Left", Context = "Overlap Left" }, new() { Name = "Right" }];
     }
-    static readonly Dictionary<int,List<Option>> _byNativeId = new() { [1] = [new() { Name = "Left" }] };
+    static readonly Dictionary<int,List<Option>> _byNativeId = new() { [1] = [new() { Name = "Left" }, new() { Name = "Right" }] };
     static readonly Dictionary<string,List<Option>> _catalog = new();
     static void Catalog() { }
     static TeamInstructionHandle ResolveWithRetry(string id, out string error) { error = null; return new(); }
-    static string PairSuffix(List<Option> options) => options.Count == 1 ? "Underlap" : "Overlap";
+    static string PairSuffix(List<Option> options) => options == _byNativeId[1] ? "Underlap" : "Overlap";
     static VisualElement FindCell(string name, string context) => new SI.Bindable.SIButton(() => {});
     static VisualElement FindByName(VisualElement root, string name, int depth) => root.hierarchy.FirstOrDefault(el => el.name == name);
-    static int checks, clicks, closed;
-    static string mode;
+    static int checks, closed;
+    public static int clicks;
+    public static string mode, live;
+    static bool quick;
+    static string ReadLiveValue(string instruction, string context) => live;
     static bool WaitFor(Func<bool> test, int timeout)
     {
         bool result = test();
+        if (quick && !result && mode == "late" && clicks == 1)
+        {
+            live = "Right";
+            result = test();
+        }
         if (++checks == 2 && mode == "read") card = Build(2, "Right");
         if (checks == 3 && mode == "replace") card = Build(2, "Left");
         if (checks == 3 && mode == "rebind") card.m_bindingRoot.Key.m_key++;
@@ -135,37 +157,57 @@ $test = @'
     static SI.Bindable.Panel Build(int pointer, string value)
     {
         var panel = new SI.Bindable.Panel(pointer);
+        var primary = new TextElement("Underlap - Left");
         var summary = new TextElement("Overlap - " + value);
         var button = new SI.Bindable.SIButton(() => {
             clicks++;
+            if (mode == "paired-before") throw new InvalidOperationException("before commit");
             summary.text = "Overlap - Right";
+            if (mode == "paired-side-effect") primary.text = "Underlap - Right";
+            if (mode is "paired-callback" or "paired-side-effect") throw new InvalidOperationException("after commit");
             if (mode == "after") card = Build(2, "Right");
         });
         button.hierarchy.Add(new TextElement("Right"));
         button.enabledInHierarchy = mode != "disabled";
         var frame = new VisualElement { name = "close-button" };
         frame.hierarchy.Add(new SI.Bindable.SIButton(() => { closed++; panel.visible = false; }));
-        panel.hierarchy.AddRange([new TextElement("Underlap - Left"), summary, new TextElement("Overlap"),
+        panel.hierarchy.AddRange([primary, summary, new TextElement("Overlap"),
             button, new TextElement("Underlap"), frame]);
         return panel;
     }
     static int Main()
     {
         int failed = 0;
-        foreach (var test in new[] {"normal", "read", "replace", "rebind", "after", "unchanged", "disabled"})
+        foreach (var test in new[] {"normal", "read", "replace", "rebind", "after", "unchanged", "disabled",
+            "paired-callback", "paired-before", "paired-side-effect"})
         {
             mode = test;
             closed = clicks = checks = 0;
             card = Build(1, "Left");
             bool read = test is "read" or "unchanged";
             string result = read ? RemoteState("instruction") : RemoteSet("instruction", 1, "screen");
-            bool success = test == "normal" ? result == "ok" : test == "unchanged" ? result == "idx:0"
+            bool success = test is "normal" or "paired-callback" ? result == "ok" : test == "unchanged" ? result == "idx:0"
                 : result != "ok" && !result.StartsWith("idx:");
-            bool expectedClick = test is "normal" or "after";
-            bool expectClose = test is "normal" or "unchanged" or "disabled";
+            if (test == "paired-side-effect") success = result.Contains("paired setting changed");
+            if (test == "paired-before") success = result.StartsWith("Could not confirm");
+            bool expectedClick = test is "normal" or "after" || test.StartsWith("paired-");
+            bool expectClose = test is "normal" or "unchanged" or "disabled" || test.StartsWith("paired-");
             bool pass = success && clicks == (expectedClick ? 1 : 0) && closed == (expectClose ? 1 : 0)
                 && NavigationSpeechMute.depth == 0 && !ContextMenuSurface.SuppressCompanionView && !ContextMenuGuard.OpenInFlight;
             Console.WriteLine($"{test}: {result} clicks={clicks} closed={closed} pass={pass}");
+            if (!pass) failed++;
+        }
+        quick = true;
+        foreach (var test in new[] {"quick", "callback", "close", "missing", "unconfirmed", "screen-change", "before", "late"})
+        {
+            mode = test;
+            live = "Left";
+            clicks = checks = 0;
+            var result = Set("instruction", 1, "screen");
+            bool pass = (result == "ok") == (test is "quick" or "callback" or "close" or "late")
+                && clicks == (test == "missing" ? 0 : 1)
+                && !ContextMenuSurface.SuppressCompanionView && !ContextMenuGuard.OpenInFlight;
+            Console.WriteLine($"{test}: {result} clicks={clicks} pass={pass}");
             if (!pass) failed++;
         }
         return failed;

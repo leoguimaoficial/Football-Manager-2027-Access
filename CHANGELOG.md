@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Confirm tactical instruction changes from the original setting when a menu or editor reports a late error.
 - Report damaged package entries and installation records as invalid data during setup and recovery.
 - Keep the last available release list when the installer receives a malformed catalog.
 - Restore changed files when a locked configuration or receipt interrupts installation. Preserve earlier staging files.

@@ -660,22 +660,36 @@ internal static class TeamInstructions
                     return "The instruction menu did not open. Refresh the screen.";
                 }
 
-                bool invoked = MainThreadDispatcher.Invoke(() =>
+                bool verify = MainThreadDispatcher.Invoke(() =>
                 {
-                    if (!handle.TryValidate(out _)) return false;
-                    var menu = Adapters.ContextMenuOpener.PendingMenu();
-                    bool ok = menu != null && ContextMenuSurface.InvokeEntryByName(menu, target);
-                    ContextMenuSurface.Close();
-                    return ok;
+                    try
+                    {
+                        if (ServerHandles.ValidateScreen(expectedScreen) != null || !handle.TryValidate(out _)) return false;
+                        var menu = Adapters.ContextMenuOpener.PendingMenu();
+                        if (menu == null) return false;
+                        try { return ContextMenuSurface.InvokeEntryByName(menu, target); }
+                        catch (Exception ex)
+                        {
+                            // The interaction may have written the value before throwing.
+                            ServerText.LogBackground("instruction callback interrupted: " + ex.Message);
+                            return true;
+                        }
+                    }
+                    finally
+                    {
+                        try { ContextMenuSurface.Close(); }
+                        catch (Exception ex) { ServerText.LogBackground("instruction menu close failed: " + ex.Message); }
+                    }
                 });
-                if (!invoked)
+                if (!verify)
                     return $"Could not find \"{target}\" in the instruction menu. Refresh the screen.";
 
                 // The binding write lands asynchronously; confirm against the live cell before
                 // claiming success, so the page can never show a value the game rejected.
-                if (WaitFor(() => ReadLiveValue(handle.Instruction, handle.NativeContext) == target, VerifyBudgetMs))
+                if (WaitFor(() => ServerHandles.ValidateScreen(expectedScreen) == null
+                    && ReadLiveValue(handle.Instruction, handle.NativeContext) == target, VerifyBudgetMs))
                     return "ok";
-                return $"The game did not apply {target}. Refresh the screen.";
+                return $"Could not confirm {target}. Check the current setting before trying again.";
             }
             finally
             {
@@ -768,7 +782,9 @@ internal static class TeamInstructions
                     var btn = FindEditorOptionButton(currentEditor(), suffix, otherSuffix, targetOption);
                     if (btn == null) return $"Could not find \"{target}\" in the editor. Refresh the screen.";
                     if (!btn.enabledInHierarchy) return $"The option \"{target}\" is disabled.";
-                    btn.Cast<SI.Bindable.SIButton>().SimulateButtonClick();
+                    var button = btn.Cast<SI.Bindable.SIButton>();
+                    try { button.SimulateButtonClick(); }
+                    catch (Exception ex) { ServerText.LogBackground("paired instruction callback interrupted: " + ex.Message); }
                     return null;
                 });
                 if (clickErr != null) return clickErr;
@@ -776,7 +792,7 @@ internal static class TeamInstructions
                 // The editor's own summary line ("<half> - <option>") is the verification: it
                 // reads the committed binding back, so success here is the game's word.
                 if (!WaitFor(() => ReadEditorIndex(currentEditor(), suffix, handle.Options) == optIndex, VerifyBudgetMs))
-                    return $"The game did not apply {target}. Refresh the screen.";
+                    return $"Could not confirm {target}. Check the current setting before trying again.";
                 // The card re-renders after a commit, so the guard read polls like every other
                 // card read; a summary line that never returns is unreadable, not a change, and
                 // must not fail a commit the target verify already confirmed.
