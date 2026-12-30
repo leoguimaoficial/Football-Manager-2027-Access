@@ -993,3 +993,9 @@
 - P1, origin ab897b0, candidate a210fff. Run `node tests/stability/calendar-browser.cjs`. Select Role, Tab to City and press Down before the selection returns. The search opened, but the preceding selection never spoke its acknowledgement (timeout at line 349 in artifacts/stability-race70-before.log).
 - Keep the pending search separate from native ownership. Wait for the selection and its body, update the query during that interval and check the visit, field, focus and acceptance. Cancel waiting on Escape, blur or navigation.
 - After, five scenarios passed, including a changed query, typing alone, two cancellations and refusal. The 16 targeted commands passed, including 1742 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response and seed 2977. Release passed. Controlled Chromium only. Rollback with git revert a210fff.
+
+## RACE-071 — Wait for the preceding menu to finish opening or closing
+
+- P1, origin 97bdcf8, candidate b27e25d. Run `node tests/stability/companion-browser.cjs`. Open Ana, Shift+Tab to City and search Lima. Deliver the player panel last. The first run returned ana instead of city (artifacts/stability-race71-before.log).
+- Expose the existing open and cleanup promises for dropdowns, cards, reopens and child menus. A subsequent search waits until the pending operation ends, including closing an unwanted menu. The new search then owns the native handoff and removes the obsolete controls.
+- After, the delayed card and the three dropdown-to-search cases passed, including cancellation and focus loss. All 16 targeted commands passed with seed 2978. Release and cumulative gate 48 passed. Controlled Chromium only. Rollback with git revert b27e25d.

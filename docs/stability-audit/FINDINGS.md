@@ -631,3 +631,7 @@ P1, FM.dropdown.load and FM.search.cancel. Shift+Tab from City to Role and Enter
 ## RACE-070 — Typing into a search drops the preceding selection
 
 P1, FM.search.run. Tab to City and type before Role finishes. The search claimed dd, so the Role reply was discarded. The choice had no speech or accompanying body read. Fixed in a210fff.
+
+## RACE-071 — A late player panel takes ownership back from the current search
+
+P1, FM.player.open and FM.search.run. An open panel returned after the search list appeared. It replaced the search owner with the card id, keeping obsolete menu controls on the page. Fixed in b27e25d.
