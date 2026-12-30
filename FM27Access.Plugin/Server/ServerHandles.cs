@@ -1715,8 +1715,7 @@ internal static class ServerHandles
                 var wanted = Math.Clamp(i, min ?? int.MinValue, max ?? int.MaxValue);
                 try { n.SetValue(i); }
                 catch (Exception ex) { Degrade.Note($"Number edit interrupted ({ex.GetType().Name})."); }
-                if (!ValidateActionOwner(out _) || !TryValidate(out _)) return unconfirmed;
-                var actual = n.GetRange().Value;
+                if (ReadNumericValue<int>(() => n.GetRange().Value) is not int actual) return unconfirmed;
                 if (actual == before && actual != wanted) return unconfirmed;
                 return "Set to " + actual.ToString(CultureInfo.InvariantCulture);
             }
@@ -1734,8 +1733,8 @@ internal static class ServerHandles
                     return "The slider range is unavailable. Refresh.";
                 try { s.SetValue(f); }
                 catch (Exception ex) { Degrade.Note($"Slider edit interrupted ({ex.GetType().Name})."); }
-                if (!ValidateActionOwner(out _) || !TryValidate(out _) || s.IsTimeline != timeline) return unconfirmed;
-                var actual = s.GetRange().Value;
+                if (ReadNumericValue<float>(() => s.IsTimeline == timeline ? s.GetRange().Value : null)
+                    is not float actual) return unconfirmed;
                 if (!float.IsFinite(actual) || (actual == before && actual != Math.Clamp(f, low, high))) return unconfirmed;
                 if (timeline) return "Playback position selected.";
                 // Report the value the slider actually took (it clamps/snaps), not the request —
@@ -1748,6 +1747,26 @@ internal static class ServerHandles
                 return "Set to " + (label ?? actual.ToString(CultureInfo.InvariantCulture));
             }
             return "Not adjustable.";
+        }
+
+        private T? ReadNumericValue<T>(Func<T?> read) where T : struct
+        {
+            // A transient range read can fail after the write succeeded.
+            // Recheck ownership before the second observation, never the write.
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                try
+                {
+                    if (!ValidateActionOwner(out _) || !TryValidate(out _)) break;
+                    return read();
+                }
+                catch (Exception ex)
+                {
+                    Degrade.Note($"Numeric readback interrupted ({ex.GetType().Name}).");
+                    if (ex is ObjectDisposedException or TimeoutException) break;
+                }
+            }
+            return null;
         }
 
         public override string Step(int dir)
