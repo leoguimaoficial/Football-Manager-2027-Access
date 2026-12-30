@@ -1907,3 +1907,11 @@ P0 model. A changed screen, replaced parent, disabled root, replaced rule or rec
 ## RACE-232 — An opened match settings card could be announced as unavailable
 
 P1 model. The Alt+M callback could open MatchPreferencesCard and then throw. The outer handler reported unavailable without checking the card. Compare the current native panel visibility before and after an interrupted activation. Only a newly visible, attached match preferences card confirms the result. An unchanged or unavailable observation stays uncertain. Fixed in e4e202c.
+
+## A11Y-091 — A provisional reading pane could reopen the previous message after Continue
+
+P1 model. The visible pane had a subject but no identifier at dispatch. The next read bound the old identifier and the mod opened the old message as an unread arrival. Remember the previous pane and subject until its identifier appears. Preserve an explicit required message and accept a changed pane or subject. Fixed in eb5c819.
+
+## RACE-233 — A transient read could interrupt a native message arrival
+
+P1 model. The native selection observer could throw while the resolved message was binding. Preserve the current request and continue observing within its original budget. Log the first interruption only. Fixed in eb5c819.

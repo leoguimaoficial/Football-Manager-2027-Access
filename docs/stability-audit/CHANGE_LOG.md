@@ -2352,3 +2352,11 @@ The six stale adoption cases stop after one open. The original controller still 
 ## RACE-232 — Verify the newly visible match preferences card after an interrupted click
 
 The new six settings scenarios tested one activation, a newly opened card, an interrupted click without a change, a different card, a hidden or detached card and a pre-existing card. All passed with the 36 earlier playback and sound cases. Origin 184b31e. Run `pwsh -NoProfile -File tests/stability/playback-confirmation.ps1`. See artifacts/stability-settings-before.log and stability-settings-green.log. Native Alt+M timing and manual NVDA remain pending. Rollback with git revert e4e202c.
+
+## A11Y-091 — Recognize the previously visible pane while its identifier binds
+
+The prior pane is recognized once, a subsequent distinct identifier still opens, and a required action can select the same item. The new cases cover an empty pane, a different pane, a changed screen and a still-unbound title. Origin af350dd. Run `pwsh -NoProfile -File tests/stability/message-actions.ps1`. See artifacts/stability-native-inbox-before.log and stability-native-inbox-final.log. Native Continue timing and manual NVDA remain pending. Rollback with git revert eb5c819.
+
+## RACE-233 — Keep observing the incoming message after an interrupted binding read
+
+An exception on the first post-command read no longer prevents the next valid observation. The matching message opened exactly once. Origin af350dd. Run `pwsh -NoProfile -File tests/stability/message-actions.ps1`. See artifacts/stability-native-inbox-before.log and stability-native-inbox-final.log. Native Continue timing and manual NVDA remain pending. Rollback with git revert eb5c819.
