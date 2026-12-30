@@ -2374,6 +2374,7 @@ internal static class HtmlRenderer
 
             case "progress bar":
             {
+                long stateReadAt = NativeValueRevision.Next();
                 string label = ServerText.Label(el);
                 string state = ServerText.State(el);
                 string id = LiveValues.RegisterReadOnly(el);
@@ -2381,7 +2382,8 @@ internal static class HtmlRenderer
                 // contents. Retain the original markup/value contract and give
                 // it the same native field caption the adapter already reads.
                 string caption = ServerText.Clean(ServerText.RenameOr(el, label));
-                sb.Append("<p><span id=\"").Append(id).Append("\" role=\"progressbar\" aria-label=\"")
+                sb.Append("<p><span id=\"").Append(id).Append("\" role=\"progressbar\" data-fm-value-at=\"")
+                  .Append(stateReadAt).Append("\" aria-label=\"")
                   .Append(ServerText.EscapeText(string.IsNullOrWhiteSpace(caption) ? "Progress" : caption))
                   .Append("\" aria-valuetext=\"")
                   .Append(ServerText.EscapeText(state)).Append("\">")

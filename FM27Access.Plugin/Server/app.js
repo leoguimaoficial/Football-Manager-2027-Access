@@ -378,6 +378,21 @@ FM.core = {
     element.disabled = !enabled;
     FM.core.writeLiveText(element, text);
   },
+  preserveProgressValue: function (previous, next, token) {
+    if (!previous || !previous.id || previous.id !== next.id || next.getAttribute('role') !== 'progressbar'
+        || previous.getAttribute('role') !== 'progressbar'
+        || FM.core.screenIdentity(token || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)) return;
+    var observed = Number(previous.getAttribute('data-fm-value-at')) || 0;
+    if (observed <= (Number(next.getAttribute('data-fm-value-at')) || 0)) return;
+    FM.core.writeProgressValue(next, previous.getAttribute('aria-label'),
+      previous.getAttribute('aria-valuetext'), previous.textContent, observed);
+  },
+  writeProgressValue: function (element, label, state, text, observed) {
+    element.setAttribute('aria-label', label || 'Progress');
+    element.setAttribute('aria-valuetext', state);
+    element.setAttribute('data-fm-value-at', observed);
+    FM.core.writeLiveText(element, text);
+  },
   writeLiveText: function (element, text) {
     // Keep the text node that the reader may be positioned on, especially
     // while the match updates the squad's live condition and ratings.
@@ -430,6 +445,9 @@ FM.core = {
     });
     fragment.content.querySelectorAll('[data-fm-continue]').forEach(function (next) {
       FM.core.preserveContinueValue(document.getElementById(next.id), next, token);
+    });
+    fragment.content.querySelectorAll('[role="progressbar"]').forEach(function (next) {
+      FM.core.preserveProgressValue(document.getElementById(next.id), next, token);
     });
     document.getElementById('fmroot').replaceChildren(fragment.content);
   },
@@ -923,6 +941,7 @@ FM.core = {
               FM.core.preserveDisabledButton(previous, next, b.t || FMTOKEN);
               FM.core.preserveCheckedValue(previous, next, seq, b.t || FMTOKEN);
               FM.core.preserveContinueValue(previous, next, b.t || FMTOKEN);
+              FM.core.preserveProgressValue(previous, next, b.t || FMTOKEN);
               var password = FM.core.localPasswordValue(previous, next, b.t || FMTOKEN);
               if (password !== null) { passwords.set(previous, password); }
             }, afterNodeMorphed: function (element) {
@@ -6681,18 +6700,14 @@ FMES.addEventListener('values', function (e) {
         FM.core.writeContinueValue(el, flow.text, flow.context, flow.enabled, valueAt);
       } catch (error) { FM.core.clog('Continue value update failed: ' + error.message); }
     }
-      else if (el.getAttribute('role') === 'progressbar') {
-        // The native caption and value are semantic attributes as well as
-        // visible text. Updating only textContent leaves screen readers on
-        // the old aria-valuetext after an in-place native change.
-        try {
-          var progress = JSON.parse(m[id]);
-          if (typeof progress.text !== 'string' || typeof progress.state !== 'string') { continue; }
-          el.setAttribute('aria-label', progress.label || 'Progress');
-          el.setAttribute('aria-valuetext', progress.state);
-          FM.core.writeLiveText(el, progress.text);
-        } catch (error) { FM.core.clog('Progress value update failed: ' + error.message); }
-      }
+    else if (el.getAttribute('role') === 'progressbar') {
+      if (valueAt < (Number(el.getAttribute('data-fm-value-at')) || 0)) continue;
+      try {
+        var progress = JSON.parse(m[id]);
+        if (typeof progress.text !== 'string' || typeof progress.state !== 'string') continue;
+        FM.core.writeProgressValue(el, progress.label, progress.state, progress.text, valueAt);
+      } catch (error) { FM.core.clog('Progress value update failed: ' + error.message); }
+    }
     else if (el.tagName === 'INPUT' && el.type === 'range') {
       // Sliders carry their native numeric range plus the row's meaningful
       // value text. Preserve a focused keyboard edit, while updating its native

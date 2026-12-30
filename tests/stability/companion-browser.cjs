@@ -1167,6 +1167,30 @@ async function run() {
     await reply('/activate?id=enabled&screen=rules&context=new', 'Activated Age enabled');
     await body(enabled('done', true), 'rules');
     assert.equal(await enabledBox.isChecked(), true);
+    const progress = (label, state, at) => `<main><h1>Loading</h1><span id="bar" role="progressbar"
+      aria-label="${label}" aria-valuetext="${state}" data-fm-value-at="${at}">${label} ${state}</span></main>`;
+    await stream('screen', 'load');
+    await body(progress('Loading', '0%', 100), 'load');
+    const bar = page.getByRole('progressbar');
+    for (const hard of [false, true]) {
+      const at = hard ? 120 : 110;
+      await page.evaluate(hard => FM.core.refresh(hard), hard);
+      await stream('values', JSON.stringify({__fm_value_at:at,
+        bar:JSON.stringify({label:'Preparing', state:'70%', text:'Preparing 70%'})}));
+      await body(progress('Loading', '25%', at - 1), 'load');
+      assert.equal(await bar.innerText(), 'Preparing 70%');
+      assert.equal(await bar.getAttribute('aria-label'), 'Preparing');
+      assert.equal(await bar.getAttribute('aria-valuetext'), '70%');
+      await stream('values', JSON.stringify({__fm_value_at:at - 2,
+        bar:JSON.stringify({label:'Loading', state:'3%', text:'Loading 3%'})}));
+      assert.equal(await bar.innerText(), 'Preparing 70%');
+    }
+    await page.evaluate(() => FM.core.refresh());
+    await body(progress('Finishing', '95%', 130), 'load');
+    assert.equal(await bar.innerText(), 'Finishing 95%');
+    await stream('screen', 'other-load');
+    await body(progress('Preparing', '0%', 10), 'other-load');
+    assert.equal(await bar.innerText(), 'Preparing 0%');
     const slider = (value, label) => '<main><h1>Speed</h1><label>Playback <input type="range" id="speed" ' +
       'min="1" max="4" step="1" value="' + value + '" aria-valuetext="' + label +
       '" onchange="setvalue(\'speed\',this.value)"></label></main>';
