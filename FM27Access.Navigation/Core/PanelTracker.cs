@@ -172,6 +172,8 @@ internal sealed class PanelTracker
 
     internal void CyclePanel(int direction)
     {
+        if (_activeIsLoadingScreen) return;
+
         var host = NavigationManager.Host;
         if (host?.Panels.GetAllOpen == null || host.Panels.NavigableLayers == null) return;
 
@@ -225,6 +227,8 @@ internal sealed class PanelTracker
 
     internal void JumpToContinueButton()
     {
+        if (_activeIsLoadingScreen) return;
+
         var host = NavigationManager.Host;
         if (host?.Panels.FindContinueButton == null) return;
 

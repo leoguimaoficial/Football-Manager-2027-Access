@@ -19,6 +19,54 @@ public class LoadingScreenLifecycleTests : IDisposable
 
     public void Dispose() => NavigationManager.ResetForReload();
 
+    [Theory]
+    [InlineData("forward", false)]
+    [InlineData("backward", false)]
+    [InlineData("continue", false)]
+    [InlineData("forward", true)]
+    [InlineData("backward", true)]
+    [InlineData("continue", true)]
+    public void LoadingScreenRetainsOwnershipDuringNavigation(string action, bool dismiss)
+    {
+        _first = new FakeElement("Alpha");
+        var host = new TestHostSpec
+        {
+            Speak = text => _spoken.Add(text),
+            FindFirst = _ => _first,
+            NavigableLayers = new() { 1, 6 },
+            GetAllOpenPanels = () => new()
+            {
+                new("main", 1, "Main"), new("ribbon", 6, "Ribbon"), new("squad", 1, "Squad")
+            },
+            FindContinueButton = () => new ContinueButtonHit(new FakeElement("Continue"), "ribbon", "Ribbon"),
+        };
+        host.Apply();
+        NavigationManager.OnPanelReady("main", "Main", false);
+        NavigationManager.OnPanelReady("loading", "Processing", true);
+        _spoken.Clear();
+
+        void Navigate()
+        {
+            if (action == "continue") NavigationManager.JumpToContinueButton();
+            else if (action == "forward") NavigationManager.CyclePanelForward();
+            else NavigationManager.CyclePanelBackward();
+        }
+
+        Navigate();
+        NavigationManager.OnPanelReady("squad", "Squad", false);
+        Assert.Equal("loading", NavigationManager.GetActivePanel());
+        Assert.Null(NavigationManager.GetCurrentElement());
+        Assert.Empty(_spoken);
+
+        if (dismiss) NavigationManager.DismissLoadingScreen();
+        else Assert.True(NavigationManager.OnPanelClosed("loading"));
+        Assert.Equal("squad", NavigationManager.GetActivePanel());
+        Assert.Equal(new[] { "Squad. Alpha, button" }, _spoken);
+
+        Navigate();
+        Assert.Equal(action == "forward" ? "main" : "ribbon", NavigationManager.GetActivePanel());
+    }
+
     [Fact]
     public void LoadingScreen_AnnouncesLoading_AndClearsCursor()
     {
