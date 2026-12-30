@@ -91,12 +91,13 @@ test('only the same native password field may keep locally typed text', () => {
  const keep = vm.runInNewContext('({' + method + '})', {
   document, FMTOKEN: 'current', FM: { core: { screenIdentity: value => value } }
  }).localPasswordValue;
- const old = { id: 'id', type: 'password', value: 'local edit', hasAttribute: () => true };
- const same = { id: old.id, type: old.type, hasAttribute: () => true };
+ const old = { id: 'id', type: 'password', value: 'local edit', hasAttribute: () => true, getAttribute: () => null };
+ const same = { ...old, value: '' };
  assert.equal(keep(old, same, 'current'), old.value);
  assert.equal(keep(old, same, 'different'), null);
  assert.equal(keep(old, { ...same, id: 'different-id' }, 'current'), null);
  assert.equal(keep(old, { ...same, disabled: true }, 'current'), null);
+ assert.equal(keep(old, { ...same, getAttribute: key => key === 'data-fm-command-context' ? 'next' : null }, 'current'), null);
  assert.equal(keep(old, { ...same, hasAttribute: () => false }, 'current'), null);
  document.activeElement = old;
  assert.equal(keep(old, same, 'different'), null);

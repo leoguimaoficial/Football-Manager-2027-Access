@@ -510,6 +510,8 @@ FM.core = {
     // whether a password is set and never returns the password itself.
     if (!previous || !next || !previous.id || previous.id !== next.id
         || previous.type !== 'password' || next.type !== 'password' || next.disabled
+        || previous.getAttribute('aria-label') !== next.getAttribute('aria-label')
+        || previous.getAttribute('data-fm-command-context') !== next.getAttribute('data-fm-command-context')
         || FM.core.screenIdentity(owner) !== FM.core.screenIdentity(FMTOKEN)
         || (previous.hasAttribute('data-fm-password-set') && !next.hasAttribute('data-fm-password-set')
           && previous !== document.activeElement)) { return null; }
@@ -1066,8 +1068,16 @@ FM.core = {
               FM.core.preserveCheckedValue(previous, next, seq, b.t || FMTOKEN);
               FM.core.preserveContinueValue(previous, next, b.t || FMTOKEN);
               FM.core.preserveProgressValue(previous, next, b.t || FMTOKEN);
-              var password = FM.core.localPasswordValue(previous, next, b.t || FMTOKEN);
-              if (password !== null) { passwords.set(previous, password); }
+              if (previous.type === 'password' || next.type === 'password') {
+                var password = FM.core.localPasswordValue(previous, next, b.t || FMTOKEN);
+                if (password !== null) { passwords.set(previous, password); }
+                else {
+                  // Active inputs normally keep their drafts during a morph.
+                  // Clear this one before the replacement can expose it.
+                  previous.value = next.value;
+                  previous.defaultValue = next.defaultValue;
+                }
+              }
             }, afterNodeMorphed: function (element) {
               if (passwords.has(element)) { element.value = passwords.get(element); }
             } } });

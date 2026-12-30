@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Clear a draft when a field switches between protected and ordinary text or a different protected field takes its place.
 - Keep the latest confirmed possession when two viewers receive match updates out of order.
 - Keep distinct shot, defence and restart cues separate across large match clock changes.
 - Keep match audio at the last valid position when a reading is nonfinite and limit touchline volume to its intended maximum.
