@@ -179,3 +179,7 @@ P1, FM.core.refresh and FM.ti.commit. The checked instruction could retain the e
 ## RACE-024 — Held Enter selects a search result
 
 P1, FM.search.key. A repeat from the key that loaded a result list could select its first item. Corrected in dadc603.
+
+## RACE-025 — Superseded search failure and duplicate cleanup
+
+P1, FM.search. A failed old filter interrupted a new query. A simultaneous focus change also caused a second close request. Corrected in a992be8.

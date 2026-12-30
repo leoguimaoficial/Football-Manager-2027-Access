@@ -328,3 +328,9 @@
 - P1, origin edbe3f3, candidate dadc603. Run `node tests/stability/search-browser.cjs`. Hold Enter while loading Lisbon results, return the list and press the held key again. The seventh request selected the highlighted result. Expected six requests until a fresh press.
 - Cause — the search handler accepted an auto-repeat as a new choice. Skip that repeat and keep normal highlight movement and explicit confirmation.
 - Verification — Chromium preserved the highlighted result until a fresh press selected Lisboa once. The full client passed. 49 focused, 214 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No native play or NVDA. Rollback with git revert dadc603.
+
+## RACE-025 — Keep failed search recovery within its interaction
+
+- P1, origin bfe93bc, candidate a992be8. Run `node tests/stability/search-browser.cjs`. Reject the Port filter after typing Rio. The older failure added one announcement and one refresh. Reject the Braga filter after moving focus away. Two close requests were sent.
+- Cause — the generic failure handler only checked screen identity, and recovery competed with an already queued close. Allow a stale search to decline generic feedback while retaining logging and required cleanup. Reuse the queued close for the same field and owner.
+- Verification — Chromium passed the stale error, focus loss, switching from city to country and a lost current selection. Current uncertainty feedback and a fresh read remained available, with no replay. Twelfth cumulative gate passed. No game or manual NVDA. Rollback with git revert a992be8.
