@@ -13,7 +13,11 @@ test('a double tap keeps the normal summary then detail order when replies arriv
    say: text => spoken.push(text)
   } }
  };
- vm.runInNewContext(source.slice(start, source.indexOf('\n};', start)+3), context);
+ const coreStart = source.indexOf('FM.core = {');
+ const core = source.slice(coreStart, source.indexOf('\n};', coreStart)+3);
+ const hooks = context.FM.core;
+ vm.runInNewContext(core + '\n' + source.slice(start, source.indexOf('\n};', start)+3), context);
+ Object.assign(context.FM.core, hooks);
  const press = code => context.FM.matchchord.key({code, altKey:true, preventDefault(){}});
  press('Digit1');
  press('Digit1');
@@ -36,6 +40,12 @@ test('a double tap keeps the normal summary then detail order when replies arriv
  context.FM.core.screenEventRevision = 2;
  press('Digit7');
  assert.match(calls[7].url, /taps=1$/);
+ context.FM.core.bodyVisit += 2;
+ press('Digit7');
+ assert.match(calls[8].url, /taps=1$/);
+ calls[7].reply('Previous visit');
+ calls[8].reply('Current visit');
+ assert.deepEqual(spoken.slice(-2), ['Distance', 'Current visit']);
 });
 const body=source.slice(source.indexOf('requestText: function'),source.indexOf('\n  command: function')).replace(/^requestText:/,'requestText:').trim().replace(/,$/,'');
 function client(fetch){return vm.runInNewContext('({'+body+'})',{fetch,AbortController,setTimeout,clearTimeout,FM:{core:{refreshing:false}},document:{getElementById(){return null;}}});}

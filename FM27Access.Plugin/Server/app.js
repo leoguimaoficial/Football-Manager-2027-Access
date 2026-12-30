@@ -3120,13 +3120,11 @@ FM.describe = {
     var el = document.activeElement;
     if (!el || !el.id) { return false; }
     e.preventDefault();
-    var owner = FM.core.screenIdentity(FMTOKEN);
+    var currentVisit = FM.core.captureVisit();
     var context = el.getAttribute('data-fm-command-context');
-    var revision = FM.core.screenEventRevision;
     var generation = ++FM.describe.generation;
     function current() {
-      return generation === FM.describe.generation && revision === FM.core.screenEventRevision
-        && owner === FM.core.screenIdentity(FMTOKEN) && el === document.activeElement
+      return generation === FM.describe.generation && currentVisit() && el === document.activeElement
         && context === el.getAttribute('data-fm-command-context');
     }
     FM.core.requestText('/describe?id=' + encodeURIComponent(el.id)).then(function (t) {
@@ -3198,8 +3196,9 @@ FM.matchchord = {
     var origin = FM.core.screenIdentity(FMTOKEN);
     var eventRevision = FM.core.screenEventRevision;
     var now = Date.now(), previous = FM.matchchord.lastTap;
-    var tap = { digit: d, owner: origin, at: now, revision: eventRevision };
-    var taps = previous && previous.owner === origin && previous.revision === eventRevision && previous.digit === d
+    var currentVisit = FM.core.captureVisit();
+    var tap = { digit: d, at: now, current: currentVisit };
+    var taps = previous && previous.current() && previous.digit === d
       && now >= previous.at && now - previous.at < FM.matchchord.TAP_MS ? 2 : 1;
     FM.matchchord.lastTap = taps === 2 ? null : tap; // a triple tap starts a fresh single
     // Order interruptible readings across different chords as well as taps.
@@ -3207,8 +3206,7 @@ FM.matchchord = {
     // still settle the screen even when another reading has been spoken.
     var read = /^(tick|[1-57])$/.test(d) ? ++FM.matchchord.readSequence : 0;
     function current() {
-      return origin === FM.core.screenIdentity(FMTOKEN) && eventRevision === FM.core.screenEventRevision
-        && (!read || read >= FM.matchchord.deliveredRead);
+      return currentVisit() && (!read || read >= FM.matchchord.deliveredRead);
     }
     FM.core.command('/matchchord?digit=' + d + '&taps=' + taps, function (t) {
       if (t && !current()) { return; }
@@ -3255,15 +3253,13 @@ FM.continuebtn = {
     if (e.code === 'Backslash') {
       e.preventDefault();
       if (e.repeat) { return true; }
-      var owner = FM.core.screenIdentity(FMTOKEN);
       var read = ++FM.continuebtn.statusRevision;
-      var visit = FM.core.screenEventRevision;
+      var currentVisit = FM.core.captureVisit();
       var currentButton = document.querySelector('button[data-fm-continue]');
       var expected = currentButton && currentButton.getAttribute('data-fm-command-context');
       function currentStatus() {
         var live = document.querySelector('button[data-fm-continue]');
-        return read === FM.continuebtn.statusRevision && visit === FM.core.screenEventRevision
-          && owner === FM.core.screenIdentity(FMTOKEN)
+        return read === FM.continuebtn.statusRevision && currentVisit()
           && expected === (live && live.getAttribute('data-fm-command-context'));
       }
       FM.core.requestText('/continue').then(function (t) {
