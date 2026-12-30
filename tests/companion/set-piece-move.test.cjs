@@ -65,6 +65,17 @@ test('a refusal restores the resting value without focusing the destination', ()
   assert.equal(s.spmove.committing, null);
 });
 
+test('a deliberate focus change while the move is in flight wins over the destination', () => {
+  const s = setup();
+  s.enter();
+  const chosen = s.document.activeElement = {id: 'next'};
+  s.calls[0].result('Moved player to Box Threats');
+  s.core.fetchSeq++;
+  s.spmove.afterRefresh();
+  assert.equal(s.document.activeElement, chosen);
+  assert.deepEqual(s.refreshes, [true]);
+});
+
 test('a late confirmation after navigation cannot speak or refocus the old destination', () => {
   const s = setup();
   s.enter();

@@ -4750,7 +4750,9 @@ FM.spmove = {
       if (owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
       // A body already in flight cannot establish the move's new count.
       if (t.indexOf('Moved ') === 0 && destination) {
-        FM.spmove.pending = { name: destination, owner: owner, seq: FM.core.fetchSeq };
+        if (document.activeElement === sel || document.activeElement === document.body) {
+          FM.spmove.pending = { name: destination, owner: owner, seq: FM.core.fetchSeq, origin: sel };
+        }
       } else { sel.selectedIndex = 0; }
       FM.core.say(t);
       FM.core.refresh(true);
@@ -4763,11 +4765,15 @@ FM.spmove = {
     if (!move || FM.core.fetchSeq <= move.seq) { return; }
     FM.spmove.pending = null;
     if (move.owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
-    // The destination header button, found by its leading category name ("Box Threats, (1/9)").
-    var buttons = document.querySelectorAll('#fmroot button');
-    for (var i = 0; i < buttons.length; i++) {
-      if (buttons[i].textContent.indexOf(move.name) === 0) { buttons[i].focus(); return; }
-    }
+    if (document.activeElement !== move.origin && document.activeElement !== document.body) { return; }
+    // Match a complete category name and its optional count, never a
+    // similarly named category or an unrelated button sharing the prefix.
+    var matches = Array.from(document.querySelectorAll('#fmroot button')).filter(function (button) {
+      var text = button.textContent.trim();
+      return !button.disabled && (text === move.name ||
+        (text.indexOf(move.name) === 0 && /^,\s*\(\d+\/\d+\)$/.test(text.slice(move.name.length))));
+    });
+    if (matches.length === 1) { matches[0].focus(); }
   }
 };
 FM.core.onRefresh(FM.spmove.afterRefresh);

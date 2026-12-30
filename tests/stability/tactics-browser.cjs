@@ -14,6 +14,7 @@ const renderer = fs.readFileSync(require.resolve('../../FM27Access.Plugin/Server
 const style = renderer.match(/button,select\{[^}]+\}/)[0];
 const screen = `<!doctype html><html lang="en"><title>Tactics</title><style>${style}</style>
   <main id="fmroot">
+    <button id="similar">Box Threats Extra, (1/9)</button>
     <button id="category">Box Threats, (1/9)</button>
     <select id="instruction" aria-label="Pressing" data-ti="1" data-ti-cur="0"
       data-ti-names='["Hold","Press"]' data-ti-longs='["Hold","Press"]'><option>Hold</option></select>
@@ -67,6 +68,7 @@ async function run() {
     for (const kind of ['instruction', 'move']) {
       const outcomes = ['success', 'refused', 'navigation'];
       if (kind === 'instruction') outcomes.push('moved-success', 'moved-refused');
+      if (kind === 'move') outcomes.push('moved-success');
       for (const outcome of outcomes) {
         await page.evaluate(screen => {
           document.querySelector('main').replaceChildren(...new DOMParser().parseFromString(screen, 'text/html').querySelector('main').children);
