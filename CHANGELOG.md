@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Reset match sound position, possession tempo and ball height when the event stream reconnects.
 - Keep the latest match score and clock when an older screen arrives after a live score update.
 - Keep the latest progress label and percentage when a previous screen read arrives after a live update.
 - Keep a replaced search rule’s enabled state accurate while an earlier checkbox action is still pending.

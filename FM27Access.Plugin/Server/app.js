@@ -6492,6 +6492,11 @@ function resetMatchCues() {
   FM.ff.disconnect();
   FM.contested.set('off');
   FM.air.set('off');
+  // The first cue on a fresh stream may precede its distance, pan or height.
+  // Use the initial neutral readings until the new connection supplies them.
+  FM.tick.dist = NaN;
+  FM.audio.setPan(0);
+  FM.air.level(0);
   if (FM.drone) { FM.drone.silence(); }
   if (FM.pressure) { FM.pressure.silence(); }
 }

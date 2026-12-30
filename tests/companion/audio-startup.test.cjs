@@ -25,8 +25,8 @@ function start(AudioContext, matchAudio = true) {
   const init = source.indexOf("if (typeof FM_CAPABILITIES === 'undefined' || FM_CAPABILITIES.matchAudio");
   const end = source.indexOf('// EventSource auto-reconnects if the stream drops;', init);
   assert.ok(init >= 0 && end > init);
-  const metronomes = source.indexOf('FM.metronome = function');
-  vm.runInContext(source.slice(metronomes, source.indexOf('// --- FM.loop:', metronomes)), context);
+  const metronomes = source.indexOf('FM.tick = {');
+  vm.runInContext(source.slice(metronomes, source.indexOf('// --- FM.ff:', metronomes)), context);
   const ff = source.indexOf('FM.ff = {');
   vm.runInContext(source.slice(ff, source.indexOf('\n};', ff) + 3), context);
   vm.runInContext(source.slice(source.indexOf('FM.cue = FM.metronome('), end), context);
@@ -113,12 +113,7 @@ test('reconnecting after a missed stop clears sustained cues without replaying t
     }
   });
   await new Promise(setImmediate);
-  const begin = source.indexOf('FM.loop = function');
-  const end = source.indexOf('// --- FM.drone:', begin);
-  vm.runInContext(source.slice(begin, end), result.context);
   const { FM } = result.context;
-  FM.contested = FM.loop('contested', true, 2);
-  FM.air = FM.loop('air', false, 33);
   result.events.get('open')();
   FM.contested.set('on');
   FM.air.set('on');
@@ -144,10 +139,6 @@ test('a disconnected stream stops fast-forward and discards pending match sounds
   });
   await new Promise(setImmediate);
   const { FM } = result.context;
-  const begin = source.indexOf('FM.loop = function');
-  vm.runInContext(source.slice(begin, source.indexOf('// --- FM.drone:', begin)), result.context);
-  FM.contested = FM.loop('contested', true, 2);
-  FM.air = FM.loop('air', false, 33);
   FM.contested.set('on');
   FM.ff.set('on');
   assert.equal(active.size, 2);
@@ -164,6 +155,37 @@ test('a disconnected stream stops fast-forward and discards pending match sounds
   assert.equal(active.size, 1);
 });
 
+test('a fresh stream starts with neutral positioning until its own readings arrive', async () => {
+  const result = start(class {
+    state = 'running';
+    currentTime = 2;
+    createStereoPanner() {
+      return {connect() {}, pan: {setTargetAtTime(value) { this.value = value; }}};
+    }
+    createGain() { return {connect() {}, gain: {setTargetAtTime() {}}}; }
+    async decodeAudioData() { return {}; }
+  });
+  await new Promise(setImmediate);
+  const { FM } = result.context;
+  const floor = FM.air.gain;
+  FM.tick.setDist(1);
+  FM.audio.setPan(0.9);
+  FM.air.level(1);
+  assert.ok(FM.tick.ms() < FM.tick.BASE);
+  assert.ok(FM.air.gain > floor);
+  result.events.get('error')();
+  result.events.get('open')();
+  assert.equal(FM.tick.ms(), FM.tick.BASE);
+  assert.equal(FM.audio.panner.pan.value, 0);
+  assert.equal(FM.air.gain, floor);
+  FM.tick.setDist(1);
+  FM.audio.setPan(-0.5);
+  FM.air.level(1);
+  assert.equal(FM.audio.panner.pan.value, -0.5);
+  assert.ok(FM.tick.ms() < FM.tick.BASE);
+  assert.ok(FM.air.gain > floor);
+});
+
 test('late audio decoding starts only the still-active sustained cues', async () => {
   const sources = [], decoders = [];
   const result = start(class {
@@ -174,11 +196,7 @@ test('late audio decoding starts only the still-active sustained cues', async ()
       return {connect() {}, disconnect() {}, start() { sources.push(this); }, stop() {}};
     }
   });
-  const begin = source.indexOf('FM.loop = function');
-  vm.runInContext(source.slice(begin, source.indexOf('// --- FM.drone:', begin)), result.context);
   const { FM } = result.context;
-  FM.contested = FM.loop('contested', true, 2);
-  FM.air = FM.loop('air', false, 33);
   FM.air.set('on');
   FM.air.set('off');
   FM.contested.set('on');
@@ -206,8 +224,6 @@ async function delayedBeds(loadSettings = false) {
       return {connect() {}, start(time) { starts.push(time); }};
     }
   });
-  const begin = source.indexOf('FM.loop = function');
-  vm.runInContext(source.slice(begin, source.indexOf('FM.contested = FM.loop', begin)), result.context);
   const { FM } = result.context;
   await new Promise(setImmediate);
   let load, resolveSettings;
@@ -223,8 +239,6 @@ async function delayedBeds(loadSettings = false) {
   FM.pressure.level(0.2);
   FM.pressure.level(0.9);
   assert.equal(starts.length, 0);
-  FM.contested = FM.loop('contested', true, 2);
-  FM.air = FM.loop('air', false, 33);
   return {FM, decoders, starts, load, resolveSettings, events:result.events};
 }
 
