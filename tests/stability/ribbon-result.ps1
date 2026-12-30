@@ -35,7 +35,7 @@ namespace Adapters
 }
 class Element
 {
-    public bool CanActivate => Mode != "disabled";
+    public bool CanActivate => Mode != "disabled" && !(Mode == "popup-disabled" && !DropdownSessionManager.HasOpenSession);
     public string Role => "button";
     public string GetLabel() => "Continue";
     public string GetState() => null;
@@ -64,7 +64,19 @@ static class ServerText
     public static string Clean(string text) => text;
     public static string Failure(string text,Exception ex) => text;
 }
-static class DropdownSessionManager { public static void CloseCurrentOnMainThread() {} }
+static class DropdownSessionManager
+{
+    public static bool HasOpenSession;
+    public static void CloseCurrentOnMainThread()
+    {
+        if (!HasOpenSession) return;
+        HasOpenSession = false;
+        if (Mode == "popup-processing") Patches.ContinueStatePatch.IsProcessing = true;
+        if (Mode == "popup-dispatched") ContinueSurface.RecordRibbonPress(new(), new());
+        if (Mode == "popup-changed") ContinueSurface.NativeActionChanged();
+    }
+}
+static class HtmlRenderer { public static string ButtonDisplay(Element element) => "Continue"; }
 static class Degrade { public static void Note(string text) {} }
 static class ContinueSurface
 {
@@ -75,6 +87,9 @@ static class ContinueSurface
     public static void NativeActionChanged() => _actionRevision++;
     public static bool WasRibbonActionDispatched(string context) => recorded && context == "ribbon";
     public static Element RibbonOwner(Element element) => Mode == "other" ? null : element;
+    public static string RibbonContext(Element element, Element owner, string label) => "ribbon";
+    public static bool IsCurrentRibbonAction(Element element, string context) =>
+        context == "ribbon" && _actionRevision == 0 && Mode != "popup-covered";
     public static void RecordRibbonPress(Element element, Element owner)
     {
         if (owner == null) return;
@@ -122,6 +137,25 @@ $cases = @'
                 : result.Contains("could not be confirmed"));
             Console.WriteLine($"shortcut={shortcut} mode={mode} calls={Calls} result={result} pass={pass}");
             if (!pass) failures++;
+        }
+        foreach (var context in new[]{"ribbon",null})
+        foreach (var mode in new[]{"popup-normal","popup-changed","popup-covered","popup-processing","popup-dispatched","popup-disabled"})
+        {
+            Mode = mode;
+            Calls = 0;
+            Patches.ContinueStatePatch.IsProcessing = MessageViewSurface.Opened = false;
+            ContinueSurface.Reset();
+            DropdownSessionManager.HasOpenSession = true;
+            var result = ContinueSurface.Press(context);
+            bool ok = mode switch
+            {
+                "popup-normal" => Calls == 1 && result == "",
+                "popup-processing" or "popup-dispatched" => Calls == 0 && result == "",
+                "popup-disabled" => Calls == 0 && result.Contains("available"),
+                _ => Calls == 0 && result == "changed"
+            };
+            Console.WriteLine($"context={context} mode={mode} calls={Calls} result={result} pass={ok}");
+            if (!ok) failures++;
         }
         return failures;
     }

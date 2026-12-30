@@ -190,10 +190,23 @@ internal static class ContinueSurface
                 if (Patches.ContinueStatePatch.IsProcessing || WasRibbonActionDispatched(context)) return "";
                 var hit = FindInteractive(context);
                 if (hit == null) return string.IsNullOrEmpty(context) ? NotVisible : RibbonChanged;
-                if (ServerText.IsDisabled(hit.Value.Element) || !hit.Value.Element.CanActivate)
+                var element = hit.Value.Element;
+                if (ServerText.IsDisabled(element) || !element.CanActivate)
                     return "continue not available";
+                bool hadPopup = DropdownSessionManager.HasOpenSession;
+                string expected = context;
+                if (hadPopup && string.IsNullOrEmpty(expected) && RibbonOwner(element) is { } owner)
+                    expected = RibbonContext(element, owner, HtmlRenderer.ButtonDisplay(element));
                 DropdownSessionManager.CloseCurrentOnMainThread();
-                return Activate(hit.Value.Element, "");
+                if (hadPopup)
+                {
+                    // A close callback can advance the flow or cover the ribbon.
+                    // The shortcut must still address the action it started with.
+                    if (Patches.ContinueStatePatch.IsProcessing || WasRibbonActionDispatched(expected)) return "";
+                    if (!IsCurrentRibbonAction(element, expected)) return RibbonChanged;
+                    if (ServerText.IsDisabled(element) || !element.CanActivate) return "continue not available";
+                }
+                return Activate(element, "");
             });
         }
         catch (Exception ex)
