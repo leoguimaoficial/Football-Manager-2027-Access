@@ -47,6 +47,57 @@ public class PanelInstanceIdentityTests : IDisposable
     public void Dispose() => NavigationManager.ResetForReload();
 
     [Fact]
+    public void RepeatedLoadingNotificationDoesNotRestoreAClosedPanel()
+    {
+        var home = new PanelWrapper("home", new object());
+        var loading = new object();
+        NavigationManager.OnPanelReady(home, "Home", false);
+        NavigationManager.OnPanelReady(new PanelWrapper("loading", loading), "Loading", true);
+        _spoken.Clear();
+        NavigationManager.OnPanelReady(new PanelWrapper("loading", loading), "Loading", true);
+        Assert.True(NavigationManager.OnPanelClosed(new PanelWrapper("loading", loading)));
+        Assert.Same(home, NavigationManager.GetActivePanel());
+        Assert.Equal(new[] { "Home. Alpha, button" }, _spoken);
+    }
+
+    [Fact]
+    public void RepeatedDeferredNotificationRestoresThePanelOnlyOnce()
+    {
+        var home = new PanelWrapper("home", new object());
+        var loading = new PanelWrapper("loading", new object());
+        var deferred = new object();
+        NavigationManager.OnPanelReady(home, "Home", false);
+        NavigationManager.OnPanelReady(loading, "Loading", true);
+        NavigationManager.OnPanelReady(new PanelWrapper("squad", deferred), "Squad", false);
+        NavigationManager.OnPanelReady(new PanelWrapper("squad", deferred), "Updated squad", false);
+        NavigationManager.OnPanelClosed(loading);
+        Assert.Equal("Updated squad. Alpha, button", _spoken[^1]);
+        Assert.True(NavigationManager.OnPanelClosed(new PanelWrapper("squad", deferred)));
+        Assert.Same(home, NavigationManager.GetActivePanel());
+    }
+
+    [Fact]
+    public void RepeatedDeferredPanelKeepsOtherPendingWindowsInOrder()
+    {
+        var home = new PanelWrapper("home", new object());
+        var loading = new PanelWrapper("loading", new object());
+        var first = new PanelWrapper("dialog", new object());
+        var second = new PanelWrapper("dialog", new object());
+        var updated = new PanelWrapper("dialog", first.Native);
+        NavigationManager.OnPanelReady(home, "Home", false);
+        NavigationManager.OnPanelReady(loading, "Loading", true);
+        NavigationManager.OnPanelReady(first, "First", false);
+        NavigationManager.OnPanelReady(second, "Second", false);
+        NavigationManager.OnPanelReady(updated, "Updated", false);
+        NavigationManager.DismissLoadingScreen();
+        Assert.Same(updated, NavigationManager.GetActivePanel());
+        NavigationManager.OnPanelClosed(updated);
+        Assert.Same(second, NavigationManager.GetActivePanel());
+        NavigationManager.OnPanelClosed(second);
+        Assert.Same(home, NavigationManager.GetActivePanel());
+    }
+
+    [Fact]
     public void ActiveClose_ViaDifferentWrapper_RestoresPreviousPanel()
     {
         var native = new object();

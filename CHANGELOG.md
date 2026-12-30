@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Restore the correct panel after repeated loading notifications for the same game window.
 - Respect a new cursor position when a previously visited row finishes loading.
 - Finish closing a search before opening a player card, with Escape available to cancel the pending card.
 - Remove earlier player menus during rapid card switches so an old button cannot act on the new player.

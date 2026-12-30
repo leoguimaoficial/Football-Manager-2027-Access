@@ -33,6 +33,14 @@ internal sealed class PanelTracker
 
         if (isLoadingScreen)
         {
+            // Repeated load callbacks can carry a new managed wrapper for
+            // the current native panel. Keep its latest metadata only.
+            if (_activeIsLoadingScreen && SameInstance(ActivePanel, panel))
+            {
+                ActivePanel = panel;
+                ActivePanelTitle = title;
+                return;
+            }
             _session.Memory.CommitCursorPosition();
             if (ActivePanel != null)
                 _panelStack.Push(new SavedPanel(ActivePanel, ActivePanelTitle));
@@ -49,6 +57,7 @@ internal sealed class PanelTracker
         // Stack them silently so focus stays on the loading screen.
         if (_activeIsLoadingScreen)
         {
+            RemoveStackedInstance(panel);
             _panelStack.Push(new SavedPanel(panel, title));
             Log.Info($"[NavigationManager] Deferred panel \"{title}\" — loading screen is active.");
             return;
@@ -92,21 +101,26 @@ internal sealed class PanelTracker
         Log.Info($"[NavigationManager] Panel ready: \"{title}\", cursor={_session.Cursor.Current?.Role ?? "none"}");
     }
 
+    private void RemoveStackedInstance(object panel)
+    {
+        var temp = new Stack<SavedPanel>();
+        while (_panelStack.Count > 0)
+        {
+            var entry = _panelStack.Pop();
+            if (!SameInstance(entry.Panel, panel))
+                temp.Push(entry);
+        }
+        while (temp.Count > 0)
+            _panelStack.Push(temp.Pop());
+    }
+
     internal bool OnPanelClosed(object panel)
     {
         if (!SameInstance(ActivePanel, panel))
         {
             // A non-active panel closed (e.g. a panel lower in the stack).
             // Remove it from the stack if present.
-            var temp = new Stack<SavedPanel>();
-            while (_panelStack.Count > 0)
-            {
-                var entry = _panelStack.Pop();
-                if (!SameInstance(entry.Panel, panel))
-                    temp.Push(entry);
-            }
-            while (temp.Count > 0)
-                _panelStack.Push(temp.Pop());
+            RemoveStackedInstance(panel);
 
             Log.Info("[NavigationManager] Non-active panel closed, removed from stack.");
             return false;
