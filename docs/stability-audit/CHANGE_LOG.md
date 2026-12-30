@@ -843,3 +843,9 @@
 - P1, origin 38091fe, candidate 5236a59. Run `node tests/stability/calendar-browser.cjs`. Focus February 29 and press Alt+Enter. Exit 1, /date/set instead of /continue/press (artifacts/stability-dateglobalbefore.log). Alt+Left moved focus to day 28 (artifacts/stability-datearrowsbefore.log).
 - The date handler ran before global shortcuts and matched the unmodified physical code. Return control to the other handlers for Alt, Control and Meta. The fixture uses Playwright Control syntax after an initial driver error with Ctrl.
 - After, modified arrows and Control/Meta+Enter kept the same day, Alt+Enter sent only Continue and the calendar closed. Ordinary arrows, Escape and day activation remained covered. 115 focused, 227 JS, nine distribution, 1731 mod and seven scripts passed. Calendar, dropdown, search, Companion, seed 2925 and Release passed. Native gameplay and manual NVDA pending. Rollback with git revert 5236a59.
+
+## A11Y-063 — Require a fresh date activation after refusal
+
+- P1, origin 5236a59, candidate 6a18f7f. Run `node tests/stability/calendar-browser.cjs`. Hold Enter on March 1, return the refusal and send another keydown without keyup. Exit 1, two /date/set requests (artifacts/stability-dateheldbefore.log).
+- A refused date remains focused. The pending guard expires on reply and the grid treated an auto-repeat as a fresh choice. Consume repeats only for Enter and Space in day cells.
+- After, each held activation sent one request. A new press still worked, the refusal remained audible and the day retained focus. Arrow navigation was preserved. 115 focused, 227 JS, nine distribution, 1731 mod and seven scripts passed. Calendar, dropdown, search, Companion, seed 2926 and Release passed. Native gameplay and manual NVDA pending. Rollback with git revert 6a18f7f.

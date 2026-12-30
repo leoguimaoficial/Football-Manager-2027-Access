@@ -531,3 +531,7 @@ P1, FM.date.openCal and FM.search.cancel. Tab from an active search followed by 
 ## A11Y-062 — Alt+Enter selects a date instead of continuing
 
 P1, FM.date.key. The day grid consumed Alt+Enter as a date selection and Alt+Left as day navigation. Fixed in 5236a59.
+
+## A11Y-063 — A held key retries a refused date
+
+P1, FM.date.gridKey. A repeated keydown sent a second date command after the first response had released the pending guard. Fixed in 6a18f7f.
