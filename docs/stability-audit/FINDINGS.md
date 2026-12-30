@@ -575,3 +575,7 @@ P1, FM.spmove.key and commit. A new Enter on the old select after acknowledgemen
 ## RACE-065 — Reviewing a just-confirmed instruction submits it again
 
 P1, FM.ti.commit and key. An acknowledged instruction retained a loaded select until the body arrived, so a fresh Enter submitted the same action again. Fixed in 26e8371.
+
+## RACE-066 — A late dropdown close removes the current search
+
+P1, DropdownSessionManager.Close. An ordinary dropdown close with an owner id invoked shared teardown when the ordinary stack was already gone. A replacement search received HideDropdown. Fixed in 177579b.

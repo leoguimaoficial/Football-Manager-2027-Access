@@ -909,3 +909,9 @@
 - P1, origin ce577bf, candidate 26e8371. Run `node tests/stability/companion-browser.cjs`. Select Press, confirm it and press Enter before the body. Exit 1, another /teaminstructions/set instead of a preview (artifacts/stability-tireentrybefore.log).
 - The commit cleared the session but kept the open menu. Restore the closed field at acknowledgement, retain the local confirmed value and preserve the remote field's original placeholder. Ignore held activation and clear the pending blur when a new preview starts.
 - After, Enter reviewed Press with its full description. The remote option re-read the current index after a fresh press. Escape kept focus through deferred body delivery. Gate 44 passed. Native instructions and manual NVDA pending. Rollback with git revert 26e8371.
+
+## RACE-066 — Limit targeted teardown to its own menu type
+
+- P1, origin 26e8371, candidate 177579b. Run `pwsh -NoProfile -File tests/stability/popup-close.ps1`. The fixture compiles the actual close methods and shared teardown with counting adapters and synchronous dispatch. Open region, replace it with the city search, then deliver the old close. Exit 1, one hide instead of zero (artifacts/stability-popupbefore2.log). The initial harness build required reading the cleared owner fields under the repository warning policy.
+- The guard only checked mismatched owners while an ordinary stack existed. Decline a targeted close if the stack is gone or belongs to another control. Preserve idless shared teardown and the original synchronization.
+- After, all eleven hide counts and the owner-clear check passed, including reused ids and repeated closes. 115 focused, 227 JS, nine distribution, 1732 mod, seven scripts, Companion, calendar, dropdown, player panel, navigator, search, failed-response fixture, seed 2950 and Release passed. The offline test models the adapter boundary. Live popup lifetime and manual NVDA pending. Rollback with git revert 177579b.
