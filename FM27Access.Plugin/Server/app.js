@@ -597,7 +597,10 @@ FM.core = {
     FM.core.revealedInput = null;
     FM.tablepager.pending = null;
     if (FM.takers) { FM.takers.pending = null; }
-    if (FM.navigator) { FM.navigator.pendingGo = false; }
+    if (FM.navigator) {
+      FM.navigator.pendingGo = false;
+      FM.navigator.modalRequest = null;
+    }
     if (FM.pitch) {
       FM.pitch.pending = null;
       FM.pitch.src = null;
@@ -995,6 +998,7 @@ FM.core = {
         // A body may also arrive before the screen notification. Once the
         // old reading pane is gone its label id cannot identify a later visit.
         if (FM.messages) FM.messages.current = null;
+        if (FM.navigator) FM.navigator.modalRequest = null;
         // A late speech response belongs to the screen it was requested on.
         FM.core.speechGeneration++;
         FM.core.speechNotice(false);
