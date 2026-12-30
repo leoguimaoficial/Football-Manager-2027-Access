@@ -774,3 +774,11 @@ Run started 2026-12-30T13:59:14.897Z with Chromium 149.0.7827.55. `node tests/st
 - {"seed":3602,"count":10000,"totals":[1210,1299,1276,1239,1227,1243,1250,1256],"reads":13728,"updates":18747,"maxRetained":2}
 - elapsedMs=5038 rounds=215 executed=1320 expected=1320 expired=176 rejected=224 thrown=17 peak=8 pending=0 p95ms=36.060 handles=264 privateBytes=10969088 cpuMs=453 gc2=0
 - {"seed":3604,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Paced navigation — client bd38a6a, harness bd38a6a
+
+Run started 2026-12-30T13:37:58.141Z with Chromium 149.0.7827.55. `node tests/stability/navigation-browser.cjs 3531 1000000 paced 1800` exited 0 after 1800.328 s. Frozen code loaded at startup. Log artifacts/stability-merged-paced30.log.
+
+- Client SHA256 56d4d06df21ed6cf343e552f8daba7a87b2cf600abf33a0564bdf41c6ebb6993 and harness SHA256 411484646f32a46d5a9bdf91426dcff0eb40cbb9c18e5adc24b68a6abd155a2c. Morph SHA256 1acff8c8dd54939e4d3d4452014bbffe1fdd0be0cfb9a890b07318a58047b4b9.
+- 3764 transitions, 446/446 activations, 464 injected failures, 7061 reads and 235 intentional pauses totaling 1057.790 s. Median 1.60 ms and p95 2.90 ms excluding pauses. Runner CPU 4.77 s and browser CPU 27.95 s.
+- 59 samples. Queue 0–0, positions 13–13, history 33–33, runner handles 247–247, browser handles 1673–1683, sampled processes 4–4, pipes 6–6, runner timers 0–0 and listeners 50–68. After 300 s, the first and last ten samples averaged 101.78 to 104.38 MiB runner RSS, 234.47 to 236.18 MiB browser working set and 2.47 to 2.56 MiB used JS heap. The sampled heap ranged from 2213980–3094584 bytes. Concurrent independent fixtures and builds ran during the soak. Treat latency as descriptive. Offline navigation only.
