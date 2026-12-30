@@ -2224,3 +2224,11 @@ Origin 3b4377a. Run `pwsh -NoProfile -File tests/stability/possession-stream.ps1
 ## RACE-200 — Separate delayed samples from the current replay angle and live play
 
 Five of 24 checks originally failed across the two paths. Current replay and live samples, a delayed goal, a rewound angle, a gap and the same-pass control all passed. Seed 3620 covered 10,000 current reads and 20,000 delayed gaps. Game playback, listeners and audio output remain pending. Rollback with git revert 2753f06.
+
+## RACE-201 — Reset both replay owners when playback ends
+
+Origin 2753f06. Run `pwsh -NoProfile -File tests/stability/possession-stream.ps1`. Disappear or shut down mid-replay, feed a new live sample and enter and leave a second replay. The live claim was lost. The current code retained it on both paths. The isolated fixture initially needed explicit checks for the cleared fields. See artifacts/stability-match-boundary-red2.log and stability-match-boundary-green.log. Rollback with git revert 4def78a.
+
+## RACE-202 — Recognize a missing or changed native match identity
+
+The original failed four checks across the two issues. All 34 passed with the updated fixture. A delayed read from the previous match was rejected after both an empty id and a direct replacement. The same controller and live id retain the normal pass. Live playback and game audio remain pending. Rollback with git revert 4def78a.

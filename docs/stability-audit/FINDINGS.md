@@ -1779,3 +1779,11 @@ P1 model. TouchPossession.Reset cleared the tracker without invalidating an alre
 ## RACE-200 — Delayed evidence could cross live and replay boundaries
 
 P1 model. TouchPossession.SetReplayPass routed a pending sample to whichever pass was current at delivery. Advance the observation boundary on entry, rewind and exit. Keep repeated same-pass observations and the live claim intact. Fixed in 2753f06.
+
+## RACE-201 — An outgoing match could leave the possession tracker in replay mode
+
+P1 model. TouchSampler cleared its own replay flag on exit and shutdown while TouchPossession kept the replay tracker active. The next live passage then populated that stale replay tracker. Close the pass in both owners and clear the previous match history. Fixed in 4def78a.
+
+## RACE-202 — The same controller can serve a different match while delayed evidence remains pending
+
+P1 model. A still-present controller with MatchID.None or a different match id bypassed the old disappearance check. Reset the sample boundaries, merge clocks, replay and player history on an actual match change. Fixed in 4def78a.

@@ -1847,3 +1847,14 @@ The comparison separates normal allocation between collections from retained obj
 - {"seed":4715,"count":10000,"totals":[1232,1285,1255,1167,1274,1253,1246,1288],"reads":13772,"updates":18774,"maxRetained":2}
 - elapsedMs=5023 rounds=208 executed=1336 expected=1336 expired=144 rejected=184 thrown=24 peak=8 pending=0 p95ms=34.001 handles=263 privateBytes=10514432 cpuMs=172 gc2=0
 - {"seed":4717,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## Combined gate match-lifecycle — 4def78a
+
+97 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 34 possession and replay checks include four match exit or replacement sequences. The browser client and its measured harness remained frozen. Staged tree 25c3014923d798596600feceb32011e48e4b64e0. Logs artifacts/stability-gatematch-lifecycle-*.log and stability-match-lifecycle-build.log.
+
+- seed=4722 frames=50000 valid=20089 rejected=29911 elapsedMs=404
+- seed=4724 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4570 handles=275
+- {"seed":4725,"count":2000,"totals":[263,247,245,271,247,253,251,223],"pauses":0,"idleMs":0,"reads":3755,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3010.7367000000004}
+- {"seed":4726,"count":10000,"totals":[1207,1220,1326,1217,1290,1226,1253,1261],"reads":13802,"updates":18837,"maxRetained":2}
+- elapsedMs=5038 rounds=215 executed=1344 expected=1344 expired=192 rejected=184 thrown=13 peak=8 pending=0 p95ms=35.900 handles=269 privateBytes=10678272 cpuMs=312 gc2=0
+- {"seed":4728,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
