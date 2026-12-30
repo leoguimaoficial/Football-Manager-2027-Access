@@ -24,7 +24,15 @@ public static class LiveSnapshot
         failures = null;
         foreach (var pair in sources)
         {
-            try { snap[pair.Key] = read(pair.Value); }
+            try
+            {
+                var value = read(pair.Value);
+                // Reserve once, on the first successful read. A detached
+                // registry may have no readable entries at all.
+                if (snap.Count == 0 && sources is Dictionary<string, IAccessibleElement> registry)
+                    snap.EnsureCapacity(registry.Count - (failures?.Count ?? 0));
+                snap[pair.Key] = value;
+            }
             catch (Exception ex) { (failures ??= new List<Failure>()).Add(new Failure(pair.Key, ex)); }
         }
         return snap;
