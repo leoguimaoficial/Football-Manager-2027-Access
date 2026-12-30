@@ -2144,3 +2144,11 @@ Origin af54a0d. Run `pwsh -NoProfile -File tests/stability/routine-frequency.ps1
 ## RACE-184 — Observe the sibling tick after a cleanup error
 
 The same fixture passed 13 cases. A late exception preserved the selected option. A sibling still checked after the interruption prompted reopening to verify the frequency. The original row identity and disabled checks passed. Native rebind behavior remains pending. Rollback with git revert 4d88b59.
+
+## RACE-185 — Observe the selected instruction within the existing budget
+
+Origin 4d88b59. Run `pwsh -NoProfile -File tests/stability/pair-editor.ps1`. A transient read failed on both routes before the change. Both now confirmed the applied choice once. A permanently unreadable value remained unconfirmed. See artifacts/stability-tactical-before.log, stability-tactical-repro.log and stability-tactical-after.log. Rollback with git revert cb1f20f.
+
+## RACE-186 — Use the visible editor summary alone
+
+The same fixture showed a hidden previous value masking the new choice and two visible values producing false success. All 24 cases passed after correction. The control still closed once, released suppression and restored speech. Native editor and localization checks remain pending. Rollback with git revert cb1f20f.

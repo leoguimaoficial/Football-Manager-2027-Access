@@ -1585,3 +1585,14 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4553,"count":10000,"totals":[1328,1193,1246,1263,1204,1249,1243,1274],"reads":13696,"updates":18756,"maxRetained":2}
 - elapsedMs=5030 rounds=232 executed=1480 expected=1480 expired=176 rejected=200 thrown=23 peak=8 pending=0 p95ms=34.600 handles=303 privateBytes=10821632 cpuMs=484 gc2=0
 - {"seed":4555,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate tactical-readback — cb1f20f
+
+96 commands and Release passed. 1767 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 24-case editor fixture covered quick and paired instructions, transient reads and conflicting summaries. Staged tree 6ba05a4bbbaf90f4f014e86b5d439fdae3404291. Logs artifacts/stability-gatetactical-readback-*.log and stability-tactical-readback-build.log.
+
+- seed=4567 frames=50000 valid=20024 rejected=29976 elapsedMs=426
+- seed=4569 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4630 handles=275
+- {"seed":4570,"count":2000,"totals":[233,269,259,244,242,238,268,247],"pauses":0,"idleMs":0,"reads":3741,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3058.9855000000002}
+- {"seed":4571,"count":10000,"totals":[1295,1254,1246,1215,1302,1269,1226,1193],"reads":13760,"updates":18647,"maxRetained":2}
+- elapsedMs=5031 rounds=237 executed=1544 expected=1544 expired=176 rejected=176 thrown=22 peak=8 pending=0 p95ms=33.557 handles=302 privateBytes=10813440 cpuMs=219 gc2=0
+- {"seed":4573,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

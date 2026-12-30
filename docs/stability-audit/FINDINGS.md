@@ -1699,3 +1699,11 @@ P1 model. The renderer marks zero or multiple checked cells unavailable, but a r
 ## RACE-184 — A completed frequency change could be reported as failed during display cleanup
 
 P1 model. A callback could clear the old tick and throw before returning. Verify the resulting display without repeating the frequency choice. Fixed in 4d88b59.
+
+## RACE-185 — A temporary instruction read failure could hide an applied choice
+
+P1 model. TeamInstructions.Set and RemoteSet interrupted the entire response when a post-commit read threw. Allow only the existing bounded verification to continue. Do not repeat the click. Fixed in cb1f20f.
+
+## RACE-186 — Hidden or conflicting instruction summaries could misidentify the chosen option
+
+P1 model. ReadEditorIndex searched hidden descendants and picked the first matching option. Inspect the visible editor once, exclude button captions and decline conflicting indices. Fixed in cb1f20f.
