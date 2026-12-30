@@ -1130,7 +1130,7 @@ internal static class SseStreamer
                 // score line when the match ends.
                 if (score != lastScore)
                 {
-                    WriteSse(stream, $"event: score\ndata: {ServerText.SseEscape(score ?? "")}\n\n");
+                    WriteSse(stream, $"id: {valuesReadAt}\nevent: score\ndata: {ServerText.SseEscape(score ?? "")}\n\n");
                     EventLog.Record("score", score ?? "");
                     lastScore = score;
                     sent = true;

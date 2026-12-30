@@ -5291,7 +5291,7 @@ internal static class ScreenWalker
             || (elTypeName == "BindingExpect" && elName != null && elName.StartsWith("BindingExpect_Scoreboard_", StringComparison.Ordinal)
                 && MatchWatcher.HasTeamNames(el)))
         {
-            items.Add(new ScoreboardItem { Line = MatchWatcher.ComposeScoreLine(el) });
+            items.Add(new ScoreboardItem { ReadAt = NativeValueRevision.Next(), Line = MatchWatcher.ComposeScoreLine(el) });
             return;
         }
 
@@ -9419,6 +9419,7 @@ internal static class ScreenWalker
 
     internal sealed class ScoreboardItem : RenderItem
     {
+        public long ReadAt;
         public string Line;
     }
 

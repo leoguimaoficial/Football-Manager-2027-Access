@@ -36,6 +36,22 @@ FM.core = {
   deliveredScreen: null,
   confirmedScreen: null,
   screenEventRevision: 0,
+  // The score can arrive before the match heading exists. Keep just the
+  // latest observation for this visit and reconcile it after either body path.
+  score: null,
+  applyScore: function () {
+    var score = FM.core.score;
+    if (!score || score.owner !== FM.core.screenIdentity(FMTOKEN)) return;
+    var heading = document.getElementById('fmscore');
+    if (!heading) return;
+    var observed = Number(heading.getAttribute('data-fm-value-at')) || 0;
+    if (score.at && score.at < observed) {
+      FM.core.score = null;
+      return;
+    }
+    FM.core.writeLiveText(heading, score.text);
+    if (score.at) heading.setAttribute('data-fm-value-at', score.at);
+  },
   // An older body must not undo a pending checkbox or slider change.
   // Retire the guard only after a body fetched after the activation reply lands.
   fetchSeq: 0,
@@ -967,6 +983,7 @@ FM.core = {
         FM.core.speechNotice(false);
       }
       if (b.t) { FMTOKEN = b.t; }
+      FM.core.applyScore();
       FM.core.acknowledgeScreen(b, changedOwner, hard, neutral);
       var openingMessage = FM.msgview && FM.msgview.acknowledgeOpen(b, hard, neutral);
       FM.core.retireToggles(seq);
@@ -6518,6 +6535,7 @@ FMES.addEventListener('screen', function (e) {
   var owner = FM.core.screenIdentity(e.data);
   if (FM.sim.token && FM.sim.token !== owner) { FM.sim.cancel(); }
   if (owner !== FM.core.screenEventOwner) {
+    FM.core.score = null;
     FM.core.screenEventOwner = owner;
     FM.core.screenEventRevision++;
   }
@@ -6618,8 +6636,10 @@ FMES.addEventListener('commentary', function (e) {
   n.textContent = e.data;
 });
 FMES.addEventListener('score', function (e) {
-  var n = document.getElementById('fmscore');
-  if (n) { FM.core.writeLiveText(n, e.data); }
+  var at = Number(e.lastEventId) || 0;
+  if (at && FM.core.score && at < FM.core.score.at) return;
+  FM.core.score = { owner: FM.core.screenEventOwner || FM.core.screenIdentity(FMTOKEN), text: e.data, at: at };
+  FM.core.applyScore();
 });
 // Match audio cues: each zone drives its team's possession-tick metronome (silent surface update, no
 // live region). 'cue' is the reference team, 'oppcue' the opposition's parallel metronome.

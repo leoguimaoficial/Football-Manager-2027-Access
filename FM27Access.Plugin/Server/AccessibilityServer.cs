@@ -1330,10 +1330,12 @@ internal static class AccessibilityServer
         {
             try
             {
+                long scoreReadAt = NativeValueRevision.Next();
                 string line = MatchWatcher.ComposeCurrentScoreLine();
                 if (!string.IsNullOrEmpty(line))
                 {
-                    sb.Append("<h1 id=\"fmscore\">").Append(ServerText.EscapeText(line)).Append("</h1>");
+                    sb.Append("<h1 id=\"fmscore\" data-fm-value-at=\"").Append(scoreReadAt)
+                      .Append("\">").Append(ServerText.EscapeText(line)).Append("</h1>");
                     HtmlRenderer.SuppressWalkedScoreboard();
                     // The persistent play-by-play region precedes this body. Place the
                     // original transport command right below the clock on every match view.

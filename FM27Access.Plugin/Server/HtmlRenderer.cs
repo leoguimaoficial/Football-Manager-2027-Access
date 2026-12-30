@@ -2425,7 +2425,7 @@ internal static class HtmlRenderer
     private static void RenderScoreboard(StringBuilder sb, ScreenWalker.ScoreboardItem item)
     {
         if (_suppressWalkedScoreboard) return;
-        sb.Append("<p id=\"fmscore\">");
+        sb.Append("<p id=\"fmscore\" data-fm-value-at=\"").Append(item.ReadAt).Append("\">");
         if (!string.IsNullOrEmpty(item.Line)) sb.Append(ServerText.EscapeText(item.Line));
         sb.Append("</p>");
     }

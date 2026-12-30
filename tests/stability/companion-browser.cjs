@@ -41,8 +41,8 @@ async function run() {
     await page.addScriptTag({content:client});
     assert.deepEqual(errors, []);
     assert.equal(await page.evaluate(() => FMES.url), '/events');
-    const stream = (type, data) => page.evaluate(({type,data}) =>
-      FMES.dispatchEvent(new MessageEvent(type, {data})), {type,data});
+    const stream = (type, data, lastEventId = '') => page.evaluate(({type,data,lastEventId}) =>
+      FMES.dispatchEvent(new MessageEvent(type, {data, lastEventId})), {type,data,lastEventId});
     const reply = async (path, text, headers) => {
       await page.waitForFunction(path => requests.some(r => r.url.startsWith(path) && !r.finished), path, {timeout:3000});
       await page.evaluate(({path,text,headers}) => {
@@ -1191,6 +1191,32 @@ async function run() {
     await stream('screen', 'other-load');
     await body(progress('Preparing', '0%', 10), 'other-load');
     assert.equal(await bar.innerText(), 'Preparing 0%');
+    const match = (line, at) => `<main><h1 id="fmscore" data-fm-value-at="${at}">${line}</h1></main>`;
+    const score = page.locator('#fmscore');
+    await stream('screen', 'match');
+    await stream('score', 'Porto 1–0 Braga', '205');
+    await body(match('Porto 0–0 Braga', 200), 'match');
+    assert.equal(await score.innerText(), 'Porto 1–0 Braga');
+    await stream('commentary', 'Goal');
+    for (const hard of [false, true]) {
+      const at = hard ? 230 : 220;
+      await page.evaluate(hard => FM.core.refresh(hard), hard);
+      await stream('score', 'Porto 1–1 Braga', String(at));
+      await body(match('Porto 1–0 Braga', at - 1), 'match');
+      assert.equal(await score.innerText(), 'Porto 1–1 Braga');
+      assert.equal(await page.locator('#fmlive').innerText(), 'Goal');
+    }
+    await page.evaluate(() => FM.core.refresh());
+    await body(match('Porto 2–1 Braga', 250), 'match');
+    await stream('score', 'Porto 1–1 Braga', '240');
+    assert.equal(await score.innerText(), 'Porto 2–1 Braga');
+    await stream('score', '', '260');
+    assert.equal(await score.innerText(), '');
+    await stream('commentary', '__fm_commentary_clear__');
+    assert.equal(await page.locator('#fmlive').innerText(), '');
+    await stream('screen', 'other-match');
+    await body(match('Rio Ave 0–0 Faro', 270), 'other-match');
+    assert.equal(await score.innerText(), 'Rio Ave 0–0 Faro');
     const slider = (value, label) => '<main><h1>Speed</h1><label>Playback <input type="range" id="speed" ' +
       'min="1" max="4" step="1" value="' + value + '" aria-valuetext="' + label +
       '" onchange="setvalue(\'speed\',this.value)"></label></main>';
