@@ -64,8 +64,14 @@ FM.core = {
   // has been reflected in a fresh body. Each command has its own guard.
   buttonActions: new Map(),
   isOrdinaryButton: function (el) {
-    return !!el?.matches?.('button[onclick^="act("]:is(:not([role]),[role="tab"],[role="menuitem"],[role="menuitemcheckbox"])'
+    return !!el?.matches?.('button:is([onclick^="act("],[data-taker-action]):is(:not([role]),[role="tab"],[role="menuitem"],[role="menuitemcheckbox"])'
       + ':not([data-fm-history],[data-fm-continue],[data-fm-folder],[data-fm-menu-back])');
+  },
+  beginButtonAction: function (button, owner) {
+    if (!FM.core.isOrdinaryButton(button)) { return null; }
+    var action = { owner: owner, replySeq: null };
+    FM.core.buttonActions.set(button.id, action);
+    return action;
   },
   pendingButtonAction: function (el) {
     var action = el && FM.core.buttonActions.get(el.id);
@@ -519,6 +525,7 @@ FM.core = {
     FM.core.actionRow = null;
     FM.core.revealedInput = null;
     FM.tablepager.pending = null;
+    if (FM.takers) { FM.takers.pending = null; }
     if (FM.navigator) { FM.navigator.pendingGo = false; }
     if (FM.pitch) {
       FM.pitch.pending = null;
@@ -1224,11 +1231,7 @@ FM.core = {
     if (document.querySelector('table[data-takers]')) { return FM.takers.panelAct(id); }
     var send = function () {
       var owner = FM.core.screenIdentity(FMTOKEN);
-      var buttonAction = null;
-      if (FM.core.isOrdinaryButton(history)) {
-        buttonAction = { owner: owner, replySeq: null };
-        FM.core.buttonActions.set(id, buttonAction);
-      }
+      var buttonAction = FM.core.beginButtonAction(history, owner);
       FM.core.rememberNativeAction(id);
       var checkbox = history && history.type === 'checkbox';
       if (checkbox) {
@@ -4563,17 +4566,15 @@ FM.ti = {
 // attributes describe this interaction only; the refreshed game remains authoritative.
 FM.takers = {
   pending: null,
+  focusRevision: 0,
+  cancelFocus: function () {
+    FM.takers.focusRevision++;
+    FM.takers.pending = null;
+  },
   panelAct: function (id) {
     var table = document.querySelector('table[data-takers]');
     FM.takers.settleUntil = Date.now() + 2000;
-    return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
-      if (!FM.core.actResult(t)) { FM.takers.pending = { action: 'panel', control: id, section: table.id }; }
-      FM.core.refresh(true);
-      var token = FMTOKEN;
-      setTimeout(function () {
-        if (FMTOKEN === token && document.getElementById(table.id) && !FM.core.dd) { FM.core.refresh(true, true); }
-      }, 750);
-    });
+    return FM.takers.submit(id, { action: 'panel', control: id, section: table.id });
   },
   syncEmpty: function () {
     var tables = document.querySelectorAll('table[data-takers]');
@@ -4605,11 +4606,34 @@ FM.takers = {
     var target = { player: button.getAttribute('data-taker'),
       section: button.getAttribute('data-taker-section'), action: button.getAttribute('data-taker-action'),
       index: button.closest('tr').sectionRowIndex };
+    return FM.takers.submit(id, target);
+  },
+  submit: function (id, target) {
+    var button = document.getElementById(id);
+    if (FM.core.pendingButtonAction(button)) { return; }
+    var owner = FM.core.screenIdentity(FMTOKEN), revision = FM.core.screenEventRevision;
+    var focusRevision = FM.takers.focusRevision;
+    var action = FM.core.beginButtonAction(button, owner);
+    function current() {
+      return revision === FM.core.screenEventRevision && owner === FM.core.screenIdentity(FMTOKEN);
+    }
     return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
-      if (!FM.core.actResult(t)) { FM.takers.pending = target; }
+      if (action) { action.replySeq = FM.core.fetchSeq; }
+      if (!current()) { return; }
+      var active = document.activeElement;
+      if (!FM.core.actResult(t) && focusRevision === FM.takers.focusRevision
+          && (active === document.body || active.id === id)) { FM.takers.pending = target; }
       // Rebuild the browse buffer: preserving an active button during a morph can
       // retain the previous player's name at the row's old position.
       FM.core.refresh(true);
+      if (target.action === 'panel') {
+        setTimeout(function () {
+          if (current() && document.getElementById(target.section) && !FM.core.dd) { FM.core.refresh(true, true); }
+        }, 750);
+      }
+    }, function () {
+      if (action) { action.replySeq = FM.core.fetchSeq; }
+      return current();
     });
   },
   afterRefresh: function () {
@@ -5350,6 +5374,7 @@ document.addEventListener('keydown', function (e) {
   // Cancel a delayed reply on actual input, after filtering modifiers and
   // repeated activation of the same still-pending answer.
   FM.conversation.waiting = null;
+  FM.takers.cancelFocus();
   FM.core.actionFocus = null;
   FM.core.provisionalFocus = null;
   FM.tablepager.pending = null;
@@ -5363,6 +5388,7 @@ document.addEventListener('pointerdown', function (e) {
   var button = e.target.closest?.('button[id]');
   if (button === document.activeElement && FM.core.pendingButtonAction(button)) { return; }
   FM.conversation.waiting = null;
+  FM.takers.cancelFocus();
   FM.core.historyMove = null;
   FM.core.historyFocus = null;
   FM.core.nativeReturn = null;

@@ -972,6 +972,55 @@ async function run() {
     // Chromium returns to its last focused radio in an unchecked group.
     assert.equal(await focus(), 'first');
     assert.equal(await page.locator('input:checked').count(), 0);
+    const takers = players => '<main><h1>Takers</h1><button id="done" onclick="act(\'done\')">Done</button>' +
+      '<table id="left" aria-label="Left" data-takers="1"><thead><tr><th scope="col">Priority</th>' +
+      '<th scope="col">Name</th><th scope="col">Remove</th></tr></thead><tbody>' +
+      players.map((name, index) => {
+        const button = action => {
+          const id = action + index;
+          return '<button id="' + id + '" data-taker="' + name + '" data-taker-section="left" ' +
+            'data-taker-action="' + action + '" onclick="fmtaker(\'' + id + '\')">' + action + ', ' + name + ', Left</button>';
+        };
+        return '<tr data-taker-row="' + name + '" data-taker-section="left"><td>' + (index + 1) +
+          ' ' + button('up') + ' ' + button('down') + '</td><th scope="row"><button>' + name +
+          '</button></th><td>' + button('remove') + '</td></tr>';
+      }).join('') + '</tbody></table><p role="status" data-taker-status="left"></p><button id="next">Next</button></main>';
+    await stream('screen', 'takers');
+    await body(takers(['Ana','Bia']), 'takers');
+    await page.locator('#up1').press('Enter');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => requests.filter(r => r.url.startsWith('/activate?id=up1')).length), 1);
+    await reply('/activate?id=up1', 'Activated Up');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => requests.filter(r => r.url.startsWith('/activate?id=up1')).length), 1);
+    await body(takers(['Bia','Ana']), 'takers');
+    assert.equal(await focus(), 'up0');
+    assert.match(await page.locator('[data-taker-status]').innerText(), /^Bia, 1, Left/);
+    await page.locator('#down0').press('Enter');
+    await page.locator('#next').focus();
+    await reply('/activate?id=down0', 'Activated Down');
+    await body(takers(['Ana','Bia']), 'takers');
+    assert.equal(await focus(), 'next');
+    await page.locator('#remove1').press('Enter');
+    await stream('screen', 'other');
+    await body(inbox, 'other');
+    const readCount = await page.evaluate(() => requests.length);
+    await reply('/activate?id=remove1', 'Row changed.');
+    assert.equal(await page.evaluate(() => requests.length), readCount);
+    await stream('screen', 'takers');
+    await body(takers(['Ana','Bia']), 'takers');
+    await page.locator('#done').press('Enter');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => requests.filter(r => r.url.startsWith('/activate?id=done')).length), 1);
+    await reply('/activate?id=done', 'Activated Done');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'up0');
+    await body(takers(['Ana','Bia']), 'takers');
+    assert.equal(await focus(), 'up0');
+    await page.locator('#remove0').press('Enter');
+    await reply('/activate?id=remove0','Activated Remove');
+    await body(takers(['Bia']), 'takers');
+    assert.equal(await page.locator(':focus').innerText(), 'Bia');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

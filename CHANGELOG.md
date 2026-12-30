@@ -31,6 +31,7 @@ Version 0.1.0 is the first public release.
 - Preserve the player's new position during the unread list refresh after closing a message.
 - Respect newer calendar moves and cancellations. Wait for the requested month before allowing a date selection.
 - Keep cancelled tactical reads quiet and report an unavailable setting when the returned option is missing from the current list.
+- Send one set-piece taker action per pending button. Preserve a later focus choice and ignore outdated replies after navigation.
 - Start still-active match cues when their audio finishes loading, without replaying completed events.
 - Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
 - Close connections accepted during server shutdown instead of starting workers for the retired session.
