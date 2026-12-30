@@ -1201,6 +1201,7 @@ FM.core = {
     var history = document.getElementById(id);
     if (FM.core.pendingButtonAction(history)) { return; }
     var menuMove = null;
+    if (FM.contextmenu && history && FM.contextmenu.outgoingAction(history)) { return; }
     if (FM.contextmenu && history &&
         (history.hasAttribute('data-fm-folder') || history.hasAttribute('data-fm-menu-back'))) {
       menuMove = FM.contextmenu.requestOption(history);
@@ -2952,6 +2953,16 @@ FM.contextmenu = {
   },
 
   move: null,
+  // A pending folder transition still displays the outgoing entries. Only
+  // Back and dismissal can operate there until the new level is confirmed.
+  outgoingAction: function (control) {
+    var move = FM.contextmenu.move;
+    return !!move && Date.now() < move.until && move.from === FM.contextmenu.path()
+      && move.owner === FM.core.screenIdentity(stripMenu(FMTOKEN))
+      && control.closest('ul[data-fm-menu]') && !control.hasAttribute('data-fm-menu-back')
+      && !control.hasAttribute('data-fm-menu-close');
+  },
+
   path: function (token) {
     if (token === undefined) { token = FMTOKEN; }
     var i = token ? token.indexOf('menu:') : -1;

@@ -83,6 +83,7 @@ Version 0.1.0 is the first public release.
 - Keep the menu search results up to date without repeating the same match count on every background refresh.
 - Prevent repeated Alt+M or Escape presses from sending duplicate requests to open or close the menu.
 - Open the context menu for the player you right-clicked, even when another player still has keyboard focus.
+- Prevent an action from the old menu level from firing while its submenu is opening.
 
 ## [0.10.0] - 2026-12-29
 

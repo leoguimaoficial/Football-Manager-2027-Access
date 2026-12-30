@@ -708,6 +708,28 @@ async function run() {
     await body(menu, 'squad-menu\x1fmenu::');
     assert.equal(await focus(), 'close-menu');
     assert.equal((await contextRequests()).length, 3);
+    await page.keyboard.press('Escape');
+    await reply('/activate?id=close-menu', 'Activated Close');
+    await body(actions, 'squad-menu');
+    assert.equal(await focus(), 'bia');
+    const rootMenu = menu.replace('<li role="none"><button type="button" role="menuitem" tabindex="-1" aria-disabled="true">Unavailable</button></li>',
+      '<li role="none"><button type="button" role="menuitem" tabindex="-1" id="folder" data-fm-folder="3" onclick="act(\'folder\')">Reports</button></li>');
+    const childMenu = menu.replace('id="leaf" onclick="act(\'leaf\')"','id="report" onclick="act(\'report\')"')
+      .replace('<li role="none"><button type="button" role="menuitem" tabindex="-1" aria-disabled="true">Unavailable</button></li>', '');
+    await stream('screen', 'squad-menu\x1fmenu::');
+    await body(rootMenu, 'squad-menu\x1fmenu::');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    assert.equal(await leafCount(), 1);
+    await reply('/activate?id=folder', 'Activated Reports');
+    await body(childMenu, 'squad-menu\x1fmenu:3:');
+    assert.equal(await focus(), 'report');
+    await page.keyboard.press('Enter');
+    await reply('/activate?id=report', 'Activated Compare');
+    await body(childMenu, 'squad-menu\x1fmenu:3:');
+    assert.equal(await focus(), 'report');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
