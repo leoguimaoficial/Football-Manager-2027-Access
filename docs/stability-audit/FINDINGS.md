@@ -975,3 +975,11 @@ P0, AccessibilityServer and ServerHandles. The protected route passed the submit
 ## EXP-044 — A protected write can expose a value during a native callback
 
 P1, StopHandle.SetText and SetProtectedText. The field type could change during a write, exposing the value to the response. An exception containing the value could also escape to a generic diagnostic. Candidate 3e1006d on codex/stability-protected-entry.
+
+## BUG-021 — A focused password draft becomes ordinary visible text
+
+P0, Companion morph. A password field and an ordinary text field reused one id. Preserving the active value while the type changed exposed the old draft in the new input. Fixed in 2ca482a.
+
+## BUG-022 — A renamed protected field inherits a previous draft
+
+P1, FM.core.localPasswordValue. Reusing an id with a different accessible label could retain the old protected value. Compare the label and command context in both replacement paths. Fixed in 2ca482a.

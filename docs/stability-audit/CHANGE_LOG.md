@@ -1393,3 +1393,11 @@
 ## EXP-044 — Keep protected confirmation and diagnostics independent of the value
 
 - P1, origin aa8ecd2. The type-change case failed before the candidate. An extra disabled-field and exception test also failed before the final revision (artifacts/stability-protected-extra-before.log). Use fixed feedback and only the exception type in protected diagnostics. All eleven model checks passed, including clearing and ordinary editing. Verify the actual native field, protected POST and feedback in a disposable session before integration. Rollback with git revert 3e1006d.
+
+## BUG-021 — Clear the draft before an input changes type
+
+- P0, origin 0eae397. Run `node tests/stability/companion-browser.cjs`. A controlled draft survived the password-to-text replacement instead of showing New name (artifacts/stability-protected-dom-before.log). The replacement now uses its own value before changing type. The reverse transition starts empty, and leaving the field produces no stale POST. Rollback with git revert 2ca482a.
+
+## BUG-022 — Restrict local retention to the same protected field
+
+- P1, origin 0eae397. A different label retained the test string (artifacts/stability-protected-field-before.log). After, the new label and disabled state clear the draft and the same protected field preserves it. The seven command cases passed, including changed command context. All 28 cumulative commands and Release passed. Only synthetic data and in-memory requests were used. Rollback with git revert 2ca482a.
