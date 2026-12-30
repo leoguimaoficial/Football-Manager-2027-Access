@@ -879,3 +879,7 @@ P0, StatusFlagsReader. When the visible badge was unresolved, an overflow entry 
 ## EXP-035 — A detached badge can supply another cell's status
 
 P1, StatusFlagsReader.FindExpandingList. The ancestor walk accepted a widget before proving that it belonged to the requested cell. Candidate 95a8d8f on codex/stability-status-flags.
+
+## BUG-013 — The final table window overflowed at the integer limit
+
+P2, TablePaging, StreamedTableReader and StreamedTableLoader. Page-count addition and the end index could wrap. Use bounded arithmetic at the native integer limit and omit the impossible one-past-end probe. Fixed in f28e0a4.
