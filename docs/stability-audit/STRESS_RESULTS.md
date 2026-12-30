@@ -1618,3 +1618,18 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4595,"count":10000,"totals":[1192,1307,1210,1192,1199,1285,1333,1282],"reads":13871,"updates":18786,"maxRetained":2}
 - elapsedMs=5020 rounds=232 executed=1504 expected=1504 expired=160 rejected=192 thrown=20 peak=8 pending=0 p95ms=33.330 handles=293 privateBytes=11268096 cpuMs=469 gc2=0
 - {"seed":4597,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate intent-return — cb81560
+
+97 commands and Release passed. 1767 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 24-case Continue fixture retained the player’s explicit return to the older row. Staged tree e5e36e4082502d1bdc8a31e2b076b5cc04e3ac72. Logs artifacts/stability-gateintent-return-*.log and stability-intent-return-build.log.
+
+- seed=4603 frames=50000 valid=20217 rejected=29783 elapsedMs=416
+- seed=4605 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4581 handles=275
+- {"seed":4606,"count":2000,"totals":[229,250,244,253,250,242,256,276],"pauses":0,"idleMs":0,"reads":3756,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3024.4581000000003}
+- {"seed":4607,"count":10000,"totals":[1223,1232,1277,1286,1223,1249,1251,1259],"reads":13731,"updates":18807,"maxRetained":2}
+- elapsedMs=5041 rounds=243 executed=1584 expected=1584 expired=168 rejected=192 thrown=18 peak=8 pending=0 p95ms=33.130 handles=308 privateBytes=10981376 cpuMs=406 gc2=0
+- {"seed":4609,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Continue regression sensitivity — cb81560
+
+The four isolated mutations changed the client only in memory. Run `node artifacts/stability-continue-mutations.cjs` with late, held, stale or cancelled. The first three variants failed at slow-reply, held and direct. The initial cancelled variant required normalizing line endings. The original 23-case fixture then passed this mutation because the final active id had changed. Adding Shift+Tab followed by Tab back to the original row exposed the missed intent. The variant selected message 44 and failed at user-return. The production client preserved message 33. All 24 cases passed on the unmodified client. See artifacts/stability-continue-mutation-*.log and stability-continue-original-return.log.
