@@ -921,3 +921,9 @@
 - P0, origin 177579b, candidate 4063376. Run `node tests/stability/companion-browser.cjs`. Open Ana, request Bia, then open Cai before the first close arrives. Exit 1, Ana still had aria-expanded=true (artifacts/stability-cardracebefore2.log). Clicking her surviving button sent /dropdown/select?path=&index=0&id=cai (artifacts/stability-cardracebefore3.log). The first driver used a duplicate constant name, corrected before reproduction.
 - The first close callback was superseded by the new opening and never ran teardown. Remove the previous panels before starting the new request. Target the old close by owner instead of sending a blanket close.
 - After, only Cai remained expanded and no old button could dispatch. Escape closed Cai and focus remained on its own card. 115 focused, 227 JS, nine distribution, 1732 mod, seven scripts, Companion, calendar, dropdown, player panel, navigator, search, popup and failed-response fixtures, seed 2951 and Release passed. This proves client-side command misdirection. Native qualification and manual NVDA pending. Rollback with git revert 4063376.
+
+## RACE-068 — Wait for the existing search handoff
+
+- P1, origin 4063376, candidate 9417876. Run `node tests/stability/companion-browser.cjs`. Tab from a city search to Ana and activate the card before the blur close arrives. Exit 1, /searchdropdown/close and /dropdown/close for city (artifacts/stability-searchcardbefore.log).
+- The player card treated the previous search as an ordinary menu while the close was still active. Reuse the search completion and body, checking current visit, focus and actual card availability. Escape or navigation cancels the waiting request.
+- After, a single close completed and Ana opened once. A pending choice also handed off correctly. Tab and Escape cancelled the deferred open. Gate 45 passed. Native gameplay and manual NVDA pending. Rollback with git revert 9417876.

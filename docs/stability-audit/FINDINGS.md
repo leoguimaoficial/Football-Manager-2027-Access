@@ -583,3 +583,7 @@ P1, DropdownSessionManager.Close. An ordinary dropdown close with an owner id in
 ## RACE-067 — A button on the previous player acts on the new card
 
 P0, FM.player.toggle and open. A rapid switch across three cards left the first card open and its button sent a selection for the third player's session. This was reproduced in controlled transport. Fixed in 4063376.
+
+## RACE-068 — Opening a player card races the previous search close
+
+P1, FM.player.toggle. Leaving the search and activating the card issued a second close against the same field. A delayed search response could then release the new card's session. Fixed in 9417876.
