@@ -1119,3 +1119,19 @@ P1, MentoringDiagram. A visible third player without a readable identity was omi
 ## BUG-027 — A relationship outside the traversal budget disappears
 
 P1, MentoringDiagram. A visible nested arrow beyond the traversal cap was skipped while a partial matrix still hid the legend. The incomplete graph now retains its original representation. Fixed in 914ef53.
+
+## BUG-028 — Visible match statistics disappeared with an incomplete row
+
+P1, MatchStatsTableReader. A visible PossessionRow without a TextBlock was skipped in a table of three other rows. The generic walk now retains the complete frame. Fixed in 8588d26.
+
+## BUG-029 — Competing blocks suppressed visible statistics
+
+P1, MatchStatsTableReader.FindChild took the first Content or TextBlock when another visible block also contained data. Ambiguous layouts now fall back to the raw controls. Fixed in 8588d26.
+
+## BUG-030 — An earlier team name displaced the live heading
+
+P1, MatchStatsTableReader. A duplicate visible HomeTeam header named Former displaced Porto. The reader now declines ambiguous attribution. Fixed in 8588d26.
+
+## BUG-031 — Deep match values were truncated during consolidation
+
+P1, MatchStatsTableReader. An extra visible value below the traversal limit was silently omitted. The bounded reader now rejects incomplete cells. Fixed in 8588d26.

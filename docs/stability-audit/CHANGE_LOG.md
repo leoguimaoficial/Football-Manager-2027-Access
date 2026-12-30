@@ -1567,3 +1567,19 @@
 
 - P1, same origin and fixture. The deep-arrow case exposed a duplicate relationship beyond the traversal depth. The first three failures are recorded in artifacts/stability-merge16-before.log. A conservative first pass also declined a harmless decorative leaf. The final guard checks for a player, arrow or unvisited subtree at the boundary. The additional case passed and all fifteen controls passed (stability-merge16-final.log).
 - The combined 50-command gate and Release passed. This model adds visibility checks to the diagram walk and can retain raw controls on an incomplete native graph. Real native layouts, link resolution and NVDA require separate qualification. Rollback with git revert -m 1 914ef53.
+
+## BUG-028 — Decline partial match tables
+
+P1, origin e88b2e2 with bd0703d. Run `pwsh -NoProfile -File tests/stability/match-stat-reader.ps1`. The original three-row output omitted the fourth visible stat. Check each visible row at read time, including rows missing their usual marker. Rollback with git revert -m 1 8588d26.
+
+## BUG-029 — Reject ambiguous match-stat containers
+
+P1, same origin and command. Duplicate Content and TextBlock cases previously read a single block. Require a unique visible child. Rollback with git revert -m 1 8588d26.
+
+## BUG-030 — Preserve team attribution on duplicate headings
+
+P1, same origin and command. Inspect all visible headings within the existing search depth. A hidden duplicate leaves Porto intact and a missing team retains its blank column. Rollback with git revert -m 1 8588d26.
+
+## BUG-031 — Retain the original card when a value exceeds the read depth
+
+P1, same origin and command. A deep value after 15 was omitted. Propagate read failure for a visible subtree past the limit. Hidden deep values remain excluded. The five original failures are in artifacts/stability-match-stat-probe.log. All eighteen cases passed in artifacts/stability-match-stat-final.log. The second 53-command integration gate and Release passed. This fixture models the UI tree. Actual FM27 comparison cards and manual NVDA remain pending. Rollback with git revert -m 1 8588d26.
