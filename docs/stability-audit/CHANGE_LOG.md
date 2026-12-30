@@ -2008,3 +2008,11 @@ Origin fa8b52d. Run `pwsh -NoProfile -File tests/stability/attribute-chart.ps1`.
 ## RACE-164 — Keep the confirmed selection count when optional row text fails
 
 Origin fa8b52d. Run `pwsh -NoProfile -File tests/stability/many-selection.ps1`. Five scenarios failed on the original code. The corrected tests distinguished adding, removing, callback interruption before and after a change, label failure, unchanged count and unavailable count. All seven used one action. See artifacts/stability-many-before.log and stability-many-after.log. Actual native selection remains open. Rollback with git revert 4712f22.
+
+## BUG-075 — Preserve normal installer choices when optional package metadata fails
+
+Origin 4712f22. Run `pwsh -NoProfile -File tests/stability/installer-refresh.ps1`. An empty local manifest and a damaged release response originally interrupted refresh. The isolated form model now logs each rejection and retains the correct status. The local model uses the actual refresh and binding methods, fake controls and a local handler. See artifacts/stability-refresh-before.log and stability-refresh-after.log. Rollback with git revert 7301e72.
+
+## BUG-076 — Isolate self-update errors from the available mod versions
+
+Origin 4712f22. Run the same fixture. The malformed installer entry, mismatched size and missing URL no longer interrupt refresh or display an update offer. The positive control still exposes version 1.0.6 and an empty catalog offers no update. See artifacts/stability-refresh-before.log and stability-refresh-after.log. Actual WinForms speech remains pending. Rollback with git revert 7301e72.

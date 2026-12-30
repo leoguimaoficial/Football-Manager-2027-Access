@@ -1563,3 +1563,11 @@ P1 model, ServerHandles.CellHandle.ActivateCore. A callback exception could skip
 ## RACE-164 — A callback or label exception hid an applied multi-row selection
 
 P1 model, TableContext.ToggleRowSelection and CellHandle.ToggleManyRow. A native count change could be lost when the controller or a later label read threw. Observe the count once after the single selection attempt. Keep a confirmed state if the label cannot be read. An unknown or unchanged count receives an unconfirmed result. Fixed in 4712f22.
+
+## BUG-075 — A damaged local manifest or catalog aborted installer discovery
+
+P1 offline, InstallerForm.BindVersions and Refresh. InvalidDataException from a local manifest or a rejected release response escaped the existing error filters. Handle the specific exception at the two optional data boundaries and retain the ordinary offline or no-release state. Fixed in 7301e72.
+
+## BUG-076 — A damaged installer update response interrupted the ordinary release view
+
+P1 offline, InstallerUpdateService.FindAsync and InstallerForm.Refresh. Missing fields, malformed entries and inconsistent sizes could escape the optional update check. Reject the metadata as invalid and log the diagnostic without offering that update. Fixed in 7301e72.

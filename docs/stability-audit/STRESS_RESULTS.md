@@ -1343,3 +1343,14 @@ The controlled fixture on 72d5e4a used the actual result-slot test, fixture grou
 - {"seed":4201,"count":10000,"totals":[1248,1226,1250,1277,1216,1292,1257,1234],"reads":13736,"updates":18763,"maxRetained":2}
 - elapsedMs=5023 rounds=208 executed=1280 expected=1280 expired=136 rejected=248 thrown=13 peak=8 pending=0 p95ms=33.648 handles=266 privateBytes=11145216 cpuMs=250 gc2=0
 - {"seed":4203,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate installer-refresh — 7301e72
+
+89 commands and Release passed. 1765 mod, seven script suites, 123 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Seven synthetic installer refresh cases checked empty and valid releases, damaged inputs and a missing update URL. The standalone Windows installer compiled in Release. See artifacts/stability-installer-refresh-winforms.log. Staged tree b19a6073a6fa13e5d5af9c0bdc97d6272527a5f7. Logs artifacts/stability-gateinstaller-refresh-*.log and stability-installer-refresh-build.log.
+
+- seed=4211 frames=50000 valid=20082 rejected=29918 elapsedMs=437
+- seed=4213 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4585 handles=275
+- {"seed":4214,"count":2000,"totals":[259,230,273,267,253,232,268,218],"pauses":0,"idleMs":0,"reads":3727,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3067.9075000000003}
+- {"seed":4215,"count":10000,"totals":[1245,1189,1262,1294,1217,1254,1277,1262],"reads":13777,"updates":18831,"maxRetained":2}
+- elapsedMs=5041 rounds=215 executed=1384 expected=1384 expired=176 rejected=160 thrown=24 peak=8 pending=0 p95ms=33.514 handles=274 privateBytes=10858496 cpuMs=219 gc2=0
+- {"seed":4217,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
