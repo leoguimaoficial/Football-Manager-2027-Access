@@ -26,6 +26,7 @@ namespace FM27Access.Plugin.Adapters
     internal sealed class DateSelectorAdapter
     {
         public int Picks, Confirmations, Cancels;
+        public int Reads;
         public string Mode;
         public bool Visible, Selected, Committed, Enabled = true;
         private static long next;
@@ -35,6 +36,8 @@ namespace FM27Access.Plugin.Adapters
         public bool TryGetCalendarView(out int d, out int m, out int y) => TryGetSelectedDateTime(out d,out m,out y);
         public bool TryGetSelectedDateTime(out int d, out int m, out int y)
         {
+            if (Committed && (Mode == "unreadable" || Mode == "read" && ++Reads == 1))
+                throw new InvalidOperationException("Date temporarily unavailable");
             d = 29; m = 2; y = 2028;
             return Committed;
         }
@@ -64,7 +67,7 @@ namespace FM27Access.Plugin.Adapters
             Picks++;
             return Selected = Enabled;
         }
-        public string GetLabel() => "29/02/2028";
+        public string GetLabel() => Mode == "label" ? throw new InvalidOperationException("unavailable") : "29/02/2028";
     }
 }
 namespace FM27Access.Plugin.Server
@@ -125,6 +128,8 @@ namespace FM27Access.Plugin.Server
             bool passed = response.StartsWith("Set to ") == success && field.Picks == 1
                 && field.Confirmations == (success || mode == "before" ? 1 : 0) && field.Cancels == cancels
                 && !response.Contains("Exception") && (mode != "before" || response.Contains("could not be confirmed"));
+            if (mode == "label") passed &= response == "Set to 29/02/2028";
+            if (mode == "unreadable") passed = response.Contains("could not be confirmed") && field.Confirmations == 1 && field.Cancels == 0;
             if (!passed) failures++;
             Console.WriteLine($"{mode} passed={passed} confirmations={field.Confirmations} cancels={field.Cancels} reply={response}");
         }
@@ -139,6 +144,9 @@ namespace FM27Access.Plugin.Server
             Run("condition-changed", false, 0);
             Run("after", true, 0);
             Run("before", false, 1);
+            Run("read", true, 0);
+            Run("label", true, 0);
+            Run("unreadable", false, 0);
             return failures;
         }
     }

@@ -180,6 +180,7 @@ internal static class DateSelectorSession
             });
             if (err != null) return FailAndClose(adapter, err, expectedScreen, ValidateOwner);
             string result = null;
+            bool interrupted = false;
             WaitFor(() =>
             {
                 if (ServerHandles.ValidateScreen(expectedScreen) != null)
@@ -193,10 +194,22 @@ internal static class DateSelectorSession
                     result = changed;
                     return true;
                 }
-                if (adapter.IsPopupVisible() || adapter.IsUnset ||
-                    !adapter.TryGetSelectedDateTime(out int gd, out int gm, out int gy) ||
-                    gd != day || gm != month || gy != year) return false;
-                result = "Set to " + adapter.GetLabel();
+                try
+                {
+                    if (adapter.IsPopupVisible() || adapter.IsUnset ||
+                        !adapter.TryGetSelectedDateTime(out int gd, out int gm, out int gy) ||
+                        gd != day || gm != month || gy != year) return false;
+                }
+                catch (Exception ex)
+                {
+                    if (!interrupted) ServerText.LogBackground("date readback interrupted: " + ex.GetType().Name);
+                    interrupted = true;
+                    return false;
+                }
+                string label = null;
+                try { label = adapter.GetLabel(); }
+                catch (Exception ex) { ServerText.LogBackground("date label unavailable: " + ex.GetType().Name); }
+                result = "Set to " + (string.IsNullOrWhiteSpace(label) ? DateFieldText.ToDmy(year, month, day) : label);
                 return true;
             }, ValueTimeoutMs);
             return result ?? FailAndClose(adapter, "The date change could not be confirmed. Check the current field before trying again.",
