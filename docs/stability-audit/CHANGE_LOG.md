@@ -1373,3 +1373,11 @@
 ## EXP-039 — Use a unique visible title in the invitation dialog
 
 - P2, origin 330ff13. The second fixture pass showed a hidden title, a missed replacement and a duplicate choice. After, all 14 checks passed (artifacts/stability-lobby-dual-after.log). Verify actual lobby transitions, invite dialog focus and both languages in an authorized isolated environment before integration. No network lobby or account was used. Rollback with git revert 3301623.
+
+## EXP-040 — Verify the visible nation at dispatch and popup selection
+
+- P0, origin 0efa389. Run `pwsh -NoProfile -File tests/stability/league-owner.ps1` on codex/stability-league-owner. The original context returned the wrong controls (artifacts/stability-league-before.log). Capture the displayed nation and per-control command context, require a matching visible row and verify the actual anchor before a selection. The old context cannot activate the new nation. The controlled removal count was zero for Spain and one for Portugal. The context uses a displayed name, so actual native identity and uniqueness still require validation. Rollback with git revert 8cdad0f.
+
+## EXP-041 — Require a unique, bound row and a visible enabled control
+
+- P1, origin 0efa389. Five availability checks failed alongside the two ownership failures. The candidate defers unready rows and scrolls only once during the bounded wait. The 20 checks passed (artifacts/stability-league-final.log). Verify actual setup on a disposable game, including two nations, scrolling, female fallback, both setting types and disabled controls. Confirm row changes during selection refuse the old action without modifying the new nation. No native removal was attempted. Rollback with git revert 8cdad0f.

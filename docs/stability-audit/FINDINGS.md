@@ -955,3 +955,11 @@ P1, OnlineLobbySurface.InviteButtonLabel. The model accepted an invisible accoun
 ## EXP-039 — A hidden template can supply the invitation title
 
 P2, OnlineLobbySurface.InviteTitleElement. The first template could hide the actual visible heading or choose an ambiguous title. Candidate 3301623 on codex/stability-lobby-visibility.
+
+## EXP-040 — A recycled league row can direct removal to a different nation
+
+P0, LeagueTableContext, LeagueRowHandle and DropdownSession. The controlled row kept its index while Portugal changed to Spain. Both its removal and rule controls still resolved. The model also covered the open dropdown after its anchor changed. Candidate 8cdad0f on codex/stability-league-owner.
+
+## EXP-041 — An unready or ambiguous league control can be exposed as actionable
+
+P1, LeagueTableContext and LeagueRowHandle. Rebinding, hidden nation text, duplicate rows and hidden or disabled controls still returned an actionable element in the model. Candidate 8cdad0f on codex/stability-league-owner.
