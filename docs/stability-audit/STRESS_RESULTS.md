@@ -504,3 +504,12 @@ EXP-028 and EXP-029 from codex/stability-position-picker at 4d80b9f integrated a
 - {"seed":3388,"count":10000,"totals":[1259,1341,1215,1240,1229,1237,1215,1264],"reads":13660,"updates":18664,"maxRetained":2}
 - elapsedMs=5042 rounds=220 executed=1360 expected=1360 expired=216 rejected=184 thrown=21 peak=8 pending=0 p95ms=33.549 handles=282 privateBytes=11038720 cpuMs=234 gc2=0
 - {"seed":3390,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Two-hour paced navigation — client 6dcacb4, harness 1f7e956
+
+Run from 07:39:51 to 09:39:52 UTC−03 on 2026-12-30. `node tests/stability/navigation-browser.cjs 3151 1000000 paced 7200` exited 0 after 7200.482 s. Chromium 149.0.7827.55 loaded the frozen client and harness once. The working tree advanced during the run. This evidence applies only to the loaded code.
+
+- Client SHA256 4f16fe60f316b60e9e93a3b88a26c4daee3646a4747df039544e18b8e02e60a2 and harness SHA256 a3182cd915ccaa5ab308802b8d8fbee00065ada1dc085bf8fd0f934d8fc12657. Morph SHA256 1acff8c8dd54939e4d3d4452014bbffe1fdd0be0cfb9a890b07318a58047b4b9. Log artifacts/stability-paced2h.log.
+- 14993 transitions, 1860/1860 activations, 1924 injected failures, 28115 reads, 937 intentional pauses and 4222.467 s of idle time. Median 1.6 ms and p95 2.9 ms for measured operations excluding pauses. Browser process CPU 113.99 s and runner CPU 17.81 s.
+- 235 samples. After the first 300 s, pending work stayed at zero, with 13 positions, 33 history entries, 247 runner handles, six pipes and zero sampled runner timers. Four browser processes held 1668–1682 handles. Listener counts ranged from 50 to 69.
+- The first and last ten post-warmup samples averaged 101.8 and 116.8 MiB runner RSS, 235.2 and 246.5 MiB browser working set, and 2.51 and 2.67 MiB used JS heap. The heap ranged from 2.12 to 3.04 MiB. Track the process memory increase during a longer run with comparable activity and a frozen candidate. No native FM, real speech, device output or NVDA interaction was measured.
