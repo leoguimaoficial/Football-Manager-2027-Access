@@ -687,3 +687,9 @@
 - P1, origin 6745803, candidate 1b459fc. Run `node tests/stability/companion-browser.cjs`. Hold the two-second callback, commit a table choice, move away and Shift+Tab back. Before, exit 1, expected slot but received an empty id (artifacts/stability-tablebefore.log).
 - The callback explicitly blurred the active selector although the closed data-dd value can already morph. Keep the neutral refresh, scope it to the visit and allow name revisions. No timing change.
 - After, the selector retained focus, the value and player changed together and an old timer issued no read after leaving and returning. Browser, dropdown and seed 2864 passed. 115 focused, 226 JS, nine distribution, 1720 mod and seven script suites passed. Release clean. Native squad and manual NVDA pending. Rollback with git revert 1b459fc.
+
+## RACE-049 — Reject unowned player commands while a panel reopens
+
+- P1, origin 1b459fc, candidate 442853d. Run `node tests/stability/companion-browser.cjs`. Select Defender and hold the panel reply. Press Enter again and move to Duty and press Enter. Exit 1 with two ownerless requests, select and expand (artifacts/stability-playerbefore.log).
+- The commit ended the native session while the old controls remained actionable. Use the pending-open lifecycle for the panel, reject ownerless selection, expansion and back, and route Escape to the card. This also parks a simultaneous body refresh.
+- After, no extra command or body read. Fresh Duty works, Escape clears pending and releases one deferred read. Six panel variants, dropdown, full browser and seed 2870 passed. 115 focused, 226 JS, nine distribution, 1720 mod and seven script suites passed. Release clean. Native player cards and manual NVDA pending. Rollback with git revert 442853d.

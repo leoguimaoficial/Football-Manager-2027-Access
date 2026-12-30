@@ -423,3 +423,7 @@ P1, FM.core.requestText and FM.dropdown.resolve. An old selection could authoriz
 ## A11Y-050 — A delayed squad update removes keyboard focus
 
 P1, FM.dropdown.resolve. Keyboard return to the same role selector before the delayed refresh left focus on the document body. Fixed in 1b459fc.
+
+## RACE-049 — A role commit leaves live controls with no session owner
+
+P1, FM.player.panelRefresh and FM.dropdown. A second Enter and sibling submenu interaction both sent requests with a blank owner while the card was reopening. Fixed in 442853d.
