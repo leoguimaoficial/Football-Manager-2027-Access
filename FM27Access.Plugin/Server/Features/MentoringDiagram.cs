@@ -117,22 +117,24 @@ internal static class MentoringDiagram
     {
         var players = ReadPlayers(diagram);
         // Two players is the smallest group the game builds; one node is a half-loaded template.
-        if (players.Count < 2) return null;
+        if (players == null || players.Count < 2) return null;
 
         var arrows = new List<Arrow>();
-        CollectArrows(diagram, arrows, 0);
-        if (arrows.Count == 0) return null;
+        if (!CollectArrows(diagram, arrows, 0) || arrows.Count == 0) return null;
 
         var levels = ReadLevelLabels(diagram);
 
         // Rows are only trustworthy if every arrow's pair resolves to players in this group: a
         // partially resolved matrix would silently drop a relationship the diagram is drawing.
         var byId = new Dictionary<int, Player>();
-        foreach (var p in players) byId[p.Id] = p;
+        foreach (var p in players)
+            if (!byId.TryAdd(p.Id, p)) return null;
+        var byPair = new Dictionary<(int From, int To), Arrow>();
         foreach (var a in arrows)
-            if (!byId.ContainsKey(a.FromId) || !byId.ContainsKey(a.ToId))
+            if (a.FromId == a.ToId || !byId.ContainsKey(a.FromId) || !byId.ContainsKey(a.ToId)
+                || !byPair.TryAdd((a.FromId, a.ToId), a))
             {
-                Degrade.Note($"[MentoringDiagram] arrow {a.FromId}->{a.ToId} is not between this group's players; raw stops kept");
+                Degrade.Note($"[MentoringDiagram] ambiguous arrow {a.FromId}->{a.ToId}; raw stops kept");
                 return null;
             }
 
@@ -147,8 +149,7 @@ internal static class MentoringDiagram
             foreach (var to in players)
             {
                 if (to.Id == from.Id) { row.Add(""); continue; }
-                var arrow = arrows.Find(a => a.FromId == from.Id && a.ToId == to.Id);
-                if (arrow == null) { row.Add(""); continue; }
+                if (!byPair.TryGetValue((from.Id, to.Id), out var arrow)) { row.Add(""); continue; }
                 row.Add(LabelFor(arrow.Score, levels));
             }
             rows.Add(row);
@@ -167,8 +168,8 @@ internal static class MentoringDiagram
     }
 
     // Each Player* slot: the drawn name and personality, plus the person id its binding carries,
-    // which is what the arrows pair on. A slot missing any of the three is dropped, and the caller
-    // declines once too few remain — a matrix missing a player is worse than the loose lines.
+    // which is what the arrows pair on. Keep the original controls when a
+    // visible slot cannot be identified, even if the other players are ready.
     private static List<Player> ReadPlayers(VisualElement diagram)
     {
         var slots = new List<VisualElement>();
@@ -178,7 +179,7 @@ internal static class MentoringDiagram
         foreach (var slot in slots)
         {
             int id = ReadPersonId(slot);
-            if (id == 0) continue;
+            if (id == 0) return null;
 
             // FM27 nests its player-name link more deeply than the original
             // text walk reaches; personality remains shallow. Resolve the
@@ -190,7 +191,7 @@ internal static class MentoringDiagram
             CollectTexts(slot, texts, 0, nameElement);
             // Name then personality, the order the player cell draws them; a slot for a player the
             // game will not show a personality for draws only the name.
-            if (name == null && texts.Count < 2) continue;
+            if (name == null && texts.Count < 2) return null;
             FM27Access.Navigation.IAccessibleElement action = null;
             if (nameElement != null)
             {
@@ -202,7 +203,7 @@ internal static class MentoringDiagram
                 // Do not freeze an unresolved native profile link as plain
                 // text. The original walk retains it until its data binds.
                 if (parts == null && Adapters.SITextLink.HasLink(nameElement.TryCast<TextElement>()?.text))
-                    continue;
+                    return null;
             }
             players.Add(new Player
             {
@@ -222,7 +223,7 @@ internal static class MentoringDiagram
     // merges two players into one row.
     private static void CollectSlots(VisualElement el, List<VisualElement> slots, int depth)
     {
-        if (depth > 8) return;
+        if (depth > 8 || !ElementBridge.IsVisible(el)) return;
         string name = el.name ?? "";
         if (IsPlayerName(name) && !HasPlayerDescendant(el, 0))
         {
@@ -250,19 +251,25 @@ internal static class MentoringDiagram
         return false;
     }
 
-    private static void CollectArrows(VisualElement el, List<Arrow> arrows, int depth)
+    private static bool CollectArrows(VisualElement el, List<Arrow> arrows, int depth)
     {
-        if (depth > 8) return;
-        if ((el.name ?? "").StartsWith("RelationshipArrow", StringComparison.Ordinal))
+        if (!ElementBridge.IsVisible(el)) return true;
+        string name = el.name ?? "";
+        bool isArrow = name.StartsWith("RelationshipArrow", StringComparison.Ordinal);
+        // A decorative leaf at the boundary contributes no relationship.
+        // An unvisited branch or a player or arrow would make the matrix partial.
+        if (depth > 8) return !isArrow && !IsPlayerName(name) && el.hierarchy.childCount == 0;
+        if (isArrow)
         {
-            if (!ElementBridge.IsVisible(el)) return;
             var arrow = ReadArrow(el);
-            if (arrow != null) arrows.Add(arrow);
-            return;
+            if (arrow == null) return false;
+            arrows.Add(arrow);
+            return true;
         }
         int count = el.hierarchy.childCount;
         for (int i = 0; i < count; i++)
-            CollectArrows(el.hierarchy[i], arrows, depth + 1);
+            if (!CollectArrows(el.hierarchy[i], arrows, depth + 1)) return false;
+        return true;
     }
 
     // The arrow's innermost remapper holds the pair it draws and, through the team's training
