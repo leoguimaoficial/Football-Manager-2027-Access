@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 using FM27Access.Speech;
 
 namespace FM27Access.Plugin.Server;
@@ -25,58 +24,82 @@ namespace FM27Access.Plugin.Server;
 /// sim finishing under the walk) gets tried again rather than being written off, and a screen that
 /// is genuinely too slow costs one attempt per cooldown instead of one per refresh.
 ///
-/// The refusal is not silence. The player gets the same honest busy page the timeout produced, and
-/// every open/refuse/reopen is logged for the dev driver.
+/// The player gets the busy page the timeout produced. Openings and the first
+/// refusal in each cooldown are recorded for diagnostics.
 /// </summary>
 internal static class ComposeBreaker
 {
     /// <summary>How long a refusal holds before one more attempt is allowed through.</summary>
     internal const long CooldownMs = 15000;
 
-    // TickCount64 of the failure that opened the breaker, or 0 when it is closed.
-    private static long _openedMs;
-    // Suppresses the log line for every refusal after the first of an open period: a refused
-    // compose is cheap and the companion retries freely, so logging each one buries the open.
-    private static int _refusalsLogged;
+    // Only the short state changes share this gate. The actual compose
+    // and its waits on the Unity thread always run outside it.
+    private static readonly object Gate = new();
+    private static long _generation;
+    private static long? _openedMs;
+    private static bool _probing;
+    private static bool _refusalLogged;
 
-    /// <summary>
-    /// Whether a compose may run. Call once per compose attempt: a call that returns true on the
-    /// cooldown edge consumes that edge, so concurrent requests cannot all slip through it.
-    /// </summary>
-    internal static bool ShouldAttempt()
+    // An older completion can arrive after a panel switch or another request
+    // has already opened the breaker. Only the current generation may settle it.
+    internal static bool ShouldAttempt(out long generation)
     {
-        long opened = Interlocked.Read(ref _openedMs);
-        if (opened == 0) return true;
-
-        if (Environment.TickCount64 - opened < CooldownMs)
+        bool logRefusal;
+        lock (Gate)
         {
-            if (Interlocked.Increment(ref _refusalsLogged) == 1)
-                Degrade.Note($"compose refused: the last compose of this screen ran out of time; "
-                           + $"retrying in {CooldownMs / 1000}s or on the next screen");
-            return false;
+            generation = _generation;
+            if (!_openedMs.HasValue) return true;
+            if (_probing) return false;
+            if (Environment.TickCount64 - _openedMs.Value >= CooldownMs)
+            {
+                _probing = true;
+                return true;
+            }
+            logRefusal = !_refusalLogged;
+            _refusalLogged = true;
         }
-
-        // The cooldown is spent: let exactly one attempt through by closing the breaker. It reopens
-        // on the next failure, so a permanently slow screen settles into one attempt per cooldown.
-        if (Interlocked.CompareExchange(ref _openedMs, 0, opened) != opened) return false;
-        Log.Info("[ComposeBreaker] cooldown elapsed, allowing one compose attempt");
-        Volatile.Write(ref _refusalsLogged, 0);
-        return true;
+        if (logRefusal)
+            Degrade.Note($"compose refused: the last compose of this screen ran out of time; "
+                       + $"retrying in {CooldownMs / 1000}s or on the next screen");
+        return false;
     }
 
-    /// <summary>A compose ran out of time (or was abandoned mid-walk). Refuse the next ones.</summary>
-    internal static void NoteTimedOut()
+    internal static void NoteTimedOut(long generation)
     {
-        if (Interlocked.Exchange(ref _openedMs, Environment.TickCount64) == 0)
+        lock (Gate)
         {
-            Volatile.Write(ref _refusalsLogged, 0);
-            Log.Warn($"[ComposeBreaker] compose timed out; refusing further composes for {CooldownMs}ms "
-                   + "so the retry does not hold the main thread again");
+            if (generation != _generation) return;
+            _generation++;
+            _openedMs = Environment.TickCount64;
+            _probing = false;
+            _refusalLogged = false;
+        }
+        Log.Warn($"[ComposeBreaker] compose timed out; refusing further composes for {CooldownMs}ms "
+               + "so the retry does not hold the main thread again");
+    }
+
+    internal static void NoteSucceeded(long generation)
+    {
+        lock (Gate)
+        {
+            if (generation != _generation || !_probing) return;
+            Clear();
         }
     }
 
-    /// <summary>A compose finished. Any memory of a slow screen is stale.</summary>
-    internal static void NoteSucceeded() => Reset();
+    // A non-timeout exception must release a probe even if the page could
+    // not be composed. Keep the expired cooldown available for the next read.
+    internal static void ReleaseProbe(long generation)
+    {
+        lock (Gate)
+        {
+            if (generation == _generation && _probing)
+            {
+                _generation++;
+                _probing = false;
+            }
+        }
+    }
 
     /// <summary>
     /// The screen changed, so whatever the breaker was holding against no longer applies. Called
@@ -84,8 +107,14 @@ internal static class ComposeBreaker
     /// </summary>
     internal static void Reset()
     {
-        if (Interlocked.Exchange(ref _openedMs, 0) != 0)
-            Log.Info("[ComposeBreaker] screen changed, composes allowed again");
-        Volatile.Write(ref _refusalsLogged, 0);
+        lock (Gate) Clear();
+    }
+
+    private static void Clear()
+    {
+        _generation++;
+        _openedMs = null;
+        _probing = false;
+        _refusalLogged = false;
     }
 }

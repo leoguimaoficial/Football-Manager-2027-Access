@@ -1501,6 +1501,8 @@ internal static class AccessibilityServer
     private static (string body, string header) BuildBody(string query, string requestBody)
     {
         string token = "?";
+        // Refuse repeated expensive walks and let one request probe recovery.
+        if (!ComposeBreaker.ShouldAttempt(out long generation)) return BusyPage(token, null);
         try
         {
             // c=1 marks the companion's own refresh (app.js). Only then is the composed shape noted:
@@ -1509,10 +1511,6 @@ internal static class AccessibilityServer
             // Begin/End bracket lets the settle tick defer a restructure it would otherwise race
             // against this compose (see SseStreamer).
             bool companion = Query.Str(query, "c") == "1";
-            // The previous compose of this screen ran out of time. Re-running it would cost the same
-            // main thread and fail the same way, so answer with the state it already reported rather
-            // than freezing the game to rediscover it (see ComposeBreaker).
-            if (!ComposeBreaker.ShouldAttempt()) return BusyPage(token, null);
             if (companion) SseStreamer.CompanionComposeBegin();
             try
             {
@@ -1531,7 +1529,6 @@ internal static class AccessibilityServer
                     SseStreamer.NoteComposedShape(shape, provisional);
                     complete = !provisional && captured?.Index != null;
                 }
-                ComposeBreaker.NoteSucceeded();
                 // FM27 recreates a history page's BindingRoot on return. Keep
                 // cursor memory attached to its actual native history slot,
                 // only when this body still describes the interactive page.
@@ -1540,6 +1537,7 @@ internal static class AccessibilityServer
                 if (complete && history.Message) header += "\r\nX-FM-Message-Complete: 1";
                 if (complete && history.ReadAt > 0)
                     header += "\r\nX-FM-Screen-At: " + history.ReadAt.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                ComposeBreaker.NoteSucceeded(generation);
                 return (body, header);
             }
             finally
@@ -1557,7 +1555,7 @@ internal static class AccessibilityServer
             // cannot be composed within the budget, so the retry is refused instead of run.
             if (ex is TimeoutException or MainThreadDispatcher.AbandonedException)
             {
-                ComposeBreaker.NoteTimedOut();
+                ComposeBreaker.NoteTimedOut(generation);
                 // A TimeoutException already carries the surface's own sentence; an abandoned walk
                 // does not, so BusyPage composes one.
                 return BusyPage(token, ex is TimeoutException ? ex.Message : null);
@@ -1566,6 +1564,7 @@ internal static class AccessibilityServer
             return ($"<h1>{message}</h1><p role=\"status\" aria-live=\"assertive\">{message}</p>",
                     RuntimeSurface.BodyHeader(token,"Screen unavailable.",language:"en"));
         }
+        finally { ComposeBreaker.ReleaseProbe(generation); }
     }
 
     // The out-of-time page: the surface's own health sentence, naming the state the player is in and
