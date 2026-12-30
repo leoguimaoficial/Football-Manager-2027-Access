@@ -931,3 +931,7 @@ P2, Companion audio channels. Infinite values could replace delayed readings and
 ## BUG-019 — An out-of-range position amplifies the touchline bed
 
 P2, FM.drone.set. A value four times the normalized position yielded four times the intended amplitude. Clamp the signed reading before storing or applying it. Fixed in 6dcacb4.
+
+## BUG-020 — Integer overflow can drop or interrupt a distant match cue
+
+P2, ShotOneShot, DefenceOneShot and PutInPlayOneShot. Subtracting two signed slices in 32 bits could report adjacent events at opposite extremes or throw when taking the absolute value. Use a signed 64-bit difference in the four dedupe checks. Fixed in 9ac9c33.

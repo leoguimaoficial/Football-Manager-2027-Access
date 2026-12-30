@@ -1345,3 +1345,8 @@
 ## BUG-019 — Respect the touchline gain ceiling
 
 - P2. The controlled graph set gain 1.786734 instead of 0.446684 (artifacts/stability-cue-range-before.log). After, either side tops out at the same gain as the valid edge. All 19 audio cases pass, including opt-in, late decoding and reconnect cases. Controlled graph only. Rollback with git revert 6dcacb4.
+
+## BUG-020 — Compute the distance between match events without overflow
+
+- P2, origin 7ebd1bf. Run `./.tools/dotnet/dotnet.exe test FM27Access.Tests -c Release --filter 'FullyQualifiedName~OneShotTests|FullyQualifiedName~PlayedEventCursorTests|FullyQualifiedName~MatchEventWindowTests'`. Three overflow exceptions and three suppressed cues at integer extremes (artifacts/stability-slice-before.log). After, all 94 focused cases passed including the two defensive sides and prior dedupe and replay boundaries.
+- All 20 targeted commands passed including 1753 mod, seven scripts, 234 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3152 and 10,000 value transitions at seed 3153. Release passed. Synthetic slice values only. Rollback with git revert 9ac9c33.
