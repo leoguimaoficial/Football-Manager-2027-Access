@@ -41,13 +41,14 @@ internal static class PlayerNameRequests
         internal readonly Dictionary<int, long> Asked = new();
         internal readonly HashSet<int> Unanswered = new();
     }
-    // Flag links and scatter points can coexist; one must not reset the other's requests.
-    private static readonly SessionState Players = new();
-    private static readonly SessionState Entities = new();
-    private static readonly Dictionary<ulong, (SessionState State, string Session, int Reference)> Pending = new();
+    // Both readers ask for the same Name property of the same verified record.
+    // A single scope also prevents two simultaneous requests stealing each other's key.
+    private static readonly SessionState Cache = new();
+    private static readonly Dictionary<(ulong Key, int Reference), (long Generation, long RequestedAt)> Pending = new();
+    private static long _generation;
     // A cached native property can call back inside Request, before it returns
     // the temporary key. Unity calls and these requests run on the main thread.
-    private static (SessionState State, string Session, int Reference)? Issuing;
+    private static (long Generation, int Reference)? Issuing;
     private const long AnswerTimeoutMs = 5000;
     private static int _received;
     private static long _lastAnswerAt;
@@ -66,7 +67,7 @@ internal static class PlayerNameRequests
         // sessions reset each other's asynchronous answers on every walk.
         // Share the native panel-set context, still caching only verified
         // answers under their own exact database-person reference.
-        return NameFor(Players, NativeScope("native-players:"), parent, person, reference.CombinedIndexAndType, person);
+        return NameFor(parent, person, reference.CombinedIndexAndType, person);
     }
 
     // FM27 flag-only links hold the same database record identity as player names.
@@ -80,7 +81,7 @@ internal static class PlayerNameRequests
         // and body. Per-panel sessions reset each other on every walk and
         // continuously request the same names. Share the actual panel-set
         // context, including native rebindings, without the name-version token.
-        return NameFor(Entities, NativeScope("native-entities:"), parent, entity, reference.CombinedIndexAndType, owner);
+        return NameFor(parent, entity, reference.CombinedIndexAndType, owner);
     }
 
     // A render or value snapshot already selected the exact interactive panels
@@ -101,9 +102,9 @@ internal static class PlayerNameRequests
         public void Dispose() => _readPanels = _previous;
     }
 
-    private static string NativeScope(string prefix)
+    private static string NativeScope()
     {
-        var scope = new System.Text.StringBuilder(prefix);
+        var scope = new System.Text.StringBuilder();
         foreach (var view in _readPanels ?? InteractivePanels.Current())
         {
             var panel = view.Panel;
@@ -113,36 +114,43 @@ internal static class PlayerNameRequests
         return scope.ToString();
     }
 
-    private static string NameFor(SessionState state, string session, SI.Bindable.Bindings.Key parent,
-        SI.Core.TypedValue entity, int id, Il2CppSystem.Object owner)
+    private static string NameFor(SI.Bindable.Bindings.Key parent, SI.Core.TypedValue entity,
+        int id, Il2CppSystem.Object owner)
     {
-        session += ":" + SI.Translation.TranslationManager.CurrentLanguage;
+        var state = Cache;
+        string session = NativeScope() + ":" + SI.Translation.TranslationManager.CurrentLanguage;
+        long generation;
+        long now = Environment.TickCount64;
 
         lock (Gate)
         {
             if (session != state.Session)
             {
                 state.Session = session;
+                _generation++;
                 state.Names.Clear();
                 state.Asked.Clear();
                 state.Unanswered.Clear();
-                foreach (var key in new List<ulong>(Pending.Keys))
-                    if (ReferenceEquals(Pending[key].State, state)) Pending.Remove(key);
+                // Keep recent unresolved keys across rebindings. A recycled key
+                // and record pair has no callback provenance beyond that pair.
+                foreach (var key in new List<(ulong Key, int Reference)>(Pending.Keys))
+                    if (now - Pending[key].RequestedAt > AnswerTimeoutMs) Pending.Remove(key);
             }
             if (state.Names.TryGetValue(id, out var name)) return name;
             if (state.Asked.TryGetValue(id, out long askedAt))
             {
-                if (Environment.TickCount64 - askedAt > AnswerTimeoutMs && state.Unanswered.Add(id))
+                if (now - askedAt > AnswerTimeoutMs && state.Unanswered.Add(id))
                     Degrade.Note($"[PlayerNameRequests] no name answer for reference 0x{id:x8} after {AnswerTimeoutMs}ms; row stays unnamed");
                 return null;
             }
-            state.Asked[id] = Environment.TickCount64;
+            state.Asked[id] = now;
+            generation = _generation;
         }
 
         var previous = Issuing;
         try
         {
-            Issuing = (state, session, id);
+            Issuing = (generation, id);
             var bindings = SI.Core.GameSubsystems.Get<SI.Bindable.BindingSubsystem>();
             // FM27's SubscriptionOwnerTable rejects a null owner. Use the live native
             // source/control, rather than changing the property or showing a tooltip.
@@ -153,8 +161,8 @@ internal static class PlayerNameRequests
                 ? BindingRecords.FindNode(requestNode, NamePath, 0) : null;
             if (nameNode != null)
                 lock (Gate)
-                    if (!state.Names.ContainsKey(id))
-                        Pending[nameNode.Key.m_key] = (state, session, id);
+                    if (generation == _generation && !state.Names.ContainsKey(id))
+                        Pending.TryAdd((nameNode.Key.m_key, id), (generation, now));
         }
         catch (Exception ex)
         {
@@ -191,16 +199,6 @@ internal static class PlayerNameRequests
     {
         try
         {
-            (SessionState State, string Session, int Reference) request;
-            lock (Gate)
-            {
-                if (!Pending.Remove(key.m_key, out request))
-                {
-                    if (!Issuing.HasValue) return;
-                    request = Issuing.Value;
-                }
-                if (request.State.Session != request.Session) return;
-            }
             string link = value?.AsString();
             if (!EntityLinkName.TryParse(link, out int reference, out string name))
             {
@@ -208,16 +206,19 @@ internal static class PlayerNameRequests
                 return;
             }
             string clean = SyntheticTables.CleanOrNull(name);
-            if (clean == null || reference != request.Reference)
-            {
-                Degrade.Note($"[PlayerNameRequests] name answer reference 0x{reference:x8} does not identify request 0x{request.Reference:x8}; ignored");
-                return;
-            }
+            if (clean == null) return;
             lock (Gate)
             {
-                // Both the one-shot request and its answer identify this exact record/session.
-                if (request.State.Session != request.Session) return;
-                request.State.Names[reference] = clean;
+                // A late callback can share a recycled node key with a new
+                // request. Only consume the entry belonging to the answer.
+                if (Pending.TryGetValue((key.m_key, reference), out var request))
+                {
+                    if (request.Generation != _generation && Issuing?.Reference == reference) return;
+                    Pending.Remove((key.m_key, reference));
+                    if (request.Generation != _generation) return;
+                }
+                else if (Issuing?.Reference != reference || Issuing.Value.Generation != _generation) return;
+                Cache.Names[reference] = clean;
                 _lastAnswerAt = NativeValueRevision.Next();
                 _received++;
             }
