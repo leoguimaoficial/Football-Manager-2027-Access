@@ -246,6 +246,33 @@ public class CursorPositionRestoreTests : IDisposable
     }
 
     [Fact]
+    public void DeferredRestoreRespectsManualMovementWhileRowsBind()
+    {
+        _elements.Add(new FakeElement("Alpha", "button"));
+        var saved = new FakeElement("Beta", "button");
+        _elements.Add(saved);
+        NavigationManager.OnPanelReady("list", "List", false);
+        NavigationManager.MoveCursor(NavigationDirection.Down);
+        NavigationManager.OnPanelReady("details", "Details", false);
+
+        _elements.Clear();
+        _elements.Add(new FakeElement("Header", "text"));
+        var choice = new FakeElement("Filter", "button");
+        _elements.Add(choice);
+        NavigationManager.OnPanelClosed("details");
+        Assert.True(NavigationManager.NeedsCursorRestore);
+        NavigationManager.MoveCursor(NavigationDirection.Down);
+        Assert.Same(choice, NavigationManager.GetCurrentElement());
+
+        _elements.Add(saved);
+        _spoken.Clear();
+        NavigationManager.TryRestoreCursor();
+        Assert.Same(choice, NavigationManager.GetCurrentElement());
+        Assert.False(NavigationManager.NeedsCursorRestore);
+        Assert.Empty(_spoken);
+    }
+
+    [Fact]
     public void DeferredRestoreCancelsOnPanelChange()
     {
         var panelA = "PanelA";
