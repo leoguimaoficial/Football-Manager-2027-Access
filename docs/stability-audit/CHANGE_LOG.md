@@ -1266,3 +1266,9 @@
 - P0 and P1, origin 905231f, candidate 4d80b9f on codex/stability-position-picker. Run `pwsh -NoProfile -File tests/stability/position-picker.ps1`. The production picker and pitch geometry used disposable indicator and button trees. Hidden elements displaced the active selection, and four ambiguous variants returned incomplete maps (artifacts/stability-position-before2.log).
 - Accept only visible, uniquely mapped buttons. An unmappable control declines the grid so the ordinary walk can retain the original elements. Empty positions remain empty.
 - After, all eight cases passed. All 20 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3119 and 10,000 value transitions at seed 3120. Both Release builds passed. Verify recruitment and transfer adverts, visibility and fallback in the game before integration. Rollback with git revert 4d80b9f.
+
+## BUG-012 — Preserve all visible text in a match statistic
+
+- P1, origin 690045e, candidate 5bd1854. Run `dotnet test FM27Access.Tests -c Release --filter FullyQualifiedName~MatchStatsHtmlTests` with the repository SDK. Eight passed and one failed. The input 21 / 43, 48%, 3 blocked lost its final value (artifacts/stability-matchstats-before.log).
+- Fold only the exact two-value pair. Preserve extra data in order and keep the existing whitespace, escaping and mirrored pair contracts.
+- After, all nine focused cases passed. A third percentage also remained visible. All 19 targeted commands passed including 1744 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3121 and 10,000 value transitions at seed 3122. Release passed. Offline formatter only. Rollback with git revert 5bd1854.

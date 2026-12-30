@@ -851,3 +851,7 @@ P0, PositionPicker. The capture could choose a hidden indicator or hidden button
 ## EXP-029 — An ambiguous position picker omits choices
 
 P1, repeated slots, multiple buttons, unnamed and unsupported positions produced a partial grid. Candidate 4d80b9f on codex/stability-position-picker.
+
+## BUG-012 — Additional match statistics disappeared during formatting
+
+P1, MatchStatsHtml.FoldCell discarded a third value whenever a tally and percentage were present. Limit the special formatting to exactly two nonempty leaves and preserve source order otherwise. Fixed in 5bd1854.
