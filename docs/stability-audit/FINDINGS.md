@@ -1383,3 +1383,11 @@ P1 controlled Companion, FM.core.preserveCheckedValue. A narrower range clamped 
 ## RACE-146 — A failed body read exposed an incoming label on the previous page
 
 P1 controlled Companion, applyLiveValues. When a read failed, the previous page remained visible but no request was in flight. A new label then patched its reused id. Ignore foreign values during that gap and keep versioned updates for the new page only during an active read. Fixed in 22d38e3.
+
+## BUG-053 — The loading route inserted a full document inside the active page
+
+P2 model, AccessibilityServer.BuildRoutes and SurfaceStartupHtml. During dispatcher loading, /body returned a full document including a title and startup script. Reuse the waiting markup as a fragment. The initial document retains its health poll. Fixed in 373a9fa.
+
+## A11Y-084 — Recovery after a waiting page dropped the keyboard position
+
+P1 controlled Companion, FM.core.refresh. A temporary waiting fragment removed the active button. A same-screen event then recovered the page with focus on the document. Preserve a single target for the current visit and history position, requiring the same actionable control and no intervening input. Fixed in 373a9fa.

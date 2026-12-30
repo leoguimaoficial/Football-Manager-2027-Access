@@ -1021,3 +1021,14 @@ Post-warmup resource samples from the same run. The columns give minimum, maximu
 | rendererBacking | 409389 | 450348 | 430549.6 | 430381.5 |
 | rendererEmbedder | 895960 | 9552664 | 5060037.6 | 5373240 |
 | Nodes | 278 | 6233 | 3364.7 | 3114.9 |
+
+## Combined gate loadingPage — 373a9fa
+
+78 commands and Release passed. 1760 mod, seven script suites, 73 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The production body route and five controlled browser recovery cases passed. The independent dispatcher run continued on a382cb8. Staged tree 12dc0d2bd4f795cd39006fa4f03ee17aeb27a7a7. Logs artifacts/stability-gateloadingPage-*.log and stability-loadingPage-build.log.
+
+- seed=3845 frames=50000 valid=20012 rejected=29988 elapsedMs=418
+- seed=3847 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4564 handles=275
+- {"seed":3848,"count":2000,"totals":[252,270,232,262,239,260,242,243],"pauses":0,"idleMs":0,"reads":3768,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3048.8718}
+- {"seed":3849,"count":10000,"totals":[1225,1223,1211,1306,1237,1209,1319,1270],"reads":13878,"updates":18825,"maxRetained":2}
+- elapsedMs=5014 rounds=228 executed=1424 expected=1424 expired=208 rejected=192 thrown=15 peak=8 pending=0 p95ms=33.403 handles=300 privateBytes=10706944 cpuMs=344 gc2=0
+- {"seed":3851,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

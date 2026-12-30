@@ -1828,3 +1828,11 @@ Origin 230771d. Run `node tests/stability/companion-browser.cjs`. A range ending
 ## RACE-146 — Keep incoming values off the displayed page between requests
 
 Origin eeea33c. Run `node tests/stability/values-browser.cjs 3791 10000`. While Squad was still visible after a failed Report request, the player label changed from Initial to New report. See artifacts/stability-value-gap-before.log. With the guard, the old page stayed intact and the retry delivered Latest report over the earlier body. Untimed values could not change the old page either. Seeds 3791 and 3792 each passed 10,000 transitions with at most two retained values. See artifacts/stability-value-gap-after.log and stability-value-gap-latest.log. Native timing pending. Rollback with git revert 22d38e3.
+
+## BUG-053 — Serve just the waiting content to the active Companion
+
+Origin a382cb8. Run `pwsh -NoProfile -File tests/stability/body-recovery.ps1`. The first fixture build required an explicit AlwaysReady assignment to avoid a warning treated as an error. The production /body loading branch then failed the fragment assertion while the initial document passed. See artifacts/stability-loading-fragment-before.log and stability-loading-fragment-first.log. The corrected route returned only the accessible status and heading. The default startup page retained its health poll. See stability-loading-fragment-retest.log and the combined gate. Rollback with git revert 373a9fa.
+
+## A11Y-084 — Restore the same focused control after a temporary waiting page
+
+Origin a382cb8. Run `node tests/stability/companion-browser.cjs`. The first browser attempt returned an empty focus id instead of edit. The corrected fixture delivered two waiting fragments before recovery and restored Edit. A recycled label, changed history index, keyboard input or pointer input canceled restoration. See artifacts/stability-loading-browser.log and stability-loading-browser-cases.log. Native timing and manual NVDA remain pending. Rollback with git revert 373a9fa.
