@@ -98,7 +98,8 @@ internal static class AccessibilityServer
         }
 
         _running = true;
-        _thread = new Thread(AcceptLoop) { IsBackground = true, Name = "FM27AccessServer" };
+        var listener = _listener;
+        _thread = new Thread(() => AcceptLoop(listener)) { IsBackground = true, Name = "FM27AccessServer" };
         _thread.Start();
         Log.Info($"[AccessibilityServer] Listening on http://127.0.0.1:{Port}/");
     }
@@ -121,16 +122,16 @@ internal static class AccessibilityServer
         Log.Info("[AccessibilityServer] Stopped.");
     }
 
-    private static void AcceptLoop()
+    private static void AcceptLoop(TcpListener listener)
     {
         long lastAcceptFailLogMs = 0;
-        while (_running)
+        while (_running && _listener == listener)
         {
             TcpClient client;
-            try { client = _listener.AcceptTcpClient(); }
+            try { client = listener.AcceptTcpClient(); }
             catch (Exception ex)
             {
-                if (!_running) break;
+                if (!_running || _listener != listener) break;
                 // A persistent accept failure would otherwise spin this loop silently at full
                 // speed: name it (rate-limited — the same fault repeats fast) and back off a beat.
                 long now = Environment.TickCount64;
@@ -157,7 +158,17 @@ internal static class AccessibilityServer
             catch (ObjectDisposedException) { }
             var trace = BeginRequestTrace(peerPort);
             TraceRequest(trace, "accepted");
-            lock (ClientsGate) Clients.Add(client);
+            lock (ClientsGate)
+            {
+                // Stop can finish while this connection is between accept
+                // and registration. Never adopt it into a replacement server.
+                if (!_running || _listener != listener)
+                {
+                    client.Close();
+                    break;
+                }
+                Clients.Add(client);
+            }
             var worker = new Thread(() => ServeClient(client, trace)) { IsBackground = true, Name = "FM27AccessReq" };
             worker.Start();
         }

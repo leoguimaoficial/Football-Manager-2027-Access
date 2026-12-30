@@ -22,6 +22,7 @@ Version 0.1.0 is the first public release.
 - Clear stale contested-ball and in-flight cues when the Companion reconnects to the game.
 - Start still-active match cues when their audio finishes loading, without replaying completed events.
 - Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
+- Close connections accepted during server shutdown instead of starting workers for the retired session.
 
 ## [0.10.0] - 2026-12-29
 
