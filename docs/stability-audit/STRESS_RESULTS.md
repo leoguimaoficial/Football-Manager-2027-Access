@@ -405,3 +405,14 @@ EXP-012 from codex/stability-date-owner at 8596553 integrated at 0545cf2. 42 com
 - {"seed":3325,"count":10000,"totals":[1234,1261,1266,1233,1256,1258,1243,1249],"reads":13743,"updates":18754,"maxRetained":2}
 - elapsedMs=5036 rounds=175 executed=1168 expected=1168 expired=104 rejected=128 thrown=18 peak=8 pending=0 p95ms=33.696 handles=309 privateBytes=10039296 cpuMs=359 gc2=0
 - {"seed":3327,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Integration 10 — 5a86f04
+
+EXP-013 and EXP-014 from codex/stability-panel-callbacks at 5e52a96 integrated at 5a86f04. 44 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 5b50f58e0f108fa6e4a79025f5254844f3c2f065. Logs artifacts/stability-gatemerge10-*.log and stability-merge10-build.log. The callback fixture handled the destroyed first panel and announced the next one. It drained both deferred workers twice and left no queued panels. All 15 back-window observations passed, including expiry, explicit clearing and frame reset. The earlier profile restoration remains verified.
+
+- seed=3328 frames=50000 valid=20037 rejected=29963 elapsedMs=882
+- seed=3330 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4743 handles=275
+- {"seed":3331,"count":2000,"totals":[239,264,263,252,236,247,234,265],"pauses":0,"idleMs":0,"reads":3737,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3015.6774}
+- {"seed":3332,"count":10000,"totals":[1251,1217,1219,1257,1236,1276,1256,1288],"reads":13749,"updates":18820,"maxRetained":2}
+- elapsedMs=5014 rounds=149 executed=1008 expected=1008 expired=120 rejected=64 thrown=22 peak=8 pending=0 p95ms=53.578 handles=331 privateBytes=9703424 cpuMs=250 gc2=0
+- {"seed":3334,"count":1000,"events":14000,"frames":512000,"p50ms":0.40000003576278687,"p95ms":0.6000000238418579}
