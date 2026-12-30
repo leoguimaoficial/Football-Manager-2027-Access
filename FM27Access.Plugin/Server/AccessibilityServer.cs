@@ -1585,7 +1585,8 @@ internal static class AccessibilityServer
             modHoldingMainThread: true);
         var message = ServerText.Escape(status);
         return ($"<h1>{message}</h1><p role=\"status\" aria-live=\"assertive\">{message}</p>",
-                RuntimeSurface.BodyHeader(token,status,language:"en"));
+                RuntimeSurface.BodyHeader(token,status,language:"en")
+                + $"\r\nX-FM-Compose-Retry-Ms: {ComposeBreaker.CooldownMs}");
     }
 
     private static (string body, string header) Version(string query, string requestBody)

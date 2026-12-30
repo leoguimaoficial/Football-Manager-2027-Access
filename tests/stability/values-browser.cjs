@@ -54,6 +54,44 @@ async function run() {
       };
       screen(owner, 1);
       await deliver(owner, 2, 'Initial');
+      const timers = [];
+      const later = window.setTimeout;
+      window.setTimeout = (fn, ms, ...args) => {
+        if (ms !== 15000) return later(fn, ms, ...args);
+        timers.push(fn);
+        return -1;
+      };
+      const busy = async () => {
+        const done = FM.core.bodyRequest;
+        const status = 'The accessibility mod is busy.';
+        waiting.shift()({ok:true, headers:new Headers({'X-FM-Token':'%3F', 'X-FM-Compose-Retry-Ms':'15000'}),
+          text:async () => '<h1>' + status + '</h1><p role="status">' + status + '</p>'});
+        await done;
+      };
+      FM.core.refresh();
+      await busy();
+      if (timers.length !== 1 || waiting.length) throw Error('Expected one idle recovery timer');
+      timers[0]();
+      if (waiting.length !== 1) throw Error('Idle recovery missed');
+      await deliver(owner, 2, 'Initial');
+      FM.core.refresh();
+      await busy();
+      if (timers.length !== 2) throw Error('Next incident did not rearm');
+      FM.core.refresh();
+      await busy();
+      if (timers.length !== 2) throw Error('A second busy response queued another timer');
+      timers[1]();
+      await busy();
+      if (timers.length !== 2 || waiting.length) throw Error('Repeated cooldown loop');
+      FM.core.refresh();
+      await deliver(owner, 2, 'Initial');
+      FM.core.refresh();
+      await busy();
+      FM.core.refresh();
+      await deliver(owner, 2, 'Initial');
+      timers[2]();
+      if (waiting.length) throw Error('A retired timer re-read a recovered screen');
+      window.setTimeout = later;
       // Pause the actual retry between a failed read and its replacement.
       const retry = new Promise(resolve => {
         const later = window.setTimeout;

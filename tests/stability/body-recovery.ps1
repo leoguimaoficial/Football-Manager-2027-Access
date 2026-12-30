@@ -128,7 +128,9 @@ $cases = @'
                 && !waiting.Contains("<script>") && !waiting.Contains("<title>") && !waiting.Contains("<!doctype"));
             Check("initial page keeps recovery", LoadingPage().Contains("fetch('/health'"));
             mode = "timeout";
-            Check("timeout reports status", Read().body.Contains("Read timed out"));
+            var timeout = Read();
+            Check("timeout reports status", timeout.body.Contains("Read timed out"));
+            Check("busy response publishes one cooldown", timeout.header.Contains("X-FM-Compose-Retry-Ms: " + ComposeBreaker.CooldownMs));
             Check("cooldown avoids another walk", Read().body.Contains("role=\"status\"") && walks == 1);
             Advance();
             mode = "slow";
@@ -144,6 +146,7 @@ $cases = @'
             }
             finally { release.Set(); }
             Check("successful retry commits full header", probe.Result.header.Contains("X-FM-Screen-At: 17"));
+            Check("successful response retires cooling state", !probe.Result.header.Contains("X-FM-Compose-Retry-Ms"));
             Check("next read is allowed", Read().body.Contains("Squad") && walks == 3);
             Check("two successful receipts", SseStreamer.Receipts == 2);
             mode = "history";

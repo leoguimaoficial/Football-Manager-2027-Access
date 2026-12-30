@@ -690,6 +690,21 @@ FM.core = {
   // healToken/healCount rate-limit that self-heal so a server-side id bug can never turn it
   // into a refresh loop.
   refreshFails: 0,
+  // A busy page is a successful HTTP response. Retry its read once after
+  // the server's cooldown, even if the native screen stays idle.
+  composeRetry: null,
+  updateComposeRetry: function (delay) {
+    if (!Number.isSafeInteger(delay) || delay <= 0 || delay > 60000) {
+      if (FM.core.composeRetry) clearTimeout(FM.core.composeRetry.timer);
+      FM.core.composeRetry = null;
+      return;
+    }
+    if (FM.core.composeRetry) return;
+    var retry = FM.core.composeRetry = {};
+    retry.timer = setTimeout(function () {
+      if (FM.core.composeRetry === retry) FM.core.refreshOrDefer(true);
+    }, delay);
+  },
   staleSeen: {},
   healAt: 0,
   healToken: '',
@@ -923,8 +938,9 @@ FM.core = {
       if (origin !== null) { origin = JSON.parse(decodeURIComponent(origin.replace(/\+/g, ' '))); }
       var completeMessage = r.headers.get('X-FM-Message-Complete') === '1';
       var readAt = Number(r.headers.get('X-FM-Screen-At'));
+      var retryMs = Number(r.headers.get('X-FM-Compose-Retry-Ms'));
       return r.text().then(function (h) {
-        return { h: h, t: t, title: title, language: language, origin: origin, readAt: readAt,
+        return { h: h, t: t, title: title, language: language, origin: origin, readAt: readAt, retryMs: retryMs,
           completeMessage: completeMessage, history: history === null ? null : parseInt(history, 10) };
       });
     }).then(function (b) {
@@ -1174,6 +1190,7 @@ FM.core = {
       FM.core.retireButtonActions(seq);
       if (FM.core.provisionalFocus && FM.core.provisionalFocus.owner !== FM.core.screenIdentity(FMTOKEN)) { FM.core.provisionalFocus = null; }
       FM.core.refreshFails = 0;
+      FM.core.updateComposeRetry(b.retryMs);
       // This DOM now reflects the server's latest compose; prior missing-id evidence is void.
       FM.core.staleSeen = {};
       // A one-shot focusAfter (set by actions that relocate the focused thing, e.g. a pitch
