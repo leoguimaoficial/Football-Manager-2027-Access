@@ -1,0 +1,143 @@
+$ErrorActionPreference = 'Stop'
+$root = Resolve-Path (Join-Path $PSScriptRoot '../..')
+$source = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/AccessibilityServer.cs')
+$work = Join-Path $root ('artifacts/body-recovery-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $work | Out-Null
+$start = $source.IndexOf('    private static (string body, string header) BuildBody(')
+$end = $source.IndexOf('    private static (string body, string header) Version(', $start)
+if ($start -lt 0 -or $end -le $start) { throw 'Missing body handlers' }
+$body = $source.Substring($start, $end - $start)
+$project = @'
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../FM27Access.Plugin/Server/ComposeBreaker.cs" />
+    <Compile Include="../../FM27Access.Plugin/Server/RuntimeSurface.cs" />
+    <Compile Include="../../FM27Access.Navigation/SurfaceHealth.cs" />
+  </ItemGroup>
+</Project>
+'@
+$program = @'
+using FM27Access.Navigation;
+using FM27Access.Plugin.Server;
+namespace FM27Access.Speech
+{
+    static class BuildProfile
+    {
+        internal const string Version = "test";
+        internal const bool DeveloperTools = false;
+    }
+    static class Log
+    {
+        internal static void Info(string text) { }
+        internal static void Warn(string text) { }
+    }
+    static class Degrade
+    {
+        internal const string UnknownControl = "unknown";
+        internal static void Note(string text) { }
+    }
+}
+namespace FM27Access.Plugin.Server
+{
+    static class Environment
+    {
+        internal static long TickCount64 = 100;
+        internal static int ProcessId => 1;
+    }
+    static class DocumentLanguage { internal static string FromNative(string language) => language; }
+    static class ServerText { internal static string Escape(string text) => System.Net.WebUtility.HtmlEncode(text); }
+    static class Query { internal static string Str(string query, string key) => "1"; }
+    static class Adapters { internal static class ButtonAdapter { internal const string UnlabeledIconButton = "marker"; } }
+    static class HtmlRenderer
+    {
+        internal const string TableNotLoadedNote = "unloaded";
+        internal const string ProvisionalComment = "provisional";
+    }
+    static class SseStreamer
+    {
+        internal static int Composing;
+        internal static void CompanionComposeBegin() => Interlocked.Increment(ref Composing);
+        internal static void CompanionComposeEnd() => Interlocked.Decrement(ref Composing);
+        internal static void NoteComposedShape(string shape, bool provisional) { }
+    }
+    static class MainThreadDispatcher
+    {
+        internal class AbandonedException : Exception { }
+        internal static T Invoke<T>(Func<T> action) => action();
+        internal static SurfaceHealth.State Health() => SurfaceHealth.State.Live;
+        internal static long MsSinceDrain() => 1;
+    }
+    static class Program
+    {
+        private readonly record struct BodyHistory(int? Index, string Origin, long ReadAt, bool Message);
+        private static int walks;
+        private static string mode;
+        private static readonly ManualResetEventSlim started = new(), release = new();
+        private static BodyHistory ReadBodyHistory(string token) => throw new TimeoutException("History unavailable");
+        private static (string body, string title, string token, string shape, string language, BodyHistory? history)
+            ComposeBody(bool noteShape)
+        {
+            Interlocked.Increment(ref walks);
+            if (mode == "slow")
+            {
+                started.Set();
+                if (!release.Wait(5000)) throw new InvalidOperationException("Controlled barrier");
+            }
+            if (mode == "timeout") throw new TimeoutException("Read timed out");
+            if (mode == "exception") throw new InvalidOperationException("Native read unavailable");
+            return ("<h1>Squad</h1>", "Squad", "squad", "ready", "en",
+                mode == "history" ? null : new BodyHistory(4, null, 17, false));
+        }
+'@
+$cases = @'
+        private static int failures;
+        private static void Check(string label, bool passed)
+        {
+            Console.WriteLine($"{label} pass={passed}");
+            if (!passed) failures++;
+        }
+        private static (string body,string header) Read() => BuildBody("c=1", "");
+        private static void Advance() => Environment.TickCount64 += ComposeBreaker.CooldownMs;
+        private static int Main()
+        {
+            mode = "timeout";
+            Check("timeout reports status", Read().body.Contains("Read timed out"));
+            Check("cooldown avoids another walk", Read().body.Contains("role=\"status\"") && walks == 1);
+            Advance();
+            mode = "slow";
+            var probe = Task.Run(Read);
+            if (!started.Wait(3000)) throw new InvalidOperationException("Missing probe");
+            try
+            {
+                int refusals = 0;
+                Parallel.For(0, 32, worker => {
+                    if (Read().body.Contains("role=\"status\"")) Interlocked.Increment(ref refusals);
+                });
+                Check("one active walk and 32 busy responses", walks == 2 && refusals == 32 && SseStreamer.Composing == 1);
+            }
+            finally { release.Set(); }
+            Check("successful retry commits full header", probe.Result.header.Contains("X-FM-Screen-At: 17"));
+            Check("next read is allowed", Read().body.Contains("Squad") && walks == 3);
+            mode = "history";
+            Check("history timeout opens breaker", Read().body.Contains("History unavailable"));
+            Check("history timeout avoids repeated work", Read().body.Contains("role=\"status\"") && walks == 4);
+            Advance();
+            mode = "exception";
+            Check("unexpected probe error yields a readable status", Read().body.Contains("Screen unavailable."));
+            mode = "ok";
+            Check("exception releases the retry", Read().body.Contains("Squad") && walks == 6);
+            Check("compose bracket closed", SseStreamer.Composing == 0);
+            return failures;
+        }
+    }
+}
+'@
+Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
+Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program,$body,$cases -join [Environment]::NewLine) -Encoding utf8
+& (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
+exit $LASTEXITCODE
