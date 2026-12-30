@@ -2129,3 +2129,14 @@ Seed 5077 extended the five-screen journey with a player card, native substituti
 The next probe added a read-only message turning into a button, the pending Calendar renderer, a plain H key event and a removed fixture. Its first attempt used a heading-only fixture without radio controls. The updated version supplies the actual table markup from stability-schedule-render.ps1 and models the radio inputs. Seed 5081 passed 100 transitions after this change. Seed 5087 passed 10000 transitions, 36 ordered pairs, 8343 of 8343 actions, 23038 reads, 1656 writes, 421 modal closes, 3736 menu requests and 1699 injected faults in 19.936 s. See artifacts/stability-real-smoke.log, stability-real-smoke2.log and stability-real10000.log.
 
 The one-hour run uses the same client and fixture. Command `node --require ./artifacts/stability-combined-seven.cjs artifacts/stability-journey-real.cjs 5099 100000 3600`. Started 2026-12-30T23:02:18.810Z. Log artifacts/stability-real60.log. The six-hour worker uses its original client. These are independent controlled Chromium runs. Native confirmation and manual NVDA heading behavior remain pending.
+
+## Combined gate settings-confirmation — e4e202c
+
+100 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 42 playback cases include six interrupted settings actions. Only the newly visible native card confirmed the callback. Staged tree eff79547e914c1f75806fe12399b8b3ea4a65728. Logs artifacts/stability-gatesettings-confirmation-*.log and stability-settings-confirmation-build.log.
+
+- seed=5111 frames=50000 valid=20138 rejected=29862 elapsedMs=412
+- seed=5113 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4588 handles=275
+- {"seed":5114,"count":2000,"totals":[257,247,247,252,241,249,267,240],"pauses":0,"idleMs":0,"reads":3753,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":2990.9137}
+- {"seed":5115,"count":10000,"totals":[1251,1269,1169,1268,1256,1257,1295,1235],"reads":13852,"updates":18718,"maxRetained":2}
+- elapsedMs=5029 rounds=200 executed=1328 expected=1328 expired=96 rejected=176 thrown=18 peak=8 pending=0 p95ms=37.905 handles=261 privateBytes=10711040 cpuMs=281 gc2=0
+- {"seed":5117,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.40000003576278687}

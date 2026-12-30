@@ -2348,3 +2348,7 @@ The changed-label probe is refused at the final guard. The original caption stil
 ## RACE-231 — Keep a submenu tied to the parent and child that opened it
 
 The six stale adoption cases stop after one open. The original controller still works when its caption changes on expansion. Origin 59e7754. Run `pwsh -NoProfile -File tests/stability/dropdown-owner.ps1`. See artifacts/stability-submenu-before.log, stability-submenu-expand-before.log and stability-submenu-child-green.log. Native menu timing and manual NVDA remain pending. Rollback with git revert 6f28358.
+
+## RACE-232 — Verify the newly visible match preferences card after an interrupted click
+
+The new six settings scenarios tested one activation, a newly opened card, an interrupted click without a change, a different card, a hidden or detached card and a pre-existing card. All passed with the 36 earlier playback and sound cases. Origin 184b31e. Run `pwsh -NoProfile -File tests/stability/playback-confirmation.ps1`. See artifacts/stability-settings-before.log and stability-settings-green.log. Native Alt+M timing and manual NVDA remain pending. Rollback with git revert e4e202c.

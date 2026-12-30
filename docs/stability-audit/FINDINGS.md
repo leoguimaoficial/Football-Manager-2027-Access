@@ -1903,3 +1903,7 @@ P0 model. The action validated the option index and enabled flag without compari
 ## RACE-231 — An expansion could attach to a different child menu
 
 P0 model. A changed screen, replaced parent, disabled root, replaced rule or recycled controller could arrive before the submenu was adopted. A screen change during the final lookup was also accepted. Preserve the original parent and screen, check their ownership around the lookup and compare the visible child with the controller that received the open. Fixed in 6f28358.
+
+## RACE-232 — An opened match settings card could be announced as unavailable
+
+P1 model. The Alt+M callback could open MatchPreferencesCard and then throw. The outer handler reported unavailable without checking the card. Compare the current native panel visibility before and after an interrupted activation. Only a newly visible, attached match preferences card confirms the result. An unchanged or unavailable observation stays uncertain. Fixed in e4e202c.
