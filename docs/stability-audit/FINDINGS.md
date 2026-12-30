@@ -147,3 +147,7 @@ P1, FM.player.panelRefresh. A successful response could take focus back from a n
 ## RACE-019 — Late close clears a new menu
 
 P1, FM.dropdown and FM.player. A close response could remove another menu or move focus away from the user's choice. Corrected in 30ac428. The client-side fix leaves the native ownership hypothesis RACE-003 open.
+
+## RACE-020 — Held history chord dispatches more than once
+
+P1, FM.nav and global key handling. A held Back chord sent repeated commands and displaced the first focus handoff. Corrected in cf55d72.

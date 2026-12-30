@@ -280,3 +280,9 @@
 - P1, origin e766c4f, candidate 30ac428. Run `node --test tests/companion/match-player-change.test.cjs`. Start a collapse, cancellation or card switch and deliver the reply after navigation to a screen reusing the card ID. The three callbacks erased the new menu. A fourth case restored focus after the user had moved on. Forty passed and four failed.
 - Cause — asynchronous close callbacks lacked the current interaction guard. Use the dropdown generation, screen identity and active session. Advance the generation on departure and return focus only from the removed panel. Preserve native URLs, close ordering and the current owner's deferred refresh.
 - Verification — 45 focused tests passed including a newer menu on the same screen. Chromium confirmed a delayed close left the replacement menu and focus intact. Ninth cumulative gate passed. Native session arbitration and manual NVDA remain pending. Rollback with git revert 30ac428.
+
+## RACE-020 — Preserve the original history handoff
+
+- P1, origin 990623b, candidate cf55d72. Run `node tests/stability/companion-browser.cjs`. Hold Alt and repeat the left bracket keydown twice. The fixture received three Back requests. Expected one.
+- Cause — the global listener cleared the pending handoff before handling keyboard repeats. Consume repeated history chords and history button keydowns before that reset. Keep new presses, ordinary keys and native direction handling.
+- Verification — Chromium passed the held chord, a new Forward press, the native history button and the dialog Back button. Seed 2739 passed 2000 navigation transitions. 64 focused, 210 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. Native history and NVDA pending. Rollback with git revert cf55d72.
