@@ -3108,11 +3108,11 @@ FM.contextmenu = {
     return false;
   },
 
-  // The menu-bearing element for a gesture: the focused control (Shift+F10 / Applications key), else
-  // the nearest ancestor of the event target (a right-click), whichever carries aria-haspopup="menu".
+  // A physical right-click belongs to the hit control even if another
+  // player's button still has keyboard focus.
   owner: function (e) {
     var ae = document.activeElement;
-    if (ae && ae.id && ae.getAttribute && ae.getAttribute('aria-haspopup') === 'menu') { return ae; }
+    if (e.button !== 2 && ae && ae.id && ae.getAttribute && ae.getAttribute('aria-haspopup') === 'menu') { return ae; }
     var t = e.target;
     while (t && t.getAttribute) {
       if (t.id && t.getAttribute('aria-haspopup') === 'menu') { return t; }

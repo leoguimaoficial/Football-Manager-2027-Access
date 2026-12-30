@@ -678,6 +678,36 @@ async function run() {
     await body(cards, 'cards');
     assert.equal(await focus(), 'card');
     assert.equal(await page.locator('#card').getAttribute('aria-expanded'), 'false');
+    const actions = '<main><h1>Squad</h1><button id="ana" type="button" aria-haspopup="menu">Ana</button>' +
+      '<button type="button" aria-haspopup="menu" id="bia"><span>Bia</span></button><button type="button" id="plain">Plain</button></main>';
+    await stream('screen', 'squad-menu');
+    await body(actions, 'squad-menu');
+    await page.locator('#ana').focus();
+    const contextEvent = (selector, button) => page.locator(selector).evaluate((el, button) =>
+      el.dispatchEvent(new MouseEvent('contextmenu', {button, bubbles:true, cancelable:true})), button);
+    await contextEvent('#bia span', 2);
+    const contextRequests = () => page.evaluate(() => requests.filter(r => r.url.startsWith('/contextmenu?')).map(r => r.url));
+    assert.deepEqual(await contextRequests(), ['/contextmenu?id=bia&screen=squad-menu']);
+    await reply('/contextmenu?id=bia', 'No context menu here.');
+    await reply('/speak?text=No%20context%20menu%20here.', '');
+    await body(actions, 'squad-menu');
+    assert.equal(await contextEvent('#plain', 2), true);
+    assert.equal((await contextRequests()).length, 1);
+    await page.locator('#ana').press('Shift+F10');
+    await contextEvent('#ana', 0);
+    assert.deepEqual(await contextRequests(), ['/contextmenu?id=bia&screen=squad-menu','/contextmenu?id=ana&screen=squad-menu']);
+    await reply('/contextmenu?id=ana', 'Opened menu');
+    await body(menu, 'squad-menu\x1fmenu::');
+    assert.equal(await focus(), 'close-menu');
+    await page.keyboard.press('Escape');
+    await reply('/activate?id=close-menu', 'Activated Close');
+    await body(actions, 'squad-menu');
+    assert.equal(await focus(), 'ana');
+    await page.locator('#bia span').click({button:'right'});
+    await reply('/contextmenu?id=bia', 'Opened menu');
+    await body(menu, 'squad-menu\x1fmenu::');
+    assert.equal(await focus(), 'close-menu');
+    assert.equal((await contextRequests()).length, 3);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
