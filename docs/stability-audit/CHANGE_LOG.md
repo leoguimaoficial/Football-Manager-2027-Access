@@ -555,3 +555,9 @@
 - P1, origin 86b4265, candidate 1bad0bc. Run `node tests/stability/companion-browser.cjs`. Press Alt+7 then Alt+5, deliver possession before distance. The earlier reading generated the 38th speech request instead of stopping at 37.
 - Cause — only the original double tap was tracked. Use an ordered read number and screen event revision. Keep the successful navigation refresh and independent playback actions.
 - Verification — reverse delivery, previous visit, late failure, normal double tap and separate playback presses passed. Gate 24 passed with 221 JS, nine distribution, 1720 mod, seven script suites, 73 installer, all 20 guide languages, Release build, lifecycle and all browser fixtures. Seeds 2816–2819 passed 50000 frames, 10000 player transitions, 3328 distinct loopback requests and 2000 navigation transitions. Native speech and manual NVDA pending. Rollback with git revert 1bad0bc.
+
+## A11Y-036 — Bound the simulation focus handoff to the intended arrival
+
+- P1, origin 9be1b1a, candidate ef5ac39. Run `node tests/stability/companion-browser.cjs`. Deliver screen and simarrive, interrupt the body with a different panel, then revisit the panel. The heading received focus without a new simulation.
+- Cause — the intent lived until a matching token appeared, even across new visits. Clear it on navigation, user input or stream replacement. Compare native identity across name revisions.
+- Verification — direct and deferred arrivals, return after interruption, keyboard movement, name resolution and reconnect passed. During fixture review, used the native heading tabindex and moved focus to the action before checking reconnect to distinguish ordinary focus preservation from forced landing. Seventy-seven focused, 221 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2820 passed 2000 transitions. Release clean. Native simulations and manual NVDA pending. Rollback with git revert ef5ac39.

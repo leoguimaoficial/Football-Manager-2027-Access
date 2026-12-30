@@ -335,3 +335,7 @@ P1, FMES. The last possession could keep ticking and fast-forward could keep loo
 ## A11Y-035 — Older match readings interrupt later shortcuts
 
 P1, FM.matchchord. A delayed distance answer interrupted the newer possession reading. A reused screen token could also revive the previous visit’s answer. Fixed in 1bad0bc.
+
+## A11Y-036 — An old simulation moves focus on a later visit
+
+P1, FM.sim. A simulation was overtaken by another screen. Its pending heading focus was applied on a later visit to the original panel. Fixed in ef5ac39.
