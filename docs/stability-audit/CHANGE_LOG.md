@@ -2016,3 +2016,7 @@ Origin 4712f22. Run `pwsh -NoProfile -File tests/stability/installer-refresh.ps1
 ## BUG-076 — Isolate self-update errors from the available mod versions
 
 Origin 4712f22. Run the same fixture. The malformed installer entry, mismatched size and missing URL no longer interrupt refresh or display an update offer. The positive control still exposes version 1.0.6 and an empty catalog offers no update. See artifacts/stability-refresh-before.log and stability-refresh-after.log. Actual WinForms speech remains pending. Rollback with git revert 7301e72.
+
+## A11Y-089 — Preserve the pending Continue focus request before handling a repeated key
+
+Origin 7301e72. Run `node tests/stability/continue-inbox.cjs`. The failing held-key case landed on message 33 instead of 44 after one request. Four new cases covered a held shortcut, delayed arrival, modal return and a second press while pending. All 19 passed. See artifacts/stability-continue-held-before.log and stability-continue-held-after.log. The mixed fixture first reproduced the lost focus at seed 4223, index 3. See artifacts/stability-journey-first.log and stability-journey-verified.log. Native and manual NVDA checks remain open. Rollback with git revert 1c59618.

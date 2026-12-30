@@ -1360,3 +1360,18 @@ The controlled fixture on 72d5e4a used the actual result-slot test, fixture grou
 The isolated loopback model ran 25 complete cycles of the four interruption stages from tests/stability/events.ps1. The local driver artifacts/stability-restart-resources.ps1 reused the production server and worker code. It limited the test to 60 seconds, 2,000 handles and 256 MiB private memory. One hundred replacements completed in 1.621 s. Every replacement received one action and retired all clients. Twenty-five old handlers had already begun before shutdown, so each ran once and none armed the new listener. The other 75 interrupted requests produced zero old actions. No prior stream survived. See artifacts/stability-restart-cohort.log and stability-restart-resources.log.
 
 The harness reached 1,227 handles and nine threads after cycle 25. The diagnostic idle sample retained 1,227 handles. A forced collection reduced the count to 255 with nine threads and no registered clients. The earlier thread-only control also released its temporary handles after collection. These measurements cover the isolated .NET process and the tested lifecycle, with no claim about native Unity allocation behavior.
+
+## Combined gate journey — 1c59618
+
+90 commands and Release passed. 1765 mod, seven script suites, 123 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The mixed navigation fixture covered all 25 ordered screen pairs, including interrupted writes, Calendar pages, pitch moves, Continue and reconnect. Staged tree 9767b9321a337cedb40f9aa320d5fdb3f7e49f3b. Logs artifacts/stability-gatejourney-*.log and stability-journey-build.log.
+
+- seed=4232 frames=50000 valid=20093 rejected=29907 elapsedMs=409
+- seed=4234 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4578 handles=275
+- {"seed":4235,"count":2000,"totals":[284,225,265,238,272,234,239,243],"pauses":0,"idleMs":0,"reads":3735,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3002.9635}
+- {"seed":4236,"count":10000,"totals":[1245,1318,1252,1237,1227,1228,1228,1265],"reads":13689,"updates":18705,"maxRetained":2}
+- elapsedMs=5015 rounds=207 executed=1336 expected=1336 expired=168 rejected=152 thrown=15 peak=8 pending=0 p95ms=33.205 handles=259 privateBytes=10682368 cpuMs=203 gc2=0
+- {"seed":4238,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Mixed navigation — 1c59618
+
+The synthetic browser driver `node tests/stability/journey-browser.cjs 4223 512` ran all 25 ordered pairs of messages, forms, Calendar, pitch and reconnect. The original run failed at index 3 with the old inbox row focused. After correcting the client, the driver needed two explicit screen observations to test a superseded response, a task boundary for a repeated message-body announcement and a final read after a rejected form action. See artifacts/stability-journey-second.log, stability-journey-modal-cross.log and stability-journey-smoke.log. The corrected 512-step run completed 355 actions, 101 writes, 18 modal closes and 1,170 reads. The 10,000-step run with seed 4225 on the same client and earlier harness 58b3a4f7 completed 6,996 actions, 2,018 writes, 543 closes and 23,097 reads in 17.588 s. The 1,042 diagnostic requests followed injected transport failures. See artifacts/stability-journey-verified.log and stability-journey10k.log.

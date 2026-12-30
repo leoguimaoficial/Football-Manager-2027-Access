@@ -3,7 +3,7 @@
 | Area | Required observation | Current evidence |
 | --- | --- | --- |
 | Startup, shutdown, reconnect | Single owner, no stale work, recovery after failure | Dispatcher and startup unit tests. The controlled navigation timer passed 1,000 retry cycles with stale completions. The standalone Companion project compiled in Release. Live lifecycle pending. |
-| Inbox, portal, news, profiles | Full content, read state, exact history origin | JS return tests and Chromium modal, unread reorder and reopened message checks. REPORT-001 covered 15 Continue scenarios and 10,000 repeated advances. Native list position and manual NVDA pending. |
+| Inbox, portal, news, profiles | Full content, read state, exact history origin | JS return tests and Chromium modal, unread reorder and reopened message checks. REPORT-001 covered 19 Continue scenarios and 10,000 repeated advances. The mixed journey fixture also exercised held shortcuts across five screen families. Native list position and manual NVDA pending. |
 | Squad, database, tactics, training | Row identity, selection, paging, keyboard and focus | Existing contracts. Preserve the validated table slicing and timing. |
 | Search, offers, contracts, interviews | Current query, correct targets, one action, cancel and return | Controlled JS and C# suites. Chromium covers active rule replacement and stale search replies. Native results pending. |
 | Dialogs, dropdowns, player cards | Focus isolation, Escape, late replies, correct action owner | Controlled browser and unit coverage of player cards, menu closes, search, tabs, calendar and tactical choices. Native validation pending. |

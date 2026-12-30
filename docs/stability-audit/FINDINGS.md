@@ -1571,3 +1571,7 @@ P1 offline, InstallerForm.BindVersions and Refresh. InvalidDataException from a 
 ## BUG-076 — A damaged installer update response interrupted the ordinary release view
 
 P1 offline, InstallerUpdateService.FindAsync and InstallerForm.Refresh. Missing fields, malformed entries and inconsistent sizes could escape the optional update check. Reject the metadata as invalid and log the diagnostic without offering that update. Fixed in 7301e72.
+
+## A11Y-089 — A held Continue shortcut canceled the new-message handoff
+
+P1 browser, app.js keydown and FM.msgview.cancelPendingFocus. A repeated Alt+Enter passed through focus cancellation before the shortcut handler rejected the duplicate. The action executed once but the cursor returned to the old row. Ignore held and already-pending Continue chords before resetting focus. Fresh input still cancels the handoff. Fixed in 1c59618.
