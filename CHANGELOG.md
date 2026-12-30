@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Verify search selections on the original screen after interrupted callbacks and reject stale choices.
 - Confirm routine frequency changes on the original checkbox and protect replacement rows and disabled options.
 - Confirm tactical instruction changes from the original setting when a menu or editor reports a late error.
 - Report damaged package entries and installation records as invalid data during setup and recovery.

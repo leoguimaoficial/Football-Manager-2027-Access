@@ -51,6 +51,8 @@ sealed class Adapter
 static class SearchDropdownSession
 {
     private static string _ownerId;
+    private static string _screen;
+    internal static bool Cleared => _screen == null;
     private static Adapter _adapter;
     private static List<string> _choices = new();
     internal static void Open(string id, Adapter adapter)
@@ -58,6 +60,7 @@ static class SearchDropdownSession
         DropdownSessionManager.CloseCurrentOnMainThread();
         _ownerId = id;
         _adapter = adapter;
+        _screen = "screen";
     }
 '@
 $manager = @'
@@ -103,6 +106,7 @@ static class Program
             Check("old regular close after search " + id, current, 0);
             SearchDropdownSession.Close(id);
             Check("owner closes search", current, 1);
+            if (!SearchDropdownSession.Cleared) throw new InvalidOperationException("Search screen not cleared");
             SearchDropdownSession.Close(id);
             Check("repeat close is harmless", current, 1);
         }

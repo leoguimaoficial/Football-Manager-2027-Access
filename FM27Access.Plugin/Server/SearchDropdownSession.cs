@@ -46,6 +46,7 @@ internal static class SearchDropdownSession
     // by a different control is refused (acting by index would hit the wrong dropdown); id-less
     // dev-driver calls act on whatever is open.
     private static string _ownerId;
+    private static string _screen;
 
     private static string ValidateOwner(string owner)
     {
@@ -76,6 +77,7 @@ internal static class SearchDropdownSession
                 if (_filterOwner != adapter.BackingElement.Pointer) _lastFilter = null;
                 _choices = new List<string>();
                 _ownerId = id;
+                _screen = expectedScreen;
                 return null;
             });
             if (err != null) return err;
@@ -165,10 +167,18 @@ internal static class SearchDropdownSession
             string stale = ValidateOwner(owner);
             if (stale != null) return stale;
             SearchableDropdownAdapter selected = null;
+            string screen = null, before = null;
+            bool interrupted = false;
             string label = MainThreadDispatcher.Invoke(() =>
             {
                 if (_adapter == null) return (string)null;
                 if (index < 0 || index >= _choices.Count) return (string)null;
+                screen = _screen;
+                if (ServerHandles.ValidateScreen(screen) != null)
+                {
+                    CloseOnMainThread();
+                    return null;
+                }
                 string l = _choices[index];
                 if (_lastFilter != null && !_adapter.MatchesFilterChoice(_lastFilter, index, l))
                 {
@@ -177,19 +187,31 @@ internal static class SearchDropdownSession
                     return null;
                 }
                 _lastFilter = null;
-                _adapter.ConfirmSelection(index);
                 selected = _adapter;
+                before = selected.ReadSelectionText();
+                try { selected.ConfirmSelection(index); }
+                catch (Exception ex)
+                {
+                    // The selection can land before a callback or popup close throws.
+                    interrupted = true;
+                    Log("selection interrupted: " + ex.GetType().Name);
+                    CloseOnMainThread();
+                    return l;
+                }
                 _adapter = null;
                 _choices = new List<string>();
                 _ownerId = null;
+                _screen = null;
                 return l;
             });
             if (label == null) return "That option is no longer available. Refresh the screen.";
 
             // Editable comboboxes expose the chosen text with SelectedIndex -1.
             string caption = DropdownHtml.StripRichText(label);
-            if (!DropdownReadback.Confirm(
-                () => MainThreadDispatcher.Invoke(() => (-1, selected.ReadSelectionText())),
+            // Typed text that already matched the label cannot prove a failed callback committed.
+            if ((interrupted && (before == null || before == caption)) || !DropdownReadback.Confirm(
+                () => MainThreadDispatcher.Invoke(() => (-1, ServerHandles.ValidateScreen(screen) == null
+                    ? selected.ReadSelectionText() : null)),
                 -1, caption, out _))
                 return "The dropdown selection could not be confirmed.";
             Log("select: " + label);
@@ -229,6 +251,7 @@ internal static class SearchDropdownSession
         _adapter = null;
         _choices = new List<string>();
         _ownerId = null;
+        _screen = null;
     }
 
     private static bool WaitFor(Func<bool> conditionOnMainThread, int timeoutMs)

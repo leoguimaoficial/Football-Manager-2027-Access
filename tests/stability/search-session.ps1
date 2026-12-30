@@ -39,8 +39,16 @@ namespace FM27Access.Plugin.Adapters
         public List<string> ReadNativeFilter(SearchFilterProgress progress) => new() { "Porto" };
         public List<string> ReadFilteredChoices() => Empty ? new() : new() { "Porto" };
         public bool MatchesFilterChoice(SearchFilterProgress progress, int index, string value) => true;
-        public void ConfirmSelection(int index) => Picks++;
-        public string ReadSelectionText() => "Porto";
+        public string Mode, Caption = "Por";
+        public void ConfirmSelection(int index)
+        {
+            Picks++;
+            if (Mode is "before" or "same") throw new InvalidOperationException("before");
+            Caption = "Porto";
+            if (Mode == "screen") ServerHandles.Screen = "other";
+            if (Mode == "after") throw new InvalidOperationException("after");
+        }
+        public string ReadSelectionText() => Caption;
     }
 }
 namespace FM27Access.Plugin.Server
@@ -65,7 +73,9 @@ namespace FM27Access.Plugin.Server
     static class ServerHandles
     {
         public static SearchableDropdownAdapter Adapter;
-        public static string ValidateScreen(string expected) => null;
+        public static string Screen = "one";
+        public static string ValidateScreen(string expected) =>
+            expected == null || expected == Screen ? null : "The screen changed.";
         public static SearchableDropdownAdapter ResolveSearchDropdownHandle(string id, out string error)
         {
             error = null;
@@ -107,6 +117,26 @@ namespace FM27Access.Plugin.Server
             SearchDropdownSession.Close("city");
         }
 
+        static void Selection(string mode, bool native)
+        {
+            var adapter = ServerHandles.Adapter = new() { HasNativeFilter = native, Mode = mode };
+            if (mode == "same") adapter.Caption = "Porto";
+            ServerHandles.Screen = "one";
+            MainThreadDispatcher.Interrupt = 0;
+            string opened = SearchDropdownSession.Open("city", "one");
+            string filtered = SearchDropdownSession.Filter("Por", "city");
+            if (mode == "stale") ServerHandles.Screen = "other";
+            var result = SearchDropdownSession.Select(0, "city");
+            var duplicate = SearchDropdownSession.Select(0, "city");
+            bool ok = opened == "" && filtered.StartsWith("<li") && (result == "Porto selected") == (mode == "after")
+                && !result.StartsWith("Error:") && adapter.Picks == (mode == "stale" ? 0 : 1)
+                && adapter.Hides == (mode is "screen" ? 0 : 1)
+                && !duplicate.EndsWith(" selected");
+            Console.WriteLine($"mode={mode} native={native} ok={ok} picks={adapter.Picks} hides={adapter.Hides} result={result}");
+            if (!ok) Failures++;
+            SearchDropdownSession.Close("city");
+        }
+
         static int Main()
         {
             Case("native", true, 0, 0, true);
@@ -117,6 +147,9 @@ namespace FM27Access.Plugin.Server
             Case("legacy-retry", false, 0, 3, false, empty: true);
             Case("legacy-publish", false, 0, 3, false);
             Case("native-read", true, 0, 2, false);
+            foreach (bool native in new[] { true, false })
+            foreach (string mode in new[] { "after", "before", "same", "stale", "screen" })
+                Selection(mode, native);
             return Failures == 0 ? 0 : 1;
         }
     }
