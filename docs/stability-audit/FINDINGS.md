@@ -1051,3 +1051,7 @@ P1, FM.msgview.open. The original command reached a new DOM row in another visit
 ## RACE-106 — A stale failure interrupts a later inbox visit
 
 P1, FM.msgview.open. A failed read after a return to the same inbox triggered a warning and reread there. The old visit now releases its own pending intent without interrupting the reader. Fixed in 3228c19.
+
+## RACE-107 — A history shortcut survives an HTTP-only departure and return
+
+P1, FM.core.historyCommand. The first provisional body had no history index and a different owner. On returning to the original page an old Back command dispatched. The visit counter now cancels the stale command for both shortcuts and the native button. Fixed in dc81d16.
