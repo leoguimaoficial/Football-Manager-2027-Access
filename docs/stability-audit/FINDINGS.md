@@ -967,3 +967,11 @@ P1, LeagueTableContext and LeagueRowHandle. Rebinding, hidden nation text, dupli
 ## EXP-042 — Another request can clear the screen guard on a deferred action
 
 P0, ServerHandles.Run and Handle. The registry stored the originating screen on a shared handle. A second call with no screen cleared the first request's guard. The held callback then activated after the model moved from A to B. Candidate 92e8e54 on codex/stability-deferred-owner.
+
+## EXP-043 — A protected write can reach a replacement field
+
+P0, AccessibilityServer and ServerHandles. The protected route passed the submitted body to the ordinary setter even when the current handle represented a plain field or shortcut. The modeled response could repeat the submitted value. Candidate 3e1006d on codex/stability-protected-entry.
+
+## EXP-044 — A protected write can expose a value during a native callback
+
+P1, StopHandle.SetText and SetProtectedText. The field type could change during a write, exposing the value to the response. An exception containing the value could also escape to a generic diagnostic. Candidate 3e1006d on codex/stability-protected-entry.

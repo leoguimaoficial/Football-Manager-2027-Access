@@ -1385,3 +1385,11 @@
 ## EXP-042 — Give each deferred command its original screen guard
 
 - P0, origin b4e6d4e. Run `pwsh -NoProfile -File tests/stability/deferred-owner.ps1` on codex/stability-deferred-owner. Two synchronized callbacks exercised the production Run and handle guard with controlled dispatch. The old action executed once on the new screen and the registry retained a later action's screen (artifacts/stability-deferred-before.log). A per-request shallow copy retains the same native source and independent guard, with ordinary synchronous handles using the original object. All ten checks passed including 10,000 nested overlapping dispatches at seed 3175. The second call deliberately omitted the optional screen. Confirm real cross-frame commands, context menus and history against disposable native controls before integrating. Rollback with git revert 92e8e54.
+
+## EXP-043 — Restrict protected writes to a live password field
+
+- P0, origin aa8ecd2. Run `pwsh -NoProfile -File tests/stability/protected-entry.ps1` on codex/stability-protected-entry. The synthetic route fixture used a disposable string and no login. A replacement field or shortcut could receive it and echo it in the confirmation (artifacts/stability-protected-before.log). Only a live enabled protected text adapter now receives the protected body. Ordinary fields and shortcuts still use their existing route. Rollback with git revert 3e1006d.
+
+## EXP-044 — Keep protected confirmation and diagnostics independent of the value
+
+- P1, origin aa8ecd2. The type-change case failed before the candidate. An extra disabled-field and exception test also failed before the final revision (artifacts/stability-protected-extra-before.log). Use fixed feedback and only the exception type in protected diagnostics. All eleven model checks passed, including clearing and ordinary editing. Verify the actual native field, protected POST and feedback in a disposable session before integration. Rollback with git revert 3e1006d.
