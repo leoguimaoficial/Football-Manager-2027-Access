@@ -579,3 +579,9 @@
 - P1, origin 7df4810, candidate 2962a4f. Run `node tests/stability/inbox-browser.cjs`. Hold Enter on the conversation answer and deliver an updated question. The old answer retained focus instead of the new question.
 - Cause — the capture handler removed the pending handoff before the common keyboard handler could filter repeat keys and modifiers. Move cancellation to the shared input path after those checks.
 - Verification — held Enter and Shift preserved the reply, a rich replacement regained focus, and deliberate Tab preserved the new control. Three requests for three answers and a clean axe scan. Seventy-five focused, 221 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2826 passed 2000 transitions. Release clean. Native conversation and manual NVDA pending. Rollback with git revert 2962a4f.
+
+## A11Y-040 — Tie Alt+Left to the displayed email
+
+- P1, origin 3090390, candidate 6df3dd5. Run `node tests/stability/inbox-browser.cjs`. Open the first message. Refuse a second message while keeping the first body. Alt+Left returned to the second item.
+- Cause — the last requested button replaced the confirmed reading position before any body update. Commit the new return target on a changed body and stop polling after an explicit refusal.
+- Verification — Alt+Left returned to the first item and the pending read cleared. The refusal was spoken and the pane refreshed once. 113 focused, 221 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2827 passed 2000 transitions. Release clean. Native message behavior and manual NVDA pending. Rollback with git revert 6df3dd5.

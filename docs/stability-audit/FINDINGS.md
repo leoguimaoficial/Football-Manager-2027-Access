@@ -351,3 +351,7 @@ P1, FM.dialog. A selected radio followed by another option at the end of the dia
 ## A11Y-039 — A held Enter loses the next conversation reply
 
 P1, FM.conversation. A held answer key sent one request but the new dialogue left focus on the answer button. Fixed in 2962a4f.
+
+## A11Y-040 — A refused message replaces the reading pane return target
+
+P1, FM.messages. A failed message open replaced the return target and continued polling while the old content was visible. Fixed in 6df3dd5.
