@@ -57,6 +57,33 @@ public class ConvertSpriteTagsTests : IDisposable
     }
 
     [Fact]
+    public void RepeatedReadsKeepTheFallbackAndBoundTheWarnings()
+    {
+        var original = Log.WarnFn;
+        var messages = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        Log.WarnFn = messages.Enqueue;
+        try
+        {
+            for (int i = 0; i < 10000; i++)
+            {
+                var name = i % 2 == 0 ? "Unmapped" : "UNMAPPED";
+                Assert.Equal("Player Unknown sprite", TextFilters.CleanForDisplay($"Player <sprite name=\"{name}\">"));
+            }
+            Assert.Single(messages);
+            Assert.Contains("Unmapped", messages.Single());
+            Parallel.For(0, 512, _ => Assert.Equal("Unknown sprite", TextFilters.ConvertSpriteTags("<sprite name=\"unknown\">")));
+            Assert.Equal(2, messages.Count);
+            for (int i = 0; i < 1000; i++)
+                Assert.Equal("Unknown sprite", TextFilters.ConvertSpriteTags($"<sprite name=\"icon-{i}\">"));
+            Assert.Equal(65, messages.Count);
+            Assert.Contains(messages, message => message.Contains("Further unknown sprite"));
+            TextFilters.RegisterSpriteName("Unmapped", "substitute");
+            Assert.Equal("substitute", TextFilters.ConvertSpriteTags("<sprite name=\"UNMAPPED\">"));
+        }
+        finally { Log.WarnFn = original; }
+    }
+
+    [Fact]
     public void SelfClosingTag_IsMatched()
     {
         Assert.Equal("John Smith captain",

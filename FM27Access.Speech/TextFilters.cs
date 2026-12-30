@@ -5,6 +5,9 @@ namespace FM27Access.Speech;
 public static class TextFilters
 {
     private static readonly Dictionary<string, string> _spriteNames = new(StringComparer.OrdinalIgnoreCase);
+    private const int MaxUnknownSpriteNames = 64;
+    private static readonly HashSet<string> _unknownSprites = new(StringComparer.OrdinalIgnoreCase);
+    private static bool _reportedSpriteLimit;
 
     private static readonly Regex LinkTagRegex = new(
         @"<link=""[^""]*"">(.*?)</link>",
@@ -34,6 +37,11 @@ public static class TextFilters
     internal static void ClearSpriteNames()
     {
         _spriteNames.Clear();
+        lock (_unknownSprites)
+        {
+            _unknownSprites.Clear();
+            _reportedSpriteLimit = false;
+        }
     }
 
     /// <summary>
@@ -66,9 +74,32 @@ public static class TextFilters
             if (_spriteNames.TryGetValue(name, out var spoken))
                 return spoken;
 
-            Log.Warn($"Unknown sprite name: \"{name}\". Announcing as \"Unknown sprite\".");
+            ReportUnknownSprite(name);
             return "Unknown sprite";
         });
+    }
+
+    // A live caption can be read on every snapshot and again by speech.
+    // Keep the fallback on every read while bounding the diagnostic history.
+    private static void ReportUnknownSprite(string name)
+    {
+        string warning;
+        lock (_unknownSprites)
+        {
+            if (_unknownSprites.Contains(name)) return;
+            if (_unknownSprites.Count < MaxUnknownSpriteNames)
+            {
+                _unknownSprites.Add(name);
+                warning = $"Unknown sprite name: \"{name}\". Announcing as \"Unknown sprite\".";
+            }
+            else
+            {
+                if (_reportedSpriteLimit) return;
+                _reportedSpriteLimit = true;
+                warning = "Further unknown sprite names will use the same fallback without repeated warnings.";
+            }
+        }
+        Log.Warn(warning);
     }
 
     public static string ExtractLinkText(string text)
