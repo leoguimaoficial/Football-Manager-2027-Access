@@ -15,6 +15,7 @@ Version 0.1.0 is the first public release.
 - Resume screen updates when a dropdown fails to open or is cancelled before its options arrive.
 - Preserve a full screen refresh deferred by a popup so the next read updates the focused control correctly.
 - Send a tactical instruction only once while its confirmation is pending and keep late replies from changing another screen's focus.
+- Wait for a confirmed set-piece move and a fresh screen before focusing the destination. Repeated Enter presses during the move send one request.
 
 ## [0.10.0] - 2026-12-29
 

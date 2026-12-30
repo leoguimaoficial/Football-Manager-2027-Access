@@ -528,6 +528,10 @@ FM.core = {
       FM.dropdown.gen++;
     }
     if (FM.dropdown) { FM.dropdown.committing = null; }
+    if (FM.spmove) {
+      FM.spmove.committing = null;
+      FM.spmove.pending = null;
+    }
     if (FM.ti) {
       FM.ti.committing = null;
       if (FM.ti.pending) {
@@ -4215,6 +4219,10 @@ FM.spmove = {
   key: function (e) {
     var s = e.target;
     if (!FM.spmove.is(s)) { return false; }
+    if (FM.spmove.committing && /^(Enter|Space|Escape|Home|End|Arrow(Up|Down|Left|Right))$/.test(e.code)) {
+      e.preventDefault();
+      return true;
+    }
     // Enter on the resting value has nothing to commit (commit ignores the empty value).
     if (e.code === 'Enter') { e.preventDefault(); FM.spmove.commit(s); return true; }
     if (e.code === 'Escape') { e.preventDefault(); FM.spmove.reset(s, true); return true; }
@@ -4224,13 +4232,19 @@ FM.spmove = {
   },
   commit: function (sel) {
     var id = sel.value;
-    if (!id) { return; }
+    if (!id || FM.spmove.committing) { return; }
     var opt = sel.selectedOptions && sel.selectedOptions[0];
-    FM.spmove.pending = opt ? opt.getAttribute('data-h') : null;
+    var destination = opt ? opt.getAttribute('data-h') : null;
+    var owner = FM.core.screenIdentity(FMTOKEN);
     FM.spmove.committing = sel;
     return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
+      if (FM.spmove.committing !== sel) { return; }
       FM.spmove.committing = null;
-      if (t.indexOf('Moved ') !== 0) { FM.spmove.pending = null; sel.selectedIndex = 0; }
+      if (owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
+      // A body already in flight cannot establish the move's new count.
+      if (t.indexOf('Moved ') === 0 && destination) {
+        FM.spmove.pending = { name: destination, owner: owner, seq: FM.core.fetchSeq };
+      } else { sel.selectedIndex = 0; }
       FM.core.say(t);
       FM.core.refresh(true);
     }, function () {
@@ -4238,13 +4252,14 @@ FM.spmove = {
     });
   },
   afterRefresh: function () {
-    var target = FM.spmove.pending;
-    if (!target) { return; }
+    var move = FM.spmove.pending;
+    if (!move || FM.core.fetchSeq <= move.seq) { return; }
     FM.spmove.pending = null;
+    if (move.owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
     // The destination header button, found by its leading category name ("Box Threats, (1/9)").
     var buttons = document.querySelectorAll('#fmroot button');
     for (var i = 0; i < buttons.length; i++) {
-      if (buttons[i].textContent.indexOf(target) === 0) { buttons[i].focus(); return; }
+      if (buttons[i].textContent.indexOf(move.name) === 0) { buttons[i].focus(); return; }
     }
   }
 };
