@@ -14,6 +14,8 @@ function create({same=false,unread=false}={}){
  const context={document,FMTOKEN:same?'Messages':'Portal',encodeURIComponent,setTimeout:fn=>fn(),hasMenu:()=>false,
   hasMsgView:t=>t.includes('msgview:'),stripMsgView:t=>t.replace(/\x1fmsgview:open/,''),
   FM:{core:{msgStash:null,screenIdentity:t=>t.replace(/\x1fnames:\d+/,''),command(){return Promise.resolve();},refresh(){},actResult(){}},messages:{refocus:e=>e.focus()}}};
+ const visit=source.indexOf('captureVisit: function');
+ vm.runInNewContext('Object.assign(FM.core,{'+source.slice(visit,source.indexOf('  command: function',visit))+'});',context);
  vm.runInNewContext(source.slice(start,end+3),context,{filename:'production-message-view.js'});
  function setRows(values){rows=values.map(([id,message])=>({id,closest:()=>({getAttribute:name=>name==='data-fm-message-id'?message:null}),focus(){document.activeElement=this;}}));return rows;}
  function open(){setRows([['old-first','11'],['old-origin','22'],['old-last','33']]);context.FM.msgview.open('old-origin');context.FM.msgview.viewObserved=true;}

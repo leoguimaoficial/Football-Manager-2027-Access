@@ -2115,6 +2115,19 @@ async function run() {
     }
     await stream('score', 'Porto 1–0 Braga', '405');
     assert.equal(await score.innerText(), 'Porto 1–0 Braga');
+    await stream('screen', 'set-piece', '410');
+    await body(takers(['Ana','Bia']), 'set-piece');
+    await page.locator('#up1').press('Enter');
+    await page.evaluate(() => FM.core.refresh());
+    await body(inbox, 'other-view');
+    await page.evaluate(() => FM.core.refresh());
+    await body(takers(['Bia','Ana']), 'set-piece');
+    await page.locator('#up1').focus();
+    const newSetPiece = await page.evaluate(() => requests.length);
+    await reply('/activate?id=up1&screen=set-piece', 'Activated Up');
+    assert.deepEqual(await page.evaluate(start => requests.slice(start).map(r => r.url), newSetPiece), []);
+    assert.equal(await page.evaluate(() => FM.takers.pending), null);
+    assert.equal(await focus(), 'up1');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

@@ -4080,11 +4080,10 @@ FM.msgview = {
       FM.core.refresh(true);
       return;
     }
-    var owner = FM.core.screenIdentity(FMTOKEN), revision = FM.core.screenEventRevision;
+    var currentVisit = FM.core.captureVisit();
     var focusRevision = FM.msgview.focusRevision;
     function stillReturning() {
-      return owner === FM.core.screenIdentity(FMTOKEN) && revision === FM.core.screenEventRevision
-        && !FM.msgview.refreshAfterClose && !FM.msgview.active();
+      return currentVisit() && !FM.msgview.refreshAfterClose && !FM.msgview.active();
     }
     FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
       if (!stillReturning()) { return; }
@@ -5152,12 +5151,9 @@ FM.takers = {
   submit: function (id, target) {
     var button = document.getElementById(id);
     if (FM.core.pendingButtonAction(button)) { return; }
-    var owner = FM.core.screenIdentity(FMTOKEN), revision = FM.core.screenEventRevision;
+    var current = FM.core.captureVisit();
     var focusRevision = FM.takers.focusRevision;
-    var action = FM.core.beginButtonAction(button, owner);
-    function current() {
-      return revision === FM.core.screenEventRevision && owner === FM.core.screenIdentity(FMTOKEN);
-    }
+    var action = FM.core.beginButtonAction(button, FM.core.screenIdentity(FMTOKEN));
     return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
       if (action) { action.replySeq = FM.core.fetchSeq; }
       if (!current()) { return; }
@@ -5658,11 +5654,10 @@ FM.navigator = {
   announceCount: function (n) {
     if (FM.navigator.sayTimer) { clearTimeout(FM.navigator.sayTimer); FM.navigator.sayTimer = null; }
     if (n < 0) { return; }
-    var owner = FM.core.screenIdentity(FMTOKEN), revision = FM.core.screenEventRevision;
+    var currentVisit = FM.core.captureVisit();
     FM.navigator.sayTimer = setTimeout(function () {
       FM.navigator.sayTimer = null;
-      if (owner !== FM.core.screenIdentity(FMTOKEN) || revision !== FM.core.screenEventRevision
-          || !FM.navigator.input()) { return; }
+      if (!currentVisit() || !FM.navigator.input()) { return; }
       FM.core.say(n === 0 ? 'No matches' : n + (n === 1 ? ' match' : ' matches'));
     }, 400);
   },

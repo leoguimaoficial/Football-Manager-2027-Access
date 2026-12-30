@@ -227,6 +227,19 @@ async function run() {
     assert.equal(await focus(),'later');
     await reply('/body',remaining,'inbox');
     assert.equal(await focus(),'later');
+    await page.locator('#older').press('Enter');
+    await reply('/message/open?id=older','');
+    await reply('/body',view(77),modal);
+    await page.keyboard.press('Escape');
+    await reply('/message/close','');
+    await reply('/body',remaining,'inbox');
+    await page.evaluate(() => FM.core.refresh());
+    await reply('/body','<main><h1>Other page</h1></main>','away');
+    await page.evaluate(() => FM.core.refresh());
+    await reply('/body',remaining,'inbox');
+    const returned = await page.evaluate(() => requests.length);
+    await reply('/activate?id=filter','Obsolete filter result');
+    assert.deepEqual(await page.evaluate(start => requests.slice(start).map(r => r.url), returned), []);
     assert.deepEqual(errors, []);
     console.log('PASS: message return, reused row, unread refresh, new open, conversation replies, keyboard and axe');
   } finally {

@@ -221,6 +221,15 @@ async function run() {
     assert.equal(await focus(), 'fmnav-t0');
     const audit = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
     assert.deepEqual(audit.violations.map(item => item.id), []);
+    await page.evaluate(() => {
+      FM.navigator.announceCount(37);
+      FM.core.refresh();
+    });
+    await reply('/body', pageWithoutTree, 'away');
+    await page.evaluate(() => FM.core.refresh());
+    await reply('/body', modal, 'empty\x1fnavigator:open');
+    await page.waitForFunction(() => !FM.navigator.sayTimer, null, {timeout:2000});
+    assert.equal(await page.evaluate(() => requests.some(r => r.url.includes('37%20matches'))), false);
     assert.deepEqual(errors, []);
     console.log('PASS: filtered tree, keyboard, expansion, refresh focus and axe');
   } finally {
