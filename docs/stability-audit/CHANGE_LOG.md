@@ -927,3 +927,9 @@
 - P1, origin 4063376, candidate 9417876. Run `node tests/stability/companion-browser.cjs`. Tab from a city search to Ana and activate the card before the blur close arrives. Exit 1, /searchdropdown/close and /dropdown/close for city (artifacts/stability-searchcardbefore.log).
 - The player card treated the previous search as an ordinary menu while the close was still active. Reuse the search completion and body, checking current visit, focus and actual card availability. Escape or navigation cancels the waiting request.
 - After, a single close completed and Ana opened once. A pending choice also handed off correctly. Tab and Escape cancelled the deferred open. Gate 45 passed. Native gameplay and manual NVDA pending. Rollback with git revert 9417876.
+
+## A11Y-068 — Prefer the player's new cursor position
+
+- P1, origin 9417876, candidate 6ed62a1. Run `dotnet test FM27Access.Tests -c Release --filter FullyQualifiedName~CursorPositionRestoreTests` with the repository SDK. Save Beta, leave the list and return before Beta appears. Move to Filter and allow Beta to bind. Nineteen passed and one failed, cursor identity changed (artifacts/stability-cursorbefore.log).
+- The cursor recorded the new position without cancelling its previous deferred restore. Clear the pending request on explicit movement and share that cleanup with failed and completed restores. The existing retry limit and normal restoration remain in force.
+- After, the cursor stayed at Filter and no second announcement was emitted. All 20 cursor checks passed. 1733 mod, seven scripts, 115 focused, 227 JS, nine distribution, Companion, calendar, dropdown, player panel, navigator, search, popup and failed-response fixtures, seed 2956 and Release passed. Native speech and manual NVDA pending. Rollback with git revert 6ed62a1.

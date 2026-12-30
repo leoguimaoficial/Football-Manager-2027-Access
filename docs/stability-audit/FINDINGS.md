@@ -587,3 +587,7 @@ P0, FM.player.toggle and open. A rapid switch across three cards left the first 
 ## RACE-068 — Opening a player card races the previous search close
 
 P1, FM.player.toggle. Leaving the search and activating the card issued a second close against the same field. A delayed search response could then release the new card's session. Fixed in 9417876.
+
+## A11Y-068 — A delayed cursor restore overrides manual movement
+
+P1, CursorMemory.RecordPosition. A saved row appeared after the player moved from the temporary header to Filter. The pending restore moved the cursor back to the earlier row. Fixed in 6ed62a1.
