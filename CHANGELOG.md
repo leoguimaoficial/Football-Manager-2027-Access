@@ -13,6 +13,7 @@ Version 0.1.0 is the first public release.
 - Preserve unrelated temporary files when installing, removing or recovering an interrupted update.
 - Preserve the current configuration and recovery backups if installer records are incomplete or inconsistent.
 - Check the current text before confirming edits to ordinary fields and search conditions, including interrupted callbacks.
+- Verify numeric edits and playback positions after interrupted callbacks, and reject nonfinite slider inputs.
 - Preserve existing BepInEx configuration encoding and stop before changing a file that cannot be decoded.
 - Start the installer with the system language or bundled guide when the corresponding saved record is empty.
 - Verify the date on the original field after a late error from the calendar confirmation button.

@@ -1611,6 +1611,17 @@ internal static class ServerHandles
 
         public override string SetValue(string v)
         {
+            try { return SetNumericValue(v); }
+            catch (Exception ex)
+            {
+                Degrade.Note($"Numeric field unavailable ({ex.GetType().Name}).");
+                return "The change could not be confirmed. Check the current value.";
+            }
+        }
+
+        private string SetNumericValue(string v)
+        {
+            const string unconfirmed = "The change could not be confirmed. Check the current value.";
             if (El is Adapters.IntFieldAdapter n
                 && int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i))
             {
@@ -1618,26 +1629,41 @@ internal static class ServerHandles
                 // option is picked) takes no value; saying so beats a silent no-op that reads back
                 // as a successful "Set to 1".
                 if (!n.BackingElement.enabledInHierarchy) return "That field is disabled.";
-                return "Set to " + n.SetValue(i).ToString(CultureInfo.InvariantCulture);
+                var (before, min, max) = n.GetRange();
+                var wanted = Math.Clamp(i, min ?? int.MinValue, max ?? int.MaxValue);
+                try { n.SetValue(i); }
+                catch (Exception ex) { Degrade.Note($"Number edit interrupted ({ex.GetType().Name})."); }
+                if (!ValidateActionOwner(out _) || !TryValidate(out _)) return unconfirmed;
+                var actual = n.GetRange().Value;
+                if (actual == before && actual != wanted) return unconfirmed;
+                return "Set to " + actual.ToString(CultureInfo.InvariantCulture);
             }
 
             if (El is Adapters.SliderAdapter s
                 && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out var f))
             {
+                if (!float.IsFinite(f)) return "Enter a finite slider value.";
                 // A slider the game has disabled (Camera Height under a fixed camera) takes no
                 // value; saying so beats a silent no-op "Set to 0".
                 if (!s.BackingElement.enabledInHierarchy) return "That slider is disabled.";
-                if(s.IsTimeline)
-                {
-                    s.SetValue(f);
-                    return "Playback position selected.";
-                }
+                bool timeline = s.IsTimeline;
+                var (before, low, high, _) = s.GetRange();
+                if (!float.IsFinite(before) || !float.IsFinite(low) || !float.IsFinite(high) || low > high)
+                    return "The slider range is unavailable. Refresh.";
+                try { s.SetValue(f); }
+                catch (Exception ex) { Degrade.Note($"Slider edit interrupted ({ex.GetType().Name})."); }
+                if (!ValidateActionOwner(out _) || !TryValidate(out _) || s.IsTimeline != timeline) return unconfirmed;
+                var actual = s.GetRange().Value;
+                if (!float.IsFinite(actual) || (actual == before && actual != Math.Clamp(f, low, high))) return unconfirmed;
+                if (timeline) return "Playback position selected.";
                 // Report the value the slider actually took (it clamps/snaps), not the request —
                 // and by its row's value label ("Set to 1x") where one exists: the label updates in
                 // the same frame as the write (verified live), and it is the slider's real meaning
                 // where the raw number is just a preset index.
-                var actual = s.SetValue(f);
-                return "Set to " + (s.GetValueText() ?? actual.ToString(CultureInfo.InvariantCulture));
+                string label = null;
+                try { label = s.GetValueText(); }
+                catch (Exception ex) { Degrade.Note($"Slider label unavailable ({ex.GetType().Name})."); }
+                return "Set to " + (label ?? actual.ToString(CultureInfo.InvariantCulture));
             }
             return "Not adjustable.";
         }
