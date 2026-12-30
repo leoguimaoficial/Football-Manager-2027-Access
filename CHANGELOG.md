@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Return to the new message after Continue when the inbox gains an entry. Keep the original message when the list only reorders.
 - Confirm a player change from the original position after a late selection or menu error, including quick substitutions and the tactics player picker.
 - Check the resulting formation or set-piece category when a move reports an error after dispatch. Confirm the change only when the game shows the requested result.
 - Preserve earlier partial downloads and guide files when a new installer download fails or is canceled.

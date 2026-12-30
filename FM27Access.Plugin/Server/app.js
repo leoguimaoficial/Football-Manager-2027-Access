@@ -1434,6 +1434,9 @@ FM.core = {
     if (FM.date && FM.date.openId && !FM.date.picking && !/^\/date\/(cal|set)(\?|$)/.test(u)) { FM.date.teardown(); }
     var currentVisit = FM.core.captureVisit();
     var target = /[?&]id=([^&]*)/.exec(u), targetId = target ? decodeURIComponent(target[1]) : null;
+    var isContinue = /^\/continue\/press(\?|$)/.test(u)
+      || /^\/activate(\?|$)/.test(u) && targetId && document.getElementById(targetId)?.hasAttribute?.('data-fm-continue');
+    var advance = isContinue && FM.msgview?.beginContinue?.();
     if (/^\/activate(\?|$)/.test(u)) {
       // The pager owns the handoff when a page edge disables its button.
       if (FM.tablepager && FM.tablepager.pending && FM.tablepager.pending.id === targetId) { FM.core.actionFocus = null; }
@@ -1441,7 +1444,18 @@ FM.core = {
     }
     if (targetId) { FM.core.rememberRow(document.getElementById(targetId)); }
     FM.dialog.rememberOrigin();
-    return FM.core.requestText(u, options).then(function (t) { result(t); return t; }).catch(function (err) {
+    return FM.core.requestText(u, options).then(function (t) {
+      if (advance && FM.msgview.advance === advance) {
+        if (!t || t.startsWith('Activated ')) {
+          advance.accepted = true;
+          // The native message may already have arrived through the stream.
+          if (FM.msgview.active()) FM.msgview.restoreContinue();
+        } else FM.msgview.advance = null;
+      }
+      result(t);
+      return t;
+    }).catch(function (err) {
+      if (advance && FM.msgview.advance === advance) FM.msgview.advance = null;
       // A superseded interaction can decline the generic feedback while
       // still recording the failure and completing its own cleanup.
       var current = currentVisit();
@@ -3966,6 +3980,59 @@ FM.msgview = {
   focusRevision: 0,
   returnFocus: null,
   searchReturn: null,
+  advance: null,
+
+  // Continue can replace the inbox in place or open the next email itself.
+  // A recycled row id alone cannot identify the message that was focused.
+  beginContinue: function () {
+    var rows = document.querySelectorAll('table button[onclick^="FM.msgview.open"]');
+    var active = document.activeElement;
+    if (!rows.length || (!active.hasAttribute('data-fm-continue') && !Array.from(rows).includes(active))) return null;
+    var previous = new Set();
+    for (var button of rows) {
+      var row = button.closest('tr[data-fm-message-id]');
+      if (row) previous.add(row.getAttribute('data-fm-message-id'));
+    }
+    var origin = active.closest('tr[data-fm-message-id]');
+    return FM.msgview.advance = { owner: FM.msgview.returnScreen(FMTOKEN), previous: previous,
+      id: active.id, message: origin && origin.getAttribute('data-fm-message-id'), until: Date.now() + 2500 };
+  },
+
+  restoreContinue: function () {
+    var advance = FM.msgview.advance;
+    if (!advance || !advance.accepted) return;
+    if (Date.now() > advance.until || FM.msgview.returnScreen(FMTOKEN) !== advance.owner) {
+      FM.msgview.advance = null;
+      return;
+    }
+    if (FM.msgview.active()) {
+      var close = document.querySelector('[data-fm-message-view-id]');
+      if (!close) return;
+      FM.msgview.advance = null;
+      FM.msgview.returnMessageId = close.getAttribute('data-fm-message-view-id');
+      FM.msgview.unreadSourceToken = advance.owner;
+      FM.msgview.unreadRowIndex = 0;
+      FM.msgview.refreshAfterClose = true;
+      return;
+    }
+    var active = document.activeElement;
+    if (active !== document.body && active.id !== advance.id) {
+      FM.msgview.advance = null;
+      return;
+    }
+    var rows = document.querySelectorAll('table button[onclick^="FM.msgview.open"]');
+    var first = rows[0]?.closest('tr[data-fm-message-id]');
+    if (!first) return;
+    var newest = first.getAttribute('data-fm-message-id');
+    var arrived = !advance.previous.has(newest);
+    var target = FM.msgview.messageRow(rows, arrived ? newest : advance.message);
+    if (!FM.core.canFocus(target)) return;
+    if (target !== active) target.focus();
+    if (arrived) {
+      FM.msgview.returnFocus = { token: advance.owner, id: target.id, messageId: newest };
+      FM.msgview.advance = null;
+    } else advance.id = target.id;
+  },
 
   active: function () { return hasMsgView(FMTOKEN); },
 
@@ -4066,6 +4133,7 @@ FM.msgview = {
     }
   },
   cancelPendingFocus: function () {
+    FM.msgview.advance = null;
     FM.msgview.focusRevision++;
     FM.msgview.restoreUnreadRow = false;
     FM.msgview.returnFocus = null;
@@ -6204,6 +6272,7 @@ FM.core.onKey(function (event) {
 FM.core.onRefresh(FM.messages.focusBody);
 FM.core.onRefresh(FM.msgview.restoreSearchDisclosure);
 FM.core.onRefresh(FM.msgview.focusBody);
+FM.core.onRefresh(FM.msgview.restoreContinue);
 FM.core.onRefresh(FM.msgview.refreshUnread);
 FM.core.onRefresh(FM.msgview.restoreUnreadFocus);
 FM.core.onRefresh(FM.contextmenu.focusFirst);
