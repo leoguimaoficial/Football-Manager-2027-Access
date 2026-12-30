@@ -471,3 +471,9 @@
 - P1, origin ae63747, candidate 2f74f7e. Run `node tests/stability/pitch-browser.cjs`. Choose Change pitch position, move from MC to MCR and hold Enter, then press Enter again before the reply. Three identical /tactics/move calls appeared. Tab after the reply but before the fresh body also lost the new focus.
 - Cause — grid keys lacked a pending operation guard. Scope the request to the original screen and source, and confirm focus intent before restoring it. Retain the full replace for an updated pitch, including recovery from a lost reply.
 - Verification — Chromium passed cancellation, repeated keys, swap, refusal, lost response, moved focus before and after the reply, a different screen and axe. Six deliberate moves yielded six commands. Forty-three focused pitch cases, 1720 mod, seven script suites, 220 JS, nine distribution and the tactics and full-client browser cases passed. Release clean. Native movement and manual NVDA pending. Rollback with git revert 2f74f7e.
+
+## A11Y-028 — Preserve a pitch choice across background reads
+
+- P1, origin 8815537, candidate 82fd0a3. Run `node tests/stability/pitch-browser.cjs`. Choose a target and deliver a restructure event with the same source. The move table became hidden and lost focus.
+- Cause — each new body starts in browse mode. Restore the choice, labels and roving focus only when the same source handle is available. Otherwise return to the source slot or the browse grid if the slot is gone.
+- Verification — a neutral update and a full replacement preserved the target and labels. A replaced handle or missing slot retired the choice without dispatch, and Tab reached the remaining player. Forty-three pitch cases, 1720 mod, seven script suites, 220 JS, nine distribution and the pitch, tactics and full-client fixtures passed. Release clean. Native movement and manual NVDA pending. Rollback with git revert 82fd0a3.

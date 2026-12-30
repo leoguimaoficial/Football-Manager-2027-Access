@@ -279,3 +279,7 @@ P1, FM.player.select. A completed root command announced its result and read the
 ## RACE-036 — Repeated Enter sends the same pitch move three times
 
 P1, FM.pitch.doMove and FM.core.refresh. Held and repeated Enter produced three identical move commands. A delayed reply or later body could also override a new focus choice. Fixed in 2f74f7e.
+
+## A11Y-028 — Refreshing the formation hides the active move grid
+
+P1, FM.pitch.openMove and FM.core.refresh. An incoming formation closed the visible move grid while the source remained selected in client state. Removal of the source left focus on the body. Fixed in 82fd0a3.
