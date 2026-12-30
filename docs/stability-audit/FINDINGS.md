@@ -1515,3 +1515,15 @@ P2 offline, InstallationStateService.Read. A missing list or null file could byp
 ## BUG-074 — Incomplete journal entries interrupted recovery before diagnosis
 
 P2 offline, InstallationService.Recover. Missing entries, null paths and null backup names caused unrelated runtime exceptions. Check the collection and required entry fields before verifying the backup and target. Fixed in eb1192c.
+
+## RACE-154 — A late instruction callback or menu error hid the applied quick setting
+
+P1 model, TeamInstructions.Set. An exception during the menu interaction or close bypassed the existing live-cell readback. Preserve the one dispatch, log the interruption and wait for the requested value on the originating screen. Report an uncertain outcome when the binding cannot be verified. Fixed in f1d612c.
+
+## RACE-155 — A paired editor reported failure after its click applied the target
+
+P1 model, TeamInstructions.RemoteSet. A callback exception returned before the editor could report the applied value. Keep the original card identity and primary-half check while verifying the requested half after the exception. Fixed in f1d612c.
+
+## RACE-156 — A replacement screen could confirm a different instruction by the same name
+
+P1 model, TeamInstructions.Set. The live cell lookup matched by instruction and context after a screen change. Validate the screen again before menu dispatch and when reading the result. Fixed in f1d612c.

@@ -1960,3 +1960,15 @@ Origin cb021f4. Run the installer tests with FullyQualifiedName~DamagedReceipt. 
 ## BUG-074 — Reject incomplete recovery records before writing files
 
 Origin cb021f4. Run the installer tests with FullyQualifiedName~DamagedJournal. Three cases produced NullReferenceException and one produced ArgumentNullException. All four now return InvalidDataException and preserve the journal and unrelated mod. See artifacts/stability-records-before.log and stability-records-after.log. Rollback with git revert eb1192c.
+
+## RACE-154 — Verify the original instruction after dispatch and cleanup
+
+Origin eb1192c. Run `pwsh -NoProfile -File tests/stability/pair-editor.ps1`. The first fixture build duplicated constants already included in the expanded source. The corrected fixture reproduced the false failure after a committed callback and a failed menu close. The updated tests confirmed both values with one click each. The missing entry, early failure, unchanged value and delayed binding cases preserved their expected outcomes. See artifacts/stability-instruction-before.log, stability-instruction-repro.log and stability-instruction-final.log. Native timing remains pending. Rollback with git revert f1d612c.
+
+## RACE-155 — Read the paired editor summary after an interrupted click
+
+Origin eb1192c. Run the same fixture. The original click changed the target and returned a generic error. The new result was ok after one click and one close. The before-commit exception remained unconfirmed. An unexpected primary change still produced a warning. Replacement, rebound and disabled cards kept their protections. See artifacts/stability-instruction-repro.log and stability-instruction-final.log. Rollback with git revert f1d612c.
+
+## RACE-156 — Scope quick setting verification to the originating screen
+
+Origin eb1192c. The screen-change case in the same fixture previously produced ok after one click with a matching caption on the replacement. The new result requests a check of the setting and does not dispatch again. All 18 cases passed. See artifacts/stability-instruction-final.log. Native screen coverage remains pending. Rollback with git revert f1d612c.

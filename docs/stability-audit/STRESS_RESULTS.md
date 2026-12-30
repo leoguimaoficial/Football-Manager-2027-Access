@@ -1271,3 +1271,14 @@ Post-warmup resource samples from the same run. The columns give minimum, maximu
 - {"seed":4107,"count":10000,"totals":[1280,1241,1327,1217,1294,1242,1234,1165],"reads":13768,"updates":18647,"maxRetained":2}
 - elapsedMs=5019 rounds=211 executed=1304 expected=1304 expired=168 rejected=216 thrown=22 peak=8 pending=0 p95ms=33.325 handles=267 privateBytes=11059200 cpuMs=359 gc2=0
 - {"seed":4109,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate instructionResult — f1d612c
+
+84 commands and Release passed. 1765 mod, seven script suites, 123 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Eighteen modeled quick-menu and paired-editor cases passed with one click at most. Staged tree 42c4e2b49cd7cd9ecc7cf1003009600a6d1bb0dd. Logs artifacts/stability-gateinstructionResult-*.log and stability-instructionResult-build.log.
+
+- seed=4120 frames=50000 valid=20143 rejected=29857 elapsedMs=388
+- seed=4122 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4552 handles=275
+- {"seed":4123,"count":2000,"totals":[260,265,246,228,239,257,250,255],"pauses":0,"idleMs":0,"reads":3754,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3057.6752}
+- {"seed":4124,"count":10000,"totals":[1287,1273,1209,1215,1259,1251,1249,1257],"reads":13763,"updates":18700,"maxRetained":2}
+- elapsedMs=5013 rounds=198 executed=1232 expected=1232 expired=184 rejected=168 thrown=16 peak=8 pending=0 p95ms=35.855 handles=271 privateBytes=10711040 cpuMs=406 gc2=0
+- {"seed":4126,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
