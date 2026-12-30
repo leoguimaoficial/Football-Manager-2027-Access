@@ -69,6 +69,44 @@ public sealed class NativeBuildVariantTests : IDisposable
         Assert.False(result.Supported); Assert.Contains("Conflicting Doorstop proxies", result.Reason);
     }
 
+    [Theory]
+    [InlineData("identity", "app.info")]
+    [InlineData("pe", "DOS header")]
+    [InlineData("metadata", "Truncated native file header")]
+    [InlineData("api", "Invalid interop assembly name")]
+    [InlineData("profile", "Compatibility path escaped")]
+    public void InvalidNativeInputsReturnARefusalInsteadOfEscapingStartup(string failure, string reason)
+    {
+        Setup(true);
+        Assert.True(NativeBuildGuard.Validate(game, profile).Supported);
+        switch (failure)
+        {
+            case "identity":
+                File.WriteAllText(Path.Combine(game, "fm_Data/app.info"), "other game");
+                break;
+            case "pe":
+                File.WriteAllBytes(Path.Combine(game, "GameAssembly.dll"), new byte[64]);
+                break;
+            case "metadata":
+                File.WriteAllBytes(Path.Combine(game, "fm_Data/il2cpp_data/Metadata/global-metadata.dat"), new byte[4]);
+                break;
+            case "api":
+                var requirements = JsonSerializer.Deserialize<ManagedApiContract.TypeContract[]>(File.ReadAllText(api))!;
+                requirements[0].Assembly = "invalid/name";
+                File.WriteAllText(api, JsonSerializer.Serialize(requirements));
+                break;
+            case "profile":
+                deployment.LoaderFiles[0].Relative = "../outside.dll";
+                Save();
+                break;
+        }
+
+        var result = NativeBuildGuard.Validate(game, profile);
+        Assert.False(result.Supported);
+        Assert.Contains(reason, result.Reason);
+        Assert.NotEmpty(result.Version);
+    }
+
     [Fact]
     public void NullLoaderEntryReturnsAProfileErrorInsteadOfCrashingStartup()
     {

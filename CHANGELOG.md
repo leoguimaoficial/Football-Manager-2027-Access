@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Show the compatibility warning when a damaged game file or invalid loader profile prevents startup.
 - Clean up files created by an interrupted package extraction and respect cancellation through the final file.
 - Restore the previous installer and its update history if the replacement fails to start, so the update can be tried again.
 - Return to the new message after Continue when the inbox gains an entry. Keep the original message when the list only reorders.

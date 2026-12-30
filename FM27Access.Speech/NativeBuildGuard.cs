@@ -107,7 +107,8 @@ public static class NativeBuildGuard
             return new(true, version, exact ? "Native API verified against the reference binary pair."
                 : "Native API compatible variant (" + report.Store + "); live gameplay on this build is not yet qualified.");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Xml.XmlException or ArgumentException or JsonException or BadImageFormatException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException
+            or System.Xml.XmlException or ArgumentException or JsonException or BadImageFormatException or InvalidOperationException)
         {
             return new(false, version, "Could not verify game compatibility (" + ex.GetType().Name + "): " + ex.Message);
         }
