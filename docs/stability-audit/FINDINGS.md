@@ -855,3 +855,11 @@ P1, repeated slots, multiple buttons, unnamed and unsupported positions produced
 ## BUG-012 — Additional match statistics disappeared during formatting
 
 P1, MatchStatsHtml.FoldCell discarded a third value whenever a tally and percentage were present. Limit the special formatting to exactly two nonempty leaves and preserve source order otherwise. Fixed in 5bd1854.
+
+## EXP-030 — Hidden match statistics displace the current team or value
+
+P1, MatchStatsTableReader. Hidden rows, team headers, labels and value containers produced stale or misattributed statistics. Candidate bd0703d on codex/stability-match-stat-reader.
+
+## EXP-031 — An incomplete comparison silently omits information
+
+P1, MatchStatsTableReader.TryReadRow accepted a missing team value, extra wrapper or second visible label. Candidate bd0703d on codex/stability-match-stat-reader.

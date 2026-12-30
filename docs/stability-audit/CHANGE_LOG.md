@@ -1272,3 +1272,9 @@
 - P1, origin 690045e, candidate 5bd1854. Run `dotnet test FM27Access.Tests -c Release --filter FullyQualifiedName~MatchStatsHtmlTests` with the repository SDK. Eight passed and one failed. The input 21 / 43, 48%, 3 blocked lost its final value (artifacts/stability-matchstats-before.log).
 - Fold only the exact two-value pair. Preserve extra data in order and keep the existing whitespace, escaping and mirrored pair contracts.
 - After, all nine focused cases passed. A third percentage also remained visible. All 19 targeted commands passed including 1744 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3121 and 10,000 value transitions at seed 3122. Release passed. Offline formatter only. Rollback with git revert 5bd1854.
+
+## EXP-030 and EXP-031 — Validate visible match-stat comparison rows
+
+- P1, origin 44503a4, candidate bd0703d on codex/stability-match-stat-reader. Run `pwsh -NoProfile -File tests/stability/match-stat-reader.ps1`. The production comparison reader and formatter ran on disposable UI trees. Eight cases showed stale values or silently omitted text (artifacts/stability-match-reader-before.log).
+- Walk visible children, require one stat label and two populated team cells, and preserve the generic walk for an incomplete or ambiguous comparison. Keep the original optional team-header behavior.
+- After, all 11 cases passed, including a mirrored percentage and a missing team heading. All 20 targeted commands passed including 1744 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3123 and 10,000 value transitions at seed 3124. Both Release builds passed. Verify real Key and Advanced Stats layouts before integration. Rollback with git revert bd0703d.
