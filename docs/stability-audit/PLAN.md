@@ -16,9 +16,9 @@ Prioritize confirmed P0/P1 risks. Run mandatory tests for every change and revie
 
 ## Player reports after updating to 0.10.0
 
-These reports are pending reproduction and are outside the confirmed defect count. Investigate them next after the active installer checks.
+The two reports have controlled reproductions and fixes. They are tracked separately from the individual defect count. Native confirmation remains pending.
 
 - **REPORT-001 — Messages position after Continue.** The player sometimes lands at the bottom of the message list or far down it after pressing Continue. Trace the native selection, visible row order, focused control and remembered position before and after Continue. Test new arrivals, changed and unchanged selections, read and unread filters, reordering, delayed binding and repeated returns. Keep the current native item and the reader's intended position aligned. Verify actual screen-reader behavior separately.
 - **REPORT-002 — Incorrect substitution failure announcement.** A completed substitution was announced as unsuccessful. Prioritize the actual team change and the timing of confirmation, including delayed native updates and lost replies. Check every substitution route and all shared action-confirmation paths across the game for the same false failure. Verify accepted, rejected and still-unconfirmed actions separately. Preserve accurate refusals, prevent duplicate dispatch and avoid replaying uncertain commands.
 
-Reproduce with synthetic fixtures first. Native confirmation remains conditional on a disposable game session.
+REPORT-001 passed 15 browser cases and 10,000 repeated advances on 4f72d7e. REPORT-002 passed 19 modeled move cases on 093fc2a and 23 player-selection and ordinary-control cases on 514ac42. See the regression matrix for the remaining checks.
