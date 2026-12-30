@@ -571,3 +571,7 @@ P1, FM.ti.key and FM.spmove.key. With a tactical option highlighted, Alt+Enter s
 ## RACE-064 — A confirmed set-piece move can be submitted twice
 
 P1, FM.spmove.key and commit. A new Enter on the old select after acknowledgement and before the body sent a second activation against a spent move handle. Fixed in ce577bf.
+
+## RACE-065 — Reviewing a just-confirmed instruction submits it again
+
+P1, FM.ti.commit and key. An acknowledged instruction retained a loaded select until the body arrived, so a fresh Enter submitted the same action again. Fixed in 26e8371.

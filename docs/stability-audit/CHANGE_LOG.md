@@ -903,3 +903,9 @@
 - P1, origin 3684b63, candidate ce577bf. Run `node tests/stability/companion-browser.cjs`. Move a player to Box Threats, acknowledge success, hold the new body and press Enter again. Exit 1, two activations (artifacts/stability-movementbefore.log).
 - The selection guard expired at acknowledgement but the old control could still submit its handle. Use the existing pending destination until the next body, independently of focus ownership. Ignore repeated activation keys and retain normal navigation away.
 - After, a repeated and a fresh Enter sent no additional move. The destination header received focus with its new count. All five move cases, 115 focused, 227 JS, nine distribution, 1732 mod, seven scripts, Companion, calendar, dropdown, player panel, navigator, tactics, search, seed 2945 and Release passed. Native move and manual NVDA pending. Rollback with git revert ce577bf.
+
+## RACE-065 — Reopen the acknowledged setting as a preview
+
+- P1, origin ce577bf, candidate 26e8371. Run `node tests/stability/companion-browser.cjs`. Select Press, confirm it and press Enter before the body. Exit 1, another /teaminstructions/set instead of a preview (artifacts/stability-tireentrybefore.log).
+- The commit cleared the session but kept the open menu. Restore the closed field at acknowledgement, retain the local confirmed value and preserve the remote field's original placeholder. Ignore held activation and clear the pending blur when a new preview starts.
+- After, Enter reviewed Press with its full description. The remote option re-read the current index after a fresh press. Escape kept focus through deferred body delivery. Gate 44 passed. Native instructions and manual NVDA pending. Rollback with git revert 26e8371.
