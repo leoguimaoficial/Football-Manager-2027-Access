@@ -175,7 +175,16 @@ static class Fixture
             pending.GetStream().Write(Encoding.UTF8.GetBytes(Frame("pending")[..^1]));
             WaitForClients(1);
             Stop();
-            if (pending.GetStream().ReadByte() != -1) throw new IOException("Pending socket survived Stop");
+            try
+            {
+                if (pending.GetStream().ReadByte() != -1) throw new IOException("Pending socket survived Stop");
+            }
+            catch (IOException ex) when (ex.InnerException is SocketException { SocketErrorCode: SocketError.ConnectionReset })
+            {
+                // Closing a socket with unread bytes can send a reset instead
+                // of EOF. Only this deliberately interrupted request allows it.
+                Console.WriteLine("Stop reset the incomplete connection.");
+            }
             if (!_thread.Join(3000)) throw new TimeoutException("Listener still running");
             Start();
             Batch(seed, rounds);
