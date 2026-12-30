@@ -729,3 +729,9 @@
 - P1, origin 68ab064, candidate a8b4012. Run `node tests/stability/companion-browser.cjs`. Report a goal, disconnect, reconnect on the same match and return the current body with no commentary. Exit 1, Goal instead of empty (artifacts/stability-commentarybefore.log).
 - Each server connection starts with no last commentary. Silence has no clear event in that state. Reuse the existing live-region clear on open. The first version placed it outside the core and broke four isolated body tests. Move it into the core and use the production core in the audio fixture.
 - After, the stale line cleared, a new sentence arrived normally and the explicit clear still worked. 78 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Browser, dropdown, seed 2884 and Release passed. Native commentary and manual NVDA pending. Rollback with git revert a8b4012.
+
+## A11Y-052 — Restore the paired step control at the native minimum
+
+- P1, origin a8b4012, candidate 08b0ea8. Run `node tests/stability/companion-browser.cjs`. Press Enter on the plain decrease button at €1 and deliver €0 with the button disabled. Exit 1, empty focus id instead of fee_up (artifacts/stability-stepbefore.log).
+- The non-preset decrease button owns the unqualified id. Register the existing paired increase button as a fallback for that shape only.
+- After, minimum and maximum handoffs, intentional focus movement to another term and the preset list return all passed. Gate 34 passed. Native negotiation and manual NVDA pending. Rollback with git revert 08b0ea8.

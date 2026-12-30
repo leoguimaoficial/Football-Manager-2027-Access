@@ -451,3 +451,7 @@ P1, resetMatchCues. The first cue on a fresh connection could use the old attack
 ## A11Y-051 — A quiet reconnect retains the earlier commentary line
 
 P1, Companion FMES.open. A quiet stream after a disconnect left the old goal commentary in the persistent live region. Fixed in a8b4012.
+
+## A11Y-052 — Keyboard focus disappears at the minimum of an amount field
+
+P1, FM.core.step. A money control without a preset list lost keyboard focus when its decrease button became unavailable. Fixed in 08b0ea8.
