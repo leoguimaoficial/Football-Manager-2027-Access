@@ -516,6 +516,7 @@ FM.core = {
     FM.tablepager.pending = null;
     if (FM.date) { FM.date.teardown(); }
     if (FM.search) { FM.search.abandon(); }
+    if (FM.messages) { FM.messages.cancelRead(); }
     if (FM.core.restructureTimer) {
       clearTimeout(FM.core.restructureTimer);
       FM.core.restructureTimer = null;
@@ -2942,6 +2943,15 @@ FM.messages = {
   staleText: null,  // the body shown before this open, so we can tell when it has updated
   tries: 0,
   pumpTimer: null,
+  reading: null,
+
+  cancelRead: function () {
+    clearTimeout(FM.messages.pumpTimer);
+    FM.messages.pumpTimer = null;
+    FM.messages.wantBody = false;
+    FM.messages.reading = null;
+    FM.messages.staleText = null;
+  },
 
   bodyText: function () {
     var b = document.querySelector('[data-fm-msg-body]');
@@ -2953,22 +2963,32 @@ FM.messages = {
   // new content ourselves (pump) and only move focus once the body has actually changed from the
   // previously shown email - otherwise focus lands on, and the screen reader announces, the old body.
   open: function (id) {
+    FM.messages.cancelRead();
+    var request = { owner: FM.core.screenIdentity(FMTOKEN) };
+    FM.messages.reading = request;
     FM.messages.current = id;
     FM.messages.staleText = FM.messages.bodyText();
     FM.messages.wantBody = true;
     FM.messages.tries = 0;
-    if (FM.messages.pumpTimer) { clearTimeout(FM.messages.pumpTimer); FM.messages.pumpTimer = null; }
     FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN),
-      function (t) { FM.core.actResult(t); FM.messages.pump(); }, function () { FM.messages.pump(); });
+      function (t) {
+        if (FM.messages.reading !== request) { return; }
+        FM.core.actResult(t);
+        FM.messages.pump();
+      }, function () { if (FM.messages.reading === request) { FM.messages.pump(); } });
   },
 
   // Schedule a refresh to pull the freshly opened email; focusBody (a post-refresh hook) decides
   // whether the body has updated yet and either focuses it or pumps again. Capped so a missing or
   // unchanged body (e.g. re-opening the same email) gives up quietly instead of looping forever.
   pump: function () {
-    if (!FM.messages.wantBody) { return; }
-    if (FM.messages.tries++ > 10) { FM.messages.wantBody = false; return; }
-    FM.messages.pumpTimer = setTimeout(function () { FM.messages.pumpTimer = null; FM.core.refresh(); }, 120);
+    if (!FM.messages.wantBody || FM.messages.pumpTimer !== null) { return; }
+    if (FM.messages.tries++ > 10) { FM.messages.cancelRead(); return; }
+    FM.messages.pumpTimer = setTimeout(function () {
+      FM.messages.pumpTimer = null;
+      if (FM.messages.reading.owner !== FM.core.screenIdentity(FMTOKEN)) { FM.messages.cancelRead(); return; }
+      FM.core.refresh();
+    }, 120);
   },
 
   // Post-refresh hook: focus the body once it shows the newly opened email (its text differs from the
@@ -2977,10 +2997,11 @@ FM.messages = {
   // the move re-announces. Not updated yet -> pump again.
   focusBody: function () {
     if (!FM.messages.wantBody) { return; }
+    if (FM.messages.reading.owner !== FM.core.screenIdentity(FMTOKEN)) { FM.messages.cancelRead(); return; }
     var body = document.querySelector('[data-fm-msg-body]');
     var txt = body ? body.textContent : null;
     if (!body || txt === FM.messages.staleText) { FM.messages.pump(); return; }
-    FM.messages.wantBody = false;
+    FM.messages.cancelRead();
     FM.messages.refocus(body);
   },
 

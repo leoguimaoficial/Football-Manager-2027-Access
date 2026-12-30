@@ -29,6 +29,7 @@ Version 0.1.0 is the first public release.
 - Prevent an old retry from replacing the screen after a newer refresh succeeds.
 - Wait for a confirmed history position after a failed screen read before sending Back or Forward.
 - Keep a delayed context-menu response from replacing a newer menu or moving its focus.
+- Keep message reading focused on the current screen and avoid overlapping checks for the newly opened email.
 
 ## [0.10.0] - 2026-12-29
 

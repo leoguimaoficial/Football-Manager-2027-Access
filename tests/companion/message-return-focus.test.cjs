@@ -20,6 +20,48 @@ function create({same=false,unread=false}={}){
  function land(values){context.FMTOKEN='Messages';setRows(values);document.activeElement=document.body;context.FM.msgview.refreshUnread();context.FM.msgview.restoreUnreadFocus();}
  return{document,view:context.FM.msgview,context,filter,setRows,open,land,focus:()=>document.activeElement?.id};
 }
+function readingPane(){
+ const s=create({same:true}), timers=new Map(), calls=[];
+ let next=0;
+ const pane={textContent:'Old',focus(){s.document.activeElement=this;}};
+ s.document.querySelector=selector=>selector==='[data-fm-msg-body]'?pane:null;
+ s.context.setTimeout=fn=>{timers.set(++next,fn);return next;};
+ s.context.clearTimeout=id=>timers.delete(id);
+ const offset=source.indexOf('FM.messages = {');
+ vm.runInNewContext(source.slice(offset,source.indexOf('\n};',offset)+3),s.context);
+ s.context.FM.core.command=(url,reply,failed)=>calls.push({url,reply,failed});
+ return {...s,pane,timers,calls,messages:s.context.FM.messages};
+}
+test('a reading pane has only one pending poll through interleaved body and command replies',()=>{
+ const s=readingPane();
+ s.messages.open('first');
+ s.messages.focusBody();
+ s.calls[0].reply('Activated first');
+ s.messages.focusBody();
+ assert.equal(s.timers.size,1);
+ s.pane.textContent='New';
+ s.messages.focusBody();
+ assert.equal(s.timers.size,0);
+ assert.equal(s.document.activeElement,s.pane);
+});
+test('a delayed reading pane cannot focus a body on a different screen',()=>{
+ const s=readingPane();
+ s.messages.open('first');
+ s.context.FMTOKEN='Another screen';
+ s.pane.textContent='Another owner';
+ s.messages.focusBody();
+ assert.equal(s.document.activeElement,null);
+ assert.equal(s.messages.wantBody,false);
+});
+test('an old reading pane reply cannot schedule a poll for a newer message',()=>{
+ const s=readingPane();
+ s.messages.open('first');
+ s.messages.open('second');
+ s.calls[0].reply('Activated first');
+ assert.equal(s.timers.size,0);
+ s.calls[1].reply('Activated second');
+ assert.equal(s.timers.size,1);
+});
 test('Portal to Messages restores the same native message despite changed DOM ids',()=>{const s=create();s.open();s.land([['new-first','11'],['new-origin','22'],['new-last','33']]);assert.equal(s.focus(),'new-origin');});
 test('a retained message follows its native identity after a same-inbox reorder',()=>{const s=create({same:true});s.open();s.land([['new-first','11'],['new-last','33'],['new-origin','22']]);assert.equal(s.focus(),'new-origin');});
 test('Unread removal preserves the inherited next-row position',()=>{const s=create({same:true,unread:true});s.open();s.land([['new-first','11'],['next-unread','33']]);assert.equal(s.focus(),'next-unread');});
