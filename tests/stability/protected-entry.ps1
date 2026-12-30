@@ -75,9 +75,18 @@ namespace Adapters
         public int Writes;
         public string Value;
         public bool Interrupted, Refused, Replaced, ReadFailed, DifferentSlot, ProtectAfterWrite;
+        public bool Transient, ProtectOnRead, DisposedOnRead;
+        public int Reads;
         public string GetCurrentText()
         {
             if (Target != null) return Target.GetCurrentText();
+            Reads++;
+            if (DisposedOnRead) throw new ObjectDisposedException("field");
+            if (Transient && Reads == 1)
+            {
+                if (ProtectOnRead) IsPassword = true;
+                throw new InvalidOperationException(Value);
+            }
             if (ReadFailed) throw new InvalidOperationException(Value);
             return Value;
         }
@@ -206,11 +215,13 @@ static class Program
         Check("shortcut capture", route(request, "") == "Set to Ordinary");
         foreach (var condition in new[] {false, true})
         {
-            foreach (var mode in new[] {"normal","after","before","refused","disabled","read","changed","protected","type","slot"})
+            foreach (var mode in new[] {"normal","after","before","refused","disabled","read","changed","protected","type","slot","transient","read-after","protect-read","disposed-read"})
             {
                 if (!condition && mode is "changed" or "protected" or "slot") continue;
                 var editable = new Adapters.TextFieldAdapter {
-                    Value = "Previous", Interrupted = mode is "after" or "before",
+                    Value = "Previous", Interrupted = mode is "after" or "before" or "read-after",
+                    Transient = mode is "transient" or "read-after" or "protect-read",
+                    ProtectOnRead = mode == "protect-read", DisposedOnRead = mode == "disposed-read",
                     Refused = mode is "refused" or "before", ReadFailed = mode == "read",
                     enabledInHierarchy = mode != "disabled", Replaced = mode == "changed",
                     IsPassword = mode == "protected", ProtectAfterWrite = mode == "type",
@@ -221,10 +232,12 @@ static class Program
                 try
                 {
                     var result = route(request, "");
-                    bool expected = mode is "normal" or "after";
+                    bool expected = mode is "normal" or "after" or "transient" or "read-after";
                     Check((condition ? "condition " : "ordinary ") + mode,
                         (result == "Set to Ordinary") == expected && (expected || !result.Contains("Ordinary"))
-                        && editable.Writes == (mode is "disabled" or "protected" ? 0 : 1));
+                        && editable.Writes == (mode is "disabled" or "protected" ? 0 : 1)
+                        && (mode is not ("transient" or "read-after" or "read") || editable.Reads == 2)
+                        && (mode is not ("protect-read" or "disposed-read") || editable.Reads == 1));
                 }
                 catch (Exception) { Check((condition ? "condition " : "ordinary ") + mode, false); }
             }

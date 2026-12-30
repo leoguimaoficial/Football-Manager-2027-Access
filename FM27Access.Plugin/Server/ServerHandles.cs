@@ -1399,16 +1399,22 @@ internal static class ServerHandles
                 // A callback may have committed the edit before reporting an error.
                 Degrade.Note($"Text edit interrupted ({ex.GetType().Name}).");
             }
-            try
+            // A binding can interrupt the first read after committing the text.
+            // Check the field and its owner again before any further observation.
+            for (int attempt = 0; attempt < 2; attempt++)
             {
-                if (field.IsPassword || !stillCurrent()) return unconfirmed;
-                return field.GetCurrentText() == value ? "Set to " + value : unconfirmed;
+                try
+                {
+                    if (field.IsPassword || !stillCurrent()) return unconfirmed;
+                    return field.GetCurrentText() == value ? "Set to " + value : unconfirmed;
+                }
+                catch (Exception ex)
+                {
+                    Degrade.Note($"Text edit readback interrupted ({ex.GetType().Name}).");
+                    if (ex is ObjectDisposedException or TimeoutException) break;
+                }
             }
-            catch (Exception ex)
-            {
-                Degrade.Note($"Text edit readback interrupted ({ex.GetType().Name}).");
-                return unconfirmed;
-            }
+            return unconfirmed;
         }
 
         public virtual string SetValue(string v) => "Not adjustable.";
