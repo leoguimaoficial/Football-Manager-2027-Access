@@ -213,6 +213,13 @@ async function run() {
     assert.equal(await focus(), 'fmnav-t1');
     await page.keyboard.press('Escape');
     assert.equal(await focus(), 'fmnav-t1');
+    const speechCount = () => page.evaluate(() => requests.filter(r => r.url.startsWith('/speak')).length);
+    const beforeSearch = await speechCount();
+    await page.keyboard.press('z');
+    await stream('screen', 'inbox');
+    await body(inbox, 'inbox');
+    await page.waitForFunction(() => FM.navigator.sayTimer === null, null, {timeout:2000});
+    assert.equal(await speechCount(), beforeSearch);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate')).length, 1);

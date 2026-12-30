@@ -36,6 +36,7 @@ Version 0.1.0 is the first public release.
 - Keep sound sliders, spoken percentages and switches in sync with the current session during a delayed or failed save.
 - Send one quick-save request when Alt+S is held down or pressed again while the first request is pending.
 - Move focus to the Navigator search box when typing in the tree leaves no matches, so the query can be corrected or cleared.
+- Stop a pending Navigator result count from interrupting the next screen's announcement.
 
 ## [0.10.0] - 2026-12-29
 

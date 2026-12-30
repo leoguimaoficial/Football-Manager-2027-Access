@@ -4619,8 +4619,11 @@ FM.navigator = {
   announceCount: function (n) {
     if (FM.navigator.sayTimer) { clearTimeout(FM.navigator.sayTimer); FM.navigator.sayTimer = null; }
     if (n < 0) { return; }
+    var owner = FM.core.screenIdentity(FMTOKEN), revision = FM.core.screenEventRevision;
     FM.navigator.sayTimer = setTimeout(function () {
       FM.navigator.sayTimer = null;
+      if (owner !== FM.core.screenIdentity(FMTOKEN) || revision !== FM.core.screenEventRevision
+          || !FM.navigator.input()) { return; }
       FM.core.say(n === 0 ? 'No matches' : n + (n === 1 ? ' match' : ' matches'));
     }, 400);
   },
