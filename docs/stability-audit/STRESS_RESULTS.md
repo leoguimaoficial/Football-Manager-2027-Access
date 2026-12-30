@@ -1436,3 +1436,14 @@ The five screen families ran 103, 104, 104, 109, 96 times in message, form, Cale
 - {"seed":4337,"count":10000,"totals":[1285,1169,1290,1217,1265,1241,1339,1194],"reads":13949,"updates":18743,"maxRetained":2}
 - elapsedMs=5015 rounds=215 executed=1336 expected=1336 expired=168 rejected=216 thrown=21 peak=8 pending=0 p95ms=36.326 handles=263 privateBytes=10711040 cpuMs=328 gc2=0
 - {"seed":4339,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate scratch — cc3bdb8
+
+94 commands and Release passed. 1765 mod, seven script suites, 132 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The installer passed the three scratch-file collisions and the separate transaction matrix. Staged tree 137ea2fdaa13d58bd99ae4f9e83cd514febf0e71. Logs artifacts/stability-gatescratch-*.log and stability-scratch-build.log.
+
+- seed=4343 frames=50000 valid=19969 rejected=30031 elapsedMs=417
+- seed=4345 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4557 handles=275
+- {"seed":4346,"count":2000,"totals":[230,253,275,258,231,242,245,266],"pauses":0,"idleMs":0,"reads":3725,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3072.4579000000003}
+- {"seed":4347,"count":10000,"totals":[1255,1306,1245,1268,1219,1243,1256,1208],"reads":13737,"updates":18650,"maxRetained":2}
+- elapsedMs=5024 rounds=215 executed=1344 expected=1344 expired=160 rejected=216 thrown=23 peak=8 pending=0 p95ms=36.526 handles=262 privateBytes=11132928 cpuMs=391 gc2=0
+- {"seed":4349,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

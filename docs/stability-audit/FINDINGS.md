@@ -1611,3 +1611,15 @@ P1 model. FixtureScheduleContext.SelectRow could throw after SetSelection had ap
 ## RACE-169 — A different selected index could pass fixture confirmation
 
 P1 model. A checked row and a matching reference could still confirm an inconsistent native index. Require the actual index and reference across four consecutive stable observations. Fixed in 0dfe354.
+
+## BUG-081 — Logging staging overwrote an existing file during installation
+
+P1 isolated installer. The install path wrote production settings into an existing logging-production.cfg. Use a unique, exclusively created temporary file and remove it after the transaction. Fixed in cc3bdb8.
+
+## BUG-082 — Uninstall deleted an existing logging restore file
+
+P1 isolated installer. Uninstall overwrote and removed an unrelated logging-restore.cfg. Limit temporary file ownership to the new transaction and retain the original configuration. Fixed in cc3bdb8.
+
+## BUG-083 — Rollback removed an unrelated recovery file
+
+P1 isolated installer. Recovery overwrote and moved recovery-tmp.bin. Prepare each restoration under an exclusively created name before replacing the changed destination. Fixed in cc3bdb8.

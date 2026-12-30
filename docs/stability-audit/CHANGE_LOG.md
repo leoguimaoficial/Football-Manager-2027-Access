@@ -2056,3 +2056,15 @@ Origin 7618b68. Run `pwsh -NoProfile -File tests/stability/fixture-result.ps1`. 
 ## RACE-169 — Require matching native reference and selected row
 
 The same fixture originally announced selection with the wrong index. After the fix, a different index, different reference, replacement, screen change and refusal all failed confirmation. A disabled item dispatched zero calls. Native Calendar and history return remain pending. Rollback with git revert 0dfe354.
+
+## BUG-081 — Create owned logging files for each transaction
+
+Origin 0dfe354. Run `./.tools/dotnet/dotnet.exe test installer/FM27Access.Installer.Tests -c Release --filter FullyQualifiedName~TransactionsPreserveUnrelatedScratchFiles`. The original installation replaced unrelated bytes. The new staging path preserved them, installed the intended configuration and left no owned temporary files. See artifacts/stability-scratch-repro.log and stability-scratch-after.log. Rollback with git revert cc3bdb8.
+
+## BUG-082 — Restore the original configuration through an owned file
+
+The same fixture preserved the unrelated file through removal and restored the exact original configuration. The synthetic save and other mod survived. Rollback with git revert cc3bdb8.
+
+## BUG-083 — Use a separate file for each backup restoration
+
+A late failure before the receipt commit previously removed the unrelated file. The first injection at step two missed the changed plugin and was moved to final validation. The original plugin bytes and unrelated file now survive. The 82-boundary matrix passed again. See artifacts/stability-gatescratch-93.log and stability-scratch-installer.log. Rollback with git revert cc3bdb8.
