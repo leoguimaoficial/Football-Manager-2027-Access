@@ -415,3 +415,7 @@ P1, FM.dropdown.load and FM.player.subload. A cancelled opening still interrupte
 ## RACE-047 — An earlier search closes the new visit’s popup
 
 P1, FM.search. A failed filter on a previous visit sent a close using the current screen’s recycled search id. Fixed in bf3f57b.
+
+## RACE-048 — A queued confirmation survives a screen round trip
+
+P1, FM.core.requestText and FM.dropdown.resolve. An old selection could authorize another command after the player returned to the match screen. Fixed in 6745803.

@@ -675,3 +675,9 @@
 - P1, origin 68de64f, candidate bf3f57b. Run `node tests/stability/search-browser.cjs`. Hold a filter, change visits and return to the same panel with another field under the same id. Reject the old filter. The next request was /searchdropdown/close instead of the new open.
 - Cause — recovery and queued close checked the panel token alone. Carry the screen revision through the original request and check it before adopting a session or sending cleanup.
 - Verification — a new search rendered its own result, and the queued old close was discarded. Same-visit cancellation and recovery passed. 56 focused, 224 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2859, search and dropdown fixtures passed. Release clean. Native search and manual NVDA pending. Rollback with git revert bf3f57b.
+
+## RACE-048 — Invalidate a confirmation when its selection loses ownership
+
+- P1, origin 9db73c6, candidate 6745803. Run `node --test tests/companion/match-player-change.test.cjs`. Queue confirmation behind a substitution, leave and return to the same screen, then deliver the selection response. Two transport requests instead of one. Original exit 1 with 49 passed and one failed. The first driver left the unexpected request unresolved until timeout. The reduced test settles it before checking the count.
+- Cause — the response marked a dropped selection accepted before its ownership check. The queued command compared only screen identity. Check the issuing visit and mark acceptance only for the currently owned commit.
+- Verification — the confirmation remained undispatched. The same test before the new token prevented playback. The current successful selection retained its legitimate follow-up. Gate 31 passed. Native match commands and manual NVDA pending. Rollback with git revert 6745803.
