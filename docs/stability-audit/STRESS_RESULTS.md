@@ -971,3 +971,25 @@ The candidate showed higher median page p95, with overlapping ranges. The four a
 - {"seed":3799,"count":10000,"totals":[1252,1218,1280,1261,1265,1299,1182,1243],"reads":13632,"updates":18776,"maxRetained":2}
 - elapsedMs=5030 rounds=214 executed=1408 expected=1408 expired=176 rejected=128 thrown=22 peak=8 pending=0 p95ms=36.518 handles=267 privateBytes=10670080 cpuMs=359 gc2=0
 - {"seed":3801,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate readerBatches — a382cb8
+
+78 commands and Release passed. 1760 mod, seven script suites, 73 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. One hundred batches of eight controlled readers verified a single refresh per stream, an independent body and zero registered clients after every batch. Staged tree d03e73c779796f3a099a16bddeaf4356a7a67778. Logs artifacts/stability-gatereaderBatches-*.log and stability-readerBatches-build.log.
+
+- seed=3816 frames=50000 valid=20037 rejected=29963 elapsedMs=490
+- seed=3818 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4606 handles=275
+- {"seed":3819,"count":2000,"totals":[246,255,257,243,259,251,257,232],"pauses":0,"idleMs":0,"reads":3743,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3069.2048}
+- {"seed":3820,"count":10000,"totals":[1260,1263,1221,1249,1225,1294,1230,1258],"reads":13688,"updates":18738,"maxRetained":2}
+- elapsedMs=5017 rounds=206 executed=1304 expected=1304 expired=152 rejected=192 thrown=18 peak=8 pending=0 p95ms=37.818 handles=271 privateBytes=10788864 cpuMs=391 gc2=0
+- {"seed":3822,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
+
+## Reader resource recovery — a382cb8
+
+Run `pwsh -NoProfile -File tests/stability/events.ps1 -Readers -Rounds 100` with and without `-IntervalMs 200`. Each batch held eight sockets, read the body on a separate connection, repeated the same synthetic invalidation and verified one refresh per stream. Both runs finished with 800 streams, 800 refreshes, 100 bodies and zero clients. The fixture caps the workload at 100 batches, 60 seconds, 5,000 handles and 256 MiB private memory. Process samples include the embedded client.
+
+| Run | Elapsed ms | Handles after first batch | At batch 70 | After one second idle | After diagnostic collection | Threads after collection |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Burst | 901 | 399 | 2167 | 1766 | 362 | 22 |
+| 200 ms interval | 21453 | 399 | 2174 | 1766 | 362 | 22 |
+
+The separate thread-only control started and joined nine empty workers per batch for 100 batches. Handles rose from 216 to 2936 and fell to 248 after collection, with eight threads throughout. The control and the readers both show temporary runtime retention. This is a diagnostic observation, not a reason to force collection in the game. The reader test runs collection only after the timed workload. The browser and test fixtures ran concurrently. See artifacts/stability-multi-burst.log, stability-multi-paced.log and stability-thread-control.ps1 with its log. Long native-session handle behavior remains open.
