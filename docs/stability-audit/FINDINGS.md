@@ -835,3 +835,11 @@ P1, MentoringDiagram. A visible but unbound arrow was discarded while other arro
 ## EXP-025 — A mentoring table can misrepresent its players or directed pairs
 
 P1, repeated person ids, duplicate edges and self-relationships produced a misleading matrix. Candidate 20c9cdb on codex/stability-mentoring-matrix.
+
+## EXP-026 — Missing results can create a false winning streak
+
+P1, TeamFormReader.ReadList. A missing binding or chronological slot collapsed two wins into a consecutive run. Duplicate positions and conflicting values also produced false results. Candidate 57c4f22 on codex/stability-team-form.
+
+## EXP-027 — A hidden form list can replace the visible result
+
+P1, TeamFormReader.FindTyped. The named wrapper path used the first list even when hidden. Candidate 57c4f22 on codex/stability-team-form.
