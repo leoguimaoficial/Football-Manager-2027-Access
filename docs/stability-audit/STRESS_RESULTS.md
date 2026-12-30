@@ -1740,3 +1740,12 @@ Repeated three profiles with reversed revision arguments and the same warm-ups. 
 | 50 / 4 | 33.083 / 30.960 | 32.003 / 32.786 | 10.000 / 10.400 | 11.000 / 10.400 |
 
 The 4,200 measured transitions all passed. The 200-row throttled accessible p95 was higher in the first comparison and lower in the reverse comparison. The ordering effect and overlap preclude a stable improvement or regression claim. The retained heap and listener counts are in the page logs. The test uses synthetic controls and Chromium accessibility data. Native rendering and speech onset remain open.
+
+## Final short randomized checks before the long run — e2fbd78
+
+All four commands passed sequentially against the current client. Logs artifacts/stability-sweep17-*.log. The disposable inbox probe has SHA256 8F893074BA5187FBB69DBCB275F2C0F15356378E6A189DC5A0FCFCAA3F55C012.
+
+- `node artifacts/stability-inbox-soak.cjs 4641 10000` covered 10,000 advances across eight modes, 23748 reads and 11226 commands. The command total includes 1226 message closes. Every expected message identity matched, including the explicit focus moves, recycled controls and delayed updates. Controlled p95 1.60 ms.
+- `node tests/stability/journey-browser.cjs 4642 10000` covered 10,000 steps and all 25 ordered pairs of screen families. 6986/6986 actions, 22976 reads, 1982 writes, 499 closes, 8905 speech events and 987 injected failures. Median 1.10 ms, p95 2.60 ms, elapsed 20.478 s.
+- `node tests/stability/form-browser.cjs 4643 10000` checked 10,000 form transitions and all 64 ordered mode pairs. 66012 checks and 2513/2513 actions on synthetic text, number and password fields. Elapsed 56.060 s.
+- `node tests/stability/audio-graph.cjs 10000 4644` processed 140000 events over 5120000 frames. 10000 cycles, median 0.20 ms and p95 0.30 ms for the update. The final graph retained 18 nodes after 110,021 creations and 110,003 removals. This fixture measures the offline graph only.
