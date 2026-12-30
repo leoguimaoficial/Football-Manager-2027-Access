@@ -350,3 +350,40 @@ test('disabling beds during decoding discards their pending readings', async () 
   assert.equal(starts.length, 5);
   assert.equal(FM.pressure.stage, 1);
 });
+
+test('a nonfinite observation cannot replace a pending or active audio reading', async () => {
+  const {FM, decoders, starts} = await delayedBeds();
+  FM.drone.set(Infinity);
+  FM.pressure.level(-Infinity);
+  assert.deepEqual([FM.drone.pending, FM.pressure.pending], [0.8, 0.9]);
+  for (const resolve of decoders) resolve({});
+  await new Promise(setImmediate);
+  FM.audio.panner = {pan:{setTargetAtTime(value) { this.value = value; }}};
+  FM.audio.setPan(0.3);
+  FM.tick.setDist(12);
+  FM.air.level(0.4);
+  const level = FM.air.gain;
+  for (const invalid of [Infinity, -Infinity, NaN]) {
+    FM.audio.setPan(invalid);
+    FM.tick.setDist(invalid);
+    FM.air.level(invalid);
+    FM.drone.set(invalid);
+    FM.pressure.level(invalid);
+    assert.deepEqual([FM.audio.panner.pan.value, FM.tick.dist, FM.air.gain], [0.3, 12, level]);
+    assert.equal(FM.pressure.stage, 3);
+  }
+  assert.equal(starts.length, 5);
+});
+
+test('touchline gain stays within the authored ceiling for out-of-range positions', async () => {
+  const {FM, decoders} = await delayedBeds();
+  for (const resolve of decoders) resolve({});
+  await new Promise(setImmediate);
+  FM.drone.set(1);
+  const ceiling = FM.drone.far.gain.value;
+  FM.drone.set(4);
+  assert.equal(FM.drone.far.gain.value, ceiling);
+  FM.drone.set(-4);
+  assert.equal(FM.drone.near.gain.value, ceiling);
+  assert.equal(FM.drone.far.gain.value, 0);
+});

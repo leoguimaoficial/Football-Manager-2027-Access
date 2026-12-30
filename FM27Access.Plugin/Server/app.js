@@ -6344,7 +6344,7 @@ FM.audio = {
   // Move the stereo field to the ball. A short slew (~50ms time constant) instead of a hard jump so
   // the sustained clips never click and a fast ball glides rather than teleports.
   setPan: function (v) {
-    if (!FM.audio.panner || typeof v !== 'number' || isNaN(v)) { return; }
+    if (!FM.audio.panner || !Number.isFinite(v)) { return; }
     v = Math.max(-1, Math.min(1, v));
     FM.audio.panner.pan.setTargetAtTime(v, FM.audio.ctx.currentTime, 0.05);
   },
@@ -6444,7 +6444,7 @@ FM.audio = {
 FM.tick = {
   BASE: 700, MIN: 100, RANGE: 52, CURVE: 1,
   dist: NaN,           // last pushed distance; NaN (nothing pushed yet) -> base cadence
-  setDist: function (d) { if (typeof d === 'number' && !isNaN(d)) { FM.tick.dist = d; } },
+  setDist: function (d) { if (Number.isFinite(d)) { FM.tick.dist = d; } },
   ms: function () {
     var d = FM.tick.dist;
     if (isNaN(d)) { return FM.tick.BASE; }
@@ -6637,7 +6637,8 @@ FM.drone = {
 
   // v in -1..+1: sign picks the touchline, magnitude is how near the ball is to it.
   set: function (v) {
-    if (typeof v !== 'number' || isNaN(v)) { return; }   // no reading: hold the current level
+    if (!Number.isFinite(v)) { return; }   // no reading: hold the current level
+    v = Math.max(-1, Math.min(1, v));
     if (!FM.soundsettings.enabled()) {
       FM.drone.pending = FM.soundsettings.loading && !FM.soundsettings.versions.wingdrones ? v : null;
       return;
@@ -6740,7 +6741,7 @@ FM.pressure = {
   // v in 0..1: how pressed the man on the ball is. Resolves to a stage (how many stems are open) and
   // switches only when the stage actually changes.
   level: function (v) {
-    if (typeof v !== 'number' || isNaN(v)) { return; }   // no reading: hold the current level
+    if (!Number.isFinite(v)) { return; }   // no reading: hold the current level
     if (!FM.soundsettings.pressureEnabled()) {
       FM.pressure.pending = FM.soundsettings.loading && !FM.soundsettings.versions.pressureon ? v : null;
       return;
@@ -6800,7 +6801,7 @@ FM.air = FM.loop('air', false, 33);
 FM.air.FLOORDB = 33;
 FM.air.CEILDB = 9;
 FM.air.level = function (f) {
-  if (typeof f !== 'number' || isNaN(f)) { return; }   // no reading: hold the current level
+  if (!Number.isFinite(f)) { return; }   // no reading: hold the current level
   f = Math.max(0, Math.min(1, f));
   var db = FM.air.FLOORDB + (FM.air.CEILDB - FM.air.FLOORDB) * f;
   FM.air.setGain(Math.pow(10, -db / 20));
