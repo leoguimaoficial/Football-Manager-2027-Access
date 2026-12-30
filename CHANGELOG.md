@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Wait for the requested email before moving focus to the reading pane when two messages are opened in quick succession.
 - Open a message only once when Enter is pressed repeatedly while its reading pane is updating.
 - Keep focus on the next interview question when a refusal for an earlier answer arrives late.
 - Show the number the game accepted after Enter, including limits and refusals, while preserving a newer edit.

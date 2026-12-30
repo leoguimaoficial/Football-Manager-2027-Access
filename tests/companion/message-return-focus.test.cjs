@@ -30,6 +30,7 @@ function readingPane(){
  const offset=source.indexOf('FM.messages = {');
  vm.runInNewContext(source.slice(offset,source.indexOf('\n};',offset)+3),s.context);
  s.context.FM.core.command=(url,reply,failed)=>calls.push({url,reply,failed});
+ s.context.FM.core.fetchSeq=0;
  return {...s,pane,timers,calls,messages:s.context.FM.messages};
 }
 test('a reading pane has only one pending poll through interleaved body and command replies',()=>{
@@ -37,6 +38,7 @@ test('a reading pane has only one pending poll through interleaved body and comm
  s.messages.open('first');
  s.messages.focusBody();
  s.calls[0].reply('Activated first');
+ s.context.FM.core.fetchSeq++;
  s.messages.focusBody();
  assert.equal(s.timers.size,1);
  s.pane.textContent='New';
@@ -60,6 +62,8 @@ test('Alt+Left cannot follow an email button reused on another reading surface',
  s.document.querySelector=selector=>selector==='[data-fm-msg-list]'?region:lookup(selector);
  s.setRows([['first','11']]);
  s.messages.open('first');
+ s.calls[0].reply('Activated first');
+ s.context.FM.core.fetchSeq++;
  s.pane.textContent='New';
  s.messages.focusBody();
  s.messages.goLabel();
@@ -75,6 +79,8 @@ test('opening a new email cannot move focus away from a later cursor choice',()=
  first.focus();
  s.messages.open('first');
  next.focus();
+ s.calls[0].reply('Activated first');
+ s.context.FM.core.fetchSeq++;
  s.pane.textContent='New';
  s.messages.focusBody();
  assert.equal(s.document.activeElement,next);
@@ -86,8 +92,19 @@ test('an old reading pane reply cannot schedule a poll for a newer message',()=>
  s.messages.open('second');
  s.calls[0].reply('Activated first');
  assert.equal(s.timers.size,0);
+ s.context.FM.core.fetchSeq++;
  s.calls[1].reply('Activated second');
  assert.equal(s.timers.size,1);
+ s.pane.textContent='First message';
+ s.messages.focusBody();
+ assert.equal(s.document.activeElement,null);
+ assert.equal(s.messages.wantBody,true);
+ s.context.FM.core.fetchSeq++;
+ s.pane.textContent='Second message';
+ s.messages.focusBody();
+ assert.equal(s.document.activeElement,s.pane);
+ assert.equal(s.messages.current.id,'second');
+ assert.equal(s.timers.size,0);
 });
 
 for (const change of ['after command', 'during delay', 'new message', 'same inbox', 'user choice']) {

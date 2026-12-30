@@ -3357,7 +3357,7 @@ FM.messages = {
     if (FM.messages.reading && FM.messages.reading.id === id
         && FM.messages.reading.owner === FM.core.screenIdentity(FMTOKEN)) return;
     FM.messages.cancelRead();
-    var request = { id: id, owner: FM.core.screenIdentity(FMTOKEN), origin: document.activeElement };
+    var request = { id: id, owner: FM.core.screenIdentity(FMTOKEN), origin: document.activeElement, afterSeq: null };
     FM.messages.reading = request;
     FM.messages.staleText = FM.messages.bodyText();
     FM.messages.wantBody = true;
@@ -3372,8 +3372,13 @@ FM.messages = {
           FM.core.refresh();
           return;
         }
+        request.afterSeq = FM.core.fetchSeq;
         FM.messages.pump();
-      }, function () { if (FM.messages.reading === request) { FM.messages.pump(); } });
+      }, function () {
+        if (FM.messages.reading !== request) return;
+        request.afterSeq = FM.core.fetchSeq;
+        FM.messages.pump();
+      });
   },
 
   // Schedule a refresh to pull the freshly opened email; focusBody (a post-refresh hook) decides
@@ -3396,10 +3401,13 @@ FM.messages = {
   focusBody: function () {
     if (!FM.messages.wantBody) { return; }
     if (FM.messages.reading.owner !== FM.core.screenIdentity(FMTOKEN)) { FM.messages.cancelRead(); return; }
+    // A body requested before the latest activation settled may show a
+    // different message. Only a later read can own this focus handoff.
+    var request = FM.messages.reading;
+    if (request.afterSeq === null || request.afterSeq >= FM.core.fetchSeq) return;
     var body = document.querySelector('[data-fm-msg-body]');
     var txt = body ? body.textContent : null;
     if (!body || txt === FM.messages.staleText) { FM.messages.pump(); return; }
-    var request = FM.messages.reading;
     FM.messages.current = { id: request.id, owner: request.owner };
     var active = document.activeElement;
     var ownsFocus = !active || active === document.body || active === body

@@ -137,6 +137,19 @@ async function run() {
     await page.keyboard.press('Alt+ArrowLeft');
     assert.equal(await focus(), 'mail');
     assert.equal(await page.evaluate(() => FM.messages.wantBody), false);
+    await arrive('overlap', twoMessages);
+    await page.locator('#mail').press('Enter');
+    await page.locator('#second').press('Enter');
+    await reply('/activate?id=mail', 'Activated First item');
+    await page.evaluate(() => FM.core.refresh());
+    await reply('/body', opened, 'overlap');
+    assert.equal(await focus(), 'second');
+    await reply('/activate?id=second', 'Activated Second item');
+    await reply('/body', twoMessages.replace('First message', 'Second message body'), 'overlap');
+    assert.equal(await focus(), 'content');
+    assert.equal(await page.locator('#content').innerText(), 'Second message body');
+    await page.keyboard.press('Alt+ArrowLeft');
+    assert.equal(await focus(), 'second');
     const meeting = text => '<main><h1 id="fmsec0-h" tabindex="-1">Meeting</h1>' +
       '<p id="question" tabindex="-1" data-fm-conversation-question>' + text + '</p>' +
       '<button id="answer" type="button" data-fm-conversation-answer onclick="act(\'answer\')">Discuss</button>' +
