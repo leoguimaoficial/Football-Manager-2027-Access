@@ -471,3 +471,11 @@ P1, FM.messages.open. Four Enter events submitted four requests while the first 
 ## A11Y-055 — An earlier reading pane takes focus for a new email
 
 P1, FM.messages.focusBody. The first email's content received focus as the second email was opening, preventing the second response from completing its handoff. Fixed in 25f4b30.
+
+## A11Y-056 — Alt+Left follows a retired email label on a later visit
+
+P1, FM.messages and FM.core. A screen round trip let an unrelated button with the same id receive focus. Fixed in 34d0478.
+
+## Rejected hypothesis — Wrong first modal message
+
+A controlled response with a different message id consumed the client's handoff (artifacts/stability-modalbefore.log). That test bypassed the actual server contract. MessageViewSurface.OpenNow records the verification key. TryBuildSection waits for a matching first delivery, and AccessibilityServer checks the streamed delivery before completing it. The injected first-body mismatch is therefore insufficient evidence of a reachable defect. Removed that temporary scenario. Retained the valid provisional-pane and delayed focus checks. No product change for this hypothesis.

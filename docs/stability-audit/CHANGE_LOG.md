@@ -759,3 +759,9 @@
 - P1, origin afbea2a, candidate 25f4b30. Run `node tests/stability/inbox-browser.cjs`. Activate two different labels. Return the first message while the second operation is pending. Exit 1, content instead of second (artifacts/stability-overlapbefore.log).
 - A change in the pane was sufficient regardless of read order. Capture the body sequence on settlement and require a later read. The focused unit fixture also delivers a pre-acknowledgement body after the reply.
 - After, focus stayed on the second label through the first body. The second message received focus and Alt+Left returned to its own label. Gate 35 passed. Native reading-pane identity and manual NVDA pending. Rollback with git revert 25f4b30.
+
+## A11Y-056 — Retire return targets across visits
+
+- P1, origin 25f4b30, candidate 34d0478. Run `node tests/stability/inbox-browser.cjs`. Open an email, visit a different panel and return to a reading pane reusing the label id. Press Alt+Left. Exit 1, mail instead of list (artifacts/stability-returnbefore.log).
+- The label survived departure. Clear it when the screen changes through either notification or body delivery. The current visit still returns to its selected email.
+- After, 115 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Browser, inbox, dropdown, seed 2896 and Release passed. Native message return and manual NVDA pending. Rollback with git revert 34d0478.
