@@ -228,3 +228,15 @@ Isolated protected-entry gate at 3e1006d. All 29 commands passed in six batches.
 Sixty-third cumulative gate at 2ca482a. All 28 commands passed in six batches. Release clean, 1755 mod, seven scripts, 73 installer, 234 JS, nine distribution, 20 guide languages, eleven Chromium fixtures, EventSource, listener lifecycle, popup teardown, failed-response, ID comparison and value ordering passed. Seed 3186 passed 50,000 frames (20,003 valid and 29,997 expected rejections). Seed 3187 passed 10,000 panel responses. Seed 3188 passed 3328 loopback requests without duplicates or retained clients. Seed 3189 passed 2000 transitions, 3780 reads and 0.7 ms p95. Seed 3190 passed 10,000 value transitions, 13,820 reads and 18,782 updates. The cumulative diff check passed.
 
 Sixty-fourth cumulative gate at d86e60a. First pass 27/28. The isolated menu fixture lacked the shared visit helper. Loading the production helper restored all five menu cases. All 28 commands then passed in six batches. Release clean, 1755 mod, seven scripts, 73 installer, 234 JS, nine distribution, 20 guide languages, eleven Chromium fixtures, EventSource, listener lifecycle, popup teardown, failed-response, ID comparison and value ordering passed. Seed 3191 passed 50,000 frames (19,925 valid and 30,075 expected rejections). Seed 3192 passed 10,000 panel responses. Seed 3193 passed 3328 loopback requests without duplicates or retained clients. Seed 3194 passed 2000 transitions, 3755 reads and 0.7 ms p95. Seed 3195 passed 10,000 value transitions, 13,758 reads and 18,758 updates. The cumulative diff check passed.
+
+PERF-002 at ed0146e. Baseline and candidate ran in one process on .NET 10.0.14 with 16 logical processors. Four warm-up pairs, alternating order and 15 then 21 measured pairs. Each batch builds the snapshot and checks the changed values against a fixed previous snapshot. Logs artifacts/stability-snapshot-first.log, stability-snapshot-candidate.log, stability-snapshot-lazy.log and stability-snapshot-repeat.log. The first run compared identical implementations. Eager allocation increased bytes from 1,356,160 to 1,491,040 during 20 all-failure passes. The final lazy variant retained 1,356,160 bytes in this case and 11,384,000 bytes on the general enumerable path. Timings varied during concurrent work.
+
+| Sources | Reads per sample | Original median ms | Candidate median ms | Original bytes | Candidate bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 8 | 2000 | 2.245 | 2.092 | 2,768,000 | 1,664,000 |
+| 32 | 2000 | 2.635 | 2.296 | 4,944,000 | 3,120,000 |
+| 200 | 500 | 4.091 | 3.475 | 11,352,000 | 3,608,000 |
+| 1000 | 100 | 4.189 | 3.609 | 10,260,800 | 3,140,800 |
+| 5000 | 20 | 6.302 | 5.050 | 9,036,320 | 3,280,320 |
+
+The 21-pair sample at 200 entries had 3.909–5.434 ms before and 3.377–4.263 ms after. Controlled labels, no Unity overhead or native frame measurement. Use allocation savings as the primary evidence.

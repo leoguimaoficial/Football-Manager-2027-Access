@@ -1413,3 +1413,8 @@
 ## RACE-101 — Cancel stale simulation focus on a different body
 
 - P1, origin b2145ee. An intervening response followed by target-sim incorrectly focused fmsec1-h (artifacts/stability-sim-arrive-model-before.log). A different committed owner now retires the handoff. A genuine matching body still focuses the arrival heading. Controlled Chromium only. Rollback with git revert d86e60a.
+
+## PERF-002 — Reduce live snapshot allocations
+
+- P2, origin 8e2b473, candidate ed0146e. Run `pwsh -NoProfile -File tests/stability/snapshot-benchmark.ps1 -Samples 21`. Preserve single-pass iteration and the existing per-source exceptions. Reserve the dictionary size only on the first successful read. Keep arbitrary streams on the original path.
+- The fixture compares all entries and failure keys with the original at 573003e. The eager allocation trial added bytes when all sources failed. Deferring the reservation avoided that regression. All 14 focused tests and 20 targeted commands passed including 1755 mod, seven scripts, 234 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, ID comparison, seed 3196 and 10,000 value transitions at seed 3197. Release passed. Rollback with git revert ed0146e.
