@@ -85,6 +85,7 @@ Version 0.1.0 is the first public release.
 - Open the context menu for the player you right-clicked, even when another player still has keyboard focus.
 - Prevent an action from the old menu level from firing while its submenu is opening.
 - Keep a newly opened dropdown usable when an earlier Continue request finishes late.
+- Announce the latest Continue status when two status requests finish out of order or the available action changes.
 
 ## [0.10.0] - 2026-12-29
 

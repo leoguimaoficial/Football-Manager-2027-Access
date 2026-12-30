@@ -2776,6 +2776,7 @@ FM.matchchord = {
 FM.continuebtn = {
   pending: false,
   refusal: null,
+  statusRevision: 0,
   key: function (e) {
     if (e.repeat && !e.altKey && (e.code === 'Enter' || e.code === 'Space')
         && e.target?.matches?.('button[data-fm-continue]')) {
@@ -2787,11 +2788,19 @@ FM.continuebtn = {
       e.preventDefault();
       if (e.repeat) { return true; }
       var owner = FM.core.screenIdentity(FMTOKEN);
+      var read = ++FM.continuebtn.statusRevision;
+      var currentButton = document.querySelector('button[data-fm-continue]');
+      var expected = currentButton && currentButton.getAttribute('data-fm-command-context');
+      function currentStatus() {
+        var live = document.querySelector('button[data-fm-continue]');
+        return read === FM.continuebtn.statusRevision && owner === FM.core.screenIdentity(FMTOKEN)
+          && expected === (live && live.getAttribute('data-fm-command-context'));
+      }
       FM.core.requestText('/continue').then(function (t) {
-        if (owner === FM.core.screenIdentity(FMTOKEN)) { FM.core.say(t); }
+        if (currentStatus()) { FM.core.say(t); }
       }).catch(function (err) {
         FM.core.clog('/continue response failed: ' + err.message);
-        if (owner === FM.core.screenIdentity(FMTOKEN)) { FM.core.say('Continue status could not be read.'); }
+        if (currentStatus()) { FM.core.say('Continue status could not be read.'); }
       });
       return true;
     }

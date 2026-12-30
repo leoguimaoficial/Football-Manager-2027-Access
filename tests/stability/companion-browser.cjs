@@ -768,6 +768,31 @@ async function run() {
     await body(pick, 'continue-new');
     assert.equal(await page.evaluate(() => FM.core.dd), null);
     assert.equal(await advances(), 3);
+    await stream('screen', 'status');
+    await body(controls(61, false, 'Continue'), 'status');
+    await page.keyboard.press('Alt+Backslash');
+    await page.keyboard.press('Alt+Backslash');
+    await page.waitForFunction(() => requests.filter(r => r.url === '/continue').length === 2);
+    const statusReply = (index, text) => page.evaluate(({index,text}) => {
+      const request = requests.filter(r => r.url === '/continue')[index];
+      request.finished = true;
+      request.reply(text);
+    }, {index,text});
+    const speechBefore = await speechCount();
+    await statusReply(1, 'Continue 10:00');
+    await statusReply(0, 'Continue 09:00');
+    assert.equal(await speechCount(), speechBefore + 1);
+    await reply('/speak?text=Continue%2010%3A00', '');
+    await page.keyboard.press('Alt+Backslash');
+    await stream('values', JSON.stringify({__fm_value_at:62, continue:JSON.stringify({
+      text:'Processing',context:'processing',enabled:false
+    })}));
+    await statusReply(2, 'Continue 10:00');
+    assert.equal(await speechCount(), speechBefore + 1);
+    await page.keyboard.press('Alt+Backslash');
+    await statusReply(3, 'Processing');
+    await reply('/speak?text=Processing', '');
+    assert.equal(await speechCount(), speechBefore + 2);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
