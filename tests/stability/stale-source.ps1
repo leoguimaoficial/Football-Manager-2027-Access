@@ -5,11 +5,12 @@ $stream = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/SseStreame
 $work = Join-Path $root ('artifacts/stale-source-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
 $begin = $source.IndexOf('    internal static Dictionary<string, string> Snapshot(')
-$branch = $stream.IndexOf('                    if (!sent && staleDrops > 0)')
+$revision = $stream.IndexOf('                bool staleSources = fullTick')
+$branch = $stream.IndexOf('                    if (!sent && staleSources)')
 $stop = $stream.IndexOf('                    // Follow these late native changes', $branch)
-if ($begin -lt 0 -or $branch -lt 0 -or $stop -le $branch) { throw 'Missing production methods' }
+if ($begin -lt 0 -or $revision -lt 0 -or $branch -lt 0 -or $stop -le $branch) { throw 'Missing production methods' }
 $methods = $source.Substring($begin)
-$notify = $stream.Substring($branch, $stop - $branch)
+$notify = $stream.Substring($revision, $stream.IndexOf('                bool sent = false;', $revision) - $revision) + $stream.Substring($branch, $stop - $branch)
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -75,6 +76,17 @@ static class LiveValues
     private static string ReadValue(IAccessibleElement source) => source.GetLabel();
     private static void WriteSse(object stream, string message) { }
     private static int failures;
+    static bool ReadClient(ref long seenStaleRevision, Dictionary<string,string> snapshot, bool fullTick, bool sent, bool failed = false)
+    {
+        var lastSnapshot = new Dictionary<string,string> { ["a"] = "Old", ["b"] = "Other" };
+        long sampledStaleRevision = StaleRevision;
+        if (failed) snapshot = lastSnapshot;
+        bool alreadySent = sent;
+        object stream = null;
+'@
+$end = @'
+        return sent && !alreadySent;
+    }
     static void Test(string name, bool detached, bool broken, string label, bool refreshExpected)
     {
         _sources.Clear();
@@ -83,24 +95,50 @@ static class LiveValues
         _pendingSubjectHeals["a"] = 1;
         _contractValueSources.Add(_sources["a"]);
         var lastSnapshot = new Dictionary<string,string> { ["a"] = "Old", ["b"] = "Other" };
+        long first = StaleRevision, second = StaleRevision, covered = StaleRevision;
         var snapshot = Snapshot(Array.Empty<InteractivePanels.PanelView>());
-        int staleDrops = TakeStaleDrops();
-        bool sent = false;
-        object stream = null;
+        bool partial = ReadClient(ref first, snapshot, false, false);
+        bool failed = ReadClient(ref first, snapshot, true, false, true);
+        bool a = ReadClient(ref first, snapshot, true, false);
+        bool b = ReadClient(ref second, Snapshot(Array.Empty<InteractivePanels.PanelView>()), true, false);
+        bool duplicate = ReadClient(ref covered, snapshot, true, true) || ReadClient(ref covered, snapshot, true, false);
+        bool repeat = ReadClient(ref first, snapshot, true, false) || ReadClient(ref second, snapshot, true, false);
         var changed = ValueDiff.Changed(lastSnapshot, snapshot);
-'@
-$end = @'
-        bool passed = sent == refreshExpected && changed.Count == 0 && snapshot.Count == 1
-            && snapshot["b"] == "Other" && _sources.Count == 1 && TakeStaleDrops() == 0
+        bool passed = !partial && !failed && a == refreshExpected && b == refreshExpected && !repeat && !duplicate
+            && changed.Count == 0 && snapshot.Count == 1
+            && snapshot["b"] == "Other" && _sources.Count == 1
             && _pendingSubjectHeals.Count == 0 && _contractValueSources.Count == 0;
-        Console.WriteLine($"{name} passed={passed} stale={staleDrops} refresh={sent} diff={changed.Count}");
+        Console.WriteLine($"{name} passed={passed} partial={partial} first={a} second={b} repeat={repeat} diff={changed.Count}");
         if (!passed) failures++;
+    }
+    static void ManyClients()
+    {
+        var random = new Random(3591);
+        var seen = Enumerable.Repeat(StaleRevision, 32).ToArray();
+        int refreshed = 0, covered = 0;
+        for (int i = 0; i < 100; i++)
+        {
+            _sources["a"] = new Adapters.PluginAdapterBase { Detached = true, Label = "marker" };
+            var snapshot = Snapshot(Array.Empty<InteractivePanels.PanelView>());
+            foreach (var id in Enumerable.Range(0, seen.Length).OrderBy(_ => random.Next()))
+            {
+                bool sent = random.Next(4) == 0;
+                if (ReadClient(ref seen[id], snapshot, false, false) ||
+                    ReadClient(ref seen[id], snapshot, true, false, true)) failures++;
+                if (ReadClient(ref seen[id], snapshot, true, sent)) refreshed++;
+                else if (sent) covered++;
+                if (ReadClient(ref seen[id], snapshot, true, false) || seen[id] != StaleRevision) failures++;
+            }
+        }
+        Console.WriteLine($"seed=3591 clients={seen.Length} drops=100 refreshed={refreshed} covered={covered} errors={failures}");
+        if (refreshed + covered != 3200) failures++;
     }
     static int Main()
     {
         Test("marker", true, false, "marker", true);
         Test("detached-failure", true, true, "Old", true);
         Test("attached-failure", false, true, "Old", false);
+        ManyClients();
         return failures;
     }
 '@

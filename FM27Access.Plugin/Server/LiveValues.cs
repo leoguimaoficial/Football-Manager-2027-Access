@@ -146,7 +146,7 @@ internal static class LiveValues
                     // A failed read omits this id from the snapshot. ValueDiff
                     // ignores removals, so signal the same structural refresh
                     // as for a detached source that returned a marker.
-                    System.Threading.Interlocked.Increment(ref _staleDrops);
+                    StaleRevision++;
                 }
                 else
                 {
@@ -186,12 +186,10 @@ internal static class LiveValues
     }
 
     // Sources whose native element left the tree or whose captured inline-link
-    // content/record changed. Written on the main thread (Snapshot), consumed by
-    // the SSE thread; reuse the same bounded recompose path for both cases.
-    private static int _staleDrops;
-
-    /// <summary>Number of stale sources dropped since the last call, and resets the count.</summary>
-    internal static int TakeStaleDrops() => System.Threading.Interlocked.Exchange(ref _staleDrops, 0);
+    // content/record changed. Read alongside Snapshot on the main thread.
+    // A shared destructive counter would let one stream consume the refresh
+    // needed by every other client observing the same native registry.
+    internal static long StaleRevision { get; private set; }
 
     // A tracked element that reads as the unlabeled degrade marker is either mid-bind (transient,
     // and the value channel's MarkerHold rides it out) or a corpse: a panel that rebuilds its
@@ -236,7 +234,7 @@ internal static class LiveValues
             if (_sources.TryGetValue(key, out var source)) _contractValueSources.Remove(source);
             _sources.Remove(key);
         }
-        System.Threading.Interlocked.Add(ref _staleDrops, stale.Count);
+        StaleRevision++;
         Log.Debug($"[LiveValues] Dropped {stale.Count} stale source(s): the native elements or captured links changed; refetching.");
     }
 

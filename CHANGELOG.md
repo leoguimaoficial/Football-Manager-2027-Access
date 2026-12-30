@@ -43,6 +43,8 @@ Version 0.1.0 is the first public release.
 - Keep table labels and speech settings tied to the right panel while a table loads across frames.
 - Keep screen updates available when audio startup fails and release incomplete match sound layers.
 - Keep possession ticks running after a missed beat, reset match sounds on reconnection and release finished flight sounds and previews.
+- Refresh every connected Companion when a native control is replaced, including when only one connection detects the change.
+- Recover the current page after a temporary panel read failure, even when the game stays on the same screen.
 - Discard queued shortcut keys when leaving and reopening the key assignment screen.
 - Keep delayed Continue, holiday and bookmark feedback from interrupting a later visit.
 - Keep descriptions, Continue status and match shortcuts tied to the current visit when a screen changes between live updates.

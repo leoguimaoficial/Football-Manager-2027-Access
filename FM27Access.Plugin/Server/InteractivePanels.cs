@@ -103,7 +103,9 @@ internal static class InteractivePanels
     private const int MaxConsecutiveFailures = 5;
 
     private static int _consecutiveFailures;
-    private static volatile bool _recovered;
+    private static bool _awaitingRecovery;
+    private static long _recoveryRevision;
+    internal static long RecoveryRevision => System.Threading.Interlocked.Read(ref _recoveryRevision);
 
     /// <summary>
     /// The ordered set of panels to render right now. Empty only when the screen is honestly empty
@@ -129,6 +131,7 @@ internal static class InteractivePanels
         }
         catch (Exception ex)
         {
+            _awaitingRecovery = true;
             if (++_consecutiveFailures >= MaxConsecutiveFailures)
             {
                 Log.Fatal($"[InteractivePanels] Interactive-set query failed "
@@ -144,7 +147,7 @@ internal static class InteractivePanels
     }
 
     // A query succeeding after failures means the run was transient. Clearing the streak is the point;
-    // the recovery flag exists because the render that failed left the player looking at an
+    // the recovery notice exists because the render that failed left the player looking at an
     // "unavailable" page, and the screen beneath it has very likely not changed — so without forcing a
     // re-read there would be no screen event to refresh them off it.
     private static void NoteSuccess()
@@ -152,16 +155,17 @@ internal static class InteractivePanels
         if (_consecutiveFailures == 0) return;
         Log.Info($"[InteractivePanels] interactive-set query recovered after {_consecutiveFailures} failure(s)");
         _consecutiveFailures = 0;
-        _recovered = true;
+        PublishRecovery();
     }
 
-    /// <summary>True once after a run of failed render queries ended, then cleared. The SSE poll uses
-    /// it to force a re-read so the player is not left on the page a failed render produced.</summary>
-    internal static bool ConsumeRecovered()
+    // A successful watch can be the only observation after a failed render
+    // on an unchanged screen. Reopen the page once for each stream, without
+    // resetting the consecutive render failure limit on a background read.
+    private static void PublishRecovery()
     {
-        if (!_recovered) return false;
-        _recovered = false;
-        return true;
+        if (!_awaitingRecovery) return;
+        _awaitingRecovery = false;
+        System.Threading.Interlocked.Increment(ref _recoveryRevision);
     }
 
     /// <summary>
@@ -176,7 +180,9 @@ internal static class InteractivePanels
     {
         try
         {
-            return SelectLive();
+            var set = SelectLive();
+            PublishRecovery();
+            return set;
         }
         catch (Exception ex)
         {

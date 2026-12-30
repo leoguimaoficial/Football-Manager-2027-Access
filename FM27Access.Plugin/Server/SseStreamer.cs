@@ -383,6 +383,8 @@ internal static class SseStreamer
             // off speech in progress. See Navigation.CommentaryFillerGate.
             var fillerGate = new Navigation.CommentaryFillerGate();
             var lastSnapshot = new Dictionary<string, string>();
+            long seenStaleRevision = 0;
+            long seenRecovery = InteractivePanels.RecoveryRevision;
             OnlineLobbySurface.SearchState? lastLobbySearch = null;
             ShuffleDraftSurface.ChoiceState? lastDraftChoices = null;
             ScreenWalker.TacticWizardActionState? lastTacticWizardAction = null;
@@ -433,6 +435,7 @@ internal static class SseStreamer
                 Dictionary<string, string> snapshot = lastSnapshot;
                 long valuesReadAt = 0;
                 long screenReadAt = 0;
+                long sampledStaleRevision = seenStaleRevision;
                 string shape = null;
                 var lobbySearch = lastLobbySearch;
                 var draftChoices = lastDraftChoices;
@@ -485,8 +488,10 @@ internal static class SseStreamer
                 // Same reasoning for a render that failed closed on a transient panel-set read: the
                 // player was left on an "unavailable" page while the screen beneath it very likely did
                 // not change, so nothing would move the token to refresh them off it.
-                if (InteractivePanels.ConsumeRecovered())
+                long recovery = InteractivePanels.RecoveryRevision;
+                if (seenRecovery != recovery)
                 {
+                    seenRecovery = recovery;
                     lastToken = null;
                     ServerText.LogBackground("[SSE] panel-set query recovered, forcing a re-read");
                 }
@@ -526,7 +531,10 @@ internal static class SseStreamer
                                         t = ServerText.ScreenToken(set);
                                         screenReadAt = NavigatorIndex.ScreenObservation(t, valuesReadAt);
                                         if (LiveValues.RenderedToken == null || ActionScreen.Matches(LiveValues.RenderedToken, t))
+                                        {
                                             snap = LiveValues.Snapshot(set);
+                                            sampledStaleRevision = LiveValues.StaleRevision;
+                                        }
                                         lobbySearch = OnlineLobbySurface.ReadSearchState(set, lastLobbySearch);
                                         draftChoices = ShuffleDraftSurface.ReadChoiceState(set);
                                         tacticWizardAction = ScreenWalker.ReadTacticWizardAction(set);
@@ -847,9 +855,11 @@ internal static class SseStreamer
                 if (fullTick && !ReferenceEquals(snapshot, lastSnapshot))
                     snapshot = markerHold.Apply(snapshot, lastSnapshot);
 
-                // Consumed here (not inside the dispatch) so the count this tick's Snapshot recorded
-                // is read exactly once; accumulates across sub-ticks, which take no snapshot.
-                int staleDrops = fullTick ? LiveValues.TakeStaleDrops() : 0;
+                // A failed or partial tick must not acknowledge a drop that
+                // the stream has yet to observe in a successful snapshot.
+                bool staleSources = fullTick && !ReferenceEquals(snapshot, lastSnapshot)
+                    && sampledStaleRevision != seenStaleRevision;
+                if (staleSources) seenStaleRevision = sampledStaleRevision;
 
                 bool sent = false;
                 bool searchChanged = fullTick && lobbySearch.HasValue && lastLobbySearch.HasValue
@@ -1032,12 +1042,12 @@ internal static class SseStreamer
                     }
 
                     // Stale tracked elements (a panel that rebuilt its controls in place, leaving the
-                    // value map pointing at the replaced ones — see LiveValues.DropStaleMarkerSources).
+                    // value map pointing at the replaced ones — see LiveValues.CheckSources).
                     // The map cannot serve honest values for this screen until a render re-registers
                     // it against the live elements, and the structural shape does not change when a
                     // control is swapped for its replacement, so the settle window never fires.
                     // Refetch: the same thing F5 did by hand.
-                    if (!sent && staleDrops > 0)
+                    if (!sent && staleSources)
                     {
                         WriteSse(stream, "event: restructure\ndata: 1\n\n");
                         EventLog.Record("restructure", "stale value sources");
