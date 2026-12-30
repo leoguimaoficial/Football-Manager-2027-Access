@@ -382,3 +382,9 @@
 - P1, origin 06205a8, candidate 68413e8. Run `node tests/stability/companion-browser.cjs`. Tab to Save in the editor and deliver a neutral body with Done instead. The focused ID was empty. Expected focus on the editor heading and Tab to Done.
 - Cause — the dialog hook tracked only arrivals and returns. Record whether focus was inside the dialog before the patch. Restore the title when the body takes focus and no return is pending.
 - Verification — the controlled browser passed removal, disabled control, surviving focus and intentionally unfocused refresh. A nested confirmation through a loading screen returned first to Save and then to Edit. Sixty-four focused, 220 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. Native play and manual NVDA pending. Rollback with git revert 68413e8.
+
+## RACE-031 — Keep ordinary button and radio feedback on the originating screen
+
+- P1, origin be572da, candidate af20d32. Run `node tests/stability/companion-browser.cjs`. Activate a button and a radio, change screens and activate the new button before both original errors arrive. Observed two old speech requests and a new body read. Expected no old feedback or disturbance to the new action.
+- Cause — the response handlers used current global action state. Capture the dispatch owner, finish original button and checkbox bookkeeping, and skip obsolete feedback and focus changes. Retain menu and message close resynchronization.
+- Verification — the new button remained focused and sent once. A current radio error spoke once and restored its unchecked state. The browser also verified hard modal replacement, an error reply and both directions of Tab in a dialog with no enabled controls. The initial zero-stop expectation was corrected to the dialog itself. 113 focused cases and gate 15 passed. Native and manual NVDA pending. Rollback with git revert af20d32.

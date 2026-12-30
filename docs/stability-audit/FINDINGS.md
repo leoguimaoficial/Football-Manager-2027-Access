@@ -219,3 +219,7 @@ P1, FM.core.sayPost. A response from the former form initiated speech and anothe
 ## A11Y-020 — Removing the focused control drops modal focus
 
 P1, FM.dialog. Chromium moved focus to the document body when a neutral refresh removed the focused action from the active dialog. Fixed in 68413e8.
+
+## RACE-031 — Late activation responses interrupt a new screen
+
+P1, FM.core.act and FM.core.actradio. Delayed errors issued speech requests and refreshed the new screen, where a different action was pending. Fixed in af20d32.
