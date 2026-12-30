@@ -1176,11 +1176,12 @@ FM.core = {
     // refreshes; no polling delay or native command replay is introduced.
     if (FM.core.refreshing && /^\/(?:dropdown\/open|searchdropdown\/open|player\/panel)(\?|$)/.test(u)) {
       var popupScreen = FM.core.screenIdentity(FMTOKEN);
+      var popupVisit = FM.core.screenEventRevision;
       var opening = FM.dropdown && FM.dropdown.pending;
       return FM.core.bodyRequest.then(function () {
         // A screen event can abandon the opening before the new body
         // publishes its token. A recycled id must never open another menu.
-        if (popupScreen !== FM.core.screenIdentity(FMTOKEN)
+        if (popupVisit !== FM.core.screenEventRevision || popupScreen !== FM.core.screenIdentity(FMTOKEN)
             || (opening && opening !== FM.dropdown.pending)) {
           return 'The current screen changed. Try again.';
         }

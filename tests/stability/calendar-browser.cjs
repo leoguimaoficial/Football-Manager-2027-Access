@@ -269,6 +269,27 @@ async function run() {
     await reply('/searchdropdown/close', 'Search closed.');
     await reply('/body', withSearch);
     assert.equal(await focused(), 'city');
+    await page.evaluate(() => FM.core.refresh());
+    await city.fill('Old');
+    await page.keyboard.press('ArrowDown');
+    const visitStart = (await urls()).length;
+    await page.evaluate(() => {
+      FMES.dispatchEvent(new MessageEvent('screen', {data:'other'}));
+      FMES.dispatchEvent(new MessageEvent('screen', {data:'calendar'}));
+    });
+    await reply('/body', withSearch);
+    await reply('/body', withSearch);
+    assert.deepEqual((await urls()).slice(visitStart).filter(url => url.startsWith('/searchdropdown/')), []);
+    await page.evaluate(() => FM.search.tail);
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
+    await city.fill('New');
+    await page.keyboard.press('ArrowDown');
+    await reply('/searchdropdown/open', '');
+    await reply('/searchdropdown/filter?q=New', '<li role="option" data-index="0">Newcastle</li>');
+    assert.equal(await page.locator('#city-lb').getByRole('option').innerText(), 'Newcastle');
+    await page.keyboard.press('Escape');
+    await reply('/searchdropdown/close', 'Search closed.');
+    await reply('/body', withSearch);
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
   } finally {
