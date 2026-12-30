@@ -1948,3 +1948,15 @@ Origin 8c19b6d. Run the installer tests with FullyQualifiedName~SavingStatePrese
 ## BUG-071 — Use the last catalog after parsing failures
 
 Origin 0a20f05. Run installer tests with FullyQualifiedName~OnlineTests. Six invalid responses raised JsonException, InvalidDataException, KeyNotFoundException or InvalidOperationException. All six now preserve the previous catalog, its timestamp and exact bytes with Online=false. Without a cache the malformed entry still fails. Cancellation still propagates. See artifacts/stability-catalog-before.log, stability-catalog-after.log and stability-catalog-final.log. All 28 local online-service tests passed with fake handlers. Rollback with git revert cb021f4.
+
+## BUG-072 — Reject null file records before checking package paths
+
+Origin cb021f4. Run the installer tests with FullyQualifiedName~MalformedPackageEntry. A null entry caused an internal exception. Null path and kind were already rejected. All three cases now return InvalidDataException. See artifacts/stability-records-before.log and stability-records-after.log. Rollback with git revert eb1192c.
+
+## BUG-073 — Validate the receipt collection before using its entries
+
+Origin cb021f4. Run the installer tests with FullyQualifiedName~DamagedReceipt. Two cases originally threw NullReferenceException. The invalid path and kind controls already failed safely. All four now report invalid data and keep the receipt bytes. See artifacts/stability-records-before.log and stability-records-after.log. Rollback with git revert eb1192c.
+
+## BUG-074 — Reject incomplete recovery records before writing files
+
+Origin cb021f4. Run the installer tests with FullyQualifiedName~DamagedJournal. Three cases produced NullReferenceException and one produced ArgumentNullException. All four now return InvalidDataException and preserve the journal and unrelated mod. See artifacts/stability-records-before.log and stability-records-after.log. Rollback with git revert eb1192c.

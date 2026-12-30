@@ -1503,3 +1503,15 @@ P1 offline, Distribution.Save. A fixed .new path was overwritten and moved, losi
 ## BUG-071 — Malformed release responses hid an available cached catalog
 
 P2 offline, GitHubReleaseService.GetAsync. Invalid JSON, missing fields or unexpected entry types could bypass the existing fallback and interrupt the installer. Scope structural errors to the entry parser and use the previous catalog only on a failed refresh with a cache and no requested cancellation. Fixed in cb021f4.
+
+## BUG-072 — A null package file could stop manifest validation with an internal exception
+
+P2 offline, Distribution.Validate. A null file entry reached the path check and threw NullReferenceException. Reject the missing item with the same invalid-data result as malformed file metadata. Fixed in eb1192c.
+
+## BUG-073 — A missing receipt file list or null item interrupted ownership checks
+
+P2 offline, InstallationStateService.Read. A missing list or null file could bypass the existing invalid receipt path. Check collection length and entry presence before assigning ownership. Fixed in eb1192c.
+
+## BUG-074 — Incomplete journal entries interrupted recovery before diagnosis
+
+P2 offline, InstallationService.Recover. Missing entries, null paths and null backup names caused unrelated runtime exceptions. Check the collection and required entry fields before verifying the backup and target. Fixed in eb1192c.

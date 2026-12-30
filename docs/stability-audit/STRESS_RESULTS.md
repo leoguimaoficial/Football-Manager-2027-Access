@@ -1260,3 +1260,14 @@ Post-warmup resource samples from the same run. The columns give minimum, maximu
 | rendererBacking | 414941 | 458787 | 434390.2 | 434122.7 |
 | rendererEmbedder | 839584 | 9470896 | 4498260 | 5118132.8 |
 | Nodes | 333 | 6228 | 3401.9 | 2945.7 |
+
+## Combined gate records — eb1192c
+
+84 commands and Release passed. 1765 mod, seven script suites, 123 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Eleven malformed installer records produced explicit invalid-data results without changing the input records. Staged tree ca49fea240f8fe8778293c6b6858107e559cf16a. Logs artifacts/stability-gaterecords-*.log and stability-records-build.log.
+
+- seed=4103 frames=50000 valid=19982 rejected=30018 elapsedMs=450
+- seed=4105 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4565 handles=275
+- {"seed":4106,"count":2000,"totals":[273,258,256,248,231,251,240,243],"pauses":0,"idleMs":0,"reads":3744,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3030.7625000000003}
+- {"seed":4107,"count":10000,"totals":[1280,1241,1327,1217,1294,1242,1234,1165],"reads":13768,"updates":18647,"maxRetained":2}
+- elapsedMs=5019 rounds=211 executed=1304 expected=1304 expired=168 rejected=216 thrown=22 peak=8 pending=0 p95ms=33.325 handles=267 privateBytes=11059200 cpuMs=359 gc2=0
+- {"seed":4109,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
