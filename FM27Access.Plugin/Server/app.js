@@ -907,6 +907,14 @@ FM.core = {
           var passwords = new WeakMap();
           Idiomorph.morph(document.getElementById('fmroot'), b.h, { morphStyle: 'innerHTML', ignoreActiveValue: preserveEdit,
             callbacks: { beforeNodeMorphed: function (previous, next) {
+              // A condition can keep its id when the native rule changes.
+              // Never attach a draft to the replacement command context.
+              if (preserveEdit && previous === activeEdit && previous.type === 'text'
+                  && previous.hasAttribute('data-fm-command-context')
+                  && previous.getAttribute('data-fm-command-context') !== next.getAttribute('data-fm-command-context')) {
+                previous.defaultValue = next.value;
+                previous.value = next.value;
+              }
               FM.core.preserveDisabledButton(previous, next, b.t || FMTOKEN);
               FM.core.preserveCheckedValue(previous, next, seq, b.t || FMTOKEN);
               FM.core.preserveContinueValue(previous, next, b.t || FMTOKEN);
@@ -1330,6 +1338,10 @@ FM.core = {
     });
   },
   settext: function (id, v, protectedValue) {
+    // A pending change event can still fire on blur after a native rule
+    // replacement. Its restored value is already current in the game.
+    var field = document.getElementById(id);
+    if (field && field.type === 'text' && field.hasAttribute('data-fm-command-context') && field.defaultValue === v) return;
     var path = '/settext?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN);
     return protectedValue ? FM.core.sayPost(path + '&protected=1', { body: v })
       : FM.core.sayPost(path + '&value=' + encodeURIComponent(v));

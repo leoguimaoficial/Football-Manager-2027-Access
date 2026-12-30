@@ -4,10 +4,13 @@ const vm = require('node:vm');
 const { performance } = require('node:perf_hooks');
 
 const source = fs.readFileSync(require.resolve('../../FM27Access.Plugin/Server/app.js'), 'utf8');
-const start = source.indexOf('FM.player = {');
-const end = source.indexOf('\n};', start);
-assert.ok(start >= 0 && end > start);
-const script = new vm.Script(source.slice(start, end + 3));
+const modules = ['dropdown', 'player'].map(name => {
+  const start = source.indexOf('FM.' + name + ' = {');
+  const end = source.indexOf('\n};', start);
+  assert.ok(start >= 0 && end > start);
+  return source.slice(start, end + 3);
+});
+const script = new vm.Script(modules.join('\n'));
 const seed = Number(process.argv[2]);
 const count = Number(process.argv[3]);
 assert.ok(Number.isInteger(seed) && Number.isInteger(count) && count > 0 && count <= 10000);
@@ -21,7 +24,7 @@ async function run() {
   const started = performance.now();
   const cases = ['current', 'navigation', 'escape', 'replacement', 'new-menu', 'moved-focus'];
   const totals = Object.fromEntries(cases.map(name => [name, 0]));
-  const context = vm.createContext({ FM: { dropdown: { gen: 0 } } });
+  const context = vm.createContext({ FM: {}, setTimeout, clearTimeout });
   script.runInContext(context, { timeout: 1000 });
   for (let i = 0; i < count; i++) {
     const scenario = cases[pick(cases.length)];
@@ -46,6 +49,7 @@ async function run() {
     context.FMTOKEN = 'A';
     context.FM.core = core;
     context.FM.player.panelRefresh('card');
+    assert.equal(context.FM.dropdown.pending.id, 'card');
     assert.equal(requests.length, 1);
     if (scenario === 'navigation') context.FMTOKEN = 'B';
     if (scenario === 'escape') core.player = null;
@@ -54,6 +58,7 @@ async function run() {
     if (scenario === 'moved-focus') document.activeElement = next;
     requests[0].resolve('<p>Role</p>');
     await new Promise(setImmediate);
+    assert.equal(context.FM.dropdown.pending, null);
     const current = scenario === 'current' || scenario === 'moved-focus';
     assert.equal(panel.innerHTML, current ? '<p>Role</p>' : '', scenario);
     assert.equal(document.activeElement, scenario === 'moved-focus' ? next : current ? owner : field, scenario);

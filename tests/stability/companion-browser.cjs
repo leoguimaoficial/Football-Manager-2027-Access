@@ -1126,6 +1126,29 @@ async function run() {
     assert.equal(await focus(), 'Tacklesup');
     await body(conditions(['Tackles','Assists']), 'rules');
     assert.equal(await focus(), 'TacklesValue');
+    const condition = (context, value) => `<main><h1>Player search</h1>
+      <table><tbody><tr><th scope="row">Age</th><td><input type="text" id="age"
+      data-fm-command-context="${context}" aria-label="Age value" value="${value}"
+      onchange="settext('age',this.value)"></td></tr></tbody></table><button id="next">Next</button></main>`;
+    await page.evaluate(() => FM.core.refresh());
+    await body(condition('old', '18'), 'rules');
+    await page.locator('#age').fill('22');
+    await page.evaluate(() => FM.core.refresh());
+    await body(condition('old', '18'), 'rules');
+    assert.equal(await page.locator('#age').inputValue(), '22');
+    await page.evaluate(() => FM.core.refresh());
+    await body(condition('new', '30'), 'rules');
+    assert.equal(await focus(), 'age');
+    const visibleAge = await page.locator('#age').inputValue();
+    const beforeBlur = await page.evaluate(() => requests.length);
+    await page.keyboard.press('Tab');
+    assert.deepEqual(await page.evaluate(start => requests.slice(start).map(r => r.url), beforeBlur), []);
+    assert.equal(visibleAge, '30');
+    await page.locator('#age').fill('25');
+    await page.keyboard.press('Tab');
+    await reply('/settext?id=age&screen=rules&value=25&context=new', 'Set to 25');
+    await reply('/speak?text=Set%20to%2025', '');
+    await body(condition('after', '25'), 'rules');
     const slider = (value, label) => '<main><h1>Speed</h1><label>Playback <input type="range" id="speed" ' +
       'min="1" max="4" step="1" value="' + value + '" aria-valuetext="' + label +
       '" onchange="setvalue(\'speed\',this.value)"></label></main>';

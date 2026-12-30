@@ -57,6 +57,7 @@ test('protected text uses the POST body while an ordinary edit keeps its origina
  const setter = source.slice(start, source.indexOf('\n  setvalue:', start)).trim().replace(/,$/, '');
  const call = vm.runInNewContext('({' + setter + '})', {
   FMTOKEN: 'owned-screen',
+  document: { getElementById: () => null },
   FM: { core: { sayPost: (url, options) => ({ url, body: options?.body }) } }
  }).settext;
  const password = 'temporary QA text & suffix';
