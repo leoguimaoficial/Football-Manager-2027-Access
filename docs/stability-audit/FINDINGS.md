@@ -435,3 +435,7 @@ P1, FM.core.refresh and settext. A rule replacement retained the old age draft a
 ## RACE-051 — A replaced rule inherits the previous checkbox state
 
 P1, FM.core.preserveCheckedValue and toggle guards. An unchecked replacement rule initially appeared enabled while the old command was pending. Fixed in b7473d0.
+
+## RACE-052 — A delayed body overwrites a live progress update
+
+P1, HtmlRenderer and Companion live values. After a newer progress event, a delayed body returned the visible percentage and screen-reader description to an earlier state. Fixed in bd46b27.

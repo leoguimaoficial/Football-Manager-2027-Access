@@ -705,3 +705,9 @@
 - P1, origin 5905bfa, candidate b7473d0. Run `node tests/stability/companion-browser.cjs`. Toggle Age enabled, hold the reply and replace the command context with an unchecked rule. Exit 1, true instead of false (artifacts/stability-togglebefore.log).
 - The guard followed the id. Invalidate it on context replacement and keep the new native value. The new rule can be toggled independently and its optimistic state survives the earlier reply.
 - After, exact keyboard focus and both correct contexts verified. 75 focused, 226 JS, nine distribution, 1720 mod and seven script suites passed. Dropdown, full browser and seed 2875 passed. Release clean. Native search and manual NVDA pending. Rollback with git revert b7473d0.
+
+## RACE-052 — Order progress values across HTTP and SSE
+
+- P1, origin b7473d0, candidate bd46b27. Run `node tests/stability/companion-browser.cjs`. Hold a 25% body, send a 70% progress update, then deliver the older body. Exit 1, Loading 25% instead of Preparing 70% (artifacts/stability-progressbefore.log).
+- The progress renderer had no read stamp and the client applied arrivals unconditionally. Use the existing NativeValueRevision for the rendered element, check it during live updates and preserve the newer caption, description and text during both refresh paths.
+- After, both paths retained 70%, discarded an older push and accepted a fresh 95% and a new owner's 0%. 75 focused, 226 JS, nine distribution, 1720 mod and seven script suites passed. Browser, dropdown, seed 2876 and Release passed. Native progress and manual NVDA pending. Rollback with git revert bd46b27.
