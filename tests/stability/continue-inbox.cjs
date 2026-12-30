@@ -16,7 +16,7 @@ const recycled = [['new',44],['first',11],['middle',22],['last',99]];
 async function run() {
   const browser = await chromium.launch({headless:true});
   try {
-    for (const mode of ['direct','recycled','modal','unchanged','elsewhere','button','reordered','unread','user','late','event-first','refused','other-screen','settle','repeat','held','held-late','held-modal','duplicate-pending','slow-reply','slow-modal','slow-user','expired']) {
+    for (const mode of ['direct','recycled','modal','unchanged','elsewhere','button','reordered','unread','user','late','event-first','refused','other-screen','settle','repeat','held','held-late','held-modal','duplicate-pending','slow-reply','slow-modal','slow-user','expired','user-return']) {
       const page = await browser.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -71,6 +71,11 @@ async function run() {
       }
       if (mode === 'elsewhere') await page.locator('#filter').focus();
       if (mode === 'user' || mode === 'slow-user') await page.keyboard.press('Shift+Tab');
+      if (mode === 'user-return') {
+        await page.keyboard.press('Shift+Tab');
+        await page.keyboard.press('Tab');
+        assert.equal((await active()).id, 'last');
+      }
       if (mode === 'expired') await page.evaluate(() => {
         const now = Date.now.bind(Date);
         Date.now = () => now() + 4000;
@@ -109,7 +114,7 @@ async function run() {
       assert.equal(commands.filter(url => url === '/continue/press' || url === '/activate').length, mode === 'repeat' ? 2 : 1);
       console.log(JSON.stringify({mode, landed, commands}));
       const expected = {unchanged:'last', elsewhere:'filter', user:'middle', reordered:'moved', unread:'first',
-        refused:'last', 'other-screen':'last', settle:'now', repeat:'next', 'slow-user':'middle', expired:'last'};
+        refused:'last', 'other-screen':'last', settle:'now', repeat:'next', 'slow-user':'middle', expired:'last', 'user-return':'last'};
       assert.equal(landed.id, expected[mode] || 'new', mode);
       if (mode === 'settle') assert.equal(landed.message, '44');
       if (mode === 'repeat') assert.equal(landed.message, '55');
