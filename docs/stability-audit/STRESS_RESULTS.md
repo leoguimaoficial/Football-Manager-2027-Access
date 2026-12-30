@@ -1043,3 +1043,22 @@ Post-warmup resource samples from the same run. The columns give minimum, maximu
 - {"seed":3869,"count":10000,"totals":[1298,1228,1263,1249,1235,1245,1220,1262],"reads":13681,"updates":18739,"maxRetained":2}
 - elapsedMs=5041 rounds=230 executed=1440 expected=1440 expired=160 rejected=240 thrown=24 peak=8 pending=0 p95ms=33.445 handles=307 privateBytes=10952704 cpuMs=359 gc2=0
 - {"seed":3871,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Current client under four browser profiles — c4482ae
+
+Each run used `node tests/stability/navigation-browser.cjs 3873 2000 profile <CPU> <heap>` with Chromium 149.0.7827.55 and harness 138c036. Each completed 2,000 transitions, 264 single activations, 218 injected failures and 3,747 reads with an empty queue. The CPU multiplier affects Chromium only. A zero heap argument selects the default. The 128 MiB cap applies to V8 old space. Logs artifacts/stability-profile3873-*.log.
+
+| CPU | Old space MiB | Elapsed ms | p50 ms | p95 ms | JS heap bytes | Peak Node RSS | Peak nodes | Peak listeners |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0 | 4637.94 | 1.10 | 2.20 | 2666232–5592232 | 161009664 | 34105 | 172 |
+| 1 | 128 | 4815.79 | 1.10 | 2.30 | 2294140–4170036 | 161583104 | 18034 | 114 |
+| 4 | 0 | 27068.84 | 6.70 | 13.50 | 2337704–4298544 | 160763904 | 34105 | 172 |
+| 4 | 128 | 27522.31 | 6.90 | 14.00 | 2650768–4028988 | 160694272 | 69463 | 301 |
+
+## Speech and display filter load — c4482ae
+
+The synthetic .NET 10 fixture compared exact output from TextFilters.CleanForDisplay and the registered speech filter chain. Each group processed 10,000 player rows with Portuguese names, links, captain sprites and styled values. Single calls handled 1, 20, 50 or 200 rows. Median display times in milliseconds were 0.0018, 0.0248, 0.0600 and 0.2352. The corresponding p95 values were 0.0032, 0.0298, 0.0640 and 0.2702. First use included a 9.1691 ms maximum. All 10,000 unknown-sprite reads produced the fallback with 65 warnings across 100 distinct names. See artifacts/stability-caption-load.ps1 and stability-caption-load.log. No actual speech or native UI timing was measured.
+
+## Temporary DOM retention — b0a7045 and c4482ae
+
+The largest raw profile sample showed 69,463 nodes. A diagnostic copy of the navigation harness collected garbage every 500 transitions, sampling immediately before and after. Four trials in alternating order used `node artifacts/stability-heap-recovery.cjs 3873 2000 profile 4 128 <revision>`. All 16 post-collection samples returned to 283 nodes, two documents and 50 listeners. The previous client ended with 2,095,084 and 2,095,452 heap bytes. The current client ended with 2,107,360 and 2,109,596 bytes. The node peaks are transient in this fixture. Logs artifacts/stability-heap-recovery-0.log through stability-heap-recovery-3.log. These diagnostic runs are separate from the ordinary latency measurements.
