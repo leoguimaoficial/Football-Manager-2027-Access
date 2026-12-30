@@ -1259,3 +1259,7 @@ P0 model, AccessibilityServer. An old worker holding a complete local request re
 ## RACE-126 — A retired stream observed a replacement listener as live
 
 P1 model, AccessibilityServer. The event loop probed only the server-wide running flag. A stopped listener could be replaced before the old stream checked it again. Require the old socket to remain registered. Fixed in bd38a6a.
+
+## RACE-127 — An abandoned screen walk left the wrong speech profile active
+
+P1 model, AccessibilityServer. An interrupted multi-panel read left the first walked panel active for speech after the caller timed out. A thrown adapter had the same effect. Restore the current navigation owner when the walk or render exits. Fixed in 2067c88.

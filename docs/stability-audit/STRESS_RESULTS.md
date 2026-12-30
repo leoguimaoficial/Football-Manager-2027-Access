@@ -707,3 +707,14 @@ Median accessibility latency was 12.980–13.909 ms for the candidate and 13.264
 ## Five-minute integrated browser pilot — 5e88de9
 
 Run `node tests/stability/navigation-browser.cjs 3510 1000000 paced 300` from 10:30:30 to 10:35:30 UTC−03. The client and harness were loaded before the timer. SHA256 client 56d4d06df21ed6cf343e552f8daba7a87b2cf600abf33a0564bdf41c6ebb6993, harness 411484646f32a46d5a9bdf91426dcff0eb40cbb9c18e5adc24b68a6abd155a2c. Exit 0 after 300.350 s. The run completed 639 transitions, 93/93 activations, 94 injected errors, 1199 reads and 39 intentional pauses totaling 174.305 s. Median 1.6 ms and p95 2.8 ms. The ten samples showed no queued requests. The runner finished with 247 handles and 106,631,168 bytes RSS. Four browser processes held 1674 handles and 249,012,224 working-set bytes. Used JS heap ended at 2,673,696 bytes. The short run provides a baseline for the longer resource comparison. Log artifacts/stability-combined-paced5.log.
+
+## Combined gate profileRecovery — 2067c88
+
+69 commands and Release passed. 1755 mod, seven script suites, 73 installer, 271 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Six focused panel walk cases used the actual dispatcher, navigation profile registry and production walk. The long browser workload continues on the frozen bd38a6a source. Staged tree db518bb3681808e2971a94282759905e2a2c005c. Logs artifacts/stability-gateprofileRecovery-*.log and stability-profileRecovery-build.log.
+
+- seed=3538 frames=50000 valid=19923 rejected=30077 elapsedMs=411
+- seed=3540 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4577 handles=275
+- {"seed":3541,"count":2000,"totals":[241,246,259,251,243,287,226,247],"pauses":0,"idleMs":0,"reads":3741,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3029.8471}
+- {"seed":3542,"count":10000,"totals":[1208,1340,1299,1209,1242,1268,1213,1221],"reads":13669,"updates":18673,"maxRetained":2}
+- elapsedMs=5030 rounds=202 executed=1344 expected=1344 expired=112 rejected=160 thrown=16 peak=8 pending=0 p95ms=35.945 handles=272 privateBytes=10764288 cpuMs=250 gc2=0
+- {"seed":3544,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
