@@ -2092,3 +2092,22 @@ All pairs kept the same number of reads, activations, failures, final nodes and 
 - {"seed":5015,"count":10000,"totals":[1243,1235,1211,1239,1259,1269,1206,1338],"reads":13677,"updates":18863,"maxRetained":2}
 - elapsedMs=5044 rounds=215 executed=1368 expected=1368 expired=160 rejected=192 thrown=27 peak=8 pending=0 p95ms=36.066 handles=261 privateBytes=11153408 cpuMs=266 gc2=0
 - {"seed":5017,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate submenu-ownership — 6f28358
+
+100 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 31 menu cases covered submenu teardown and adoption, active option labels, stale screens, presentation-only changes and the original controller. Staged tree af0fd998fe8e347b38d1f82f1d921b51c9721ebb. Logs artifacts/stability-gatesubmenu-ownership-*.log and stability-submenu-ownership-build.log.
+
+- seed=5039 frames=50000 valid=20101 rejected=29899 elapsedMs=402
+- seed=5041 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4576 handles=275
+- {"seed":5042,"count":2000,"totals":[269,255,251,231,259,256,256,223],"pauses":0,"idleMs":0,"reads":3749,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3037.2138}
+- {"seed":5043,"count":10000,"totals":[1247,1281,1256,1260,1240,1254,1236,1226],"reads":13718,"updates":18701,"maxRetained":2}
+- elapsedMs=5048 rounds=199 executed=1288 expected=1288 expired=120 rejected=184 thrown=13 peak=8 pending=0 p95ms=38.423 handles=259 privateBytes=10694656 cpuMs=266 gc2=0
+- {"seed":5045,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## Renderer controls with and without full body replacement
+
+With seed 5003 and 3000 same-screen transitions, suppressing hard replacement in the diagnostic fixture reduced the guarded renderer growth from 16949248 to 1196032 bytes. The 348 full replacements in the regular profile still served legitimate refreshes. A raw innerHTML control without the client grew by 48111616 bytes. This is evidence of allocation during replacement, with no application object identified as the cause. The forced-replacement control retained 278 nodes and 50 listeners after collection. See artifacts/stability-hard-measure-*.log.
+
+The 6000-step repeat at seed 5023 measured the same private-memory difference from step 1000 to 6000. Without hard replacement, the language guard changed growth from 82837504 to 2052096 bytes, with the same 10528 reads. With 757 full replacements, it changed growth from 114933760 to 38166528 bytes, with the same 11285 reads. Both profiles ended near 2.2 MB used JS heap. See artifacts/stability-long-control-*.log.
+
+The isolated six-change client at seed 5029 completed 10000 transitions in both the changing-screen and the same-screen variants. Each made 18775 reads and one language write. Both retained 278 nodes and 50 listeners after collection. Private growth was 55005184 and 72376320 bytes over the last 9000 transitions. The browser still allocates during hard refreshes, which remain necessary for native reconciliation and focus recovery. The accelerated profile and the long paced workload have different cadences. See artifacts/stability-mixed-six-*.log.

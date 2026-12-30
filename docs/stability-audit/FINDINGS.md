@@ -1891,3 +1891,15 @@ P1 model. An interrupted callback could already have changed the selected messag
 ## RACE-228 — A temporary pane read error could hide the requested message
 
 P1 model. The first read could fail while the native flip was binding its title. This hid an already selected message or retired its history entry. Keep the existing timeout and verify the original key before opening. Fixed in 5f57ba1.
+
+## RACE-229 — A child close could leave an action aimed at a replacement menu
+
+P0 model. A native child hide callback could replace the screen, disable the root or clear or replace the session. The loop continued hiding another child, selected the replacement parent or threw on the cleared stack. Keep the original stack and requested level, then recheck the binding and availability after each callback. Fixed in 6f28358.
+
+## RACE-230 — A recycled option could receive the previous option’s command
+
+P0 model. The action validated the option index and enabled flag without comparing the realized label with the label supplied to the browser. An enabled replacement could receive the old choice. Use the existing native row read and compare its current label with the captured choice before selection or expansion. Fixed in 6f28358.
+
+## RACE-231 — An expansion could attach to a different child menu
+
+P0 model. A changed screen, replaced parent, disabled root, replaced rule or recycled controller could arrive before the submenu was adopted. A screen change during the final lookup was also accepted. Preserve the original parent and screen, check their ownership around the lookup and compare the visible child with the controller that received the open. Fixed in 6f28358.

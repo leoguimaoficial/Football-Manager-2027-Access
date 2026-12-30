@@ -2336,3 +2336,15 @@ Direct and history opens now verify the requested pane after the callback throws
 ## RACE-228 — Keep observing the current pane after a transient read error
 
 Both read interruption cases now open the exact pane once, and the delayed history read retains the entry. Origin fcee846. Run `pwsh -NoProfile -File tests/stability/message-actions.ps1`. See artifacts/stability-msg-before.log, stability-msg-top-before.log and stability-msg-owner-green.log. Native inbox, portal and manual NVDA remain pending. Rollback with git revert 5f57ba1.
+
+## RACE-229 — Check the original stack and screen after every submenu close
+
+The four invalidated close cases now stop at the first hide. Normal and presentation-only collapses still close both levels. Origin 59e7754. Run `pwsh -NoProfile -File tests/stability/dropdown-owner.ps1`. See artifacts/stability-submenu-before.log, stability-submenu-expand-before.log and stability-submenu-child-green.log. Native menu timing and manual NVDA remain pending. Rollback with git revert 6f28358.
+
+## RACE-230 — Check the rendered label on the realized option before dispatch
+
+The changed-label probe is refused at the final guard. The original caption still passes and an unavailable or unrealized row remains blocked. Origin 59e7754. Run `pwsh -NoProfile -File tests/stability/dropdown-owner.ps1`. See artifacts/stability-submenu-before.log, stability-submenu-expand-before.log and stability-submenu-child-green.log. Native menu timing and manual NVDA remain pending. Rollback with git revert 6f28358.
+
+## RACE-231 — Keep a submenu tied to the parent and child that opened it
+
+The six stale adoption cases stop after one open. The original controller still works when its caption changes on expansion. Origin 59e7754. Run `pwsh -NoProfile -File tests/stability/dropdown-owner.ps1`. See artifacts/stability-submenu-before.log, stability-submenu-expand-before.log and stability-submenu-child-green.log. Native menu timing and manual NVDA remain pending. Rollback with git revert 6f28358.
