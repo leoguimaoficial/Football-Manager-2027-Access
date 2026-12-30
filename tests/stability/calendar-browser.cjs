@@ -338,6 +338,53 @@ async function run() {
       }
       assert.equal(await page.evaluate(() => FM.dropdown.waiting), null);
     }
+    await page.locator('#role').press('Enter');
+    await reply('/dropdown/open', '<option value="0">New</option>');
+    await reply('/speak?text=New', '');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    assert.equal(await focused(), 'city');
+    await city.fill('Lis');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.evaluate(() => FM.core.dd), 'role');
+    await reply('/dropdown/select', 'New selected');
+    await reply('/speak?text=New%20selected', '');
+    await city.fill('Lisbo');
+    await reply('/body', withSearch);
+    await reply('/searchdropdown/open', '');
+    await reply('/searchdropdown/filter?q=Lisbo', '<li role="option" data-index="0">Lisbon</li>');
+    assert.equal(await page.evaluate(() => FM.core.dd), 'city');
+    assert.equal(await page.evaluate(() => FM.dropdown.committing), null);
+    assert.equal(await page.locator('#role').getAttribute('data-loaded'), null);
+    await page.keyboard.press('Escape');
+    await reply('/searchdropdown/close', 'Search closed.');
+    await reply('/body', withSearch);
+    for (const action of ['Escape', 'Tab', 'refused', 'typing']) {
+      await page.locator('#role').press('Enter');
+      await reply('/dropdown/open', '<option value="0">New</option>');
+      await reply('/speak?text=New', '');
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Tab');
+      await city.fill('Lima');
+      if (action !== 'typing') await page.keyboard.press('ArrowDown');
+      const start = (await urls()).length;
+      await reply('/dropdown/select', action === 'refused' ? 'Unavailable' : 'New selected');
+      await reply('/speak', '');
+      if (action === 'Escape' || action === 'Tab') await page.keyboard.press(action);
+      await reply('/body', withSearch);
+      assert.equal(await page.evaluate(() => FM.search.waiting), null);
+      if (action === 'typing') {
+        await reply('/searchdropdown/open', '');
+        await reply('/searchdropdown/filter?q=Lima', '<li role="option" data-index="0">Lima</li>');
+        assert.equal(await city.getAttribute('aria-activedescendant'), null);
+        await page.keyboard.press('Escape');
+        await reply('/searchdropdown/close', 'Search closed.');
+        await reply('/body', withSearch);
+      } else {
+        assert.deepEqual((await urls()).slice(start).filter(url => url.startsWith('/searchdropdown/')), []);
+      }
+      assert.equal(await page.evaluate(() => FM.core.dd), null);
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
   } finally {

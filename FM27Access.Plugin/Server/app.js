@@ -2150,6 +2150,33 @@ FM.search = {
   committing: null,
   filtering: null,
   closing: null,
+  waiting: null,
+  waitForDropdown: function (input, focusFirst) {
+    var selection = FM.dropdown.committing;
+    var pending = FM.search.waiting;
+    if (!selection && !pending) return false;
+    if (pending && pending.input === input) {
+      pending.query = input.value;
+      pending.focusFirst = pending.focusFirst || focusFirst;
+      return true;
+    }
+    if (!selection) return false;
+    // Claiming dd before the preceding selection settles would discard
+    // its acknowledgement and leave the old menu open in the document.
+    var job = FM.search.job(input);
+    job.query = input.value;
+    job.focusFirst = focusFirst;
+    FM.search.waiting = job;
+    selection.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
+      if (FM.search.waiting !== job) return;
+      FM.search.waiting = null;
+      if (!selection.accepted || !FM.search.current(job) || input !== document.activeElement
+          || input.disabled || input.value !== job.query) return;
+      if (job.focusFirst) FM.search.run(input, job.query, true);
+      else FM.search.onInput(input);
+    });
+    return true;
+  },
   enqueue: function (work) {
     var next = FM.search.tail.then(work);
     FM.search.tail = next.catch(function (err) { FM.core.clog('Search interaction failed: ' + err.message); });
@@ -2194,6 +2221,7 @@ FM.search = {
   },
   abandon: function () {
     FM.search.filtering = null;
+    FM.search.waiting = null;
     FM.search.closing = null;
     if (FM.search.committing) {
       FM.search.committing.input.readOnly = false;
@@ -2208,6 +2236,7 @@ FM.search = {
   onInput: function (input) {
     // A new edit supersedes the previous selection's deferred blur.
     if (FM.core.blur === input.id) FM.core.blur = null;
+    if (FM.search.waitForDropdown(input, false)) return;
     if (FM.search.committing) {
       // The first box is read-only while its native selection settles. A
       // second box can already receive text. Retain only its latest query.
@@ -2232,6 +2261,7 @@ FM.search = {
   // (used by the Down arrow opening an empty box, so the list appears already navigable).
   run: function (input, q, focusFirst, prepareOnly) {
     if (FM.search.committing) { return; }
+    if (FM.search.waitForDropdown(input, focusFirst)) return;
     if (FM.core.blur === input.id) FM.core.blur = null;
     clearTimeout(FM.search.timer); FM.search.timer = null;
     var pending = FM.search.filtering;
@@ -2377,6 +2407,7 @@ FM.search = {
   },
 
   cancel: function (input) {
+    if (FM.search.waiting && FM.search.waiting.input === input) FM.search.waiting = null;
     if (FM.search.committing) {
       if (FM.search.committing.next && FM.search.committing.next.input === input) FM.search.committing.next = null;
       return;
