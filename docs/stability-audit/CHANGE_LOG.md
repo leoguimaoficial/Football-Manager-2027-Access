@@ -531,3 +531,9 @@
 - P1, origin 594facb, candidate d8a4449. Run `node tests/stability/companion-browser.cjs`. Press Alt+Enter, move to a new screen and open a dropdown before the original reply. The old response cleared the owner and orphaned the choices.
 - Cause — the successful callback unconditionally reset active sessions. Check the issuing screen and arrival revision, then release only pre-existing interactions. Defer a current read behind a newer popup on the same screen.
 - Verification — Chromium kept the later dropdown both across navigation and on the same screen. An older popup still closed on a new Continue. Repeated Alt+Enter submitted once. Eighteen focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Dropdown and search fixtures passed. Release clean. Native Continue and manual NVDA pending. Rollback with git revert d8a4449.
+
+## A11Y-033 — Keep the newest Continue status audible
+
+- P1, origin 397613a, candidate 3fece5b. Run `node tests/stability/companion-browser.cjs`. Press Alt+Backslash twice and return 10:00 before 09:00. Both announcements were sent. A late result also remained eligible after the native ribbon changed.
+- Cause — the read checked only the screen. Match the newest read and the actual ribbon context before speech or failure feedback.
+- Verification — Chromium issued only the newest status, ignored an outdated reply after the Processing change and announced the next explicit request. Gate 23 passed. Actual native dates and manual NVDA pending. Rollback with git revert 3fece5b.

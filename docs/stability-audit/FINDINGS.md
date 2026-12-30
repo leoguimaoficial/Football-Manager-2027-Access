@@ -319,3 +319,7 @@ P1, FM.contextmenu and FM.core.act. A rapid Right, Down, Enter sequence submitte
 ## RACE-040 — A late Continue reply detaches a newer dropdown
 
 P1, FM.continuebtn. A successful reply cleared a later dropdown session after its options were already visible. Fixed in d8a4449.
+
+## A11Y-033 — A late Continue read announces the previous action or time
+
+P1, FM.continuebtn. Two status replies delivered in reverse order announced an old game time after the current one. Fixed in 3fece5b.
