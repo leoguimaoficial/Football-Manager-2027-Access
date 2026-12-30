@@ -32,6 +32,7 @@ internal static class LiveValues
         RenderedToken = null;
         _ids.Clear();
         _sources.Clear();
+        _retryReads.Clear();
         _contractValueSources.Clear();
         _pendingSubjectHeals.Clear();
     }
@@ -66,13 +67,13 @@ internal static class LiveValues
     // diffs successive snapshots via ValueDiff.
     //
     // Per-element fault isolation: a single unreadable element (destroyed/detached after it
-    // was tracked at the last /body render) is dropped and untracked rather than aborting the
+    // was tracked at the last /body render) is omitted rather than aborting the
     // whole snapshot. The value channel is a best-effort overlay on the authoritative /body
     // render, so a dropped element keeps showing its last-rendered text (correct at render
     // time) until the next refresh; never speaking wrong data. Crucially this means a dead
     // element can no longer make this method throw, which is what previously discarded the
-    // freshly read screen token and blinded navigation detection. Untracking stops the
-    // per-tick re-failing; the map rebuilds from scratch on the next /body render.
+    // freshly read screen token and blinded navigation detection. An attached element gets
+    // one more snapshot to finish binding. A second failure drops it until the next render.
     // A dropdown is rendered as a <select> whose shown value is its current SELECTION — GetState,
     // the same text the renderer stamps into the option — not the name-plus-state DisplayText.Of
     // returns for a button or heading. Reading the selection here lets the value channel push it
@@ -128,10 +129,13 @@ internal static class LiveValues
         return DisplayText.Of(el);
     }
 
+    private static readonly HashSet<string> _retryReads = new();
+
     internal static Dictionary<string, string> Snapshot(IReadOnlyList<InteractivePanels.PanelView> panels)
     {
         using var read = new PlayerNameRequests.PanelRead(panels);
         var snap = LiveSnapshot.Build(_sources, ReadValue, out var failures);
+        if (_retryReads.Count != 0) _retryReads.RemoveWhere(snap.ContainsKey);
         if (failures != null)
             foreach (var f in failures)
             {
@@ -150,9 +154,11 @@ internal static class LiveValues
                 }
                 else
                 {
+                    if (_retryReads.Add(f.Key)) continue;
                     var role = el != null ? ServerText.SafeRole(el) : "?";
                     Log.Warn($"[LiveValues] Dropping unreadable tracked element '{f.Key}' ({role}): {f.Error.Message}");
                 }
+                _retryReads.Remove(f.Key);
                 _sources.Remove(f.Key);
                 _contractValueSources.Remove(el);
                 _pendingSubjectHeals.Remove(f.Key);

@@ -4,7 +4,7 @@ $source = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/LiveValues
 $stream = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/SseStreamer.cs')
 $work = Join-Path $root ('artifacts/stale-source-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
-$begin = $source.IndexOf('    internal static Dictionary<string, string> Snapshot(')
+$begin = $source.IndexOf('    private static readonly HashSet<string> _retryReads')
 $revision = $stream.IndexOf('                bool staleSources = fullTick')
 $branch = $stream.IndexOf('                    if (!sent && staleSources)')
 $stop = $stream.IndexOf('                    // Follow these late native changes', $branch)
@@ -47,11 +47,17 @@ static class Adapters
     public class PluginAdapterBase : IAccessibleElement
     {
         public bool Detached, Broken;
+        public int Interruptions, Reads;
         public string Label = "Old";
         public string Role => "text";
         public bool CanActivate => false;
         public bool HasContextMenu => false;
-        public string GetLabel() => Broken ? throw new InvalidOperationException("Read failed") : Label;
+        public string GetLabel()
+        {
+            Reads++;
+            if (Broken || Reads <= Interruptions) throw new InvalidOperationException("Read failed");
+            return Label;
+        }
         public string GetState() => "";
         public string GetAnnouncement() => GetLabel();
         public string GetPrimaryLabel() => GetLabel();
@@ -111,6 +117,56 @@ $end = @'
         Console.WriteLine($"{name} passed={passed} partial={partial} first={a} second={b} repeat={repeat} diff={changed.Count}");
         if (!passed) failures++;
     }
+    static void RecoverAttached()
+    {
+        _sources.Clear();
+        var element = new Adapters.PluginAdapterBase { Interruptions = 1, Label = "Fresh" };
+        _sources["a"] = element;
+        _sources["b"] = new Adapters.PluginAdapterBase { Label = "Other" };
+        long before = StaleRevision;
+        var initial = Snapshot(Array.Empty<InteractivePanels.PanelView>());
+        var restored = Snapshot(Array.Empty<InteractivePanels.PanelView>());
+        var changed = ValueDiff.Changed(initial, restored);
+        bool ok = element.Reads == 2 && initial.Count == 1 && initial["b"] == "Other"
+            && restored.GetValueOrDefault("a") == "Fresh" && changed.GetValueOrDefault("a") == "Fresh"
+            && _sources.Count == 2 && StaleRevision == before;
+        Console.WriteLine($"attached rebind passed={ok} reads={element.Reads} changed={changed.Count}");
+        if (!ok) failures++;
+    }
+
+    static void CheckRetryLimit()
+    {
+        _sources.Clear();
+        var element = new Adapters.PluginAdapterBase { Broken = true };
+        _sources["a"] = element;
+        long before = StaleRevision;
+        for (int i = 0; i < 100; i++) Snapshot(Array.Empty<InteractivePanels.PanelView>());
+        bool limited = element.Reads == 2 && _sources.Count == 0 && before == StaleRevision;
+        Console.WriteLine($"persistent passed={limited} reads={element.Reads}");
+        if (!limited) failures++;
+
+        element = new Adapters.PluginAdapterBase { Interruptions = 1, Label = "Changed" };
+        _sources["a"] = element;
+        Snapshot(Array.Empty<InteractivePanels.PanelView>());
+        element.Detached = element.Broken = true;
+        Snapshot(Array.Empty<InteractivePanels.PanelView>());
+        bool dropped = element.Reads == 2 && _sources.Count == 0 && StaleRevision == before + 1;
+        Console.WriteLine($"detached after failure passed={dropped} reads={element.Reads}");
+        if (!dropped) failures++;
+
+        element = new Adapters.PluginAdapterBase { Interruptions = 1, Label = "First" };
+        _sources["a"] = element;
+        Snapshot(Array.Empty<InteractivePanels.PanelView>());
+        Snapshot(Array.Empty<InteractivePanels.PanelView>());
+        element.Interruptions = 3;
+        Snapshot(Array.Empty<InteractivePanels.PanelView>());
+        element.Label = "Later";
+        var last = Snapshot(Array.Empty<InteractivePanels.PanelView>());
+        bool repeated = element.Reads == 4 && last.GetValueOrDefault("a") == "Later";
+        Console.WriteLine($"new failure after recovery passed={repeated} reads={element.Reads}");
+        if (!repeated) failures++;
+    }
+
     static void ManyClients()
     {
         var random = new Random(3591);
@@ -138,6 +194,8 @@ $end = @'
         Test("marker", true, false, "marker", true);
         Test("detached-failure", true, true, "Old", true);
         Test("attached-failure", false, true, "Old", false);
+        RecoverAttached();
+        CheckRetryLimit();
         ManyClients();
         return failures;
     }
