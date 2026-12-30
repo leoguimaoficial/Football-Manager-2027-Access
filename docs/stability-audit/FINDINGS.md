@@ -1815,3 +1815,11 @@ P0 model. A request for the three visible rows on page three selected 50 other p
 ## RACE-209 — A changed row count could move or extend a page selection
 
 P0 model. A shorter list changed the three-row request into a 45-row selection. A longer list selected five rows. The current page and live row count must agree with the visible window before the first write. Incomplete pages omit the page-specific selection command. Fixed in ca2306f.
+
+## RACE-210 — A checkbox or switch could report its previous state after activation
+
+P1 model. StopHandle.Activate prepared its reply before the callback. A change from unchecked to checked reported unchecked, and a silent refusal received an activated reply. Verify the opposite state on the same control and screen. Preserve the dedicated row selector paths. Fixed in 308e8be.
+
+## RACE-211 — An interrupted switch callback could report failure after applying its change
+
+P1 model. Native checkbox and category actions could throw after changing state. Perform one dispatch and observe the same control. Allow a second observation for a transient read failure. A changed owner, disposal or unsupported starting state must prevent false confirmation. Fixed in 308e8be.

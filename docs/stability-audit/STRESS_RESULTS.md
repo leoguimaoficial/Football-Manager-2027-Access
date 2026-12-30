@@ -1902,3 +1902,14 @@ The comparison separates normal allocation between collections from retained obj
 - {"seed":4725,"count":10000,"totals":[1274,1245,1218,1298,1236,1307,1209,1213],"reads":13660,"updates":18697,"maxRetained":2}
 - elapsedMs=5017 rounds=211 executed=1320 expected=1320 expired=232 rejected=136 thrown=23 peak=8 pending=0 p95ms=36.027 handles=264 privateBytes=10465280 cpuMs=344 gc2=0
 - {"seed":4727,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate native-checkbox-2 — 308e8be
+
+98 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 76 checkbox, toggle and category scenarios passed. The model verifies the new state of the same owner after one action. Staged tree adc466227e1456124cdb723383ede6941c984f3d. Logs artifacts/stability-gatenative-checkbox-2-*.log and stability-native-checkbox-2-build.log.
+
+- seed=4733 frames=50000 valid=19947 rejected=30053 elapsedMs=416
+- seed=4735 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4593 handles=275
+- {"seed":4736,"count":2000,"totals":[243,249,254,224,245,254,267,264],"pauses":0,"idleMs":0,"reads":3746,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3014.1711999999998}
+- {"seed":4737,"count":10000,"totals":[1273,1241,1268,1259,1207,1232,1268,1252],"reads":13749,"updates":18741,"maxRetained":2}
+- elapsedMs=5014 rounds=208 executed=1272 expected=1272 expired=160 rejected=232 thrown=15 peak=8 pending=0 p95ms=37.151 handles=270 privateBytes=11206656 cpuMs=203 gc2=0
+- {"seed":4739,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

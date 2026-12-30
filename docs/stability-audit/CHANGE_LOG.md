@@ -2260,3 +2260,11 @@ Origin f7d7d8f. Run `pwsh -NoProfile -File tests/stability/bulk-selection.ps1` a
 ## RACE-209 — Require a complete page and verify the live page window before selection
 
 Six of the original eight page checks failed, including incomplete data and a missing context. The expanded 26-case bulk model passed. The partial, empty and missing-row cases produced no page action. The count changes sent zero commands. Whole-table selection, a refused anchor, capped selection and clear retained their previous behavior. A same-size native reorder and actual database behavior still require live validation. Rollback with git revert ca2306f.
+
+## RACE-210 — Use the observed new state for ordinary checkboxes and switches
+
+Origin fd9e43d. Run `pwsh -NoProfile -File tests/stability/checkbox-confirmation.ps1`. The first extraction included a duplicate declaration. The initial combined run also needed the ordinary checkbox and toggle types in the ribbon fixture. Its original 17 checks passed after adding the types. See artifacts/stability-gatenative-checkbox-95.log and stability-checkbox-ribbon.log. After correcting the fixture and requiring the exact state suffix, 60 of 76 expectations failed. The successful replies now report the new checked, unchecked, expanded or collapsed state. Logs artifacts/stability-checkbox-baseline2.log and stability-checkbox-green.log. Rollback with git revert 308e8be.
+
+## RACE-211 — Read the original toggle after an interrupted callback
+
+The same fixture covered ordinary switches, checkboxes, the statistics disclosure and both table selector controls. One dispatch produced the verified result even after a callback exception. No second click was needed. The screen and detachment cases stopped without reading a replacement. Native binding timing and manual NVDA remain pending. Rollback with git revert 308e8be.
