@@ -1,5 +1,5 @@
 # Campaign status
 
-In progress. The [handoff](HANDOFF.md) identifies the latest checkpoint. Twenty confirmed defects have local fixes and regression evidence in the [change record](CHANGE_LOG.md). RACE-001 passed offline dispatcher checks. A11Y-001 through A11Y-005, RACE-002, RACE-004 through RACE-007, RACE-009 through RACE-012 and STAB-001 through STAB-002 passed controlled Companion checks. A11Y-006 passed controlled speech checks. RACE-008 passed the loopback lifecycle fixture. BUG-001 passed framing tests. RACE-003 remains isolated pending native qualification.
+In progress. The [handoff](HANDOFF.md) identifies the latest checkpoint. Twenty-two confirmed defects have local fixes and regression evidence in the [change record](CHANGE_LOG.md). RACE-001 passed offline dispatcher checks. A11Y-001 through A11Y-005, RACE-002, RACE-004 through RACE-007, RACE-009 through RACE-014 and STAB-001 through STAB-002 passed controlled Companion checks. A11Y-006 passed controlled speech checks. RACE-008 passed the loopback lifecycle fixture. BUG-001 passed framing tests. RACE-003 remains isolated pending native qualification.
 
 **Not recommended for release pending validation.** Native gameplay, manual NVDA, prolonged stress, cumulative review and packaging remain open.

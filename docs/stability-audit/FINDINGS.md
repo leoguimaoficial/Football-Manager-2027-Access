@@ -83,3 +83,11 @@ P1, Companion core.refresh. A retry timer could issue an obsolete full replaceme
 ## RACE-012 — Unconfirmed history after a failed read
 
 P1, Companion core.historyCommand. A failed body read could authorize a history command from the preceding index. Fixed in 20fef8a. Controlled transport.
+
+## RACE-013 — Superseded context menu responses
+
+P1, Companion FM.contextmenu.open. Repeated gestures issued extra requests and a delayed response replaced a newer menu's origin. Fixed in 54d46ea.
+
+## RACE-014 — Standalone reading pane polls
+
+P1, Companion FM.messages. Interleaved refresh and activation replies scheduled multiple polls, and an old body could move focus on another screen. Fixed in 721d552.

@@ -175,3 +175,19 @@
 - Cause — the failure handler released refreshing but kept historyReady true.
 - Fix — invalidate history readiness on failure, keeping the cursor memory. Existing wait and deadline logic accepts the next confirmed position. The regression confirms one dispatch from index 4.
 - Verification — 64 focused, 191 JS, nine distribution, 1718 mod and seven script suites passed. Release build clean. Eleven controlled browser cases passed. Native game and NVDA pending. Rollback with git revert 20fef8a.
+
+## RACE-013 — Context menu opening ownership
+
+- P1, origin 323e299, candidate 54d46ea. Repeated gestures could issue duplicate open requests and an older response replaced the current menu stash.
+- Reproduce with `node --test tests/companion/context-menu-focus.test.cjs`. Hold the open reply, repeat or change screen. Two requests instead of one, wrong stash owner. Exit 1, two passed and two failed. See artifacts/stability-context-red.log.
+- Cause — no pending open owner and unconditional adoption of the originating HTML.
+- Fix — one opening per originating screen and a response guard. Keep SSE-delivered focus and stash intact. Existing queued Back semantics remain.
+- Verification — five focused, 194 JS, nine distribution, 1718 mod and seven script suites passed. Release build clean. Eleven browser cases passed. No game or NVDA. Rollback with git revert 54d46ea.
+
+## RACE-014 — Bound standalone message polling
+
+- P1, origin 54d46ea, candidate 721d552. Overlapping polls could consume the retry budget, refresh the wrong screen or focus another message.
+- Reproduce with `node --test tests/companion/message-return-focus.test.cjs`. Interleave two refreshes and a reply, then try a changed screen and an old reply after a second open. Three timers instead of one, wrong focus and obsolete poll. Exit 1, 40 passed and three failed. See artifacts/stability-pane-red.log.
+- Cause — the reading pane scheduled every poll independently and shared the same intent across screens.
+- Fix — retain one timer for the last request, scope callbacks to its owner, cancel timers and release old text on completion and screen change. Preserve the 120 ms cadence and existing attempt cap.
+- Verification — 43 focused, 197 JS, nine distribution, 1718 mod and seven script suites passed. Release build clean. Eleven browser cases passed. No game or NVDA. Rollback with git revert 721d552.
