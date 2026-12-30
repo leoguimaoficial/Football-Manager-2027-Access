@@ -120,19 +120,21 @@ internal static class MentoringDiagram
         if (players.Count < 2) return null;
 
         var arrows = new List<Arrow>();
-        CollectArrows(diagram, arrows, 0);
-        if (arrows.Count == 0) return null;
+        if (!CollectArrows(diagram, arrows, 0) || arrows.Count == 0) return null;
 
         var levels = ReadLevelLabels(diagram);
 
         // Rows are only trustworthy if every arrow's pair resolves to players in this group: a
         // partially resolved matrix would silently drop a relationship the diagram is drawing.
         var byId = new Dictionary<int, Player>();
-        foreach (var p in players) byId[p.Id] = p;
+        foreach (var p in players)
+            if (!byId.TryAdd(p.Id, p)) return null;
+        var byPair = new Dictionary<(int From, int To), Arrow>();
         foreach (var a in arrows)
-            if (!byId.ContainsKey(a.FromId) || !byId.ContainsKey(a.ToId))
+            if (a.FromId == a.ToId || !byId.ContainsKey(a.FromId) || !byId.ContainsKey(a.ToId)
+                || !byPair.TryAdd((a.FromId, a.ToId), a))
             {
-                Degrade.Note($"[MentoringDiagram] arrow {a.FromId}->{a.ToId} is not between this group's players; raw stops kept");
+                Degrade.Note($"[MentoringDiagram] ambiguous arrow {a.FromId}->{a.ToId}; raw stops kept");
                 return null;
             }
 
@@ -147,8 +149,7 @@ internal static class MentoringDiagram
             foreach (var to in players)
             {
                 if (to.Id == from.Id) { row.Add(""); continue; }
-                var arrow = arrows.Find(a => a.FromId == from.Id && a.ToId == to.Id);
-                if (arrow == null) { row.Add(""); continue; }
+                if (!byPair.TryGetValue((from.Id, to.Id), out var arrow)) { row.Add(""); continue; }
                 row.Add(LabelFor(arrow.Score, levels));
             }
             rows.Add(row);
@@ -250,19 +251,21 @@ internal static class MentoringDiagram
         return false;
     }
 
-    private static void CollectArrows(VisualElement el, List<Arrow> arrows, int depth)
+    private static bool CollectArrows(VisualElement el, List<Arrow> arrows, int depth)
     {
-        if (depth > 8) return;
+        if (depth > 8) return true;
         if ((el.name ?? "").StartsWith("RelationshipArrow", StringComparison.Ordinal))
         {
-            if (!ElementBridge.IsVisible(el)) return;
+            if (!ElementBridge.IsVisible(el)) return true;
             var arrow = ReadArrow(el);
-            if (arrow != null) arrows.Add(arrow);
-            return;
+            if (arrow == null) return false;
+            arrows.Add(arrow);
+            return true;
         }
         int count = el.hierarchy.childCount;
         for (int i = 0; i < count; i++)
-            CollectArrows(el.hierarchy[i], arrows, depth + 1);
+            if (!CollectArrows(el.hierarchy[i], arrows, depth + 1)) return false;
+        return true;
     }
 
     // The arrow's innermost remapper holds the pair it draws and, through the team's training
