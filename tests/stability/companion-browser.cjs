@@ -343,6 +343,39 @@ async function run() {
     await body(instructions('Hold'), 'tactics');
     assert.equal(await focus(), 'next');
     assert.deepEqual(await page.locator('#instruction option').allTextContents(), ['Hold']);
+    const remoteInstruction = instructions('Hold').replace('data-ti-cur="0"', 'data-ti-remote="1"')
+      .replace('<option>Hold</option>', '<option selected>check or change</option>');
+    await page.evaluate(() => FM.core.refresh());
+    await body(remoteInstruction, 'tactics');
+    await page.locator('#instruction').press('Enter');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => requests.some(r => r.url.startsWith('/teaminstructions/remotestate')));
+    const beforeFailure = await page.evaluate(() => requests.filter(r => r.url.startsWith('/speak')).length);
+    await page.evaluate(() => {
+      const state = requests.find(r => r.url.startsWith('/teaminstructions/remotestate'));
+      state.finished = true;
+      state.reject(Error('Interrupted'));
+    });
+    assert.equal(await page.evaluate(() => requests.filter(r => r.url.startsWith('/speak')).length), beforeFailure);
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
+    for (const invalid of ['idx:7', 'idx:1x', 'idx:']) {
+      await page.keyboard.press('Enter');
+      await reply('/teaminstructions/remotestate', invalid);
+      assert.equal(await page.locator('#instruction').getAttribute('data-loaded'), null);
+      assert.equal(await page.evaluate(() => FM.core.dd), null);
+      await reply('/speak?text=The%20setting%20did%20not%20load.', '');
+    }
+    await page.keyboard.press('Enter');
+    await page.locator('#next').focus();
+    await reply('/teaminstructions/remotestate', 'idx:0');
+    assert.equal(await focus(), 'next');
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
+    await page.locator('#instruction').focus();
+    await page.keyboard.press('Enter');
+    await reply('/teaminstructions/remotestate', 'idx:1');
+    await reply('/speak', '');
+    assert.equal(await page.locator('#instruction').evaluate(s => s.selectedIndex), 1);
+    await page.keyboard.press('Escape');
     const menu = '<main><h1>Actions</h1><ul role="menu" data-fm-menu aria-label="Actions">' +
       '<li role="none"><button type="button" role="menuitem" tabindex="0" data-fm-menu-first data-fm-menu-close id="close-menu" onclick="act(\'close-menu\')">Close</button></li>' +
       '<li role="none"><button type="button" role="menuitem" tabindex="-1" aria-disabled="true">Unavailable</button></li>' +

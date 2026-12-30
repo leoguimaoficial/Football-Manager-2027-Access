@@ -4334,6 +4334,9 @@ FM.ti = {
   populate: function (s, forceIdx, lockedIdx) {
     var longs = JSON.parse(s.getAttribute('data-ti-longs') || '[]');
     if (!longs.length) { return false; }
+    if (forceIdx !== undefined && (!Number.isInteger(forceIdx) || forceIdx < 0 || forceIdx >= longs.length)) {
+      return false;
+    }
     var cur = (forceIdx === undefined) ? parseInt(s.getAttribute('data-ti-cur'), 10) : forceIdx;
     s.setAttribute('data-orig', s.options[0] ? s.options[0].text : '');
     while (s.options.length) { s.remove(0); }
@@ -4380,6 +4383,8 @@ FM.ti = {
     // morph the page mid-load and wipe the select the response is about to populate.
     FM.core.dd = s.id;
     var release = function () {
+      FM.ti.pending = null;
+      if (FM.core.dd !== s.id) { return; }
       FM.core.dd = null;
       if (FM.core.ddpend) { FM.core.ddpend = false; FM.core.refresh(); }
     };
@@ -4388,14 +4393,20 @@ FM.ti = {
       .then(function (t) {
         clearTimeout(p.timer);
         if (FM.ti.pending !== p) { return; }
-        FM.ti.pending = null;
         var live = document.getElementById(p.id);
-        if (p.cancelled || !live || !FM.ti.is(live) || document.activeElement !== live) { release(); return; }
+        if (p.cancelled || !live || live !== s || FM.core.dd !== p.id || !FM.ti.is(live)
+            || document.activeElement !== live) { release(); return; }
         if (t.indexOf('idx:') !== 0) { release(); FM.core.say(t); return; }
         // "idx:N" or "idx:N;locked:i,j" - locked indices mark unavailable options in the list.
         var parts = t.split(';locked:');
         var lockedIdx = (parts.length > 1 && parts[1]) ? parts[1].split(',').map(Number) : null;
-        FM.ti.populate(live, parseInt(parts[0].substring(4), 10), lockedIdx);
+        var index = parts[0].substring(4);
+        if (!/^\d+$/.test(index) || !FM.ti.populate(live, Number(index), lockedIdx)) {
+          release();
+          FM.core.say('The setting did not load.');
+          return;
+        }
+        FM.ti.pending = null;
         var i = live.selectedIndex;
         var last = live.options.length - 1;
         for (var k = 0; k < p.keys.length; k++) {
@@ -4413,9 +4424,8 @@ FM.ti = {
         clearTimeout(p.timer);
         FM.core.clog('ti remotestate failed: ' + (err && err.message ? err.message : err));
         if (FM.ti.pending === p) {
-          FM.ti.pending = null;
           release();
-          FM.core.say('The setting did not load.');
+          if (!p.cancelled && document.activeElement === s) { FM.core.say('The setting did not load.'); }
         }
       });
   },
