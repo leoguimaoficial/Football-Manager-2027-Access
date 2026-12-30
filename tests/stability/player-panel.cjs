@@ -1,0 +1,65 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const { performance } = require('node:perf_hooks');
+
+const source = fs.readFileSync(require.resolve('../../FM27Access.Plugin/Server/app.js'), 'utf8');
+const start = source.indexOf('FM.player = {');
+const end = source.indexOf('\n};', start);
+assert.ok(start >= 0 && end > start);
+const script = new vm.Script(source.slice(start, end + 3));
+const seed = Number(process.argv[2]);
+const count = Number(process.argv[3]);
+assert.ok(Number.isInteger(seed) && Number.isInteger(count) && count > 0 && count <= 10000);
+let state = seed >>> 0;
+function pick(size) {
+  state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+  return Math.floor(state / 4294967296 * size);
+}
+
+async function run() {
+  const started = performance.now();
+  const cases = ['current', 'navigation', 'escape', 'replacement', 'new-menu'];
+  const totals = Object.fromEntries(cases.map(name => [name, 0]));
+  const context = vm.createContext({ FM: { dropdown: { gen: 0 } } });
+  script.runInContext(context, { timeout: 1000 });
+  for (let i = 0; i < count; i++) {
+    const scenario = cases[pick(cases.length)];
+    totals[scenario]++;
+    const owner = { id: 'card', isConnected: true, focus() { document.activeElement = this; } };
+    let button = owner;
+    const panel = { innerHTML: '' };
+    const document = {
+      activeElement: null,
+      getElementById(id) { return id === 'card' ? button : panel; }
+    };
+    const requests = [];
+    const core = {
+      player: 'card', dd: null, screenIdentity: token => token,
+      requestText(url) {
+        return new Promise(resolve => requests.push({ url, resolve }));
+      }
+    };
+    context.document = document;
+    context.FMTOKEN = 'A';
+    context.FM.core = core;
+    context.FM.player.panelRefresh('card');
+    assert.equal(requests.length, 1);
+    if (scenario === 'navigation') context.FMTOKEN = 'B';
+    if (scenario === 'escape') core.player = null;
+    if (scenario === 'replacement') button = { ...owner };
+    if (scenario === 'new-menu') context.FM.dropdown.gen++;
+    requests[0].resolve('<p>Role</p>');
+    await new Promise(setImmediate);
+    const current = scenario === 'current';
+    assert.equal(panel.innerHTML, current ? '<p>Role</p>' : '', scenario);
+    assert.equal(document.activeElement, current ? owner : null, scenario);
+    assert.equal(core.dd, current ? 'card' : null, scenario);
+    assert.equal(requests.length, 1);
+    if (process.memoryUsage().rss > 256 * 1024 * 1024 || performance.now() - started > 30000)
+      throw new Error('Resource limit reached');
+  }
+  console.log({ seed, count, totals, durationMs: performance.now() - started, rss: process.memoryUsage().rss });
+}
+
+run().catch(error => { console.error(error); process.exitCode = 1; });

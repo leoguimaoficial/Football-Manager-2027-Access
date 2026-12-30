@@ -1,0 +1,7 @@
+# Resume here
+
+Local branch codex/stability-audit, original checkout, clean baseline 573003e. Last verified code f9037e7. Started 2026-12-29 23:05:20 UTC−03. See [plan](PLAN.md), [baseline](BASELINE.md) and [findings](FINDINGS.md). Consult the original Portuguese attachment for the full campaign rules.
+
+Verified code now 485026d. Both fixes have offline regression evidence. The inherited local automation is scheduled hourly for 24 attempts starting 2026-12-29 23:45 UTC−03. Count actual working intervals and soak durations once, excluding gaps and overlapping tasks. Do not edit during another active session.
+
+First session checkpoint at 23:14 UTC−03, approximately nine minutes elapsed including the five-minute smoke. The 30-minute run started at 23:14:10. Check git status and log, then inspect artifacts/stability-long.log. Verify completion and record counters before starting another run. If the session is interrupted, check the process and log before resuming. Examine any growth in private bytes and handles, especially from process sampling. Next examine FM.player.panelRefresh failure handling with a lost reply, and the server-side ownership of /player/panel in DropdownSessionManager.OpenPanel. Compare regular Open's expected-screen check. Investigate old requests reaching reused ids through deferred body reads. Keep native-dependent changes isolated. Run the full portable regression and Release build after each correction. No deployment or remote changes.

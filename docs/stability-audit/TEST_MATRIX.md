@@ -1,0 +1,16 @@
+# Regression matrix
+
+| Area | Required observation | Current evidence |
+| --- | --- | --- |
+| Startup, shutdown, reconnect | Single owner, no stale work, recovery after failure | Dispatcher and startup unit tests. Live lifecycle pending. |
+| Inbox, portal, news, profiles | Full content, read state, exact history origin | JS return tests. Native round trips pending. |
+| Squad, database, tactics, training | Row identity, selection, paging, keyboard and focus | Existing contracts. Preserve the validated table slicing and timing. |
+| Search, offers, contracts, interviews | Current query, correct targets, one action, cancel and return | Controlled JS and C# suites. Native results pending. |
+| Dialogs, dropdowns, player cards | Focus isolation, Escape, late replies, correct action owner | A11Y-001 covers reused cards and Escape. Test delayed failures next. |
+| Matches and processing | Score, goal, VAR, audio, substitutions and Continue | Unit evidence only. Real speech and audio pending. |
+| Transport and session changes | Complete framing, no replay, FIFO, cancellation, new session isolation | HTTP and dispatcher cases. Slow clients and reconnection pending. |
+| Resources | Bounded queues, handles, latency and memory | Seeded dispatcher smoke underway. Limited CPU and memory trials pending. |
+| Installation and updates | Ownership, rollback, compatible API and exact payload | Installer and script fixtures. Candidate package pending. |
+| Language and accessibility | Unicode, names, roles, live regions, keyboard, NVDA | Guide axe/browser checks. Companion DOM and manual NVDA pending. |
+
+Use disposable offline fixtures for all action tests. See [baseline](BASELINE.md) for commands. Do not infer native behavior from unit tests.

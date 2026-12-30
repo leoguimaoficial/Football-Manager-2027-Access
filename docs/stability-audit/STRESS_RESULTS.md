@@ -1,0 +1,15 @@
+# Stress results
+
+The standalone dispatcher harness links production sources and uses a single simulated frame thread and one seeded producer. It checks outcomes, call counts, pending work and resource limits. No game, socket, save or speech device is used. Latency is worker round-trip time including simulated frame waits. Reports cover successive intervals, not cumulative percentiles.
+
+`./.tools/dotnet/dotnet.exe run --project tests/stability/DispatcherSoak.csproj -c Release -- 300 2701`
+
+First smoke started 2026-12-30 02:08:57 UTC, dispatcher f9037e7. The watchdog caps queue observations at 32, private memory at 256 MiB and handles at 1024. The seeded workload stops after the duration or one million attempts.
+
+Exit 0 after 300.017 s. 10,280 completed and executed, 1,293 expired, 1,222 rejected, zero pending at exit. Observed queue peak 1. CPU 2.422 s. Private bytes rose from 8,904,704 at 30 s to 16,056,320 at exit, handles from 238 to 336. No generation 2 collections. Across ten intervals p50 ranged from 0.016 to 16.432 ms and p95 from 16.610 to 16.975 ms. Other tests ran concurrently. These are smoke measurements only. Investigate resource trends and the shift in frame timing before drawing performance conclusions.
+
+The 30-minute run started 2026-12-30 02:14:10 UTC using the same frozen binary, SHA256 79B208FF0BA872F74776B16FC489CADB9600335EDB7054F9997C3018E75E8C29. Command `./.tools/dotnet/dotnet.exe tests/stability/bin/Release/net10.0/DispatcherSoak.dll 1800 2704`. Results pending in artifacts/stability-long.log.
+
+### Player panel
+
+On 485026d, `node tests/stability/player-panel.cjs 2703 10000` passed 10,000 controlled responses in 44.4 ms. Current 2004, navigation 1983, Escape 2020, replacement 2005 and newer menu 1988. The harness reuses one VM context. The first harness allocated a context per trial and reached 246 MB RSS at 1000 trials with seed 2702. The revised harness reported 48,480,256 bytes at exit. These are harness measurements. The full Companion transport and native popup were outside this experiment.

@@ -1,0 +1,9 @@
+# Findings
+
+## RACE-001 — Expired requests retained without frames
+
+P1, MainThreadDispatcher.Invoke. Reproduced on 573003e. After an initial Drain, invoke 128 commands with a zero budget on a worker while withholding frames. Every caller times out. The queue retains all 128 closures until Drain or Stop. Expected zero. This can retain native screen references through repeated failed reads. The existing ticket prevents late execution but leaves the entry queued. See [change record](CHANGE_LOG.md) for evidence and rollback.
+
+## A11Y-001 — Delayed player panel refresh
+
+P1, Companion. Confirmed on f9037e7 in controlled transport. A delayed role reply after navigation or Escape inserts stale HTML, reopens the panel and can move focus away from the current control. The response originally used only the card id. Fixed in 485026d and verified in JS. Native qualification pending.
