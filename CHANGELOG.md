@@ -43,6 +43,7 @@ Version 0.1.0 is the first public release.
 - Ignore an older screen read when you leave a page and return before its response arrives.
 - Keep your chosen focus after a player role update and return to the card if the menu becomes unavailable while you are inside it.
 - Keep a new player menu open and preserve keyboard focus when an earlier close request finishes late.
+- Keep a held Back or Forward key from skipping multiple screens or interrupting focus restoration.
 
 ## [0.10.0] - 2026-12-29
 

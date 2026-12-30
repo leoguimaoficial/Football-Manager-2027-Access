@@ -2452,14 +2452,18 @@ FM.tabs = {
 // Alt+Arrow (which the dropdown arm ignores, requiring !altKey) falls through to here.
 FM.nav = {
   MAP: { KeyC: 'calendar' },
+  history: { BracketLeft: 'back', BracketRight: 'forward' },
 
   key: function (e) {
     if (e.altKey && !e.ctrlKey && !e.metaKey) {
       if (FM.nav.MAP[e.code]) { e.preventDefault(); FM.core.post('/nav?target=' + FM.nav.MAP[e.code]); return true; }
       if (e.code === 'KeyH') { e.preventDefault(); FM.core.failPost('/holiday'); return true; }
       if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); return true; }
-      if (e.code === 'BracketLeft') { e.preventDefault(); FM.core.failPost('/history?dir=back'); return true; }
-      if (e.code === 'BracketRight') { e.preventDefault(); FM.core.failPost('/history?dir=forward'); return true; }
+      if (FM.nav.history[e.code]) {
+        e.preventDefault();
+        FM.core.failPost('/history?dir=' + FM.nav.history[e.code]);
+        return true;
+      }
     }
     return false;
   },
@@ -4900,8 +4904,15 @@ document.addEventListener('keydown', function (e) {
   // Pressing the modifier of a history chord is not a new cursor choice. Keep
   // the preceding handoff intact until the actual key (Tab, bracket, etc.).
   if (e.key === 'Alt' || e.key === 'Control' || e.key === 'Shift' || e.key === 'Meta') { return; }
+  // A held history key must not clear the original handoff or send another
+  // navigation command. A fresh press still chooses a new direction.
+  if (e.repeat && e.altKey && !e.ctrlKey && !e.metaKey && FM.nav.history[e.code]) {
+    e.preventDefault();
+    return;
+  }
   if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'Enter' || e.key === ' ')
-      && (FM.core.pendingButtonAction(e.target) || e.repeat && FM.core.isOrdinaryButton(e.target))) {
+      && (FM.core.pendingButtonAction(e.target) || e.repeat && (FM.core.isOrdinaryButton(e.target)
+        || e.target.matches?.('button[data-fm-history],button[onclick="fmback()"]')))) {
     e.preventDefault();
     return;
   }

@@ -247,9 +247,38 @@ async function run() {
     await body(navigator, 'navigator');
     assert.equal(await page.evaluate(() => FM.navigator.pendingGo), false);
     assert.equal((await navigations()).length, 3);
+    const historyRequests = () => page.evaluate(() => requests.filter(r => r.url.startsWith('/history?dir=')).map(r => r.url));
+    await page.keyboard.down('Alt');
+    await page.keyboard.down('BracketLeft');
+    await page.keyboard.down('BracketLeft');
+    await page.keyboard.down('BracketLeft');
+    await page.keyboard.up('BracketLeft');
+    await page.keyboard.up('Alt');
+    assert.deepEqual(await historyRequests(), ['/history?dir=back']);
+    assert.equal(await page.evaluate(() => FM.core.historyMove?.inFlight), true);
+    await reply('/history?dir=back', '');
+    await body(inbox, 'inbox');
+    await page.keyboard.press('Alt+BracketRight');
+    assert.deepEqual(await historyRequests(), ['/history?dir=back','/history?dir=forward']);
+    await reply('/history?dir=forward', '');
+    const history = '<main><h1>History</h1><button id="back" data-fm-history="back" onclick="act(\'back\')">Back</button>'
+      + '<button id="return" onclick="fmback()">Return</button></main>';
+    await body(history, 'history');
+    for (const [id, path] of [['back','/activate?id=back'], ['return','/history?dir=back']]) {
+      const count = () => page.evaluate(path => requests.filter(r => r.url.startsWith(path)).length, path);
+      const before = await count();
+      await page.locator('#' + id).focus();
+      await page.keyboard.down('Enter');
+      await page.keyboard.down('Enter');
+      await page.keyboard.up('Enter');
+      assert.equal(await count(), before + 1);
+      assert.equal(await page.evaluate(() => FM.core.historyMove?.inFlight), true);
+      await reply(path, '');
+      await body(history, 'history');
+    }
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
-    assert.equal(requests.filter(([url]) => url.startsWith('/activate')).length, 1);
+    assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
     assert.ok(requests.every(([url]) => !url.startsWith('/rendered/report')));
     assert.deepEqual(errors, []);
     console.log('PASS: full client, single activation, modal keyboard trap, exact return, focused edit and axe');
