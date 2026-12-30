@@ -327,3 +327,7 @@ P1, FM.continuebtn. Two status replies delivered in reverse order announced an o
 ## A11Y-034 — An old description survives a change of command
 
 P1, FM.describe. The same focused Continue control changed to Read message and the old description was still spoken. Fixed in f800156.
+
+## RACE-041 — Match sounds outlive their event stream
+
+P1, FMES. The last possession could keep ticking and fast-forward could keep looping while the stream was disconnected. Fixed in e7fff73.

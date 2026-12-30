@@ -543,3 +543,9 @@
 - P1, origin 739adef, candidate f800156. Run `node tests/stability/companion-browser.cjs`. Request Alt+I and update the native ribbon context while retaining the focused node. The old reply requested speech for Advance to tomorrow.
 - Cause — the read checked only the node and screen. Check the original command context as well.
 - Verification — Chromium ignored the old response and announced the current message description on the next explicit read. Eighteen focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2814 passed 2000 transitions. Release clean. Native speech and manual NVDA pending. Rollback with git revert f800156.
+
+## RACE-041 — Stop sustained cues when the stream drops
+
+- P1, origin 49408c4, candidate e7fff73. Run `node tests/stability/companion-browser.cjs` and `node --test tests/companion/audio-startup.test.cjs`. Start possession or fast-forward and lose the stream before the stop. Chromium retained a timer and the simulated audio graph had no error handler.
+- Cause — only selected channels were reset on open. Reset the match state on error and open, stopping both metronomes and the old fast-forward source. Normal highlight transitions retain their playback tail.
+- Verification — the first rerun exposed redundant gain operations for idle fast-forward. Guarded the idle path. Both possession channels restarted from new events, repeat errors were harmless and the current loop ended normally. Thirteen focused, 221 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2815 passed 2000 transitions. Release clean. Real device and match pending. Rollback with git revert e7fff73.
