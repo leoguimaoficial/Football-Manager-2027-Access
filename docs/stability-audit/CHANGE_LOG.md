@@ -807,3 +807,9 @@
 - P1, origin 1036e2f, candidate 3457c59. Run `dotnet test FM27Access.Tests -c Release --filter FullyQualifiedName~StreamedTableReaderTests`. Give the reader a total of 250 and start at 200. End at 200 or 217. The optional count supplied to the fixture exposed two failures and 21 passing cases (artifacts/stability-shortbefore.log).
 - A negative readiness result could mean an unrealized row. Use the known count from the existing loader reads to flag a short page. The unknown-count end and the actual final page retain their previous semantics. No extra scroll or polling delay.
 - After, all 23 focused cases passed. Release clean, 1728 mod, seven script suites, 227 JS, nine distribution, browser, pager, calendar, dropdown and seed 2913 passed. Actual native harvesting and manual NVDA pending. Rollback with git revert 3457c59.
+
+## RACE-058 — Require consecutive valid observations of the partial result window
+
+- P1, origin 3457c59, candidate 71a2a5d. Run `dotnet test FM27Access.Tests -c Release --filter FullyQualifiedName~SearchFilterProgressTests`. Interleave two equal active counts with zero, an impossible count or a changed total. Three passed and three failed (artifacts/stability-windowbefore.log).
+- The tracker remembered only the previous active count and pointer. Compare the full observation and reset on invalid counts, pending queries and missing native windows. Preserve immediate completion for a full list.
+- After, six focused checks passed. Release clean, 1731 mod, seven script suites, 227 JS, nine distribution, browser, navigator, dropdown, search and seed 2914 passed. Native timing and manual NVDA pending. Rollback with git revert 71a2a5d.

@@ -507,3 +507,7 @@ P1, StreamedTableReader, HtmlRenderer and ScreenWalker. A row that became unavai
 ## BUG-006 — A short page is reported complete despite the known native count
 
 P1, StreamedTableReader, StreamedTableLoader and FixtureScheduleLoader. The first failed row realization was treated as a normal end even when the observed count required more rows. Fixed in 3457c59.
+
+## RACE-058 — A partial search window is accepted after an interrupted observation
+
+P1, SearchFilterProgress and SearchableDropdownAdapter. A missing or inconsistent window could be followed by a matching active count and immediately treated as stable. Fixed in 71a2a5d.
