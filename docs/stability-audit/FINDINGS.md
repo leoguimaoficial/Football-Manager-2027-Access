@@ -883,3 +883,7 @@ P1, StatusFlagsReader.FindExpandingList. The ancestor walk accepted a widget bef
 ## BUG-013 — The final table window overflowed at the integer limit
 
 P2, TablePaging, StreamedTableReader and StreamedTableLoader. Page-count addition and the end index could wrap. Use bounded arithmetic at the native integer limit and omit the impossible one-past-end probe. Fixed in f28e0a4.
+
+## BUG-014 — A malformed score revision can block all subsequent score updates
+
+P2, Companion score stream. An infinite revision replaced the score and prevented later legitimate scores from passing the ordering check. Reject invalid sequence numbers before updating the heading or the cached score. Fixed in dd9c029.

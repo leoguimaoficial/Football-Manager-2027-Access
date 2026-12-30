@@ -1296,3 +1296,8 @@
 - P2, origin df94a29, candidate f28e0a4. Run `dotnet test FM27Access.Tests -c Release --filter 'FullyQualifiedName~TablePagingTests|FullyQualifiedName~StreamedTableReaderTests'` with the repository SDK. The controlled maximum count returned a negative page count, the wrong last window and zero rows. Three failed and 42 passed (artifacts/stability-paging-limit-before.log).
 - Calculate the page count without adding to the total. Cap the exclusive boundary at the largest count in both the reader and the loader. Preserve the existing slice size and timing.
 - After, all 45 focused cases passed. A synthetic final page returned 47 valid indices with no extra scroll. All 20 targeted commands passed including 1747 mod, seven scripts, 227 JS, nine distribution, ten browser fixtures, EventSource, popup teardown, failed-response, seed 3129 and 10,000 value transitions at seed 3130. Release passed. No such row count was observed in the game. Rollback with git revert f28e0a4.
+
+## BUG-014 — Preserve the last valid score and accept the next valid update
+
+- P2, origin 65ffbfc, candidate dd9c029. Run `node tests/stability/companion-browser.cjs`. The injected infinite revision replaced Porto 0–0 Braga with Invalid (artifacts/stability-score-invalid-before.log).
+- Require a nonnegative safe integer, retaining the unversioned path. After, five malformed revisions leave the original score intact and revision 405 displays Porto 1–0 Braga. All 19 targeted commands passed including 1747 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3131 and 10,000 value transitions at seed 3132. Release passed. Controlled Chromium only. Rollback with git revert dd9c029.
