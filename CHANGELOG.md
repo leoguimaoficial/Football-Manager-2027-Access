@@ -73,6 +73,7 @@ Version 0.1.0 is the first public release.
 - Press Enter after Escape to reopen a searchable dropdown with the same query and highlight its first result.
 - Keep your new keyboard focus when a player card opens late. Escape cancels a card that is still opening.
 - Reopen the original player submenu after browsing another submenu on the same card.
+- Keep your place in a player profile when the command that opened it replies after navigation.
 
 ## [0.10.0] - 2026-12-29
 

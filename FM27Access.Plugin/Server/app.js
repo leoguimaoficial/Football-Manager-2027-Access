@@ -2349,17 +2349,14 @@ FM.player = {
   // page) and ends the session, so clear the session state and let the resulting navigation
   // drive a full screen refresh. No path: these are root choices.
   select: function (idx) {
-    if (!FM.core.dd) { return; }
+    if (!FM.core.player || FM.core.player !== FM.core.dd) { return; }
     // Inline leaves have no stable id after the panel is torn down. Commit
     // the card as the outgoing history/focus anchor before native navigation.
-    var card = document.getElementById(FM.core.player || FM.core.dd);
+    var card = document.getElementById(FM.core.player);
     if (card) { card.focus(); FM.core.rememberNativeAction(card.id); }
     var own = encodeURIComponent(FM.core.dd);
     FM.core.dd = null; FM.core.player = null; FM.core.ddpend = false;
-    FM.core.command('/dropdown/select?path=&index=' + idx + '&id=' + own, function (t) {
-      FM.core.say(t);
-      FM.core.refresh();
-    });
+    FM.core.sayPost('/dropdown/select?path=&index=' + idx + '&id=' + own);
   },
 
   // A player sub-select opens its own submenu (a child of the already-open root session) on
