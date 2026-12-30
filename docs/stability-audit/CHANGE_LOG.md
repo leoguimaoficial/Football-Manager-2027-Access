@@ -1655,3 +1655,15 @@ P0 model, same origin and command. Replace the screen between resolution and rea
 ## RACE-118 — Preserve history generation on a stale button
 
 P1, same origin and command. Six failed stale and current action assertions are recorded in artifacts/stability-deferred-advanced2.log. The final 26 checks passed with 10,000 overlapping dispatches at seed 3175 (artifacts/stability-deferred-generation.log). Direct history calls still work. The first 59-command gate passed but the Release compiler caught CS0272 in SingleAttributeChart.cs (artifacts/stability-merge25-failed-build.log). Its old initializer bypassed the new private setter. Reuse ForAction with the captured screen and compile the real owner logic in the chart fixture. All six chart checks passed, including a changed screen. The second 59-command gate and Release passed. The native UI, restored messages and manual NVDA remain pending. Rollback with git revert -m 1 ba913c2.
+
+## BUG-047 — Bind a protected edit to the displayed native field
+
+P0 model, origin ba913c2 with 3e1006d. Run `pwsh -NoProfile -File tests/stability/protected-entry.ps1`. A different protected adapter and a missing context both received a write. The field context derives from its native identity and contains no submitted text. Replacement and absent contexts now refuse the write. Rollback with git revert -m 1 4e11e11.
+
+## BUG-048 — Separate the ordinary and protected write paths
+
+P0 model, same origin and command. An ordinary request wrote to the protected adapter before the guard. Three failures are in artifacts/stability-protected-probe.log. The 14 fixture checks passed in artifacts/stability-protected-owner.log, including clearing, disabled fields and exception feedback. Rollback with git revert -m 1 4e11e11.
+
+## RACE-119 — Wait for the protected edit and its authoritative body
+
+P1, origin ba913c2 with 3e1006d. Run `node tests/stability/companion-browser.cjs`. The initial trace contained both /settext and /activate before the edit reply (artifacts/stability-protected-submit-before.log). The corrected browser test observes one activation after successful confirmation and zero after refusal, clears the draft on a changed field context and excludes synthetic values from request URLs. A fixture wait initially timed out on a second refresh. The corrected driver answers the first body before releasing the queued command (artifacts/stability-protected-submit-corrected.log). The 60-command gate and Release passed. No real credentials, online session or manual NVDA were used. Rollback with git revert -m 1 4e11e11.

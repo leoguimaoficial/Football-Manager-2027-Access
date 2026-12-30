@@ -1207,3 +1207,15 @@ P0 model, ServerHandles.ResponsibilityRowHandle. The duty path did not recheck i
 ## RACE-118 — A delayed history button could move the wrong screen
 
 P1, ServerHandles.History. A delayed button planned a move after navigation and could supersede a valid restore. Validate the originating screen before starting the move or advancing the generation. Fixed in ba913c2.
+
+## BUG-047 — A replacement password field accepted the previous field’s text
+
+P0 model, HtmlRenderer and ServerHandles. A second protected field reused the same DOM id and accepted the former field’s text. A missing field context also allowed a write. Render and validate a field-specific context without including the submitted value. Fixed in 4e11e11.
+
+## BUG-048 — An ordinary text request reached a protected field
+
+P0 model, AccessibilityServer. The ordinary route wrote into a protected field after a control replacement. Reject this mismatch and keep ordinary text and shortcuts working. Fixed in 4e11e11.
+
+## RACE-119 — A join action overtook its protected edit
+
+P1, Companion. A Tab and Enter sequence sent Join before the protected edit finished. Track the write without retaining its value in the ordinary edit guard. Refuse the activation on an unsuccessful response or a changed action. Fixed in 4e11e11.
