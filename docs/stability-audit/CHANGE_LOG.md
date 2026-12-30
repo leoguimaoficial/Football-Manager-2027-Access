@@ -819,3 +819,9 @@
 - P1, origin 71a2a5d, candidate 0f2b250. Run `node tests/stability/search-browser.cjs`. Choose Coimbra and hold the acknowledgement, type Por in Country and press Down. Exit 1, no country open after confirmation (artifacts/stability-nextquerybefore.log).
 - The pending selection blocked input across both controls. Retain the most recent query for a different field and its explicit result request. Resume only after a confirmed selection, on the same visit and focused field. Discard on Escape or focus loss.
 - After, the first selection remained committed, Portugal received the active descendant and both cancellation paths issued no additional command. Gate 39 passed. Native search and manual NVDA pending. Rollback with git revert 0f2b250.
+
+## A11Y-061 — Keep the user's focus during a dropdown response
+
+- P1, origin 0f2b250, candidate aa41aee. Run `node tests/stability/dropdown-browser.cjs`. Request more options, Tab to a second selector and return the continuation. Exit 1, the second field had lost focus (artifacts/stability-levelbefore.log).
+- Each response explicitly focused its own select. Remove redundant focus on the continuation and move to the parent or child only while the source still owns focus.
+- After, continuation, expansion and collapse completed with the second field focused. Ordinary menu traversal still passed. 115 focused, 227 JS, nine distribution, 1731 mod and seven script suites passed. Browser, player panel, dropdown, search, seed 2919 and Release passed. Native menus and manual NVDA pending. Rollback with git revert aa41aee.

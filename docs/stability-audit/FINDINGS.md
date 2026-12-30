@@ -515,3 +515,7 @@ P1, SearchFilterProgress and SearchableDropdownAdapter. A missing or inconsisten
 ## A11Y-060 — The next search is lost during a pending selection
 
 P1, FM.search. Typing in a different field and pressing Down while the previous choice was pending left the new text with no results. Fixed in 0f2b250.
+
+## A11Y-061 — Delayed menu levels take focus from a different field
+
+P1, FM.dropdown.resolve and back. A result arriving after Tab to another selector pulled focus back to the original menu. Fixed in aa41aee.
