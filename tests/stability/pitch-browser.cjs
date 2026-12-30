@@ -311,6 +311,22 @@ async function run() {
       assert.equal(await focus(), change === 'tab' ? 'next' : 'bc-MCR');
       assert.equal(await page.evaluate(() => FM.pitch.pending), null);
     }
+    const roleOnly = pitch().replace('data-move="first"', 'data-move="" data-role="ana-role" data-pi="ana-pi"');
+    const initial = (await urls()).length;
+    await page.evaluate(() => FM.core.refresh(true));
+    await reply(initial, roleOnly);
+    await page.locator('#bc-MC').press('Enter');
+    await page.keyboard.press('ArrowDown');
+    const instructions = page.getByRole('menuitem', {name:'Edit player instructions'});
+    assert.equal(await instructions.evaluate(el => el === document.activeElement), true);
+    await page.evaluate(() => FM.core.refresh(true));
+    await reply(initial+1, roleOnly);
+    assert.equal(await menu.isVisible(), true);
+    assert.equal(await instructions.evaluate(el => el === document.activeElement), true);
+    await page.evaluate(() => FM.core.refresh(true));
+    await reply(initial+2, roleOnly.replace('ana-pi','new-pi'));
+    assert.equal(await menu.isVisible(), false);
+    assert.equal(await focus(), 'bc-MC');
     assert.deepEqual(errors, []);
     console.log('PASS: pitch keyboard move, single command, destination focus, late replies and axe');
   } finally {

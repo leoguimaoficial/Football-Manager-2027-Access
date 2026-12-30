@@ -4201,13 +4201,19 @@ FM.pitch = {
     if (!active || !active.hasAttribute('data-act') || !active.closest('.fm-pitch')) { return null; }
     var menu = active.closest('[role="menu"]');
     if (!menu || menu.hidden) { return null; }
-    return { id: menu.getAttribute('data-return'), move: menu.getAttribute('data-move'),
-      action: active.getAttribute('data-act') };
+    var action = active.getAttribute('data-act');
+    var owner = ['move', 'role', 'pi'].find(function (key) { return menu.getAttribute('data-' + key); });
+    return { id: menu.getAttribute('data-return'), owner: owner,
+      identity: owner && menu.getAttribute('data-' + owner),
+      action: action, handle: menu.getAttribute('data-' + action) };
   },
 
   restoreMenu: function (saved) {
     var cell = document.getElementById(saved.id);
-    if (!cell || !saved.move || saved.move !== cell.getAttribute('data-move')) { return FM.pitch.restoreSource(cell); }
+    if (!cell || !saved.identity || saved.identity !== cell.getAttribute('data-' + saved.owner)
+        || saved.handle !== (cell.getAttribute('data-' + saved.action) || '')) {
+      return FM.pitch.restoreSource(cell);
+    }
     return FM.pitch.openActions(cell, saved.action);
   },
 
