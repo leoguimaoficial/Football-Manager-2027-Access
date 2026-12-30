@@ -747,3 +747,9 @@
 - P1, origin c8ae96b, candidate 3da1de6. Run `node tests/stability/companion-browser.cjs`. Select the first answer, then Tab and select the next. Refuse the first, accept the second and update the question. Exit 1, second instead of question (artifacts/stability-conversationbefore.log).
 - Any refusal cleared the shared handoff. Retain the initiating answer object and clear it only if still current. Keep explicit failure feedback.
 - After, the next question received focus, Tab reached its first choice and the original refusal was reported. 115 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Browser, dropdown, seed 2890 and Release passed. Native interview and manual NVDA pending. Rollback with git revert 3da1de6.
+
+## RACE-055 — Keep one activation per pending message
+
+- P1, origin 3da1de6, candidate afbea2a. Run `node tests/stability/inbox-browser.cjs`. Press Enter twice and hold it while a standalone email opens. Exit 1, four activations instead of one (artifacts/stability-mailbefore.log).
+- The standalone handler bypassed the repeat guard and replaced its own pending read. Reject a repeated open for that id and screen until the read settles. Apply the keyboard repeat guard to native message buttons.
+- After, one activation even between the reply and body. A later intentional open still worked. 115 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Inbox, browser, dropdown, seed 2891 and Release passed. Native mailbox and manual NVDA pending. Rollback with git revert afbea2a.

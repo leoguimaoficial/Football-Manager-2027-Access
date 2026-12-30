@@ -463,3 +463,7 @@ P1, FM.core.setvalue and refresh. Enter left an out-of-range holiday duration in
 ## A11Y-054 — An earlier refusal cancels the next interview question
 
 P1, FM.core.act and FM.conversation. A delayed refusal for one answer erased the handoff for a second selection, leaving focus on its recycled button. Fixed in 3da1de6.
+
+## RACE-055 — Repeated Enter sends several standalone message activations
+
+P1, FM.messages.open. Four Enter events submitted four requests while the first message was still opening. Fixed in afbea2a.
