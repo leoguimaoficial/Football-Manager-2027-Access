@@ -867,3 +867,9 @@
 - P1, origin 3fd707a, candidate a762c04. Run `node tests/stability/companion-browser.cjs`. Hold a refresh at position 2, publish position 5 and then deliver the prior body. Exit 1, position 2 instead of 5 (artifacts/stability-sliderorderbefore.log).
 - The rendered range had no read stamp and the refresh only preserved pending user edits. Stamp the native range and use the existing same-screen ordering. Restore bounds before position to avoid clamping, carry the spoken text and retain the active edit guard.
 - After, both refresh paths held position 5 with the matching upper bound and text. A newer body superseded it, an older push was ignored and a new screen accepted its own value. 1732 mod, seven scripts, 115 focused, 227 JS, nine distribution, Companion, calendar, dropdown, search, tactics, failed-response fixture, seed 2932 and Release passed. Live sliders and manual NVDA pending. Rollback with git revert a762c04.
+
+## A11Y-064 — Cancel the deferred blur on a new search
+
+- P1, origin a762c04, candidate 0346c18. Run `node tests/stability/calendar-browser.cjs`. Select Porto, hold its refresh and type Lis in the same field. Release the old body and the new open. Exit 1, the second filter never arrived (artifacts/stability-searchreentrybefore.log). Focus was on the document instead of city (artifacts/stability-searchreentryfocusbefore.log).
+- The blur scheduled by the first selection survived a newer action and the later close called by focus loss superseded the filter. Cancel that pending blur only for the field being edited or reopened.
+- After, the second search retained focus and returned Lisbon. A fresh Down without typing also reopened the list. Escape closed it normally. Gate 42 passed on repeat with two intermittent failures retained in the stress record. Native search and manual NVDA pending. Rollback with git revert 0346c18.

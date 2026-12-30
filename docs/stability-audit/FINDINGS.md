@@ -547,3 +547,7 @@ P1, MarkerHold.Apply. Replacing an answer with another while retaining the numbe
 ## RACE-062 — A late body reverts a live slider
 
 P1, HtmlRenderer and FM.core.preserveCheckedValue. A delayed response restored the prior range and value over a newer live update even with no edit pending. Fixed in a762c04.
+
+## A11Y-064 — A previous search removes focus from a new query
+
+P1, FM.search.onInput and run. Typing in a search field after a successful choice but before its body arrived lost focus and cancelled the next filter. Fixed in 0346c18.
