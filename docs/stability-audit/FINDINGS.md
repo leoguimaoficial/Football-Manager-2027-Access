@@ -91,3 +91,7 @@ P1, Companion FM.contextmenu.open. Repeated gestures issued extra requests and a
 ## RACE-014 — Standalone reading pane polls
 
 P1, Companion FM.messages. Interleaved refresh and activation replies scheduled multiple polls, and an old body could move focus on another screen. Fixed in 721d552.
+
+## A11Y-007 — Double-tap detail interrupted by a late summary
+
+P1, FM.matchchord. A delayed first response interrupted the second, more detailed readout. Old shortcut responses could also target a later screen. Corrected in 270472b. Controlled Chromium only.

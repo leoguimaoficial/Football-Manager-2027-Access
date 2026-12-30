@@ -191,3 +191,11 @@
 - Cause — the reading pane scheduled every poll independently and shared the same intent across screens.
 - Fix — retain one timer for the last request, scope callbacks to its owner, cancel timers and release old text on completion and screen change. Preserve the 120 ms cadence and existing attempt cap.
 - Verification — 43 focused, 197 JS, nine distribution, 1718 mod and seven script suites passed. Release build clean. Eleven browser cases passed. No game or NVDA. Rollback with git revert 721d552.
+
+## A11Y-007 — Preserve double-tap detail
+
+- P1, origin 8603c9b, candidate 270472b. A delayed first tap could interrupt the latest, more detailed readout.
+- Reproduce with `node tests/stability/companion-browser.cjs`. Press Alt+1 twice, deliver the detail first, then the previous summary. The first run sent both speech requests in the wrong order. Expected only the detailed request after the first tap became obsolete.
+- Cause — response processing ignored the relationship between the two taps and the originating screen.
+- Fix — track the pair and suppress only the stale first readout after its own detail arrives. Keep both requests when delivered in order and preserve separate playback commands. Reject stale menu tokens from other screens.
+- Verification — seven focused, 198 JS, nine distribution, 1718 mod and seven script suites passed. Release build clean. Full client, search, player and tactics Chromium fixtures passed. No actual match or NVDA. Rollback with git revert 270472b.
