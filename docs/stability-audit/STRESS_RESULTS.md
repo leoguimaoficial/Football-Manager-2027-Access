@@ -482,3 +482,14 @@ EXP-024 and EXP-025 from codex/stability-mentoring-matrix at 20c9cdb integrated 
 - {"seed":3374,"count":10000,"totals":[1237,1282,1240,1289,1238,1241,1213,1260],"reads":13665,"updates":18741,"maxRetained":2}
 - elapsedMs=5017 rounds=214 executed=1336 expected=1336 expired=200 rejected=176 thrown=21 peak=8 pending=0 p95ms=35.603 handles=264 privateBytes=10768384 cpuMs=297 gc2=0
 - {"seed":3376,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Integration 17 — 53ab9ad
+
+EXP-026 and EXP-027 from codex/stability-team-form at 57c4f22 integrated at 53ab9ad. 51 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 9158dc868ae2b7f52a5b41f384a3aec2a41f5ac6. Logs artifacts/stability-gatemerge17-*.log and stability-merge17-build.log. All twelve form cases passed. Numeric gaps, missing values and multiple readings retain unavailable positions. A duplicate, negative or excessively sparse index falls back safely. Hidden results are excluded and the ordinary Portuguese streak labels survive.
+
+- seed=3377 frames=50000 valid=20021 rejected=29979 elapsedMs=385
+- seed=3379 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4577 handles=275
+- {"seed":3380,"count":2000,"totals":[264,253,264,238,255,239,235,252],"pauses":0,"idleMs":0,"reads":3736,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3029.1641}
+- {"seed":3381,"count":10000,"totals":[1268,1258,1273,1222,1236,1274,1196,1273],"reads":13629,"updates":18747,"maxRetained":2}
+- elapsedMs=5041 rounds=207 executed=1336 expected=1336 expired=176 rejected=144 thrown=16 peak=8 pending=0 p95ms=36.030 handles=270 privateBytes=10625024 cpuMs=266 gc2=0
+- {"seed":3383,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
