@@ -313,3 +313,16 @@ RACE-003 from codex/stability-player-ownership at 0316705 integrated at f2f425e.
 - {"seed":3257,"count":3271,"events":45794,"frames":1674752,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
 
 The audio command ran 3271 cycles with seed 3257 because of a seed substitution error. The corrected run at seed 3271 also passed with 1000 cycles. Current integration commands set the seed explicitly.
+
+## Integration 02 — 5da0f9c
+
+EXP-001 from codex/stability-panel-profile at 6f3539b integrated at 5da0f9c. 36 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree cdb9d61c335d368ae1c83c764576a534622a65ee. Logs artifacts/stability-gatemerge02-*.log and stability-merge02-build.log. The profile fixture passed normal and quiet closes, unrelated panels, unregistered profiles, an empty panel name and a restored home panel. The selected profile is resolved through the existing navigation delegate.
+
+- seed=3272 frames=50000 valid=20056 rejected=29944 elapsedMs=659
+- seed=3274 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4586 handles=275
+- {"seed":3275,"count":2000,"totals":[260,246,250,252,255,234,253,250],"pauses":0,"idleMs":0,"reads":3750,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3293.6782000000003}
+- {"seed":3276,"count":10000,"totals":[1227,1239,1242,1316,1279,1236,1235,1226],"reads":13750,"updates":18760,"maxRetained":2}
+- elapsedMs=5022 rounds=238 executed=1544 expected=1544 expired=208 rejected=152 thrown=24 peak=8 pending=0 p95ms=37.446 handles=384 privateBytes=11071488 cpuMs=578 gc2=0
+- {"seed":3278,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
+
+
