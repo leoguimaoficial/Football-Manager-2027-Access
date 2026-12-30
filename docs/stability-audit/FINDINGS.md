@@ -371,3 +371,7 @@ P1, FM.msgview. A delayed unread refresh moved focus away from the player’s ch
 ## A11Y-044 — An obsolete calendar read interrupts the newer choice
 
 P1, FM.date. A cancelled month failed during a new opening and triggered generic feedback and refresh. A pending flip could override movement within the original grid. Fixed in 72da38e.
+
+## A11Y-045 — A cancelled tactical reading speaks and invalid indices select the first instruction
+
+P1, FM.ti. A cancelled read still requested speech and an invalid index could display a different instruction as current. Fixed in fabb8d2.

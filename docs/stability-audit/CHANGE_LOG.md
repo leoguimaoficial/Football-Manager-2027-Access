@@ -609,3 +609,9 @@
 - P1, origin e5020d4, candidate 72da38e. Run `node tests/stability/calendar-browser.cjs`. Open, cancel and reopen the picker. Reject the old request. The transport count rose from 12 to 14 with diagnostic and speech requests.
 - Cause — the failure path did not suppress obsolete feedback and local movement did not retire a pending month. Match the generation on failure, invalidate a superseded flip and guard selection during a month change.
 - Verification — the cancelled request retained its diagnostic only. The reversed move stayed on 28 February, pending selection sent no date, and March remained available after a refusal. Gate 27 passed. Native dates and manual NVDA pending. Rollback with git revert 72da38e.
+
+## A11Y-045 — Require an available current option for remote tactics
+
+- P1, origin dc60fee, candidate fabb8d2. Run `node tests/stability/companion-browser.cjs`. Cancel a remote read and reject the response. Speech rose from 17 to 18. An out-of-range index would fall back to the first option.
+- Cause — the error path overlooked cancellation. Check the live select and request ownership, validate the index before population and release deferred reads on failure.
+- Verification — cancellation, movement, malformed and unavailable indices, a valid setting and Escape passed. 53 focused, 223 JS, nine distribution, 1720 mod and seven script suites passed. Tactics fixture and seed 2838 passed. Release clean. Native editor and manual NVDA pending. Rollback with git revert fabb8d2.
