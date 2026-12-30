@@ -33,3 +33,5 @@ Fourth cumulative gate at 86e7860. Release, 1718 mod, seven script suites, 73 in
 On 20fef8a, `node tests/stability/search-browser.cjs` passed the delayed old query, Unicode result list, active descendant, focus, single selection and axe checks. Controlled fetch and real Chromium DOM. A late response for Porto did not replace the newer search for São Luís.
 
 On 270472b, `node tests/stability/companion-browser.cjs` ran the complete production client and Idiomorph with a synthetic shell, controlled fetch and EventSource, and disabled audio. Single activation, modal forward and reverse keyboard wrap, exact return, focused edit, delayed match readout, stale shortcut response and axe passed. These are headless Chromium checks, not WebView2 or NVDA.
+
+Fifth cumulative gate at c0e7b8c. Release, 1718 mod, seven script suites, 73 installer, 198 JS, nine distribution, 20 guide languages, all four Chromium fixtures and loopback lifecycle passed. Seed 2717 passed 50,000 frames (19,998 valid and 30,002 rejected). Seed 2718 passed 10,000 panel responses. Frozen dispatcher test still running. No native play or manual screen reader test.

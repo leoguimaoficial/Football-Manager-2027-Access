@@ -199,3 +199,11 @@
 - Cause — response processing ignored the relationship between the two taps and the originating screen.
 - Fix — track the pair and suppress only the stale first readout after its own detail arrives. Keep both requests when delivered in order and preserve separate playback commands. Reject stale menu tokens from other screens.
 - Verification — seven focused, 198 JS, nine distribution, 1718 mod and seven script suites passed. Release build clean. Full client, search, player and tactics Chromium fixtures passed. No actual match or NVDA. Rollback with git revert 270472b.
+
+## A11Y-008 — Scope Alt+I responses to the current request
+
+- P1, origin 96244d2, candidate c0e7b8c. The previous description request could fail after a newer successful response and interrupt its speech.
+- Reproduce with `node tests/stability/companion-browser.cjs`. Press Alt+I twice, send the second description, then reject the first. An extra error announcement was sent. Exit 1.
+- Cause — focus and screen checks alone did not distinguish requests for the same control.
+- Fix — require the current description generation, screen and focused element before speaking. Preserve diagnostic logging, explicit repeats and the existing speech failure alert.
+- Verification — full client fixture passed including an actual rejected speech request, focus preservation and removal of the alert on recovery. 198 JS, nine distribution, 1718 mod, seven script suites and 73 installer cases passed. Release build clean. All 20 guide editions passed. No native or NVDA run. Rollback with git revert c0e7b8c.

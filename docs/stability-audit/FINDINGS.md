@@ -95,3 +95,7 @@ P1, Companion FM.messages. Interleaved refresh and activation replies scheduled 
 ## A11Y-007 — Double-tap detail interrupted by a late summary
 
 P1, FM.matchchord. A delayed first response interrupted the second, more detailed readout. Old shortcut responses could also target a later screen. Corrected in 270472b. Controlled Chromium only.
+
+## A11Y-008 — Stale Alt+I error
+
+P1, FM.describe. An obsolete failure interrupted the latest description of the same focused control. Fixed in c0e7b8c. Chromium fixture passed.
