@@ -291,6 +291,26 @@ async function run() {
       await body(inbox, 'inbox');
     }
     assert.deepEqual(heldCounts, {'/holiday':1, '/nav?target=calendar':1, '/bookmark?slot=1':1});
+    await stream('screen', 'picker');
+    await body('<main><h1>Picker</h1><select id="picker" data-dd="1" aria-label="Choice"><option>Current</option></select></main>', 'picker');
+    await page.locator('#picker').focus();
+    await page.keyboard.down('Enter');
+    await reply('/dropdown/open', '<option value="1">Current</option><option value="2">Other</option>');
+    await reply('/speak', '');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    assert.equal(await page.evaluate(() => requests.filter(r => r.url.startsWith('/dropdown/select')).length), 0);
+    await page.keyboard.press('Escape');
+    await reply('/dropdown/close', '');
+    await page.keyboard.press('Enter');
+    await reply('/dropdown/open', '<option value="1">Current</option><option value="2">Other</option>');
+    await reply('/speak', '');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await reply('/dropdown/select', 'Other selected');
+    await reply('/speak', '');
+    await body('<main><h1>Picker</h1><select id="picker" data-dd="1" aria-label="Choice"><option>Other</option></select></main>', 'picker');
+    assert.equal(await page.evaluate(() => requests.filter(r => r.url.startsWith('/dropdown/select')).length), 1);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

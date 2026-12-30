@@ -50,6 +50,13 @@ async function run() {
       });
     });
     const keyboard = page.keyboard;
+    await page.locator('#instruction').focus();
+    await keyboard.down('Enter');
+    await keyboard.down('Enter');
+    await keyboard.up('Enter');
+    assert.equal(await page.evaluate(() => calls.length), 0, 'Holding Enter must not commit the preview');
+    assert.equal(await page.locator('#instruction').getAttribute('data-loaded'), '1');
+    await keyboard.press('Escape');
     for (const kind of ['instruction', 'move']) {
       for (const outcome of ['success', 'refused', 'navigation']) {
         await page.evaluate(screen => {

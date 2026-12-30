@@ -1839,7 +1839,12 @@ FM.dropdown = {
       if (FM.dropdown.committing && /^(Enter|Space|Escape|Home|End|Arrow(Up|Down|Left|Right))$/.test(e.code)) {
         e.preventDefault(); return true;
       }
-      if (e.code === 'Enter') { e.preventDefault(); FM.dropdown.resolve(e.target); return true; }
+      if (e.code === 'Enter') {
+        e.preventDefault();
+        // Holding the key that opened the list must never select its first option.
+        if (!e.repeat) { FM.dropdown.resolve(e.target); }
+        return true;
+      }
       if (e.code === 'Escape') { e.preventDefault(); FM.dropdown.cancel(true); return true; }
       // Right digs into a submenu option, Left digs out one level. Both are suppressed
       // otherwise - natively they'd move the selection, identical to Up/Down, and an
@@ -4207,7 +4212,11 @@ FM.ti = {
       e.preventDefault();
       return true;
     }
-    if (e.code === 'Enter') { e.preventDefault(); FM.ti.commit(s); return true; }
+    if (e.code === 'Enter') {
+      e.preventDefault();
+      if (!e.repeat) { FM.ti.commit(s); }
+      return true;
+    }
     if (e.code === 'Escape') { e.preventDefault(); FM.ti.restore(s, true); return true; }
     // Sideways would move the selection identically to Up/Down - accidental noise, like data-dd.
     if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !e.altKey) { e.preventDefault(); return true; }
