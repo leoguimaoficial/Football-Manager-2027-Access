@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Preserve earlier partial downloads and guide files when a new installer download fails or is canceled.
 - Keep valid versions available in the installer when a catalog entry has a malformed version number.
 - Preserve the existing BepInEx logging sections and indentation when applying the production settings. Reject duplicate entries.
 - Roll back an installation or update if a staged file changes during copying, preserving the previous files and receipts.

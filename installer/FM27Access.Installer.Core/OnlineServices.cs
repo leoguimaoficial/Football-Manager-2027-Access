@@ -33,6 +33,8 @@ public sealed class DownloadService : IDisposable
     {
         if (limit <= 0 || limit > 2L * 1024 * 1024 * 1024) throw new InvalidDataException("Invalid download limit.");
         HttpResponseMessage? response = null;
+        var part = target + ".part";
+        bool ownsPart = false;
         try
         {
             for (int redirect = 0; redirect <= 5; redirect++)
@@ -52,9 +54,10 @@ public sealed class DownloadService : IDisposable
             if (total > limit || (expectedSize is not null && total is not null && total != expectedSize))
                 throw new InvalidDataException("Unexpected download size.");
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(target))!);
-            await using (var output = new FileStream(target + ".part", FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true))
-            await using (var input = await response.Content.ReadAsStreamAsync(ct))
+            await using (var output = new FileStream(part, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true))
             {
+                ownsPart = true;
+                await using var input = await response.Content.ReadAsStreamAsync(ct);
                 var buffer = new byte[81920]; long received = 0;
                 int count;
                 while ((count = await input.ReadAsync(buffer, ct)) != 0)
@@ -68,11 +71,12 @@ public sealed class DownloadService : IDisposable
                     throw new InvalidDataException("Truncated download.");
             }
             ct.ThrowIfCancellationRequested();
-            if (hash is not null && (!Distribution.IsHash(hash) || !Distribution.Hash(target + ".part").Equals(hash, StringComparison.OrdinalIgnoreCase)))
+            if (hash is not null && (!Distribution.IsHash(hash) || !Distribution.Hash(part).Equals(hash, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidDataException("Download checksum mismatch.");
-            File.Move(target + ".part", target, true);
+            File.Move(part, target, true);
+            ownsPart = false;
         }
-        finally { response?.Dispose(); if (File.Exists(target + ".part")) File.Delete(target + ".part"); }
+        finally { response?.Dispose(); if (ownsPart) File.Delete(part); }
     }
     public async Task<T> JsonAsync<T>(Uri uri, string temp, CancellationToken ct)
     {
@@ -144,19 +148,20 @@ public sealed class DocumentationService(DownloadService download, string cacheR
     public async Task<(string Path, bool Online)> GetAsync(CancellationToken ct)
     {
         string file = Path.Combine(cacheRoot, "FM27Access-UserGuide.html");
+        string staged = file + ".download-" + Guid.NewGuid().ToString("N");
         try
         {
             await download.DownloadAsync(new($"https://raw.githubusercontent.com/{Distribution.Repository}/main/docs/user/FM27Access-UserGuide.html"),
-                file + ".download", 4 * 1024 * 1024, null, null, null, ct);
-            string html = await File.ReadAllTextAsync(file + ".download", ct);
+                staged, 4 * 1024 * 1024, null, null, null, ct);
+            string html = await File.ReadAllTextAsync(staged, ct);
             if (!html.Contains("FM27 Access", StringComparison.Ordinal) || !html.Contains("<!doctype html>", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Invalid user guide.");
-            File.Move(file + ".download", file, true);
+            File.Move(staged, file, true);
             Distribution.Save(Path.Combine(cacheRoot, "guide-origin.json"), new GuideOrigin("remote", Distribution.Hash(file)));
             return (file, true);
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException && !ct.IsCancellationRequested)
         { if (!File.Exists(file)) throw; return (file, false); }
-        finally { if (File.Exists(file + ".download")) File.Delete(file + ".download"); }
+        finally { if (File.Exists(staged)) File.Delete(staged); }
     }
 }

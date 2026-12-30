@@ -450,6 +450,81 @@ public sealed class OnlineTests
             await Assert.ThrowsAsync<InvalidDataException>(() => d.DownloadAsync(new("https://api.github.com/repos/" + Distribution.Repository + "/releases"), target, 1000, null, null, null, default));
         Assert.False(File.Exists(target)); Assert.False(File.Exists(target + ".part"));
     }
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task FailedDownloadPreservesExistingPartialAndLastGoodFile(bool responseOk)
+    {
+        using var f = new Fixture();
+        var target = Path.Combine(f.Root, "download");
+        var part = target + ".part";
+        File.WriteAllText(target, "prior download");
+        File.WriteAllText(part, "previous partial");
+        using var download = new DownloadService(new Handler(_ => new(responseOk ? HttpStatusCode.OK : HttpStatusCode.ServiceUnavailable)
+            { Content = new StringContent("incoming") }));
+        var uri = new Uri("https://api.github.com/repos/" + Distribution.Repository + "/releases");
+        var operation = () => download.DownloadAsync(uri, target, 1000, null, null, null, default);
+        if (responseOk) await Assert.ThrowsAnyAsync<IOException>(operation);
+        else await Assert.ThrowsAsync<HttpRequestException>(operation);
+        Assert.Equal("previous partial", File.ReadAllText(part));
+        Assert.Equal("prior download", File.ReadAllText(target));
+    }
+
+    [Fact]
+    public async Task CancelledDownloadRemovesOnlyItsOwnPartialFile()
+    {
+        using var f = new Fixture();
+        var target = Path.Combine(f.Root, "download");
+        File.WriteAllText(target, "prior download");
+        using var cancel = new CancellationTokenSource();
+        using var download = new DownloadService(new Handler(_ => new(HttpStatusCode.OK)
+            { Content = new StringContent("incoming") }));
+        var uri = new Uri("https://api.github.com/repos/" + Distribution.Repository + "/releases");
+        var progress = new InlineProgress(_ => cancel.Cancel());
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => download.DownloadAsync(uri, target, 1000, null, null, progress, cancel.Token));
+        Assert.False(File.Exists(target + ".part"));
+        Assert.Equal("prior download", File.ReadAllText(target));
+    }
+
+    private sealed class InlineProgress(Action<OperationProgress> report) : IProgress<OperationProgress>
+    {
+        public void Report(OperationProgress progress) => report(progress);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GuideRefreshDoesNotTouchAnEarlierStagingFile(bool online)
+    {
+        using var f = new Fixture();
+        var file = Path.Combine(f.Root, "FM27Access-UserGuide.html");
+        File.WriteAllText(file, "previous guide");
+        File.WriteAllText(file + ".download", "earlier staging");
+        const string html = "<!doctype html><title>FM27 Access</title>";
+        using var download = new DownloadService(new Handler(_ => online
+            ? new(HttpStatusCode.OK) { Content = new StringContent(html) }
+            : throw new HttpRequestException("offline")));
+        var result = await new DocumentationService(download, f.Root).GetAsync(default);
+        Assert.Equal(online, result.Online);
+        Assert.Equal(online ? html : "previous guide", File.ReadAllText(result.Path));
+        Assert.Equal("earlier staging", File.ReadAllText(file + ".download"));
+        Assert.Empty(Directory.EnumerateFiles(f.Root, "*.part"));
+        Assert.Empty(Directory.EnumerateFiles(f.Root, "*.download-*"));
+    }
+
+    [Fact]
+    public async Task InvalidGuideLeavesThePreviousGuideAndNoNewStagingFiles()
+    {
+        using var f = new Fixture();
+        var file = Path.Combine(f.Root, "FM27Access-UserGuide.html");
+        File.WriteAllText(file, "previous guide");
+        using var download = new DownloadService(new Handler(_ => new(HttpStatusCode.OK)
+            { Content = new StringContent("incomplete guide") }));
+        await Assert.ThrowsAsync<InvalidDataException>(() => new DocumentationService(download, f.Root).GetAsync(default));
+        Assert.Equal("previous guide", File.ReadAllText(file));
+        Assert.Empty(Directory.EnumerateFiles(f.Root, "*.download-*"));
+    }
+
     [Fact] public async Task EmptyOfficialCatalogAndOfflineCacheAreDistinct()
     {
         using var f = new Fixture(); using var d = new DownloadService(new Handler(_ => new(HttpStatusCode.OK) { Content = new StringContent("[]") }));
