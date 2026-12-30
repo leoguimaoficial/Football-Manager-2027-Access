@@ -570,6 +570,7 @@ test('a body overtaken by a native screen event cannot replace the title or focu
  const olderBody=core.bodyRequest;
  core.screenEventOwner='database';
  core.screenEventRevision++;
+ core.consumeScreenEvent('database', 0);
  core.refresh(false,true);
  await olderBody;
  assert.equal(context.document.title,'Inbox');

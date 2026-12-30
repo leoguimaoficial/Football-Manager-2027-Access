@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep the current screen and focus when a delayed page from a missed visit arrives after reconnection.
 - Honor a fresh instruction selection after Escape while the game is still reading the setting.
 - Keep the selected pitch action during a refresh when the player can change roles or instructions but cannot move.
 - Follow the player after a confirmed swap even when the new lineup arrives before its confirmation.

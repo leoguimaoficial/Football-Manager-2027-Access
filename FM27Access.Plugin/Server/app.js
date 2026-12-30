@@ -36,6 +36,9 @@ FM.core = {
   deliveredScreen: null,
   confirmedScreen: null,
   screenEventRevision: 0,
+  // A reconnect can confirm the same owner after an unobserved visit.
+  // Track all observations for body ordering, separately from visit changes.
+  screenObservation: 0,
   // The score can arrive before the match heading exists. Keep just the
   // latest observation for this visit and reconcile it after either body path.
   score: null,
@@ -759,6 +762,7 @@ FM.core = {
 
   consumeScreenEvent: function (token, at) {
     var core = FM.core;
+    core.screenObservation++;
     var delivered = core.deliveredScreen;
     core.deliveredScreen = null;
     core.screenEventAt = Number.isSafeInteger(at) && at > 0 ? at : 0;
@@ -858,7 +862,7 @@ FM.core = {
     var ac = new AbortController();
     var abortTimer = setTimeout(function () { ac.abort(); }, 20000);
     var seq = ++FM.core.fetchSeq;
-    var screenRevision = FM.core.screenEventRevision;
+    var observation = FM.core.screenObservation;
     FM.core.bodyRequest = fetch('/body?c=1', { signal: ac.signal }).then(function (r) {
       if (!r.ok) { throw new Error('HTTP ' + r.status); }
       var t = r.headers.get('X-FM-Token');
@@ -880,7 +884,7 @@ FM.core = {
       // its older DOM, title and focus out of the transition and read again.
       // A trip away and back can reuse the token. In that case a complete
       // read predating the latest arrival still describes the previous visit.
-      if (b.t && screenRevision !== FM.core.screenEventRevision
+      if (b.t && observation !== FM.core.screenObservation
           && (FM.core.screenIdentity(b.t) !== FM.core.screenEventOwner
             || (b.readAt > 0 && b.readAt < FM.core.screenEventAt))) {
         FM.core.refresh(hard, neutral);
