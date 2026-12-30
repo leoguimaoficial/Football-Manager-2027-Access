@@ -513,3 +513,14 @@ Run from 07:39:51 to 09:39:52 UTC−03 on 2026-12-30. `node tests/stability/navi
 - 14993 transitions, 1860/1860 activations, 1924 injected failures, 28115 reads, 937 intentional pauses and 4222.467 s of idle time. Median 1.6 ms and p95 2.9 ms for measured operations excluding pauses. Browser process CPU 113.99 s and runner CPU 17.81 s.
 - 235 samples. After the first 300 s, pending work stayed at zero, with 13 positions, 33 history entries, 247 runner handles, six pipes and zero sampled runner timers. Four browser processes held 1668–1682 handles. Listener counts ranged from 50 to 69.
 - The first and last ten post-warmup samples averaged 101.8 and 116.8 MiB runner RSS, 235.2 and 246.5 MiB browser working set, and 2.51 and 2.67 MiB used JS heap. The heap ranged from 2.12 to 3.04 MiB. Track the process memory increase during a longer run with comparable activity and a frozen candidate. No native FM, real speech, device output or NVDA interaction was measured.
+
+## Integration 19fix — 8588d26
+
+EXP-030 and EXP-031 from codex/stability-match-stat-reader at bd0703d integrated at 8588d26. 53 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree a4a2dbaae6c4233ffcdd2d96422c152dc114207c. Logs artifacts/stability-gatemerge19fix-*.log and stability-merge19fix-build.log. The original eleven cases passed, then five additional scenarios exposed partial tables and ambiguous attribution. All eighteen cases passed on the corrected tree, including ratios, missing headers, hidden values, competing visible blocks and a deep value. A second complete gate covered the corrected source.
+
+- seed=3398 frames=50000 valid=20061 rejected=29939 elapsedMs=414
+- seed=3400 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4675 handles=275
+- {"seed":3401,"count":2000,"totals":[261,226,228,254,269,258,275,229],"pauses":0,"idleMs":0,"reads":3772,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3035.5636000000004}
+- {"seed":3402,"count":10000,"totals":[1299,1230,1283,1225,1241,1251,1252,1219],"reads":13746,"updates":18690,"maxRetained":2}
+- elapsedMs=5038 rounds=208 executed=1376 expected=1376 expired=152 rejected=136 thrown=15 peak=8 pending=0 p95ms=33.541 handles=266 privateBytes=10854400 cpuMs=406 gc2=0
+- {"seed":3404,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
