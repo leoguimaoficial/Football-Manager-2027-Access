@@ -218,13 +218,15 @@ internal sealed class InstallerForm : Form
     {
         SetStatus(text["checking"]);
         try { catalog = await releases.GetAsync(ct); }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or System.Text.Json.JsonException
+            || ex is OperationCanceledException && !ct.IsCancellationRequested)
         { log.Write(ex.Message); catalog = new([], false, DateTimeOffset.UtcNow); }
         BindVersions();
         SetStatus(!catalog.Online ? text["offline"] : version.Items.Count == 0 ? text["noReleases"] : text["ready"]);
         installerUpdate = null;
         try { installerUpdate = await new InstallerUpdateService(download, cache).FindAsync(ct); }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or System.Text.Json.JsonException
+            || ex is OperationCanceledException && !ct.IsCancellationRequested)
         { log.Write("Installer update check: " + ex.Message); }
         UpdateInstallerLabel();
     }

@@ -34,6 +34,8 @@ class Fixture
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
             reads++;
+            if (mode == "catalog-timeout" && reads == 1 || mode == "update-timeout" && reads == 2)
+                throw new TaskCanceledException("Synthetic network timeout");
             var folder = "https://github.com/" + Distribution.Repository + "/releases/download/v0.10.0/";
             string response = "[]";
             if (mode == "catalog" && reads == 1) response = "[{}]";
@@ -93,14 +95,14 @@ $test = @'
     public static async Task<int> Main()
     {
         int errors = 0;
-        foreach (string mode in new[] {"empty","valid","local","catalog","installer","metadata","missing-url"})
+        foreach (string mode in new[] {"empty","valid","local","catalog","installer","metadata","missing-url","catalog-timeout","update-timeout"})
         {
             var fixture = new Fixture(mode);
             using var download = fixture.download;
             try
             {
                 await fixture.Refresh(default);
-                var expected = mode == "catalog" ? "offline" : "noReleases";
+                var expected = mode is "catalog" or "catalog-timeout" ? "offline" : "noReleases";
                 bool ok = fixture.status == expected && (fixture.installerUpdate != null) == (mode == "valid")
                     && fixture.selfUpdate.Text == (mode == "valid" ? "selfUpdate (1.0.6)" : "selfUpdate")
                     && fixture.log.Count == (mode is "valid" or "empty" ? 0 : 1);
@@ -109,6 +111,15 @@ $test = @'
             }
             catch (Exception ex) { Console.WriteLine($"mode={mode} error={ex.GetType().Name}"); errors++; }
         }
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var cancelled = new Fixture("empty");
+        using var connection = cancelled.download;
+        bool stopped = false;
+        try { await cancelled.Refresh(cancellation.Token); }
+        catch (OperationCanceledException) { stopped = true; }
+        Console.WriteLine($"mode=cancelled pass={stopped}");
+        if (!stopped) errors++;
         return errors;
     }
 }
