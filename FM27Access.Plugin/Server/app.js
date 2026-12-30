@@ -2832,9 +2832,10 @@ FM.describe = {
     e.preventDefault();
     var owner = FM.core.screenIdentity(FMTOKEN);
     var context = el.getAttribute('data-fm-command-context');
+    var revision = FM.core.screenEventRevision;
     var generation = ++FM.describe.generation;
     function current() {
-      return generation === FM.describe.generation
+      return generation === FM.describe.generation && revision === FM.core.screenEventRevision
         && owner === FM.core.screenIdentity(FMTOKEN) && el === document.activeElement
         && context === el.getAttribute('data-fm-command-context');
     }
@@ -2966,11 +2967,13 @@ FM.continuebtn = {
       if (e.repeat) { return true; }
       var owner = FM.core.screenIdentity(FMTOKEN);
       var read = ++FM.continuebtn.statusRevision;
+      var visit = FM.core.screenEventRevision;
       var currentButton = document.querySelector('button[data-fm-continue]');
       var expected = currentButton && currentButton.getAttribute('data-fm-command-context');
       function currentStatus() {
         var live = document.querySelector('button[data-fm-continue]');
-        return read === FM.continuebtn.statusRevision && owner === FM.core.screenIdentity(FMTOKEN)
+        return read === FM.continuebtn.statusRevision && visit === FM.core.screenEventRevision
+          && owner === FM.core.screenIdentity(FMTOKEN)
           && expected === (live && live.getAttribute('data-fm-command-context'));
       }
       FM.core.requestText('/continue').then(function (t) {

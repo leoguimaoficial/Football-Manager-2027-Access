@@ -908,6 +908,22 @@ async function run() {
     await reply('/describe?id=continue', 'Open the next message');
     await reply('/speak?text=Open%20the%20next%20message', '');
     assert.equal(await speechCount(), speechBefore + 3);
+    const sameButton = controls(65, false, 'Read message');
+    await page.evaluate(() => FM.core.refresh());
+    await body(sameButton, 'status');
+    await page.locator('#continue').press('Alt+i');
+    await page.keyboard.press('Alt+Backslash');
+    await stream('screen', 'another-status');
+    await body(sameButton, 'another-status');
+    await stream('screen', 'status');
+    await body(sameButton, 'status');
+    assert.equal(await focus(), 'continue');
+    await reply('/describe?id=continue', 'Old description');
+    await statusReply(4, 'Read message 09:00');
+    assert.equal(await speechCount(), speechBefore + 3);
+    await page.keyboard.press('Alt+Backslash');
+    await statusReply(5, 'Read message 11:00');
+    await reply('/speak?text=Read%20message%2011%3A00', '');
     // A dropped stream cannot deliver the stop event. Record the requested
     // sounds without opening a device and check both possession channels.
     await page.evaluate(() => {

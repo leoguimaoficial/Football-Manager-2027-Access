@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep earlier descriptions and Continue status readings from interrupting a newly reopened screen.
 - Reveal the first matching menu item with Down Arrow even if its branch was collapsed after filtering.
 - Focus the menu search field with Alt+M when the current filter has no results.
 - Prevent repeated menu navigation, open and close commands while the next screen is still loading.
