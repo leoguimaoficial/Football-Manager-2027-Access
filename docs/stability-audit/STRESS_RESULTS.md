@@ -692,3 +692,18 @@ The same table harness ran 1600 additional transitions with all assertions intac
 | 200 × 200, 1× | 5e88de9 | 50.789 / 51.547 | 4.9 / 5.1 | 7.8 / 7.8 | 13.567 / 13.909 | 22.695 / 25.36 | 1765340 / 1765196 | 249 / 249 |
 
 Median accessibility latency was 12.980–13.909 ms for the candidate and 13.264–13.667 ms for the original. A candidate p95 of 25.360 ms exceeded its paired 21.411 ms, while another candidate run reached 20.162 ms against 26.026 ms. The earlier single-page difference did not persist across execution orders. The measured differences remain sensitive to scheduling. Logs artifacts/stability-combined-table-200-200-1*.log.
+
+## Combined gate restart2 — bd38a6a
+
+68 commands and Release passed. 1755 mod, seven script suites, 73 installer, 271 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The first gate hit a settle fixture compilation error (CS0103) because it extracted the handler without its new ownership check. The updated fixture uses the production check and registers its own test socket. Normal and failed writes still arm the active window. The repeated gate passed. The new restart fixture held the connection at the trace, baseline, handler and stream stages. The transport test also covered a blocked writer, independent body and stopped dispatch queue. Staged tree 9844ce47311e20352a3472d397b82d432a391fcc. Logs artifacts/stability-gaterestart2-*.log and stability-restart2-build.log.
+
+- seed=3524 frames=50000 valid=19915 rejected=30085 elapsedMs=430
+- seed=3526 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4746 handles=275
+- {"seed":3527,"count":2000,"totals":[222,269,273,232,240,228,269,267],"pauses":0,"idleMs":0,"reads":3727,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3041.8041999999996}
+- {"seed":3528,"count":10000,"totals":[1215,1246,1250,1285,1241,1212,1288,1263],"reads":13818,"updates":18802,"maxRetained":2}
+- elapsedMs=5020 rounds=222 executed=1360 expected=1360 expired=176 rejected=240 thrown=18 peak=8 pending=0 p95ms=33.410 handles=276 privateBytes=10719232 cpuMs=297 gc2=0
+- {"seed":3530,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Five-minute integrated browser pilot — 5e88de9
+
+Run `node tests/stability/navigation-browser.cjs 3510 1000000 paced 300` from 10:30:30 to 10:35:30 UTC−03. The client and harness were loaded before the timer. SHA256 client 56d4d06df21ed6cf343e552f8daba7a87b2cf600abf33a0564bdf41c6ebb6993, harness 411484646f32a46d5a9bdf91426dcff0eb40cbb9c18e5adc24b68a6abd155a2c. Exit 0 after 300.350 s. The run completed 639 transitions, 93/93 activations, 94 injected errors, 1199 reads and 39 intentional pauses totaling 174.305 s. Median 1.6 ms and p95 2.8 ms. The ten samples showed no queued requests. The runner finished with 247 handles and 106,631,168 bytes RSS. Four browser processes held 1674 handles and 249,012,224 working-set bytes. Used JS heap ended at 2,673,696 bytes. The short run provides a baseline for the longer resource comparison. Log artifacts/stability-combined-paced5.log.

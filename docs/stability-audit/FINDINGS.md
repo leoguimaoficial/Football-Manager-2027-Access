@@ -1251,3 +1251,11 @@ P1, Companion. A detached, disabled or aria-disabled owner could still submit a 
 ## PERF-004 — Repeated overlay signatures retain obsolete cursors
 
 P2, Companion history. Repeated changes to a single filter produced a history entry per signature at a fixed native slot. The integrated client 5e88de9 bounds recent overlay positions and releases their message metadata. Native and message destinations retain their separate history entries.
+
+## RACE-125 — A retired request reached a replacement server
+
+P0 model, AccessibilityServer. An old worker holding a complete local request resumed after Stop and Start. It ran the previous handler once even after its client was closed. Check current registration after the trace and after a potentially blocking settle baseline. Fixed in bd38a6a.
+
+## RACE-126 — A retired stream observed a replacement listener as live
+
+P1 model, AccessibilityServer. The event loop probed only the server-wide running flag. A stopped listener could be replaced before the old stream checked it again. Require the old socket to remain registered. Fixed in bd38a6a.

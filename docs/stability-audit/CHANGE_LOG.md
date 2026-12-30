@@ -1696,3 +1696,11 @@ P1, same origin and command. Three stale owners previously sent a selection (art
 
 - P2, origin 0997581. Run `node tests/stability/navigation-browser.cjs 3495 10000 overlays` and `node --test tests/companion/core-history.test.cjs`. The first harness trial used a raw token as its title. Chromium normalized the separator to whitespace, so the fixture now renders a title with spaces and retains the exact transport token. The original retained 8727 entries, and the focused history test failed at 515 instead of 514.
 - A recent set tracks only filter, menu and bookmark editor signatures. Evicting the oldest temporary entry also discards its message metadata. The branch reset and truncation paths release those keys. Exact native history and the base message cursor survived all 512 overlay changes. A long-unused overlay can lose its own temporary cursor. All 67 core tests and both synthetic workloads passed. Rollback with git revert 5e88de9.
+
+## RACE-125 — Revalidate the registered client before dispatch
+
+P0 model, origin 5e88de9. Run `pwsh -NoProfile -File tests/stability/events.ps1 -Restart`. On an ephemeral loopback listener a blocked test handler resumed after restart. Original counters showed one obsolete and one current call (artifacts/stability-restart-probe.log). After, an obsolete worker at either barrier produced zero calls and each replacement executed exactly once. An action that had already entered the handler completed once without arming the replacement settle window. Rollback with git revert bd38a6a.
+
+## RACE-126 — Scope the event-stream lifetime to its registered client
+
+P1 model, same origin and command. The earlier probe returned the new listener’s running state for the old connection and armed the new settle window after old work (artifacts/stability-restart-before-all.log). The stream barrier now returns false after restart. All four phases completed with zero retained clients (artifacts/stability-restart-all.log). The full gate also ran the production writer on a blocked loopback stream, independent body and dispatcher shutdown. The fixture replaces native operations with counters. Live reload and actual game session qualification remain pending. Rollback with git revert bd38a6a.
