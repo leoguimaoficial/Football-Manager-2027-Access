@@ -387,3 +387,7 @@ P1, FM.spmove. A shorter name matched a different category first. A successful m
 ## A11Y-047 — Search condition focus moves before the command settles
 
 P1, FM.core.restoreActionFocus. An unrelated body returned during a pending rule action and consumed the intended focus transfer. Fixed in bded835.
+
+## A11Y-048 — A focused slider announces a different value from its position
+
+P1, FM.core and the values stream. A focused playback slider displayed one position while its accessible label described another. Fixed in c8aed1b.

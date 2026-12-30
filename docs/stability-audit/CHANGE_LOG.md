@@ -633,3 +633,9 @@
 - P1, origin 455ff09, candidate bded835. Run `node tests/stability/companion-browser.cjs`. Move a search condition and deliver a neutral body before confirmation. Focus moved to the table instead of staying on Move up.
 - Cause — the handoff ran before the command’s authoritative body. Retain it while the existing button guard is live and the original control can still take focus.
 - Verification — early refresh, disabled edge action, deletion and response preceding the old body passed. 75 focused, 224 JS, nine distribution, 1720 mod and seven script suites passed. Search and seed 2844 passed. Release clean. Native filter and manual NVDA pending. Rollback with git revert bded835.
+
+## A11Y-048 — Synchronize the slider and its accessible value
+
+- P1, origin 07161ac, candidate c8aed1b. Run `node tests/stability/companion-browser.cjs`. Focus a slider at position 2 and deliver position 3 with the 1.5x label. The position remained 2 while the caption changed.
+- Cause — the value stream treated ordinary focus as a pending edit. Apply position and caption together, protect in-flight keyboard changes through the existing checkbox guard and clear stale text on local input.
+- Verification — focused native updates, stale events, pending changes through both morph and replacement, confirmation and refusal passed. 82 focused, 224 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2845 and inbox fixture passed. Release clean. Native sliders and manual NVDA pending. Rollback with git revert c8aed1b.
