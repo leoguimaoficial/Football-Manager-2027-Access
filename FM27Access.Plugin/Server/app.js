@@ -667,7 +667,7 @@ FM.core = {
       FM.core.pendingNeutral = FM.core.pending ? (FM.core.pendingNeutral && !!neutral) : !!neutral;
       FM.core.pending = true; FM.core.pendingHard = FM.core.pendingHard || !!hard; return;
     }
-    // A body deferred by a popup may have carried a required full replace.
+    // A deferred or failed body may have carried a required full replace.
     // Consume that requirement on the first actual read, not on a later event.
     if (!FM.core.pending && FM.core.pendingHard) {
       hard = true;
@@ -963,12 +963,16 @@ FM.core = {
       FM.core.clog('refresh failed: ' + (err && err.message ? err.message : err));
       FM.core.refreshing = false;
       FM.core.refreshFails++;
+      FM.core.pendingHard = FM.core.pendingHard || !!hard;
       // No coalesced refresh to re-run: retry this one, bounded, so a transient failure heals
       // itself instead of leaving the page stale. Three strikes stops a dead server (a core
       // reload in progress) from looping - the SSE reconnect re-reads on its own once the
       // server is back.
       if (!FM.core.drainPendingRefresh() && FM.core.refreshFails <= 3) {
-        setTimeout(function () { FM.core.refresh(hard, neutral); }, 1500);
+        setTimeout(function () {
+          // A newer read already owns recovery, including its own retry budget.
+          if (FM.core.fetchSeq === seq) { FM.core.refresh(hard, neutral); }
+        }, 1500);
       } else if (!FM.core.refreshing) {
         FM.core.retireButtonActions(seq);
       }

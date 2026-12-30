@@ -578,6 +578,55 @@ test('a body overtaken by a native screen event cannot replace the title or focu
  assert.deepEqual(calls.at(-1),[true,false]);
  assert.equal(core.pending,false);
 });
+test('a superseded retry cannot replace a newer screen after recovery', async () => {
+ const s = create(true);
+ const {context, core} = s;
+ context.AbortController = AbortController;
+ context.FMTOKEN = 'inbox';
+ let attempts = 0;
+ context.fetch = async () => {
+  attempts++;
+  if (attempts === 1) throw Error('Disconnected');
+  return {ok:true, headers:{get:name=>name==='X-FM-Token'?'inbox':null}, text:async()=>'<p>New inbox</p>'};
+ };
+ const body = {id:'',matches:()=>false};
+ context.document = {body,activeElement:body,getElementById:id=>id==='fmroot'?{}:null,querySelector:()=>null};
+ context.FM.dialog = {beforeRefresh(){}};
+ context.FM.conversation = {restore(){}};
+ context.Idiomorph = {morph(){}};
+ let replacements = 0;
+ core.replaceBody = () => { replacements++; };
+ core.refresh(true);
+ await core.bodyRequest;
+ assert.equal(core.refreshFails,1);
+ core.refresh();
+ await core.bodyRequest;
+ assert.equal(core.refreshFails,0);
+ s.advance(1500);
+ s.expire();
+ await core.bodyRequest;
+ assert.equal(attempts,2);
+ assert.equal(replacements,1);
+});
+
+test('a transient failure still receives its scheduled retry without another read', async () => {
+ const s = create(true);
+ s.context.AbortController = AbortController;
+ s.context.FMTOKEN = 'inbox';
+ let attempts = 0;
+ s.context.fetch = async () => { attempts++; throw Error('Disconnected'); };
+ s.core.refresh();
+ await s.core.bodyRequest;
+ for (let i = 1; i <= 4; i++) {
+  s.advance(1500 * i);
+  s.expire();
+  await s.core.bodyRequest;
+ }
+ assert.equal(attempts,4);
+ assert.equal(s.core.refreshing,false);
+ assert.equal(s.timers.size,0);
+});
+
 for (const caseName of ['queued hard', 'in-flight hard', 'soft']) {
 test('a ' + caseName + ' refresh deferred by a popup is applied once', async () => {
  const {context, core} = create(true);
