@@ -52,6 +52,10 @@ FM.core = {
   applyPlainValue: function (el, text, at) {
     var previous = FM.core.liveValues.get(el.id);
     if (at && (at <= FM.core.bodyReadAt || previous && previous.at > at)) return false;
+    if (el.childElementCount) {
+      FM.core.liveValues.delete(el.id);
+      return false;
+    }
     if (el.tagName === 'INPUT') {
       // Only searchable dropdowns are live text inputs. Disabled search
       // boxes render as plain disabled inputs without the interactive marker.
@@ -7235,7 +7239,8 @@ function applyLiveValues(m, valueAt) {
       // caption/units; no additional live region or hidden duplicate text.
       try {
         var range = JSON.parse(m[id]);
-        if (!Number.isFinite(range.value) || !Number.isFinite(range.min) || !Number.isFinite(range.max)) { continue; }
+        if (!range || !Number.isFinite(range.value) || !Number.isFinite(range.min) || !Number.isFinite(range.max)
+            || range.min > range.max || range.value < range.min || range.value > range.max) continue;
         if (valueAt < (Number(el.getAttribute('data-fm-value-at')) || 0)) { continue; }
         if (FM.core.editingSlider(el, FM.core.fetchSeq) && Number(el.value) !== range.value) { continue; }
         el.min = range.min; el.max = range.max; el.step = range.step > 0 ? range.step : 'any';
@@ -7251,7 +7256,9 @@ function applyLiveValues(m, valueAt) {
       // as a body read before the reply. The post-action read reconciles it.
       if (el.type === 'checkbox' && FM.core.toggleGuarded(id, FM.core.fetchSeq)) { continue; }
       if (valueAt < (Number(el.getAttribute('data-fm-value-at')) || 0)) { continue; }
-      el.checked = m[id] === 'checked' || m[id] === 'on' || m[id] === 'selected';
+      var checked = m[id] === 'checked' || m[id] === 'on' || m[id] === 'selected';
+      if (!checked && !['unchecked', 'off', 'unselected', ''].includes(m[id])) continue;
+      el.checked = checked;
       el.setAttribute('data-fm-value-at', valueAt);
     }
     else {

@@ -2219,6 +2219,23 @@ async function run() {
     await reply('/body',nextForm,{'X-FM-Token':'input-owner','X-FM-Screen-At':'517'});
     assert.equal(await shared.inputValue(),'Braga');
     assert.equal(await page.evaluate(() => FM.core.liveValues.has('shared-field')), false);
+    const liveControls = '<main><h1>Settings</h1><input id="tick" type="checkbox" aria-label="Enabled" checked data-fm-value-at="600">' +
+      '<input id="gain" type="range" aria-label="Volume" min="1" max="4" value="2" data-fm-value-at="600" aria-valuetext="Medium">' +
+      '<button id="row-action" type="button"><span>Open player</span></button></main>';
+    await stream('screen','live-controls','600');
+    await reply('/body',liveControls,{'X-FM-Token':'live-controls','X-FM-Screen-At':'600'});
+    await page.locator('#row-action').focus();
+    await stream('values',JSON.stringify({__fm_value_at:'601','row-action':'Old caption'}));
+    const childCount = await page.locator('#row-action span').count();
+    assert.equal(await focus(),'row-action');
+    await stream('values',JSON.stringify({__fm_value_at:'602',tick:'Unexpected'}));
+    const checked = await page.locator('#tick').isChecked();
+    await stream('values',JSON.stringify({__fm_value_at:'603',gain:JSON.stringify({min:7,max:1,value:9,text:'Invalid'})}));
+    assert.deepEqual([childCount, checked, await page.locator('#gain').inputValue(),
+      await page.locator('#gain').getAttribute('aria-valuetext')], [1,true,'2','Medium']);
+    await stream('values',JSON.stringify({__fm_value_at:'604',tick:'unchecked',gain:JSON.stringify({min:1,max:4,value:3,step:1,text:'High'})}));
+    assert.equal(await page.locator('#tick').isChecked(),false);
+    assert.equal(await page.locator('#gain').inputValue(),'3');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
