@@ -1807,6 +1807,45 @@ async function run() {
     assert.deepEqual(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/speak')).map(r => r.url), orderStart),
       ['/speak?text=Set%20to%20Beta', '/speak?text=Set%20to%20Delta']);
     assert.equal(await name.inputValue(), 'Delta');
+    const submitForm = value => form('Club', value).replace('</main>',
+      '<button type="button" id="saveText" onclick="act(\'saveText\')">Confirm</button></main>');
+    await page.evaluate(() => FM.core.refresh());
+    await body(submitForm('Delta'), 'text-edit');
+    await name.fill('Final');
+    const finalStart = await page.evaluate(() => requests.length);
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'saveText');
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await page.evaluate(i => requests.slice(i).map(r => r.url), finalStart),
+      ['/settext?id=name&screen=text-edit&value=Final']);
+    await reply('/settext?id=name&screen=text-edit&value=Final', 'Set to Final');
+    await reply('/speak?text=Set%20to%20Final', '');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/activate')).length, finalStart), 0);
+    await body(submitForm('Final'), 'text-edit');
+    await reply('/activate?id=saveText', 'Activated Confirm');
+    await body(submitForm('Final'), 'text-edit');
+    for (const mode of ['refused', 'replaced', 'left']) {
+      await name.fill(mode);
+      const start = await page.evaluate(() => requests.length);
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      if (mode === 'left') {
+        await stream('screen', 'different-form', '255');
+        await body(submitForm('Other'), 'different-form');
+        await reply('/settext?id=name&screen=text-edit&value=left', 'Set to left');
+      } else {
+        await reply('/settext?id=name&screen=text-edit&value=' + mode,
+          mode === 'refused' ? 'Could not set this field.' : 'Set to replaced');
+        await reply('/speak', '');
+        const current = mode === 'refused' ? submitForm('Final') : submitForm('replaced').replace('>Confirm<', '>Delete<');
+        await reply('/body', current, {'X-FM-Token':'text-edit','X-FM-History-Index':'4'});
+        await reply('/speak?text=The%20' + (mode === 'refused' ? 'text%20change' : 'action'), '');
+        await body(submitForm('Final'), 'text-edit');
+      }
+      assert.equal(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/activate')).length, start), 0);
+      assert.equal(await page.evaluate(() => FM.core.textActions.size), 0);
+    }
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
