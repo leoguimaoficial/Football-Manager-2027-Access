@@ -1,4 +1,4 @@
-param([switch]$Transport)
+param([switch]$Transport, [switch]$Restart)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '../..')
 $source = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/AccessibilityServer.cs')
@@ -56,13 +56,13 @@ static class ServerText
 }
 static class RuntimeSurface
 {
-    public static bool Authorize(string[] lines, string path) => path is "/" or "/body" or "/events" or "/clientlog";
+    public static bool Authorize(string[] lines, string path) => path is "/" or "/body" or "/events" or "/clientlog" or "/activate";
     public static string Cookie => "Set-Cookie: fixture=1; HttpOnly; SameSite=Strict; Path=/";
 }
 static class MainThreadDispatcher
 {
     static int attempts;
-    public static bool Ready => Fixture.Transport || Interlocked.Increment(ref attempts) > 1;
+    public static bool Ready => Fixture.Restart || Fixture.Transport || Interlocked.Increment(ref attempts) > 1;
     public static SurfaceHealth.State Health() => SurfaceHealth.State.Live;
     public static string HealthMessage() => "";
 }
@@ -79,8 +79,14 @@ static class SseStreamer
     public static int Connections;
     public static readonly ManualResetEventSlim Writing = new();
     public static bool TimedOut;
-    public static string CaptureShapeBaseline() => throw new InvalidOperationException();
-    public static void ArmSettleAfterAction(string baseline) => throw new InvalidOperationException();
+    public static bool StreamSurvived;
+    public static int Armed;
+    public static string CaptureShapeBaseline()
+    {
+        Fixture.Pause("baseline");
+        return "previous";
+    }
+    public static void ArmSettleAfterAction(string baseline) => Interlocked.Increment(ref Armed);
     public static void Stream(TcpClient client, Func<bool> running)
     {
         using (client)
@@ -89,6 +95,13 @@ static class SseStreamer
 '@
 $feed = @'
             int connection = Interlocked.Increment(ref Connections);
+            if (Fixture.Restart)
+            {
+                Fixture.Pause("stream");
+                StreamSurvived = running();
+                Fixture.CompleteStream();
+                return;
+            }
             if (Fixture.Transport)
             {
                 if (connection == 1)
@@ -129,7 +142,22 @@ static class Fixture
     private static readonly object ClientsGate = new();
     private static readonly HashSet<TcpClient> Clients = new();
     private static RequestTraceEntry BeginRequestTrace(int peerPort) => null;
-    private static void TraceRequest(RequestTraceEntry entry, string phase, string route = null, string errorType = null) { }
+    private static readonly ManualResetEventSlim Held = new(), Release = new(), Finished = new();
+    private static string Stage;
+    public static bool Restart;
+    public static void Pause(string stage)
+    {
+        if (!Restart || stage != Stage || Held.IsSet) return;
+        Held.Set();
+        if (!Release.Wait(5000)) throw new TimeoutException("Worker barrier");
+    }
+    public static void CompleteStream() => Finished.Set();
+    private static void TraceRequest(RequestTraceEntry entry, string phase, string route = null, string errorType = null)
+    {
+        if (!Restart) return;
+        if (phase == "handling" && route == "POST /activate") Pause("trace");
+        if (phase is "response written" or "failed") Finished.Set();
+    }
     private static int Reads;
     public static bool Transport;
     private static int Executions;
@@ -147,6 +175,12 @@ static class Fixture
             var state = Interlocked.Increment(ref Reads) == 1 ? "First" : "Second";
             return ("<h1>Squad</h1><button id='focus'>Roster</button><p id='state'>" + state + "</p>",
                 "X-FM-Token: squad\r\nX-FM-History-Index: 1\r\nX-FM-Language: en");
+        }},
+        ["/activate"] = new() { ContentType = "text/plain", Method = "POST", Handler = (query, body) =>
+        {
+            Interlocked.Increment(ref Executions);
+            Pause("handler");
+            return ("", null);
         }},
         ["/clientlog"] = new() { ContentType = "text/plain", Method = "POST", Handler = (query, body) =>
         {
@@ -202,12 +236,54 @@ static class Fixture
         Console.WriteLine($"Stopped: rejected=1 queued={Count()} executed={Executions} clients={Registered()}");
     }
 
+    private static void TestRestart(string stage)
+    {
+        Stage = stage;
+        Held.Reset();
+        Release.Reset();
+        Finished.Reset();
+        Executions = 0;
+        SseStreamer.Armed = 0;
+        SseStreamer.StreamSurvived = false;
+        string path = stage == "stream" ? "/events" : "/activate";
+        string method = stage == "stream" ? "GET" : "POST";
+        using var previous = new TcpClient();
+        previous.Connect((IPEndPoint)_listener.LocalEndpoint);
+        previous.GetStream().Write(Encoding.ASCII.GetBytes(
+            $"{method} {path} HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"));
+        if (!Held.Wait(3000)) throw new TimeoutException("Request did not reach " + stage);
+        try
+        {
+            Stop();
+            Start();
+        }
+        finally { Release.Set(); }
+        if (!Finished.Wait(3000)) throw new TimeoutException("Previous request did not finish");
+        int stale = Executions;
+        int staleArms = SseStreamer.Armed;
+        using var fresh = new TcpClient();
+        fresh.Connect((IPEndPoint)_listener.LocalEndpoint);
+        fresh.GetStream().Write("POST /activate HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"u8);
+        if (!SpinWait.SpinUntil(() => Executions > stale && Registered() == 0, 3000))
+            throw new TimeoutException("Replacement request did not complete");
+        Console.WriteLine($"stage={stage} previous={stale} previousArms={staleArms} current={Executions-stale} clients={Registered()} streamSurvived={SseStreamer.StreamSurvived}");
+        if (stale != (stage == "handler" ? 1 : 0) || Executions != stale + 1 || staleArms != 0
+            || SseStreamer.Armed != 1 || SseStreamer.StreamSurvived)
+            throw new InvalidOperationException("Previous worker reached the replacement listener");
+    }
+
     public static void Main(string[] args)
     {
         Transport = args.Length == 1 && args[0] == "transport";
+        Restart = args.Length == 1 && args[0] == "restart";
         Start();
         try
         {
+            if (Restart)
+            {
+                foreach (var stage in new[] { "trace", "baseline", "handler", "stream" }) TestRestart(stage);
+                return;
+            }
             if (Transport)
             {
                 TestTransport();
@@ -237,6 +313,6 @@ static class Fixture
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
 Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program, $headers, $feed, $writer, $fixture, $routes, $server, '}' -join [Environment]::NewLine) -Encoding utf8
-$mode = if ($Transport) { 'transport' } else { 'browser' }
+$mode = if ($Restart) { 'restart' } elseif ($Transport) { 'transport' } else { 'browser' }
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release -- $mode
 exit $LASTEXITCODE

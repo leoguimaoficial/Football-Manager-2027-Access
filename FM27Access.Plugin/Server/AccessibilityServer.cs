@@ -245,6 +245,11 @@ internal static class AccessibilityServer
 
     private static void ForgetClient(TcpClient client) { lock (ClientsGate) Clients.Remove(client); }
 
+    private static bool IsCurrentClient(TcpClient client)
+    {
+        lock (ClientsGate) return _running && Clients.Contains(client);
+    }
+
     // Returns true if the connection has been handed off to a streaming thread and
     // must NOT be closed by the accept loop.
     private static bool HandleRequest(TcpClient client, HttpRequestReader.Request request,
@@ -265,6 +270,9 @@ internal static class AccessibilityServer
         requestLabel = (method is "GET" or "POST" or "HEAD" ? method : "other method") + " "
             + (path is "/" or "/events" or "/sound" || Routes.ContainsKey(path) ? path : "unregistered route");
         TraceRequest(trace,"handling",requestLabel);
+        // A worker may already have a complete request when Stop closes its
+        // connection. A replacement listener can make _running true again.
+        if (!IsCurrentClient(client)) throw new ObjectDisposedException(nameof(TcpClient));
         if(!RuntimeSurface.Authorize(lines,path))
         {
             response.Write("text/plain","Local companion session required",null,403);
@@ -305,7 +313,11 @@ internal static class AccessibilityServer
                 try { stream.Write(notReady, 0, notReady.Length); } catch { /* client already gone */ }
                 return false; // socket closes -> EventSource sees the stream drop -> reconnects in ~1s
             }
-            var t = new Thread(() => { try { SseStreamer.Stream(client, () => _running); } finally { ForgetClient(client); } }) { IsBackground = true, Name = "FM27AccessSSE" };
+            var t = new Thread(() =>
+            {
+                try { SseStreamer.Stream(client, () => IsCurrentClient(client)); }
+                finally { ForgetClient(client); }
+            }) { IsBackground = true, Name = "FM27AccessSSE" };
             t.Start();
             return true;
         }
@@ -364,6 +376,9 @@ internal static class AccessibilityServer
         bool mutating = MutatingPaths.Contains(path);
         string settleBaseline = mutating ? SseStreamer.CaptureShapeBaseline() : null;
 
+        // A baseline read can wait for a Unity frame. Recheck ownership
+        // after that wait, before the action becomes irreversible.
+        if (mutating && !IsCurrentClient(client)) throw new ObjectDisposedException(nameof(TcpClient));
         var (body, header) = route.Handler(query, requestBody);
         if(path=="/")header=(string.IsNullOrEmpty(header)?"":header+"\r\n")+RuntimeSurface.Cookie;
         try
@@ -374,7 +389,7 @@ internal static class AccessibilityServer
         {
             // A lost reply cannot undo the action. Keep watching for its
             // follow-up even when the client disconnected during the write.
-            if (mutating) SseStreamer.ArmSettleAfterAction(settleBaseline);
+            if (mutating && IsCurrentClient(client)) SseStreamer.ArmSettleAfterAction(settleBaseline);
         }
         return false;
     }

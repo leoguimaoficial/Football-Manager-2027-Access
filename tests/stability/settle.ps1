@@ -13,6 +13,7 @@ function Extract([string]$text, [string]$start, [string]$stop) {
 }
 $routes = Extract $source '    private static readonly HashSet<string> MutatingPaths' '    // Activate the panel profile'
 $handler = Extract $source '    private static bool HandleRequest(' '    // --- Route table ---'
+$owner = Extract $source '    private static bool IsCurrentClient(' '    // Returns true if the connection has been handed off'
 $notices = Extract $streamer '    private sealed record StreamNotice' '    // The structural shape'
 $arm = Extract $streamer '    public static void ArmSettleAfterAction(' '    // --- SSE stream'
 $project = @'
@@ -75,6 +76,8 @@ static class Fixture
 {
     static int calls;
     static bool _running = true;
+    static readonly object ClientsGate = new();
+    static readonly HashSet<TcpClient> Clients = new();
     static void ForgetClient(TcpClient client) { }
     static void TraceRequest(RequestTraceEntry entry, string phase, string route) { }
     static readonly Route DefaultRoute = new() { LoadingBody = () => "loading", AlwaysReady = false };
@@ -101,6 +104,7 @@ static class Fixture
         peer.Connect((IPEndPoint)listener.LocalEndpoint);
         using var client = listener.AcceptTcpClient();
         listener.Stop();
+        Clients.Add(client);
         Check(client, "/health", 0, 0);
         Check(client, "/activate", 0, 1);
         Check(client, "/activate", 1, 2);
@@ -138,6 +142,6 @@ static class Fixture
     }
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
-Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program, $notices, $arm, $fixture, $routes, $handler, '}' -join [Environment]::NewLine) -Encoding utf8
+Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program, $notices, $arm, $fixture, $routes, $owner, $handler, '}' -join [Environment]::NewLine) -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
 exit $LASTEXITCODE
