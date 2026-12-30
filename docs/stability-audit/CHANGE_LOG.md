@@ -1615,3 +1615,7 @@ P1, same origin and command. Require one visible binding root and one matching r
 ## BUG-039 — Ignore hidden status text
 
 P2, same origin and command. Six new failures are recorded in artifacts/stability-status-probe.log. All 20 cases passed in artifacts/stability-status-final.log, including empty, unrelated, nested and hidden cases. The combined 55-command gate and Release passed. The real squad cell, overflow popup and manual NVDA remain pending. Rollback with git revert -m 1 9a0b4c6.
+
+## BUG-040 — Require the played tail for location and possession readouts
+
+P1, origin 9a0b4c6 with 1cf5502. Run `pwsh -NoProfile -File tests/stability/event-window.ps1`. The earlier five scan guards passed 10,000 windows, but the on-demand read still returned a corner on an incomplete list (artifacts/stability-event-probe-integrated.log). Require a valid latest index. Future events stay silent and the played corner retains its owner. All 10,000 extended windows at seed 3154 and the directed checks passed (artifacts/stability-event-final.log). The 56-command gate and Release passed. Native match playback, replay and audio output remain pending. Rollback with git revert -m 1 853d766.

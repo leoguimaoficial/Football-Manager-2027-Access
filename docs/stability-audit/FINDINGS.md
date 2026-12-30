@@ -1167,3 +1167,7 @@ P1, StatusFlagsReader.ReadBoundFlag. Duplicate records and visible sibling bindi
 ## BUG-039 — A hidden caption triggered a false status warning
 
 P2, StatusFlagsReader.HasText. A hidden SIText caused an otherwise empty badge to be marked unreadable. Only visible text triggers the check. Fixed in 9a0b4c6.
+
+## BUG-040 — An incomplete commentary tail named a stale restart
+
+P1, MatchBallLocation.TryLatestRestart. When playback was at index 7 and the list ended at 2, a superseded corner was returned. The on-demand reader now declines an incomplete window. Fixed in 853d766.
