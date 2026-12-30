@@ -555,3 +555,7 @@ P1, FM.search.onInput and run. Typing in a search field after a successful choic
 ## RACE-063 — A search popup opens after its original visit ended
 
 P1, FM.core.requestText. A queued popup survived a round trip to another panel before the original body arrived. The client sent a search open even though the interaction had been abandoned. Fixed in 02f9733.
+
+## A11Y-065 — Enter after a dropdown choice is silently lost
+
+P1, FM.dropdown.resolve and prime. An ordinary root select kept its loaded marker after the native session ended. A new Enter before the body arrived hit the exhausted list. Fixed in 807a4c5.
