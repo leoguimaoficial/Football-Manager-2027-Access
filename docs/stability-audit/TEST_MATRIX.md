@@ -16,3 +16,9 @@
 | Language and accessibility | Unicode, names, roles, live regions, keyboard, NVDA | Guide and synthetic Companion Chromium checks. WebView2 and manual NVDA pending. |
 
 Use disposable offline fixtures for all action tests. See [baseline](BASELINE.md) for commands. Do not infer native behavior from unit tests.
+
+## Local consolidation
+
+The maintainer requested testing every audit branch and ending with one local candidate. Keep the original baseline at 573003e and use codex/stability-audit as the single integration line. Keep historical evidence and use the tested branch tip for each integration. Inspect each delta against its own fork point, preserve the current source and test contracts during conflict resolution, and verify the result with its dedicated fixture and the full cumulative gate. A passing isolated model does not qualify real game behavior. Keep any unverified native scenarios explicitly pending. Repeat cumulative checks on the final combined candidate, including all previously isolated fixtures, native-dependent risk review and a fresh frozen stress run. Historical branch names in the change record refer to original tests. Track integrations below.
+
+- codex/stability-stream-stamps at fd83bc0. Integrated by fast-forward. Gate 70 passed 34 commands, Release and the independent 800,000-publication check.

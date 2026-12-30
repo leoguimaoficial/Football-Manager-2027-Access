@@ -1083,3 +1083,15 @@ P1, FM.soundsettings. A previously failed write was followed by a successful mas
 ## PERF-003 — Live values serialization allocation
 
 P2, JsonMap.Encode. An otherwise small live value frame allocated several intermediate character buffers while the payload grew. With 20 changes in a 200-row snapshot, 500 iterations allocated 3,936,000 bytes. A bounded reservation based on the actual diff reduced this to 3,368,000 bytes with identical UTF-8 output. Candidate 07f25b7.
+
+## RACE-110 — A stream tick uses the next action baseline
+
+P1, SseStreamer. A second publication between epoch observation and baseline use supplied the next action’s shape to both ticks. The controlled stream now uses the first and second shapes in order. Fixed in fd83bc0.
+
+## RACE-111 — A simulation notification uses the next page token
+
+P1, SseStreamer. A new token could appear between the observed epoch and the payload read. In the controlled interleaving the newer arrival was emitted twice and the first was skipped. Fixed in fd83bc0.
+
+## RACE-112 — Concurrent publishers lose action revisions
+
+P1, SseStreamer.ArmSettleAfterAction. Eight independent producers made 160,000 calls but the volatile increment counted 81,585. A short writer lock now preserves every publication. Fixed in fd83bc0.

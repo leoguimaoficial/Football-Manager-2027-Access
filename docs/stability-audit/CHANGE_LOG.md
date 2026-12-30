@@ -1525,3 +1525,17 @@
 - P2, Navigation JsonMap.Encode. Origin cb7c5d2, candidate 07f25b7. Run `pwsh -NoProfile -File tests/stability/value-frames.ps1 -Samples 21`. Each 50, 200 and 1000 row input has no change, one change, ten percent changes and a full update. Compare the original 573003e and current ValueDiff and JsonMap, including exact bytes, JSON round trip, UTF-8 and no empty event.
 - Reserve 32 characters per changed entry capped at 8192 characters. The result does not alter the iterator, escaping, wire format or socket operation. A very short map may reserve unused space. The cap limits the initial allocation even for large collections.
 - The 15- and 21-pair measurements preserved the same allocation difference. All 33 cumulative commands and Release passed. See stress results for dispersion. Offline .NET 10 model only. Real IL2CPP frame latency and manual NVDA pending. Rollback with git revert 07f25b7. Next check concurrent settle publication.
+
+## RACE-110 — Keep the baseline with its observed action
+
+- P1, origin 07f25b7. Run `pwsh -NoProfile -File tests/stability/stream-observations.ps1`. The fixture extracts the production publication, tick and consumption blocks. After the first full tick observes the epoch, inject a second action before it reads the baseline. The original consumed shape-B twice instead of shape-A then shape-B (artifacts/stability-stream-before.log).
+- Publish an immutable pair and use the same local reference through the full tick. Keep the partial tick, independent reader, reconnect, null baseline and same-shape checks. The stream continues to coalesce multiple actions before observation. Rollback with git revert fd83bc0.
+
+## RACE-111 — Keep simulation tokens paired with their observations
+
+- P1, origin 07f25b7. In the same fixture inject arrival-B between observing arrival-A and reading its token. The first and second ticks both emitted arrival-B. An immutable notice now carries the matching token. The first observer sees A and B once each. The second observer sees the current B and a new connection starts from the current observation without replay. Rollback with git revert fd83bc0.
+
+## RACE-112 — Serialize only publication of action revisions
+
+- P1, origin 07f25b7. The same test starts eight real producer threads together, 20,000 publications each. Volatile increment was a non-atomic read and write. The fixture observed 81,585 out of 160,000. The candidate counted all 160,000, then all 800,000 with sixteen workers and 50,000 each (artifacts/stability-stream-stamps-load.log). No native calls or socket writes occur while holding the publication lock.
+- The original failed-response settle fixture and all 34 cumulative checks plus Release passed. Offline interleavings and controlled stream checks only. The new lock and immutable objects add a small cost per notification. Native simulation, real tick timing and NVDA remain pending. Integrate and recheck the previous audit branches next. Rollback with git revert fd83bc0.
