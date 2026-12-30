@@ -783,3 +783,7 @@ P1, FM.dropdown.buffer ignored fresh input after cancellation and retained old k
 ## RACE-084 — Reopening a dropdown could race its own close
 
 P1, the client sent a second open while a close against the same id remained outstanding. The server checks only the current owner id. A late close could target the new session. Track the pending close per id and release only renewed intent that still matches the live control. Fixed in 0ea444d.
+
+## RACE-085 — An old search condition blocked its replacement
+
+P1, FM.core.pendingButtonAction used the button id alone within a page. A replacement rule kept the id and inherited the old action guard. Check the native command context and suppress old button and checkbox feedback on the replacement. Fixed in fc5e3db.
