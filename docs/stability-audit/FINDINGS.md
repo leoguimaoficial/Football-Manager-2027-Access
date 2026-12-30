@@ -251,3 +251,7 @@ P1, FM.dropdown.back. A failed collapse silently exposed a stale parent and kept
 ## TEST-001 — A loopback shutdown can reset an incomplete connection
 
 P2, test fixture. Windows reported 10054 during a deliberately interrupted request. Fixed in 4b16343. This is a test correction outside the count of product defects.
+
+## A11Y-025 — Changed attributes violate the announced sort order
+
+P1, FM.attrs and FMES values. A live stat update left a lower value before a higher one while the column still reported descending order. Fixed in 4b7721e.

@@ -429,3 +429,9 @@
 
 - Origin a6bdd22, candidate 4b16343. Seed 2775 failed in gate 17. The unchanged Debug fixture passed. Holding the disposable worker before its first read reproduced 10054 at the pending read after Stop. The first diagnostic kept the worker paused after restart and timed out. Releasing the pause before restart confirmed the reset and successful recovery.
 - Accept ConnectionReset only on that deliberately stopped connection. Preserve the other EOF checks, listener join, uniqueness and client count assertions. Both the forced reset and normal fixture returned exit 0 with 3328 distinct requests, zero duplicates and no live clients. No production change. Rollback with git revert 4b16343.
+
+## A11Y-025 — Maintain the selected report order on value updates
+
+- P1, origin a3e0103, candidate 4b7721e. Run `node tests/stability/companion-browser.cjs`. Sort a report by Stat, then change Pace from 11 to 13 through a value event. Passing 12 stayed first under a descending header.
+- Cause — only the button sorted rows. Apply the selected direction once per affected report after each update batch. Move only rows out of place. Preserve the full-body reset.
+- Verification — Chromium passed ascending and descending changes, associated monthly change text, retained keyboard focus and reset on refresh. 220 JS, nine distribution, 1720 mod, seven script suites and the pager fixture passed. Release clean. Native reporting and manual NVDA pending. Rollback with git revert 4b7721e.
