@@ -1052,7 +1052,7 @@ internal static class AccessibilityServer
         foreach (var (panel, _, _, _, items) in sections)
         {
             if (!Features.SingleAttributeChart.AppliesTo(panel)) continue;
-            if (!Features.SingleAttributeChart.Reduce(items)) continue;
+            if (!Features.SingleAttributeChart.Reduce(items, token)) continue;
 
             // The rows and the chart were read before the unticking, so both are now stale.
             foreach (var item in items)

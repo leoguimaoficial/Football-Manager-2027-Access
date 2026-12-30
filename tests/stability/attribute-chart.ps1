@@ -1,0 +1,192 @@
+$ErrorActionPreference = 'Stop'
+$root = Resolve-Path (Join-Path $PSScriptRoot '../..')
+$chart = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/Features/SingleAttributeChart.cs')
+$server = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/ServerHandles.cs')
+$work = Join-Path $root ('artifacts/attribute-chart-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $work | Out-Null
+function ReadSection($source, $begin, $end) {
+    $start = $source.IndexOf($begin)
+    $stop = $source.IndexOf($end, $start)
+    if ($start -lt 0 -or $stop -le $start) { throw "Cannot locate $begin" }
+    $source.Substring($start, $stop - $start)
+}
+$action = ReadSection $server '    internal sealed class CellHandle : Handle' '        private string ToggleManyRow('
+$reducer = ReadSection $chart '    private static int ChooseSurvivor(' '    /// Re-reads each chart'
+$ticked = $chart.Substring($chart.IndexOf('    private static List<TickedCell> TickedCells('))
+$project = @'
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>
+'@
+$program = @'
+using UnityEngine.UIElements;
+namespace UnityEngine
+{
+    public record struct Rect(float width, float height, float y, float yMax);
+}
+namespace UnityEngine.UIElements
+{
+    class VisualElement
+    {
+        public string name = "Chart";
+        public string identity = "one";
+        public object panel = new();
+        public UnityEngine.Rect worldBound = new(3,3,1,4);
+        public Adapters.PluginAdapterBase target;
+    }
+}
+static class Adapters
+{
+    public class PluginAdapterBase
+    {
+        public VisualElement BackingElement = new();
+        public int clicks;
+        public bool CanActivate => true;
+        public string GetAnnouncement() => "Option";
+        public virtual void Activate() => clicks++;
+    }
+    public class ToggleAdapter : PluginAdapterBase
+    {
+        public bool IsMultiSelectRowSelector => false;
+        public bool IsChecked = true;
+        public override void Activate() { base.Activate(); IsChecked = !IsChecked; }
+    }
+    public class TableRowTextAdapter : PluginAdapterBase { public bool LinkReady => true; }
+}
+static class MainThreadDispatcher
+{
+    public static T Invoke<T>(Func<T> action) => action();
+}
+static class ElementBridge
+{
+    public static bool IsVisibleInHierarchy(VisualElement el) => true;
+}
+static class ServerText
+{
+    public static string Clean(string label) => label;
+    public static bool IsDisabled(Adapters.PluginAdapterBase element) => false;
+    public static void LogBackground(string message) {}
+}
+static class Degrade { public static void Note(string text) {} }
+static class Log { public static void Debug(string text) {} }
+class ClassificationCache {}
+static class StreamedTableLoader
+{
+    public static string WithExclusiveRead(Func<string> action) => action();
+}
+static class ScreenWalker
+{
+    public class RenderItem {}
+    public class TableItem : RenderItem
+    {
+        public VisualElement Table;
+        public List<Contexts.TableRow> Rows;
+    }
+}
+static class Contexts
+{
+    public class TableRow
+    {
+        public int DataIndex;
+        public string NativeIdentity;
+        public List<Cell> Cells = new();
+    }
+    public class Cell { public List<Element> Elements = new(); }
+    public class Element { public bool IsToggle, IsChecked; public string Text; }
+    public class TableContext
+    {
+        private readonly VisualElement table;
+        public TableContext(VisualElement owner, ClassificationCache cache) { table = owner; }
+        public bool SelectRow(int id, out string label) { label = ""; return false; }
+        public static int CountPendingCells(VisualElement row) => 0;
+        public UnityEngine.Rect ViewportRect() => new(4,10,0,10);
+        public void NudgeIntoView(int row, int direction) {}
+        public Adapters.PluginAdapterBase RealizeCellElement(int index, int col, int element, out VisualElement row, bool scroll)
+        {
+            row = table;
+            return table.target;
+        }
+        public bool MatchesRowIdentity(VisualElement row, string expected)
+            => expected == null || (row != null && row.identity == expected);
+    }
+}
+static class ServerHandles
+{
+    public static string screen = "chart";
+    internal abstract class Handle
+    {
+        internal string ActionOwner;
+        protected bool ValidateActionOwner(out string error)
+        {
+            error = ActionOwner == null || ActionOwner == screen ? null : "Changed";
+            return error == null;
+        }
+        public abstract bool DispatchesAcrossFrames { get; }
+        public abstract bool TryValidate(out string error);
+        public abstract string Activate();
+    }
+'@
+$between = @'
+        private string ToggleManyRow(Contexts.TableContext ctx) => "Unavailable";
+    }
+}
+static class SingleAttributeChart
+{
+    const string PanelName = "Chart";
+    const int MaxUnticks = 60;
+    static string _kept;
+'@
+$test = @'
+class Test
+{
+    static ScreenWalker.TableItem Build(VisualElement table, string name, string identity)
+    {
+        var row = new Contexts.TableRow { DataIndex = 0, NativeIdentity = identity };
+        row.Cells.Add(new Contexts.Cell { Elements = [new() { Text = name }] });
+        row.Cells.Add(new Contexts.Cell { Elements = [new() { IsToggle = true, IsChecked = true }] });
+        return new ScreenWalker.TableItem { Table = table, Rows = [row] };
+    }
+    static int Main()
+    {
+        // Exercise the ordinary unbound path alongside the chart's handles.
+        var ordinary = new ServerHandles.CellHandle
+        {
+            Table = new VisualElement { target = new Adapters.PluginAdapterBase() },
+            IsManySelectRowSelector = false, IsSelectionDisclosure = false,
+            NativeRowIdentity = null, ActionOwner = null
+        };
+        if (ordinary.Activate() != "Activated Option" || ordinary.Table.target.clicks != 1) return 10;
+        int failed = 0;
+        foreach (var test in new[] {"normal", "changed-row", "already-clear", "other-control", "new-screen", "no-identity"})
+        {
+            // Each case starts at the first chart of a separate session.
+            typeof(SingleAttributeChart).GetField("_kept", System.Reflection.BindingFlags.Static |
+                System.Reflection.BindingFlags.NonPublic).SetValue(null, null);
+            var first = new VisualElement { target = new Adapters.ToggleAdapter() };
+            var second = new VisualElement { target = new Adapters.ToggleAdapter() };
+            var items = new List<ScreenWalker.RenderItem> { Build(first, "Pace", "one"),
+                Build(second, "Passing", test == "no-identity" ? null : "one") };
+            if (test == "changed-row") second.identity = "other";
+            if (test == "already-clear") ((Adapters.ToggleAdapter)second.target).IsChecked = false;
+            if (test == "other-control") second.target = new Adapters.PluginAdapterBase();
+            ServerHandles.screen = test == "new-screen" ? "other" : "chart";
+            var method = typeof(SingleAttributeChart).GetMethod("Reduce", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            object[] parameters = method.GetParameters().Length == 1 ? [items] : [items, "chart"];
+            bool reread = (bool)method.Invoke(null, parameters);
+            bool expected = test is "normal" or "no-identity";
+            bool pass = first.target.clicks == 0 && second.target.clicks == (expected ? 1 : 0) && reread;
+            Console.WriteLine($"{test}: first={first.target.clicks} second={second.target.clicks} reread={reread} pass={pass}");
+            if (!pass) failed++;
+        }
+        return failed;
+    }
+}
+'@
+Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
+Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program,$action,$between,$reducer,$ticked,$test -join [Environment]::NewLine) -Encoding utf8
+& (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
+exit $LASTEXITCODE
