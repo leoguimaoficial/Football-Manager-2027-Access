@@ -957,3 +957,9 @@
 - P1, origin 27ff82a, candidate 16a35ec. Run the focused classes from BUG-008. Open Home, Squad and Dialog. Cycle back to Squad and close its native instance through a second wrapper. Thirty-seven passed and one failed. Squad returned instead of Home (artifacts/stability-browsedbefore.log).
 - The active close skipped removal from the history stack. Prune the closed instance before either close path and exit browse mode when restoring. Preserve distinct panels and the existing native comparison.
 - After, 39 focused checks passed including a Continue jump and a subsequent open and close. 1740 mod, seven scripts, 115 focused JS, 227 JS, nine distribution, Companion, calendar, dropdown, player panel, navigator, search, popup and failed-response fixtures, seed 2963 and Release passed. Native lifecycle and manual NVDA pending. Rollback with git revert 16a35ec.
+
+## A11Y-069 — Keep the last visited row until an intentional move replaces it
+
+- P1, origin 16a35ec, candidate d363c66. Run the focused cursor tests from A11Y-068. Save Beta, return to a temporary header, open a second dialog before Beta binds and then return after it binds. Twenty passed and one failed. The cursor landed on text instead of the saved button (artifacts/stability-quickreturnbefore.log).
+- A provisional first stop replaced the saved entry on departure. Leave the entry intact while the same native panel still has a pending restore. Retire outgoing requests on fresh entry or clear. Explicit moves continue to save the new position.
+- After, 40 focused cursor, loading and identity checks passed. The next visit restored Beta immediately with no pending retry. 1741 mod, seven scripts, 115 focused JS, 227 JS, nine distribution, Companion, calendar, dropdown, player panel, navigator, search, popup and failed-response fixtures, seed 2964 and Release passed. Native cursor and manual NVDA pending. Rollback with git revert d363c66.

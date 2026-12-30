@@ -607,3 +607,7 @@ P1, PanelClosedPatch.Postfix. The test host restored Home and activated its prof
 ## BUG-010 — Closing a browsed window restores its closed instance
 
 P1, PanelTracker.OnPanelClosed. Cycling to a stacked window or jumping to its Continue control left that window in history. The next close restored its own stale entry. Fixed in 16a35ec.
+
+## A11Y-069 — A short visit overwrites the saved row with a loading fallback
+
+P1, CursorMemory.CommitCursorPosition and NavigationSession. A second dialog opened during deferred restoration. The temporary header replaced the original saved row and the next return lost that row. Fixed in d363c66.
