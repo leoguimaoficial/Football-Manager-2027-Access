@@ -4764,7 +4764,7 @@ FM.ti = {
 
   key: function (e) {
     var s = e.target;
-    if (!FM.ti.is(s)) { return false; }
+    if (!FM.ti.is(s) || e.altKey || e.ctrlKey || e.metaKey) { return false; }
     if (!s.getAttribute('data-loaded')) {
       // First interaction populates; the priming arrow moves, Enter/Space confirm in place.
       // Remote rows load their current value from the server first; Escape abandons that load.
@@ -4793,7 +4793,7 @@ FM.ti = {
     }
     if (e.code === 'Escape') { e.preventDefault(); FM.ti.restore(s, true); return true; }
     // Sideways would move the selection identically to Up/Down - accidental noise, like data-dd.
-    if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !e.altKey) { e.preventDefault(); return true; }
+    if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); return true; }
     return false;
   },
 };
@@ -4961,7 +4961,7 @@ FM.spmove = {
   },
   key: function (e) {
     var s = e.target;
-    if (!FM.spmove.is(s)) { return false; }
+    if (!FM.spmove.is(s) || e.altKey || e.ctrlKey || e.metaKey) { return false; }
     if (FM.spmove.committing && /^(Enter|Space|Escape|Home|End|Arrow(Up|Down|Left|Right))$/.test(e.code)) {
       e.preventDefault();
       return true;
@@ -4970,7 +4970,7 @@ FM.spmove = {
     if (e.code === 'Enter') { e.preventDefault(); FM.spmove.commit(s); return true; }
     if (e.code === 'Escape') { e.preventDefault(); FM.spmove.reset(s, true); return true; }
     // Sideways would move the selection identically to Up/Down - accidental noise, like data-dd.
-    if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !e.altKey) { e.preventDefault(); return true; }
+    if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); return true; }
     return false;
   },
   commit: function (sel) {

@@ -1491,6 +1491,33 @@ async function run() {
     await reply('/speak?text=Not%20available.', '');
     await body(formVisit,'edit\x1fnames:1');
     assert.equal(await speechCount(), beforeOldReplies + 1);
+    const tactical = instructions('Hold').replace('<button id="next">', '<select data-spmove="1" aria-label="Move player">' +
+      '<option value="">Outside</option><option data-h="Box Threats" value="move-id">Box Threats</option>' +
+      '</select><button id="next">');
+    await stream('screen', 'tactic-chords');
+    await body(tactical, 'tactic-chords');
+    await page.locator('#instruction').press('Alt+Enter');
+    assert.equal(await page.locator('#instruction').getAttribute('data-loaded'), null);
+    await reply('/continue/press', '');
+    await body(tactical, 'tactic-chords');
+    for (const selector of ['[data-spmove]', '#instruction']) {
+      const field = page.locator(selector);
+      await field.focus();
+      if (selector === '#instruction') {
+        await page.keyboard.press('Enter');
+        await reply('/speak', '');
+      }
+      await page.keyboard.press('ArrowDown');
+      assert.equal(await field.evaluate(s => s.selectedIndex), 1);
+      const start = await page.evaluate(() => window.requests.length);
+      await page.keyboard.press('Control+Enter');
+      await page.keyboard.press('Meta+Enter');
+      await page.keyboard.press('Alt+Enter');
+      assert.deepEqual(await page.evaluate(i => window.requests.slice(i).map(r => r.url), start), ['/continue/press']);
+      await reply('/continue/press', '');
+      await body(tactical, 'tactic-chords');
+      assert.equal(await page.evaluate(() => FM.core.dd), null);
+    }
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
