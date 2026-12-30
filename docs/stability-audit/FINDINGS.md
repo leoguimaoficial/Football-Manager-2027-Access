@@ -623,3 +623,7 @@ P0, StreamedTableLoader. A controlled change from 100 to 120 rows retained two p
 ## EXP-003 — The full fixture schedule loses rows and combines distinct lists
 
 P1, FixtureScheduleLoader. The schedule kept the initial cap after the list grew, flagged a valid shrink as incomplete and mixed fixture generations on further changes. Isolated candidate 992d926 on codex/stability-table-snapshot.
+
+## RACE-069 — A previous search clears the active dropdown
+
+P1, FM.dropdown.load and FM.search.cancel. Shift+Tab from City to Role and Enter opened Role before the search close returned. The late reply cleared the new owner and left the menu unusable. Fixed in b681d88.

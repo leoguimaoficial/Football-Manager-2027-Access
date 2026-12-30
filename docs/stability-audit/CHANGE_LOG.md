@@ -981,3 +981,9 @@
 - P1, origin 7ff93b3, candidate 992d926. Use the same fixture with the production schedule loader. Five of seven schedule cases failed (artifacts/stability-schedulebefore.log). Growth to 120 left 100 visible, shrink to 20 reported truncation, and repeated changes or scrolling yielded mixed generations.
 - Refresh the full-season limit on the bounded retry. Use the existing unloaded schedule path when a later observation invalidates the data. The ordinary table and fixture budgets and native timings stay intact.
 - After, the stable and changed whole seasons passed, including all 120 rows on growth and 20 on shrink. Unstable cases returned the provisional state. All 17 combined cases passed (artifacts/stability-scheduleafter.log). Seed 2970 and the targeted gate passed, followed by a complete isolated gate. Native fixture rebind and NVDA pending. Rollback with git revert 992d926.
+
+## RACE-069 — Finish the search handoff before adopting another dropdown
+
+- P1, origin 9de4d94, candidate b681d88. Run `node tests/stability/calendar-browser.cjs`. Leave City with Shift+Tab and press Enter on Role. Deliver the Role reply before the search close. The first run lost Role ownership (null instead of role, artifacts/stability-race69-before.log).
+- Wait for the pending close or selection and its body. Check visit, focus, field identity and command context. Buffer arrow keys, cancel on Escape or blur, and suppress opening after refusal or a changed field. The first amended test reused a replacement field in a later case. The driver now runs that replacement last (artifacts/stability-race69-debug.log).
+- After, six handoffs passed. All 16 targeted commands passed, including 1742 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response and seed 2976. Release passed. Controlled Chromium only. Rollback with git revert b681d88.
