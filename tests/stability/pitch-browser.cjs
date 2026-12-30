@@ -241,6 +241,19 @@ async function run() {
     assert.equal((await urls()).length, 45);
     await page.keyboard.press('Escape');
     assert.equal(await focus(), 'bc-MC');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'next');
+    const leftover = await menu.isVisible();
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await focus(), 'bc-MC');
+    await move(45);
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'next');
+    assert.deepEqual([leftover, await page.locator('#fm-pitch-move').isVisible()], [false, false]);
+    assert.equal(await page.evaluate(() => FM.pitch.src), null);
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await focus(), 'bc-MC');
     assert.deepEqual(errors, []);
     console.log('PASS: pitch keyboard move, single command, destination focus, late replies and axe');
   } finally {

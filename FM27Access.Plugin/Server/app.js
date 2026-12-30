@@ -4434,6 +4434,17 @@ FM.pitch = {
   },
 };
 
+// Leaving a local pitch menu or a destination grid must not leave a
+// second tab stop behind. A submitted move owns its own cleanup.
+document.addEventListener('focusout', function (e) {
+  var area = e.target.closest?.('.fm-pitch');
+  if (!area || area.id !== FM.pitch.areaId || !e.relatedTarget) return;
+  var popup = e.target.closest('[role="menu"],table[data-pitch="move"]');
+  if (!popup || popup.hidden || popup.contains(e.relatedTarget)) return;
+  if (popup.getAttribute('role') === 'menu') FM.pitch.closeActions(false);
+  else if (FM.pitch.src && !FM.pitch.pending) FM.pitch.closeMove(null, false);
+});
+
 // --- FM.date: calendar disclosure ---
 // The field is a button showing the current date; activating it opens an inline calendar panel
 // (fetched from /date/cal). The panel has prev/next year and month buttons and an ARIA day grid.

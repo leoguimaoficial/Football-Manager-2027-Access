@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Close the pitch menu or destination grid when leaving it with Tab and restore the player's position on return.
 - Require a fresh keypress to choose a pitch action or movement destination.
 - Announce unavailable pitch actions and keep focus on the player's position when a command is missing.
 - Cancel a waiting history shortcut if the game changes screens before navigation can start.
