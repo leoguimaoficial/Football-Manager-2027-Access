@@ -755,3 +755,7 @@ P1, FM.pitch.doMove. The destination grid was rebuilt while a response was outst
 ## A11Y-075 — Early lineup update left focus on the origin
 
 P1, FM.pitch.restoreMove returned to the origin as the move identity changed. The later confirmation lost its destination. Preserve the temporary focus for the outstanding request and follow the confirmed destination while the user stays there. Fixed in 3d1152c.
+
+## A11Y-076 — Refresh dismissed the pitch menu without a move handle
+
+P1, FM.pitch.restoreMenu required a move handle even for an unchanged role or instructions menu. Use the first available command identity, and verify that the selected action still matches. Fixed in f6bb2b6.

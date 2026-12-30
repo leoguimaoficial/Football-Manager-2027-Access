@@ -1158,3 +1158,9 @@
 - P1, origin 091e4fc, candidate 3d1152c. Run `node tests/stability/pitch-browser.cjs`. The changed lineup arrived before the swap reply. Expected bc-MCR, observed bc-MC (artifacts/stability-pitch-early-swap-before.log).
 - The pending request remembers the focus restored during the early update. Only a confirmed move in that pitch with focus still there follows the destination.
 - After, focus followed Ana to bc-MCR. Tab stayed on Next and refusal kept the source. All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3065 and 10,000 value transitions at seed 3066. Release passed. Controlled Chromium only. Rollback with git revert 3d1152c.
+
+## A11Y-076 — Preserve role and instruction focus
+
+- P1, origin 85981d5, candidate f6bb2b6. Run `node tests/stability/pitch-browser.cjs`. On a cell with role and instructions but no move handle, a hard refresh closed the menu. Expected visible, observed hidden (artifacts/stability-pitch-role-only-before.log).
+- Keep the menu only when its owner and highlighted command still match. With the same handles, the instructions item retained focus. When its handle changed, focus returned to the player.
+- All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3067 and 10,000 value transitions at seed 3068. Release passed. Controlled Chromium only. Rollback with git revert f6bb2b6.
