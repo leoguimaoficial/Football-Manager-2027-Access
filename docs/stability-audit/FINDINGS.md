@@ -99,3 +99,7 @@ P1, FM.matchchord. A delayed first response interrupted the second, more detaile
 ## A11Y-008 — Stale Alt+I error
 
 P1, FM.describe. An obsolete failure interrupted the latest description of the same focused control. Fixed in c0e7b8c. Chromium fixture passed.
+
+## A11Y-009 — Live revisions across screen changes
+
+P1, Companion FM.core. A reused ID could copy an outgoing checked state or disabled Continue command to a new screen. Corrected in a822972. Both full replacement and incremental updates passed controlled Chromium tests.

@@ -207,3 +207,10 @@
 - Cause — focus and screen checks alone did not distinguish requests for the same control.
 - Fix — require the current description generation, screen and focused element before speaking. Preserve diagnostic logging, explicit repeats and the existing speech failure alert.
 - Verification — full client fixture passed including an actual rejected speech request, focus preservation and removal of the alert on recovery. 198 JS, nine distribution, 1718 mod, seven script suites and 73 installer cases passed. Release build clean. All 20 guide editions passed. No native or NVDA run. Rollback with git revert c0e7b8c.
+
+## A11Y-009 — Keep live revisions within one screen
+
+- P1, origin b1c75f0, candidate a822972. Reused identifiers could carry the previous selection or an unavailable command into another screen.
+- Reproduce with `node --test tests/companion/checkbox-activation.test.cjs` and `node tests/stability/companion-browser.cjs`. Switch owners with the same IDs and outgoing revision 12, incoming 11. Nine passed and two failed before the change. Chromium also observed a checked row instead of an unchecked one.
+- Cause — revision comparison ignored the native owner. Guard both handlers in app.js with screenIdentity and pass the incoming token through both rendering paths. Preserve same-owner optimistic changes and revisions across name-only updates.
+- Verification — 11 focused, 200 JS, nine distribution, 1718 mod and seven script suites passed. Release clean. Controlled Chromium passed both rendering paths. No native play, NVDA or timing claim. Rollback with git revert a822972.
