@@ -891,3 +891,9 @@
 - P1, origin 807a4c5, candidate 25191cf. Run `node tests/stability/dropdown-browser.cjs`. Hold Enter through a refused selection, deliver the refresh and return focus to the control before key release. Exit 1, another /dropdown/open request (artifacts/stability-ddheldbefore.log).
 - An expanded dropdown already ignored repeating Enter. The closed select still treated repeated activation keys as a new request. Consume repeated Enter and Space before priming the list, preserving held navigation keys.
 - After, no repeat reopened the list before or after the body. A fresh Enter and Escape still opened and closed the session. Gate 43 passed. Native menus and manual NVDA pending. Rollback with git revert 25191cf.
+
+## A11Y-067 — Keep global chords out of tactical selectors
+
+- P1, origin 25191cf, candidate 3684b63. Run `node tests/stability/companion-browser.cjs`. Highlight an instruction or set-piece destination and press Alt+Enter. Exit 1 on /teaminstructions/set and /activate?id=move-id respectively (artifacts/stability-tacticglobalbefore.log and artifacts/stability-spglobalbefore.log).
+- Both key handlers ran before Continue and matched the physical code without checking modifiers. Route modified keys to the existing global handlers while preserving ordinary navigation and commits.
+- After, a closed instruction stayed closed and each highlighted choice sent only /continue/press. Control and Meta did not submit either choice. 115 focused, 227 JS, nine distribution, 1732 mod, seven scripts, Companion, calendar, dropdown, player panel, navigator, tactics, search, seed 2944 and Release passed. Native gameplay and manual NVDA pending. Rollback with git revert 3684b63.

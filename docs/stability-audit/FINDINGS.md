@@ -563,3 +563,7 @@ P1, FM.dropdown.resolve and prime. An ordinary root select kept its loaded marke
 ## A11Y-066 — A held key reopens a closed dropdown
 
 P1, FM.dropdown.key. A held Enter reopened the menu after a refusal and the body refresh, without a second deliberate activation. Fixed in 25191cf.
+
+## A11Y-067 — Alt+Enter submits an unintended tactical change
+
+P1, FM.ti.key and FM.spmove.key. With a tactical option highlighted, Alt+Enter submitted it instead of using Continue. Both the instruction selector and the set-piece destination reproduced the same shortcut error. Fixed in 3684b63.
