@@ -1492,3 +1492,20 @@
 - P1, Companion history, origin 3228c19. In `node tests/stability/companion-browser.cjs`, start a body read and press Alt+BracketLeft. Deliver a different page without a confirmed history index, then the original page with its index. No screen event intervenes. Expected no command, observed /history?dir=back (artifacts/stability-history-provisional-before.log).
 - The original guard compared only the current owner and event revision. Check bodyVisit too. Both directions and native Back now cancel the intent and give the existing screen-change notice. The fixture retains the real delayed history handoff and exact focus checks. The first post-fix fixture added speech before a test that counted all speech. Moved the scenario after the existing count assertions and preserved those expectations.
 - All 21 targeted commands passed, including 1755 mod, seven script checks, 236 JS cases, nine distribution cases, ten browser fixtures, EventSource, popup teardown, failed responses, snapshot comparison, navigation seed 3234 and 10,000 value transitions at seed 3235. Release passed cleanly. Controlled Chromium only. Native FM27 and manual NVDA require a separate session. Check whether a second card can open while a root selection is unresolved. Rollback with git revert dc81d16.
+
+## EXP-048 — Close the inline panel and hold the native selection gate
+
+- P1, origin dc81d16. Run `node tests/stability/companion-browser.cjs` with the revised fixture. Choose Instructions and press the card again before the reply. Expected no new request, observed /player/panel?id=card (artifacts/stability-leaf-reopen-actual-before.log). The original handler cleared the owner without registering a pending selection.
+- Reuse the dropdown commit guard and close the old panel after saving the history anchor. The fixture now retains card focus, removes its stale leaf, prevents the extra open and preserves a refusal followed by authoritative refresh. A first fixture run had a duplicate local name. The renamed fixture reproduced the request on the original client. Rollback with git revert 2817c7a.
+
+## EXP-049 — Serialize the next activation behind the root choice
+
+- P1, origin dc81d16. Run `node --test tests/companion/match-player-change.test.cjs`. Queue an activation after a player leaf on a controlled card. In all four cases the original transport had already emitted /activate before the root response, with 53 passing and four failing (artifacts/stability-leaf-activation-before.log). The shared gate now tracks confirmation, refusal, lost reply and navigation. Only a confirmed selection can release the activation. No automatic command replay. Rollback with git revert 2817c7a.
+
+## EXP-050 — Wait for the destination body before accepting a follow-up
+
+- P1, origin dc81d16, first experimental guard. Deliver Profile selected with the body read held. The pending activation escaped before the destination arrived (artifacts/stability-leaf-visit-before.log). Await the body and check selection identity, visit and read state. A changed owner, failed read or further pending read now blocks the action. Same-page completion continues once. Rollback with git revert 2817c7a.
+
+## EXP-051 — Recheck a queued target after a player leaf
+
+- P0 model, origin dc81d16, intermediate guard. Replace Open player A with Open player B under the same id while a root selection is pending. The intermediate guard dispatched /activate?id=target (artifacts/stability-leaf-target-before.log). Preserve visible and accessible names and native command context. Reject a missing or disabled target. The 67-case suite passed, including a matching replacement and five changed cases. All 30 isolated checks and Release passed. Native row identity can still be ambiguous if labels and contexts agree. Qualify rapid actions, native menu teardown, timing, speech, and held and distinct input with FM27 and NVDA before considering integration. Rollback with git revert 2817c7a.

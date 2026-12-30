@@ -1055,3 +1055,19 @@ P1, FM.msgview.open. A failed read after a return to the same inbox triggered a 
 ## RACE-107 — A history shortcut survives an HTTP-only departure and return
 
 P1, FM.core.historyCommand. The first provisional body had no history index and a different owner. On returning to the original page an old Back command dispatched. The visit counter now cancels the stale command for both shortcuts and the native button. Fixed in dc81d16.
+
+## EXP-048 — A new card opens before a root choice settles
+
+P1, FM.player.select. A second deliberate press sent another panel request before Instructions had returned. The isolated experiment closes the inline controls and uses the existing selection gate. Candidate 2817c7a on codex/stability-card-leaf.
+
+## EXP-049 — An activation overtakes the selected player command
+
+P1, FM.core.requestText. In the model an activation was already sent when the first choice was still in flight. The isolated guard preserves the current reply and prevents an unconfirmed action. Candidate 2817c7a on codex/stability-card-leaf.
+
+## EXP-050 — A positive reply releases a command before its destination is known
+
+P1, FM.player.select. The first experimental guard released a command after the affirmative reply but before the new page was available. Wait for the relevant body and recheck the visit. Candidate 2817c7a on codex/stability-card-leaf.
+
+## EXP-051 — An activation follows a recycled id to another player
+
+P0 model, FM.core.requestText. A same-page replacement changed the visible name behind a queued command. The prototype rejects a changed or unavailable target before dispatch. Candidate 2817c7a on codex/stability-card-leaf.
