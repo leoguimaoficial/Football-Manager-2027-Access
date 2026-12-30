@@ -59,3 +59,7 @@ P1, Companion. Sustained states reported before the decoder completed did not st
 ## STAB-002 — Rejected audio resume
 
 P2, Companion. A suspended audio context received concurrent resume attempts, with an unhandled rejection on failure. Fixed in fbbf275. Actual device pending.
+
+## RACE-008 — Connection accepted after shutdown
+
+P1, AccessibilityServer.AcceptLoop. A connection held after accept but before registration can reach a worker after Stop. Reproduced with real local TCP on an ephemeral port, corrected in 3fce625. The request handler was a fixture. Full runtime shutdown and reload remain pending.

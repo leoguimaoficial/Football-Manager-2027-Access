@@ -127,3 +127,11 @@
 - Cause — every playback path called resume directly without handling the asynchronous result.
 - Fix — one in-flight resume, one logged failure per unsuccessful interval, and a later gesture can try again. Preserve the original playback trigger and all routing. No automatic retry.
 - Verification — seven focused, 182 JS, nine distribution, 1713 mod, seven script suites and 73 installer cases passed. Release build clean. Ten browser cases and 20 guide languages passed. No real audio or NVDA. Rollback with git revert fbbf275.
+
+## RACE-008 — Reject retired listener connections
+
+- P1, origin f1175d2, candidate 3fce625. A late connection can survive a stop and enter a worker belonging to a retired session.
+- Reproduce with `pwsh -NoProfile -File tests/stability/server-lifecycle.ps1`. The harness uses the production listener lifecycle with an ephemeral loopback port and a controlled trace barrier. A test handler replaces native dispatch. Before correction, Stop returned and a worker then started. Exit 1, see artifacts/stability-server-red.log.
+- Cause — accept and client registration were separated by a window where Stop could drain the registry. The accept thread also used a mutable listener reference.
+- Fix — bind each accept loop to the listener it started with. Under the existing client gate reject and close a connection if that listener retired. Preserve concurrent request handling.
+- Verification — two runs passed stop and immediate restart, with zero late workers, zero registered clients, a closed connection and successful acceptance on the replacement listener. 1713 mod, seven script suites, 182 JS and nine distribution tests passed. Release build clean. No live reload or NVDA. Rollback with git revert 3fce625.
