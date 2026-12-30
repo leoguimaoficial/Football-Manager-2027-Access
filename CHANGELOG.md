@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Open a message only once when Enter is pressed repeatedly while its reading pane is updating.
 - Keep focus on the next interview question when a refusal for an earlier answer arrives late.
 - Show the number the game accepted after Enter, including limits and refusals, while preserving a newer edit.
 - Keep keyboard focus on the paired increase button when a money field without presets reaches its minimum.

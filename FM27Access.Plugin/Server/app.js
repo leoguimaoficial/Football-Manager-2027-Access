@@ -3354,6 +3354,8 @@ FM.messages = {
   // new content ourselves (pump) and only move focus once the body has actually changed from the
   // previously shown email - otherwise focus lands on, and the screen reader announces, the old body.
   open: function (id) {
+    if (FM.messages.reading && FM.messages.reading.id === id
+        && FM.messages.reading.owner === FM.core.screenIdentity(FMTOKEN)) return;
     FM.messages.cancelRead();
     var request = { id: id, owner: FM.core.screenIdentity(FMTOKEN), origin: document.activeElement };
     FM.messages.reading = request;
@@ -5509,7 +5511,7 @@ document.addEventListener('keydown', function (e) {
   }
   if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'Enter' || e.key === ' ')
       && (FM.core.pendingButtonAction(e.target) || e.repeat && (FM.core.isOrdinaryButton(e.target)
-        || e.target.matches?.('button[data-fm-history],button[onclick="fmback()"]')))) {
+        || e.target.matches?.('button[data-fm-history],button[onclick="fmback()"],button[onclick^="fmmsg("]')))) {
     e.preventDefault();
     return;
   }

@@ -100,7 +100,15 @@ async function run() {
     };
     await arrive('messages', readingPane('Old','New item'));
     await page.locator('#mail').press('Enter');
+    await page.keyboard.press('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    const openings = () => page.evaluate(() => requests.filter(r => r.url.startsWith('/activate?id=mail')).length);
+    assert.equal(await openings(), 1);
     await reply('/activate?id=mail', 'Activated New item');
+    await page.keyboard.press('Enter');
+    assert.equal(await openings(), 1);
     await reply('/body', readingPane('New','New item'), 'messages');
     assert.equal(await focus(), 'content');
     await page.keyboard.press('Alt+ArrowLeft');
