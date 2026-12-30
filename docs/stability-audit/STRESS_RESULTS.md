@@ -8,7 +8,9 @@ First smoke started 2026-12-30 02:08:57 UTC, dispatcher f9037e7. The watchdog ca
 
 Exit 0 after 300.017 s. 10,280 completed and executed, 1,293 expired, 1,222 rejected, zero pending at exit. Observed queue peak 1. CPU 2.422 s. Private bytes rose from 8,904,704 at 30 s to 16,056,320 at exit, handles from 238 to 336. No generation 2 collections. Across ten intervals p50 ranged from 0.016 to 16.432 ms and p95 from 16.610 to 16.975 ms. Other tests ran concurrently. These are smoke measurements only. Investigate resource trends and the shift in frame timing before drawing performance conclusions.
 
-The 30-minute run started 2026-12-30 02:14:10 UTC using the same frozen binary, SHA256 79B208FF0BA872F74776B16FC489CADB9600335EDB7054F9997C3018E75E8C29. Command `./.tools/dotnet/dotnet.exe tests/stability/bin/Release/net10.0/DispatcherSoak.dll 1800 2704`. Results pending in artifacts/stability-long.log.
+The 30-minute run started 2026-12-30 02:14:10 UTC using the same frozen binary, SHA256 79B208FF0BA872F74776B16FC489CADB9600335EDB7054F9997C3018E75E8C29. Command `./.tools/dotnet/dotnet.exe tests/stability/bin/Release/net10.0/DispatcherSoak.dll 1800 2704`. Log artifacts/stability-long.log. Exit 0 after 1800.007 s. Completed and executed 72,942, expired 9163, rejected 9279, pending zero. Peak observed queue 1. CPU 10.891 s. Across 60 interval reports private bytes ranged from 8,998,912 to 17,571,840, ending at 17,108,992. Handles ranged from 204 to 313, ending at 312. No generation 2 collections. Interval p50 ranged from 0.014 to 16.405 ms, p95 from 16.330 to 16.979 ms. Concurrent builds and tests make this a stability observation, not a comparative performance benchmark.
+
+Two-hour run started 2026-12-30 02:44:16 UTC. Same frozen dispatcher and harness binary. Command `./.tools/dotnet/dotnet.exe tests/stability/bin/Release/net10.0/DispatcherSoak.dll 7200 2713`. Log artifacts/stability-soak2h.log. Results pending. This covers synthetic dispatcher traffic, not live game performance.
 
 ### Player panel
 

@@ -50,4 +50,8 @@ P1, Companion. Simulated AudioContext constructor failure stopped execution befo
 
 ## RACE-006 — Reconnect during sustained audio
 
-Investigating. SseStreamer initializes lastContested and lastAir to off on each connection. Check the already-active client after a disconnect that misses the stop signal. Test both current and stopped state, including fresh connection and duplicate starts.
+P1, Companion. SseStreamer initializes lastContested and lastAir to off on each connection. A simulated reconnect after a missed stop left two active sources. Fixed in 43ebcf1.
+
+## RACE-007 — Late decoding misses an active cue
+
+P1, Companion. Sustained states reported before the decoder completed did not start after the buffers arrived. Fixed in 930e7ff. Match runtime pending for both audio races.

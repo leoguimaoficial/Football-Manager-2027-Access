@@ -104,3 +104,18 @@
 - Cause — FM.audio.init ran before EventSource without isolating device and routing construction.
 - Fix — build the routing graph before publishing the context. Log errors, close a partial context and leave the screen stream available. Preserve all gain nodes, decoded buffer names and active gesture listeners.
 - Verification — four focused, 179 JS, nine distribution, 1713 mod and seven script suites passed. Release build clean. Ten Chromium interaction cases passed. Simulated failure and routing only, real device and NVDA pending. Rollback with git revert abadd64. Next check reconnect and late audio buffers.
+
+## RACE-006 — Reconnect after a missed stop
+
+- P1, origin a986178, candidate 43ebcf1. A new stream defaults the two sustained channels to off. If the stop was missed, the old source remained active.
+- Reproduction — `node --test tests/companion/audio-startup.test.cjs` with a controlled EventSource and simulated audio nodes. Deliver on for both channels and reconnect without off. Original exit 1, four passed, one failed. Two active sources instead of zero. See artifacts/stability-reconnect-red.log.
+- Fix — reset the two channel states when the stream opens. The existing fresh on events can start the current cue once. Repeated on remains idempotent.
+- Verification — five focused, 180 JS, nine distribution, 1713 mod and seven script suites passed. Release build and ten browser cases passed. Native audio and NVDA pending. Rollback with git revert 43ebcf1.
+
+## RACE-007 — Late buffer readiness
+
+- P1, origin 43ebcf1, candidate 930e7ff. An active cue could be silent until its next state change.
+- Reproduction — hold decode promises, send on and off for air, on for contested and fast-forward, then resolve the buffers. Expected two sources, observed zero. Original exit 1, five passed and one failed. See artifacts/stability-buffer-red.log.
+- Cause — a missing buffer ended the start attempt, with no way for the loader to restore a still-active state.
+- Fix — track the latest sustained state in FM.loop and use the existing FM.ff.active. Start only the currently active channel when its buffer arrives. Never replay one-shots or ended cues.
+- Verification — six focused, 181 JS, nine distribution, 1713 mod and seven script suites passed. Release build clean, ten browser cases passed. Audio routing simulated. Live timing and NVDA pending. Rollback with git revert 930e7ff. Next test audio state transitions with seeded input.
