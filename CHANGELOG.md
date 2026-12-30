@@ -8,6 +8,8 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Release expired requests immediately when the game stops processing frames, so old screen references and cancelled actions do not accumulate in the Companion queue.
+
 ## [0.10.0] - 2026-12-29
 
 ### Added

@@ -64,6 +64,59 @@ public class MainThreadDispatcherTests
     }
 
     [Fact]
+    public async Task TimedOutCommandsReleaseTheirQueueEntriesWithoutAnotherFrame()
+    {
+        MainThreadDispatcher.Drain();
+        int executed = 0;
+        try
+        {
+            await Task.Factory.StartNew(() =>
+            {
+                for (int i = 0; i < 128; i++)
+                    Assert.Throws<TimeoutException>(() =>
+                        MainThreadDispatcher.Invoke(() => Interlocked.Increment(ref executed), 0));
+            }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            Assert.Equal(0, QueuedWorkCount());
+        }
+        finally
+        {
+            MainThreadDispatcher.Drain();
+        }
+        Assert.Equal(0, executed);
+    }
+
+    [Fact]
+    public async Task TimeoutBetweenTwoLiveCommandsPreservesTheirOrderAndResults()
+    {
+        MainThreadDispatcher.Drain();
+        var order = new List<int>();
+        Task<int> Enqueue(int id) => Task.Factory.StartNew(
+            () => MainThreadDispatcher.Invoke(() => { order.Add(id); return id; }, 10000),
+            CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+
+        try
+        {
+            var first = Enqueue(1);
+            Assert.True(SpinWait.SpinUntil(() => QueuedWorkCount() == 1, 2000));
+            await Task.Factory.StartNew(() =>
+            {
+                Assert.Throws<TimeoutException>(() => MainThreadDispatcher.Invoke(() => 3, 0));
+                Assert.Throws<ArgumentOutOfRangeException>(() => MainThreadDispatcher.Invoke(() => 4, -2));
+            }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            Assert.Equal(1, QueuedWorkCount());
+            var second = Enqueue(2);
+            Assert.True(SpinWait.SpinUntil(() => QueuedWorkCount() == 2, 2000));
+            MainThreadDispatcher.Drain();
+            Assert.Equal(new[] { 1, 2 }, await Task.WhenAll(first, second));
+            Assert.Equal(new[] { 1, 2 }, order);
+        }
+        finally
+        {
+            MainThreadDispatcher.Drain();
+        }
+    }
+
+    [Fact]
     public void StoppedDispatcherRejectsWorkEvenOnItsFormerMainThread()
     {
         MainThreadDispatcher.Drain();

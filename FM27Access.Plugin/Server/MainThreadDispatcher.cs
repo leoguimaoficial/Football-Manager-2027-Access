@@ -1,6 +1,6 @@
 #nullable enable
 using System;
-using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using FM27Access.Navigation;
@@ -32,7 +32,9 @@ internal static class MainThreadDispatcher
         public Ticket Ticket { get; }
     }
 
-    private static readonly ConcurrentQueue<Work> _queue = new();
+    // A stalled game may never drain again. Keep a handle to each pending
+    // entry so its caller can release captured native objects on timeout.
+    private static readonly LinkedList<Work> _queue = new();
     private static readonly object QueueGate = new();
 
     /// <summary>An action holding the main thread this long is a fault worth naming, not a slow frame.</summary>
@@ -80,7 +82,7 @@ internal static class MainThreadDispatcher
                 // callers and their captured native references immediately,
                 // without ever running an undispatched game command. The same
                 // gate prevents a racing producer from enqueueing after Stop.
-                while (_queue.TryDequeue(out var work)) work.Reject();
+                while (TryDequeue(out var work)) work.Reject();
                 Volatile.Write(ref _deferredDepth, 0);
             }
         }
@@ -174,12 +176,27 @@ internal static class MainThreadDispatcher
         throw new AbandonedException();
     }
 
+    private static bool TryDequeue(out Work work)
+    {
+        lock (QueueGate)
+        {
+            if (_queue.First is not { } first)
+            {
+                work = default;
+                return false;
+            }
+            work = first.Value;
+            _queue.RemoveFirst();
+            return true;
+        }
+    }
+
     public static void Drain()
     {
         _mainThreadId = Environment.CurrentManagedThreadId;
         long drainStart = Environment.TickCount64;
         Volatile.Write(ref _lastDrainMs, drainStart);
-        while (_queue.TryDequeue(out var work))
+        while (TryDequeue(out var work))
         {
             _actionLabel = work.Label;
             _runningTicket = work.Ticket;
@@ -207,11 +224,12 @@ internal static class MainThreadDispatcher
             // frame for this budget plus one unit, not for this budget.
             if (Environment.TickCount64 - drainStart >= DrainBudgetMs)
             {
-                Volatile.Write(ref _deferredDepth, _queue.Count);
+                lock (QueueGate) Volatile.Write(ref _deferredDepth, _queue.Count);
                 break;
             }
         }
-        if (_queue.IsEmpty) Volatile.Write(ref _deferredDepth, 0);
+        lock (QueueGate)
+            if (_queue.Count == 0) Volatile.Write(ref _deferredDepth, 0);
         Volatile.Write(ref _lastDrainEndMs, Environment.TickCount64);
     }
 
@@ -299,6 +317,7 @@ internal static class MainThreadDispatcher
         if (_mainThreadId != 0 && Environment.CurrentManagedThreadId == _mainThreadId)
             return fn();
 
+        if (timeoutMs < Timeout.Infinite) throw new ArgumentOutOfRangeException(nameof(timeoutMs));
         var done = new ManualResetEventSlim(false);
         var ticket = new Ticket();
         T result = default!; // A successful wait and no error guarantee fn assigned the result.
@@ -322,15 +341,20 @@ internal static class MainThreadDispatcher
             error = new InvalidOperationException("The accessibility mod has stopped.");
             done.Set();
         });
+        LinkedListNode<Work> pending;
         lock (QueueGate)
         {
             if (Stopped) throw new InvalidOperationException("The accessibility mod has stopped.");
-            _queue.Enqueue(work);
+            pending = _queue.AddLast(work);
         }
 
         if (!done.Wait(timeoutMs))
         {
             ticket.Cancelled = true;
+            lock (QueueGate)
+            {
+                if (pending.List != null) _queue.Remove(pending);
+            }
             // The message names the state the surface is actually in, so a caller that surfaces it
             // says something the player can act on rather than describing the dispatch mechanism.
             throw new TimeoutException(
