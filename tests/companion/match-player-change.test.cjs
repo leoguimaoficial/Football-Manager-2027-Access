@@ -18,7 +18,8 @@ function setup({ card = true, change = true } = {}) {
     setAttribute: (key, value) => attrs.set(key, value), isConnected: true,
     closest: () => card ? null : {}, focus() { document.activeElement = this; }
   };
-  const button = { id: 'card', isConnected: true, focus: field.focus, hasAttribute: () => false, setAttribute() {} };
+  const button = { id: 'card', isConnected: true, focus: field.focus, hasAttribute: () => false,
+    getAttribute: () => null, setAttribute() {} };
   const panel = { id: 'card-panel', innerHTML: '<select>', contains: element => element === field };
   const owner = card ? button : field;
   const document = {
@@ -50,6 +51,169 @@ function setup({ card = true, change = true } = {}) {
     say: text => speech.push(text), clog() {}, refresh: () => refreshes.push(true)
   });
   return { context, core, dropdown, player, field, button, document, panel, calls, speech, refreshes, refresh };
+}
+
+for (const outcome of ['confirmed', 'refused', 'lost', 'navigation']) {
+  test('a root player selection protects a later command through ' + outcome, async () => {
+    const s = setup();
+    s.button.getAttribute = () => null;
+    s.button.matches = () => false;
+    s.player.select(0);
+    s.player.select(1);
+    const activation = s.core.command('/activate?id=card', () => {});
+    assert.deepEqual(s.calls.map(c => c.url), ['/dropdown/select?path=&index=0&id=card']);
+    assert.equal(s.document.activeElement, s.button);
+    if (outcome === 'navigation') s.core.bodyVisit += 2;
+    if (outcome === 'lost') s.calls[0].reject(new Error('Lost response'));
+    else s.calls[0].reply(outcome === 'refused' ? 'Menu unavailable' : 'Profile selected');
+    await new Promise(setImmediate);
+    assert.equal(s.dropdown.committing, null);
+    if (outcome === 'confirmed') {
+      assert.equal(s.calls[1].url, '/activate?id=card');
+      s.calls[1].reply('Activated');
+    } else {
+      assert.equal(s.calls.length, 1);
+    }
+    await activation;
+    assert.equal(s.refreshes.length, outcome === 'navigation' ? 0 : 1);
+  });
+}
+
+for (const outcome of ['destination', 'failed read', 'pending read', 'same page']) {
+  test('a root selection rechecks the queued action after ' + outcome, async () => {
+    const s = setup();
+    s.button.getAttribute = () => null;
+    let deliver;
+    s.core.refresh = () => {
+      s.core.refreshing = true;
+      s.core.bodyRequest = new Promise(resolve => { deliver = resolve; });
+    };
+    s.player.select(0);
+    const activation = s.core.command('/activate?id=card', () => {});
+    s.calls[0].reply('Profile selected');
+    await new Promise(setImmediate);
+    const beforeBody = s.calls.map(c => c.url);
+    if (outcome === 'destination') {
+      s.context.FMTOKEN = 'profile';
+      s.core.bodyVisit++;
+    }
+    if (outcome === 'failed read') s.core.refreshFails = 1;
+    if (outcome === 'pending read') s.core.pending = true;
+    s.core.refreshing = false;
+    deliver();
+    await new Promise(setImmediate);
+    if (s.calls[1]) s.calls[1].reply('Activated');
+    await activation;
+    assert.deepEqual(beforeBody, ['/dropdown/select?path=&index=0&id=card']);
+    assert.equal(s.calls.length, outcome === 'same page' ? 2 : 1);
+    assert.equal(s.dropdown.committing, null);
+  });
+}
+
+for (const [change, replacement] of [
+  ['name', {textContent: 'Open player B'}],
+  ['accessible name', {getAttribute: name => name === 'aria-label' ? 'Player B' : null}],
+  ['context', {getAttribute: name => name === 'data-fm-command-context' ? 'B' : null}],
+  ['availability', {disabled: true}],
+  ['removal', null],
+  ['equivalent replacement', {}]
+]) {
+  test('a root selection checks a queued command after ' + change, async () => {
+    const s = setup();
+    const original = { id: 'target', textContent: 'Open player A', getAttribute: () => null };
+    const lookup = s.document.getElementById;
+    let target = original;
+    s.document.getElementById = id => id === 'target' ? target : lookup(id);
+    s.player.select(0);
+    const activation = s.core.command('/activate?id=target', () => {});
+    target = replacement && { ...original, ...replacement };
+    s.calls[0].reply('Profile selected');
+    await new Promise(setImmediate);
+    if (s.calls[1]) s.calls[1].reply('Activated');
+    await activation;
+    const expected = ['/dropdown/select?path=&index=0&id=card'];
+    if (change === 'equivalent replacement') expected.push('/activate?id=target');
+    assert.deepEqual(s.calls.map(c => c.url), expected);
+  });
+}
+
+for (const kind of ['aria-disabled', 'role', 'element type', 'handler', 'detached', 'same']) {
+  test('queued root activation rechecks ' + kind, async () => {
+    const s = setup();
+    const original = {
+      id: 'target', tagName: 'BUTTON', type: 'button', textContent: 'Open', isConnected: true,
+      getAttribute: name => name === 'onclick' ? "act('target')" : null
+    };
+    const lookup = s.document.getElementById;
+    let target = original;
+    s.document.getElementById = id => id === 'target' ? target : lookup(id);
+    s.player.select(0);
+    const activation = s.core.command('/activate?id=target', () => {});
+    target = { ...original };
+    if (kind === 'aria-disabled') target.getAttribute = name => name === 'aria-disabled' ? 'true' : original.getAttribute(name);
+    if (kind === 'role') target.getAttribute = name => name === 'role' ? 'menuitem' : original.getAttribute(name);
+    if (kind === 'element type') target.type = 'submit';
+    if (kind === 'handler') target.getAttribute = name => name === 'onclick' ? 'other()' : original.getAttribute(name);
+    if (kind === 'detached') target.isConnected = false;
+    s.calls[0].reply('Profile selected');
+    await new Promise(setImmediate);
+    if (s.calls[1]) s.calls[1].reply('Activated');
+    await activation;
+    assert.equal(s.calls.length, kind === 'same' ? 2 : 1, kind);
+  });
+}
+
+for (const mode of ['open retired', 'open changed', 'open disabled', 'open aria-disabled', 'open unchanged']) {
+  test('player panel owner is checked once the response arrives, ' + mode, async () => {
+    const s = setup({card: false});
+    s.core.dd = null;
+    Object.assign(s.button, {textContent: 'Player A', getAttribute: () => null});
+    s.player.open('card');
+    if (mode === 'open retired') s.button.isConnected = false;
+    if (mode === 'open changed') s.button.textContent = 'Player B';
+    if (mode === 'open disabled') s.button.disabled = true;
+    if (mode === 'open aria-disabled') s.button.getAttribute = name => name === 'aria-disabled' ? 'true' : null;
+    s.calls[0].reply('<button>Instructions</button>');
+    await new Promise(setImmediate);
+    if (s.calls[1]) s.calls[1].reply('Dropdown closed.');
+    await new Promise(setImmediate);
+    assert.equal(s.core.player, mode === 'open unchanged' ? 'card' : null);
+    assert.equal(s.calls.length, mode === 'open unchanged' ? 1 : 2);
+  });
+}
+
+for (const mode of ['missing', 'changed', 'disabled']) {
+  test('a delayed card switch checks the original owner after an earlier close, ' + mode, async () => {
+    const s = setup({card: false});
+    Object.assign(s.button, {textContent: 'Player A', getAttribute: () => null});
+    const lookup = s.document.getElementById;
+    s.player.toggle('card');
+    if (mode === 'missing') s.document.getElementById = id => id === 'card' ? null : lookup(id);
+    if (mode === 'changed') s.button.textContent = 'Player B';
+    if (mode === 'disabled') s.button.disabled = true;
+    s.calls[0].reply('Dropdown closed.');
+    await new Promise(setImmediate);
+    if (s.calls[1]) s.calls[1].reply('Unavailable');
+    await new Promise(setImmediate);
+    assert.equal(s.calls.length, 1);
+    assert.equal(s.core.player, null);
+  });
+}
+
+for (const mode of ['removed', 'disabled', 'aria-disabled']) {
+  test('a root leaf cannot select after its card is ' + mode, async () => {
+    const s = setup();
+    if (mode === 'removed') s.button.isConnected = false;
+    if (mode === 'disabled') s.button.disabled = true;
+    if (mode === 'aria-disabled') s.button.getAttribute = name => name === 'aria-disabled' ? 'true' : null;
+    s.player.select(0);
+    const sent = s.calls.map(c => c.url);
+    if (s.calls[0]) s.calls[0].reply('Dropdown closed.');
+    await new Promise(setImmediate);
+    assert.deepEqual(sent, ['/dropdown/close?id=card']);
+    assert.equal(s.core.player, null);
+    assert.equal(s.core.dd, null);
+  });
 }
 
 for (const kind of ['dropdown', 'searchdropdown']) {

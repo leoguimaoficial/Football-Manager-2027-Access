@@ -1260,6 +1260,22 @@ FM.core = {
     try { FM.core.requestText('/clientlog', { method: 'POST', body: msg }, 5000).catch(function () {}); } catch (_) {}
   },
 
+  // A body morph can reuse the same node or id for a different action.
+  // Capture the original properties before awaiting a write or selection.
+  captureActionTarget: function (control) {
+    if (!control) return function () { return false; };
+    var id = control.id, tag = control.tagName, type = control.type, label = control.textContent;
+    var attributes = ['role', 'aria-label', 'onclick', 'data-fm-command-context'];
+    var values = attributes.map(function (name) { return control.getAttribute(name); });
+    return function () {
+      var current = document.getElementById(id);
+      return !!current && current.isConnected !== false && !current.disabled
+        && current.getAttribute('aria-disabled') !== 'true'
+        && current.tagName === tag && current.type === type && current.textContent === label
+        && attributes.every(function (name, index) { return current.getAttribute(name) === values[index]; });
+    };
+  },
+
   // Bound the complete response, including a body stalled after its headers.
   // This never retries a command: a lost reply cannot prove it did not execute.
   requestText: function (u, options, timeout) {
@@ -1280,7 +1296,7 @@ FM.core = {
       // Tab or a mouse click can submit the text field before the player
       // activates the next button. Do not let the button overtake that write.
       var textVisit = FM.core.captureVisit();
-      var label = control.textContent;
+      var textTarget = FM.core.captureActionTarget(control);
       return Promise.all(FM.core.textActions).then(function (replies) {
         return FM.core.bodyRequest.then(function () {
           if (!textVisit()) {
@@ -1293,8 +1309,7 @@ FM.core = {
             return 'The text change could not be confirmed. Check the current field before trying again.';
           }
           var live = document.getElementById(control.id);
-          if (!FM.core.isOrdinaryButton(live) || live.disabled || live.getAttribute('aria-disabled') === 'true'
-              || live.textContent !== label || live.getAttribute('data-fm-command-context') !== context) {
+          if (!FM.core.isOrdinaryButton(live) || !textTarget()) {
             return 'The action changed. Check the current control before trying again.';
           }
           return FM.core.requestText(u, options, timeout);
@@ -1304,6 +1319,7 @@ FM.core = {
     if (selection && (playback || activation || /^\/(?:dropdown\/open|searchdropdown\/open|player\/panel|date\/cal)(\?|$)/.test(u))) {
       if (selection.playerChange && (playback || activation)) selection.followUp = true;
       var selectionVisit = FM.core.captureVisit();
+      var checkTarget = selection.rootLeaf && activation && FM.core.captureActionTarget(control);
       return selection.promise.then(function () {
         if (!selectionVisit()) {
           return 'The current screen changed. Try again.';
@@ -1311,6 +1327,9 @@ FM.core = {
         if (!selection.accepted && (playback || activation)) {
           return selection.date ? 'The date change could not be confirmed. Check the current game state before trying again.'
             : 'The dropdown selection could not be confirmed. Check the current game state before trying again.';
+        }
+        if (checkTarget && !checkTarget()) {
+          return 'The action changed. Check the current control before trying again.';
         }
         return FM.core.requestText(u, options, timeout);
       });
@@ -2743,16 +2762,22 @@ FM.player = {
     if (!FM.core.dd) { FM.player.open(id); return; }
     // Some other session is open (another card, or a stray dropdown): close it, then open this.
     var previous = FM.core.dd;
+    var target = FM.core.captureActionTarget(document.getElementById(id));
     FM.core.dd = null; FM.core.player = null;
     FM.dropdown.closeSession(previous, function () {
       FM.dropdown.teardown();
-      FM.player.open(id);
+      if (target()) FM.player.open(id);
+      else {
+        FM.core.say('The player changed. Check the current card before trying again.');
+        FM.core.refresh();
+      }
     });
   },
 
   open: function (id) {
     var button = document.getElementById(id);
     if (!button) { return; }
+    var target = FM.core.captureActionTarget(button);
     // A different card can overtake a pending close. Its old leaf buttons use the
     // active card's session, so they must be gone before adopting a new owner.
     FM.player.teardownPanels();
@@ -2762,9 +2787,12 @@ FM.player = {
     opening.promise = FM.core.requestText('/player/panel?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN)).then(function (h) {
       if (!FM.dropdown.adopt(opening)) { return; }
       var panel = document.getElementById(id + '-panel');
-      if (opening.cancelled || h.charAt(0) !== '<' || !panel || !button.isConnected) {
+      if (opening.cancelled || h.charAt(0) !== '<' || !panel || !button.isConnected || !target()) {
         var close;
-        if (h.charAt(0) === '<') { close = FM.dropdown.closeNative(id, function () {}); }
+        if (h.charAt(0) === '<') {
+          if (!opening.cancelled) FM.core.say('The player changed. Check the current card before trying again.');
+          close = FM.dropdown.closeNative(id, function () {});
+        }
         else if (!opening.cancelled) { FM.core.say(h); }
         if (FM.core.ddpend) { FM.core.refresh(); }
         return close;
@@ -2888,14 +2916,36 @@ FM.player = {
   // page) and ends the session, so clear the session state and let the resulting navigation
   // drive a full screen refresh. No path: these are root choices.
   select: function (idx) {
-    if (!FM.core.player || FM.core.player !== FM.core.dd) { return; }
+    if (!FM.core.player || FM.core.player !== FM.core.dd || FM.dropdown.committing || FM.dropdown.pending) { return; }
     // Inline leaves have no stable id after the panel is torn down. Commit
     // the card as the outgoing history/focus anchor before native navigation.
     var card = document.getElementById(FM.core.player);
-    if (card) { card.focus(); FM.core.rememberNativeAction(card.id); }
+    if (!card || !card.isConnected || card.disabled || card.getAttribute('aria-disabled') === 'true') {
+      FM.core.say('The player changed. Check the current card before trying again.');
+      FM.player.collapse(FM.core.player);
+      return;
+    }
+    card.focus();
+    FM.core.rememberNativeAction(card.id);
     var own = encodeURIComponent(FM.core.dd);
-    FM.core.dd = null; FM.core.player = null; FM.core.ddpend = false;
-    FM.core.sayPost('/dropdown/select?path=&index=' + idx + '&id=' + own);
+    FM.core.dd = null; FM.core.ddpend = false;
+    FM.player.teardownPanels();
+    // The native root can still be closing even though its inline menu is
+    // gone. Use the shared selection gate until the reply has settled.
+    var selection = { accepted: false, promise: null, rootLeaf: true };
+    var currentVisit = FM.core.captureVisit();
+    FM.dropdown.committing = selection;
+    selection.promise = FM.core.sayPost('/dropdown/select?path=&index=' + idx + '&id=' + own).then(async function (text) {
+      // The leaf can navigate. A successful reply alone cannot establish
+      // that a command waiting behind this choice still has the same owner.
+      if (!currentVisit() || !/ (selected|checked|unchecked)$/.test(text)) return;
+      await FM.core.bodyRequest;
+      selection.accepted = FM.dropdown.committing === selection && currentVisit()
+        && !FM.core.refreshing && !FM.core.pending && !FM.core.refreshFails;
+    }).finally(function () {
+      if (FM.dropdown.committing === selection) FM.dropdown.committing = null;
+    });
+    return selection.promise;
   },
 
   // A player sub-select opens its own submenu (a child of the already-open root session) on

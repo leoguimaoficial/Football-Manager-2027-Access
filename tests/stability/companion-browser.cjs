@@ -774,6 +774,11 @@ async function run() {
     await page.locator('#card').press('Enter');
     await reply('/player/panel?id=card', '<p><button type="button" data-player-leaf="1" onclick="fmpselect(1)">Instructions</button></p>');
     await page.getByRole('button', {name:'Instructions'}).press('Enter');
+    const beforeCardReopen = await page.evaluate(() => requests.length);
+    assert.equal(await page.locator('#card-panel button').count(), 0);
+    assert.equal(await page.locator('#card').getAttribute('aria-expanded'), 'false');
+    await page.locator('#card').press('Enter');
+    assert.deepEqual(await page.evaluate(start => requests.slice(start).map(r => r.url), beforeCardReopen), []);
     await reply('/dropdown/select?path=&index=1&id=card', 'Menu unavailable');
     await reply('/speak?text=Menu%20unavailable', '');
     await body(cards, 'cards');
