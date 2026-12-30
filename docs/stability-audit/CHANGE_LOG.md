@@ -340,3 +340,9 @@
 - P1, origin e67db8f, candidate 450cf14. Build Release and run `node tests/stability/tabs-browser.cjs`. The fixture uses production TabBarHtml, which matches FM26 4d38a025 after the namespace rename. Hold Enter and press again while the tab is pending. Three activation requests arrived instead of one.
 - Cause — the ordinary button guard excluded all role-bearing buttons. Include the existing role=tab activation path. Retain disabled tabs, arrow browsing, the original Tab sequence and actions on other controls.
 - Verification — Chromium passed the held key, repeated presses before and after the reply, a fresh Space press on another tab, changed focus, selection and axe. 71 focused, 214 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No native play or NVDA. Rollback with git revert 450cf14.
+
+## RACE-027 — Guard context menu actions
+
+- P1, origin c0b2aa3, candidate 12d7563. Run `node tests/stability/companion-browser.cjs`. Open a menu with an unavailable option and a checked Compare action. Hold Enter on Compare, release and press again while waiting. Three requests were sent instead of one.
+- Cause — the button guard excluded menu actions. Include menu items and checked menu items with native activation. Keep the independent folder and Back queue, unavailable-item reading and Escape behavior.
+- Verification — Chromium passed a single activation, movement through the unavailable item, preserved focus and Escape. The tab fixture also passed. 69 focused, 214 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. Native play and NVDA pending. Rollback with git revert 12d7563.

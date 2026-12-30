@@ -6,7 +6,7 @@
 | Inbox, portal, news, profiles | Full content, read state, exact history origin | JS return tests. Native round trips pending. |
 | Squad, database, tactics, training | Row identity, selection, paging, keyboard and focus | Existing contracts. Preserve the validated table slicing and timing. |
 | Search, offers, contracts, interviews | Current query, correct targets, one action, cancel and return | Controlled JS and C# suites. Native results pending. |
-| Dialogs, dropdowns, player cards | Focus isolation, Escape, late replies, correct action owner | A11Y-001 covers reused cards and Escape. Test delayed failures next. |
+| Dialogs, dropdowns, player cards | Focus isolation, Escape, late replies, correct action owner | Controlled browser and unit coverage of player cards, menu closes, search, tabs, calendar and tactical choices. Native validation pending. |
 | Matches and processing | Score, goal, VAR, audio, substitutions and Continue | Unit and Chromium checks for sound settings, Continue and match shortcuts. Real speech and audio pending. |
 | Transport and session changes | Complete framing, no replay, FIFO, cancellation, new session isolation | Seeded HTTP and dispatcher cases, listener restart and lost quick-save response. Slow clients and reconnection pending. |
 | Resources | Bounded queues, handles, latency and memory | Five-minute and 30-minute dispatcher runs passed. Two-hour run underway. Limited CPU and memory trials pending. |
