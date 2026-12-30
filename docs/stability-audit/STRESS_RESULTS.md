@@ -557,3 +557,14 @@ EXP-036 from codex/stability-event-window at 1cf5502 integrated at 853d766. 56 c
 - {"seed":3423,"count":10000,"totals":[1235,1244,1232,1290,1251,1297,1184,1267],"reads":13620,"updates":18788,"maxRetained":2}
 - elapsedMs=5035 rounds=205 executed=1296 expected=1296 expired=176 rejected=168 thrown=16 peak=8 pending=0 p95ms=33.421 handles=269 privateBytes=11157504 cpuMs=422 gc2=0
 - {"seed":3425,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Integration 23 — 6142740
+
+EXP-037 through EXP-039 from codex/stability-lobby-visibility at 3301623 integrated at 6142740. 57 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 3bafe2cf4b72cabf4418e5836e0e0f8dc7b764c3. Logs artifacts/stability-gatemerge23-*.log and stability-merge23-build.log. The 32-case model passed. Ten additional failures involved overlapping status switches, a hidden results table, competing headings and hidden frames. A transient switch retains the previous observation only for its own display, preserving the subsequent ready transition.
+
+- seed=3426 frames=50000 valid=20072 rejected=29928 elapsedMs=472
+- seed=3428 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4585 handles=275
+- {"seed":3429,"count":2000,"totals":[258,255,246,262,271,233,236,239],"pauses":0,"idleMs":0,"reads":3754,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3019.1814999999997}
+- {"seed":3430,"count":10000,"totals":[1272,1292,1189,1233,1236,1271,1230,1277],"reads":13697,"updates":18713,"maxRetained":2}
+- elapsedMs=5021 rounds=203 executed=1336 expected=1336 expired=160 rejected=128 thrown=24 peak=8 pending=0 p95ms=33.840 handles=259 privateBytes=10342400 cpuMs=141 gc2=0
+- {"seed":3432,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
