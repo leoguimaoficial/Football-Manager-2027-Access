@@ -395,3 +395,7 @@ P1, FM.core and the values stream. A focused playback slider displayed one posit
 ## RACE-043 — A live slider update overwrites an active drag
 
 P1, FM.core.editingSlider. A native value arriving between pointer down and release reset the position chosen by the player. Fixed in 4a5cd8c.
+
+## RACE-044 — A refused history move survives its command
+
+P1, FM.core.historyCommand. A refused Back or Forward remained eligible to restore the cursor on a later unrelated transition. Fixed in 349ea5e.

@@ -645,3 +645,9 @@
 - P1, origin b960597, candidate 4a5cd8c. Run `node tests/stability/companion-browser.cjs`. Drag playback from 4 to 1, then deliver native position 4 before releasing the pointer. Position jumped back to 4.
 - Cause — the edit guard started only on change. Track the pressed slider and pointer through release or cancellation and clear it on blur or navigation.
 - Verification — drag, release, cancellation, actual submitted value and subsequent live update passed. Gate 29 passed. Native slider and manual NVDA pending. Rollback with git revert 4a5cd8c.
+
+## RACE-044 — Retire a rejected history handoff
+
+- P1, origin 537919e, candidate 349ea5e. Run `node tests/stability/companion-browser.cjs`. Refuse Alt+BracketLeft with back not available and deliver the current body. A completed Back intent remained in the client with index 4.
+- Cause — command settlement handled transport completion without consulting the history reply. Retire the issuing intent on a nonempty server refusal, retaining the existing deferred read and the empty success path.
+- Verification — both shortcut directions and the native Back button spoke their refusals and cleared the intent. A later successful press kept the normal return. 115 focused, 224 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2852 and inbox fixture passed. Release clean. Native history and manual NVDA pending. Rollback with git revert 349ea5e.
