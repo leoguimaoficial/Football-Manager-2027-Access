@@ -2107,6 +2107,14 @@ async function run() {
     assert.deepEqual(await page.evaluate(start => requests.slice(start).filter(r => r.url.startsWith('/settext')).map(r => r.url), newCapture),
       ['/settext?id=shortcut&screen=shortcut-visit&value=Control', '/settext?id=shortcut&screen=shortcut-visit&value=KeyJ']);
     assert.equal(await field.getAttribute('readonly'), '');
+    await stream('screen', 'live-score', '400');
+    await reply('/body', match('Porto 0–0 Braga',401), {'X-FM-Token':'live-score','X-FM-Screen-At':'402'});
+    for (const invalid of ['Infinity', 'NaN', '-1', '3.5', '9007199254740992']) {
+      await stream('score', 'Invalid', invalid);
+      assert.equal(await score.innerText(), 'Porto 0–0 Braga');
+    }
+    await stream('score', 'Porto 1–0 Braga', '405');
+    assert.equal(await score.innerText(), 'Porto 1–0 Braga');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

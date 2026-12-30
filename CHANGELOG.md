@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep the last valid match score when a live update carries an invalid sequence number.
 - Keep the final page readable when a table reports a row count near the integer limit.
 - Preserve extra match statistics when a cell contains both a tally and a percentage.
 - Discard queued shortcut keys when leaving and reopening the key assignment screen.

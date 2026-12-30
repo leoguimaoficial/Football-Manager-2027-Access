@@ -7102,7 +7102,8 @@ FMES.addEventListener('commentary', function (e) {
   n.textContent = e.data;
 });
 FMES.addEventListener('score', function (e) {
-  var at = Number(e.lastEventId) || 0;
+  var at = Number(e.lastEventId);
+  if (!Number.isSafeInteger(at) || at < 0) return;
   if (at && FM.core.score && at < FM.core.score.at) return;
   FM.core.score = { owner: FM.core.screenEventOwner || FM.core.screenIdentity(FMTOKEN), text: e.data, at: at };
   FM.core.applyScore();
