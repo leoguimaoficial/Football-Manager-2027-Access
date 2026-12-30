@@ -1944,3 +1944,7 @@ Origin 8c19b6d. Run the installer tests with FullyQualifiedName~LockedUnchangedF
 ## BUG-070 — Give each state write its own staging file
 
 Origin 8c19b6d. Run the installer tests with FullyQualifiedName~SavingStatePreserves. The earlier .new file disappeared after a successful save. The corrected case kept its bytes and saved the new version. Failed receipt writes in the lock fixture left no extra staging entries. Rerun the synthetic transaction matrix with `pwsh -NoProfile -File artifacts/stability-transaction-matrix.ps1`. All 30 installation, 30 update and 22 removal interruptions preserved the preceding bytes. See artifacts/stability-locked-transactions.log. Rollback with git revert 0a20f05.
+
+## BUG-071 — Use the last catalog after parsing failures
+
+Origin 0a20f05. Run installer tests with FullyQualifiedName~OnlineTests. Six invalid responses raised JsonException, InvalidDataException, KeyNotFoundException or InvalidOperationException. All six now preserve the previous catalog, its timestamp and exact bytes with Online=false. Without a cache the malformed entry still fails. Cancellation still propagates. See artifacts/stability-catalog-before.log, stability-catalog-after.log and stability-catalog-final.log. All 28 local online-service tests passed with fake handlers. Rollback with git revert cb021f4.

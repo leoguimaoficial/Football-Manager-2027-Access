@@ -1499,3 +1499,7 @@ P1 offline, InstallationService.Recover and Distribution.RestoreState. Rollback 
 ## BUG-070 — Saving state consumed a preexisting staging file
 
 P1 offline, Distribution.Save. A fixed .new path was overwritten and moved, losing earlier staging data. A failed move could also leave new bytes in that location. Use an exclusive unique sibling and clean up only the file created by this attempt. Fixed in 0a20f05.
+
+## BUG-071 — Malformed release responses hid an available cached catalog
+
+P2 offline, GitHubReleaseService.GetAsync. Invalid JSON, missing fields or unexpected entry types could bypass the existing fallback and interrupt the installer. Scope structural errors to the entry parser and use the previous catalog only on a failed refresh with a cache and no requested cancellation. Fixed in cb021f4.

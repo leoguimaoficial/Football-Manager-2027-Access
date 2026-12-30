@@ -1225,3 +1225,14 @@ The isolated installer test used `pwsh -NoProfile -File artifacts/stability-payl
 - {"seed":4079,"count":10000,"totals":[1246,1230,1250,1279,1243,1287,1234,1231],"reads":13717,"updates":18758,"maxRetained":2}
 - elapsedMs=5050 rounds=203 executed=1296 expected=1296 expired=128 rejected=200 thrown=31 peak=8 pending=0 p95ms=37.894 handles=281 privateBytes=10698752 cpuMs=281 gc2=0
 - {"seed":4081,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate catalog — cb021f4
+
+84 commands and Release passed. 1765 mod, seven script suites, 112 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The cached catalog survived six malformed responses. The no-cache and cancellation cases also passed. Staged tree c9a5a45042870a8ba7aa87274dc41bc82b9d55db. Logs artifacts/stability-gatecatalog-*.log and stability-catalog-build.log.
+
+- seed=4090 frames=50000 valid=20063 rejected=29937 elapsedMs=405
+- seed=4092 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4580 handles=275
+- {"seed":4093,"count":2000,"totals":[241,248,224,273,249,238,259,268],"pauses":0,"idleMs":0,"reads":3776,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3063.5369}
+- {"seed":4094,"count":10000,"totals":[1257,1246,1227,1284,1297,1236,1239,1214],"reads":13781,"updates":18714,"maxRetained":2}
+- elapsedMs=5041 rounds=216 executed=1336 expected=1336 expired=232 rejected=160 thrown=20 peak=8 pending=0 p95ms=36.601 handles=272 privateBytes=10915840 cpuMs=188 gc2=0
+- {"seed":4096,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
