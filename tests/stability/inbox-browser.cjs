@@ -121,6 +121,9 @@ async function run() {
     await arrive('other', readingPane('Another email','Unrelated item'));
     await page.keyboard.press('Alt+ArrowLeft');
     assert.equal(await focus(), 'list');
+    await arrive('messages', readingPane('Another email','Unrelated item'));
+    await page.keyboard.press('Alt+ArrowLeft');
+    assert.equal(await focus(), 'list');
     const twoMessages = readingPane('First message', 'First item').replace(
       '<button type="button" id="next">Next</button>',
       '<button type="button" id="second" onclick="fmmsg(\'second\')">Second item</button>');

@@ -605,7 +605,10 @@ FM.core = {
     }
     if (FM.date) { FM.date.teardown(); }
     if (FM.search) { FM.search.abandon(); }
-    if (FM.messages) { FM.messages.cancelRead(); }
+    if (FM.messages) {
+      FM.messages.cancelRead();
+      FM.messages.current = null;
+    }
     if (FM.core.restructureTimer) {
       clearTimeout(FM.core.restructureTimer);
       FM.core.restructureTimer = null;
@@ -989,6 +992,9 @@ FM.core = {
       if (!document.getElementById('fmscore')) FM.core.clearCommentary();
       var changedOwner = b.t && FM.core.screenIdentity(b.t) !== FM.core.screenIdentity(FMTOKEN);
       if (changedOwner) {
+        // A body may also arrive before the screen notification. Once the
+        // old reading pane is gone its label id cannot identify a later visit.
+        if (FM.messages) FM.messages.current = null;
         // A late speech response belongs to the screen it was requested on.
         FM.core.speechGeneration++;
         FM.core.speechNotice(false);
