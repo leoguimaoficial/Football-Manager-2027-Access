@@ -61,7 +61,9 @@ public struct TurnoverClaim
             return PossessionHolder.None;
         }
 
-        if (inReplay) return PossessionHolder.None;
+        // Different viewers can finish processing scans in a different order
+        // from the native reads. A late scan must not rewind the shared claim.
+        if (inReplay || lastEventIndex <= _highWater) return PossessionHolder.None;
 
         _highWater = lastEventIndex;
         if (!occurred) return PossessionHolder.None;

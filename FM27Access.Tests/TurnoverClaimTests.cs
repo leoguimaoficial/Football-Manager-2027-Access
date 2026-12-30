@@ -12,6 +12,21 @@ namespace FM27Access.Tests;
 /// </summary>
 public class TurnoverClaimTests
 {
+    [Theory]
+    [InlineData(11)]
+    [InlineData(12)]
+    public void AnOlderOrRepeatedViewerScanCannotReplaceTheLatestClaim(int staleIndex)
+    {
+        var claim = new TurnoverClaim();
+        claim.Observe(true, 10, false, false, false);
+        // Both viewers captured the earlier bookmark. The scan through
+        // event 12 reaches the shared arbiter before its slower peer.
+        Assert.Equal(PossessionHolder.Reference, claim.Observe(true, 12, false, true, true));
+        Assert.Equal(PossessionHolder.None, claim.Observe(true, staleIndex, false, true, false));
+        Assert.Equal(12, claim.HighWater);
+        Assert.Equal(PossessionHolder.Opposition, claim.Observe(true, 13, false, true, false));
+    }
+
     [Fact]
     public void FirstScanBaselinesSilently()
     {
