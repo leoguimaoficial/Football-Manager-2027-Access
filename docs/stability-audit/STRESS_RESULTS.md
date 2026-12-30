@@ -1998,3 +1998,9 @@ The four proposed changes passed together with the frozen client and the separat
 - {"seed":4795,"count":10000,"totals":[1262,1226,1247,1264,1247,1262,1234,1258],"reads":13721,"updates":18773,"maxRetained":2}
 - elapsedMs=5024 rounds=206 executed=1360 expected=1360 expired=160 rejected=128 thrown=19 peak=8 pending=0 p95ms=33.869 handles=264 privateBytes=10928128 cpuMs=375 gc2=0
 - {"seed":4797,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Rebuilt local package — 789bb14828efa2022204f9b48e111c2c1d775084
+
+`pwsh -NoProfile -File artifacts/stability-package.ps1` verified the local 32-file payload, production profile, absence of developer tools and debug symbols, and native reference checks on Steam 27314995 with 471 types and 5,341 members. Manifest SHA256 D935C7D8DC27B6B3BB7C99FF25A0CF3C5864982729E983050F05F6936123CBAE. Logs artifacts/stability-package-playback.log and stability-roundtrip-playback.log.
+
+`pwsh -NoProfile -File artifacts/stability-roundtrip-playback.ps1` used those exact 32 files in a disposable 37-file archive with a synthetic loader. Clean install and upgrade from a synthetic 0.9.0 both passed with 36 receipt files, exact payload bytes, simulated damage, repair and removal. The original configuration, synthetic save and unrelated mod survived. The game installation was read only for the compatibility check. No game launch, deployment or remote release occurred.
