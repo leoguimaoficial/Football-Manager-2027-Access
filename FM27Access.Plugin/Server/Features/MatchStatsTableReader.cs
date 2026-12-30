@@ -76,9 +76,13 @@ internal static class MatchStatsTableReader
         for (int i = 0; i < textBlock.hierarchy.childCount; i++)
         {
             var child = textBlock.hierarchy[i];
+            if (!ElementBridge.IsVisible(child)) continue;
             if (child.TryCast<TextElement>() != null)
             {
-                if (label == null) label = ReadText(child);
+                var text = ReadText(child);
+                if (string.IsNullOrWhiteSpace(text)) continue;
+                if (label != null) return false;
+                label = text;
             }
             else
             {
@@ -86,10 +90,11 @@ internal static class MatchStatsTableReader
             }
         }
 
-        if (string.IsNullOrEmpty(label) || cells.Count < 2) return false;
+        if (string.IsNullOrEmpty(label) || cells.Count != 2) return false;
 
         var home = MatchStatsHtml.FoldCell(CollectTexts(cells[0]));
-        var away = MatchStatsHtml.FoldCell(CollectTexts(cells[cells.Count - 1]));
+        var away = MatchStatsHtml.FoldCell(CollectTexts(cells[1]));
+        if (home.Length == 0 || away.Length == 0) return false;
         row = new MatchStatRow(label, home, away);
         return true;
     }
@@ -99,7 +104,8 @@ internal static class MatchStatsTableReader
     private static bool IsStatRow(VisualElement el)
     {
         var name = el.name;
-        return !string.IsNullOrEmpty(name) && name.EndsWith("Row") && FindChild(el, "TextBlock") != null;
+        return ElementBridge.IsVisible(el) && !string.IsNullOrEmpty(name)
+            && name.EndsWith("Row") && FindChild(el, "TextBlock") != null;
     }
 
     private static int CountStatRows(VisualElement content)
@@ -134,7 +140,7 @@ internal static class MatchStatsTableReader
 
     private static void CollectTextsRec(VisualElement el, List<string> texts, int depth)
     {
-        if (depth < 0) return;
+        if (depth < 0 || !ElementBridge.IsVisible(el)) return;
         if (el.TryCast<TextElement>() != null)
         {
             var t = ReadText(el);
@@ -151,7 +157,7 @@ internal static class MatchStatsTableReader
         for (int i = 0; i < parent.hierarchy.childCount; i++)
         {
             var child = parent.hierarchy[i];
-            if (child.name == name) return child;
+            if (child.name == name && ElementBridge.IsVisible(child)) return child;
         }
         return null;
     }
@@ -162,6 +168,7 @@ internal static class MatchStatsTableReader
         for (int i = 0; i < el.hierarchy.childCount; i++)
         {
             var child = el.hierarchy[i];
+            if (!ElementBridge.IsVisible(child)) continue;
             if (child.name == name) return child;
             var found = FindDescendant(child, name, depth - 1);
             if (found != null) return found;
