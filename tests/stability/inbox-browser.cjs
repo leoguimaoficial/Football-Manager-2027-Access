@@ -87,6 +87,28 @@ async function run() {
     assert.equal(urls.filter(url => url.startsWith('/message/close')).length, 2);
     assert.equal(urls.filter(url => url.startsWith('/activate?id=filter')).length, 2);
     assert.equal(urls.filter(url => url.startsWith('/body')).length, 6);
+    const readingPane = (text, label) => '<main><h1>Messages</h1><section data-fm-msg-list tabindex="-1" id="list">' +
+      '<button type="button" id="mail" onclick="fmmsg(\'mail\')">' + label + '</button>' +
+      '<button type="button" id="next">Next</button></section><p id="content" tabindex="-1" data-fm-msg-body>' + text + '</p></main>';
+    const arrive = async (token, html) => {
+      await page.evaluate(token => FMES.dispatchEvent(new MessageEvent('screen', {data:token})), token);
+      await reply('/body', html, token);
+    };
+    await arrive('messages', readingPane('Old','New item'));
+    await page.locator('#mail').press('Enter');
+    await reply('/activate?id=mail', 'Activated New item');
+    await reply('/body', readingPane('New','New item'), 'messages');
+    assert.equal(await focus(), 'content');
+    await page.keyboard.press('Alt+ArrowLeft');
+    assert.equal(await focus(), 'mail');
+    await page.keyboard.press('Enter');
+    await page.locator('#next').focus();
+    await reply('/activate?id=mail', 'Activated New item');
+    await reply('/body', readingPane('Updated','New item'), 'messages');
+    assert.equal(await focus(), 'next');
+    await arrive('other', readingPane('Another email','Unrelated item'));
+    await page.keyboard.press('Alt+ArrowLeft');
+    assert.equal(await focus(), 'list');
     assert.deepEqual(errors, []);
     console.log('PASS: message return, reused row, unread refresh and new open, keyboard and axe');
   } finally {

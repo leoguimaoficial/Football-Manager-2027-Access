@@ -3015,7 +3015,7 @@ FM.contextmenu = {
 // a beat after the activation, so open() pulls it in and only moves focus once it has changed to the
 // opened email.
 FM.messages = {
-  current: null,    // id of the last-opened email button, so Alt+Left can return to it
+  current: null,    // last-opened email and its owner, so Alt+Left can return to it
   wantBody: false,  // a focus-the-body is pending
   staleText: null,  // the body shown before this open, so we can tell when it has updated
   tries: 0,
@@ -3041,9 +3041,9 @@ FM.messages = {
   // previously shown email - otherwise focus lands on, and the screen reader announces, the old body.
   open: function (id) {
     FM.messages.cancelRead();
-    var request = { owner: FM.core.screenIdentity(FMTOKEN) };
+    var request = { owner: FM.core.screenIdentity(FMTOKEN), origin: document.activeElement };
     FM.messages.reading = request;
-    FM.messages.current = id;
+    FM.messages.current = { id: id, owner: request.owner };
     FM.messages.staleText = FM.messages.bodyText();
     FM.messages.wantBody = true;
     FM.messages.tries = 0;
@@ -3078,8 +3078,11 @@ FM.messages = {
     var body = document.querySelector('[data-fm-msg-body]');
     var txt = body ? body.textContent : null;
     if (!body || txt === FM.messages.staleText) { FM.messages.pump(); return; }
+    var active = document.activeElement;
+    var ownsFocus = !active || active === document.body || active === body
+      || active === FM.messages.reading.origin || active.id === FM.messages.current.id;
     FM.messages.cancelRead();
-    FM.messages.refocus(body);
+    if (ownsFocus) { FM.messages.refocus(body); }
   },
 
   // Focus an element, blurring and refocusing on a fresh tick when it is already focused so the
@@ -3117,7 +3120,8 @@ FM.messages = {
   // Focus the currently displayed email's button (the last one opened). Falls back to the message-list
   // region when none is known yet, so Alt+Left still lands you in the list.
   goLabel: function () {
-    var btn = FM.messages.current ? document.getElementById(FM.messages.current) : null;
+    var current = FM.messages.current;
+    var btn = current && current.owner === FM.core.screenIdentity(FMTOKEN) ? document.getElementById(current.id) : null;
     if (btn) { btn.focus(); return; }
     var region = document.querySelector('[data-fm-msg-list]');
     if (region) { region.focus(); }

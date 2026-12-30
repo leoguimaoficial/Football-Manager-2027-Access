@@ -56,6 +56,7 @@ Version 0.1.0 is the first public release.
 - Prevent a repeated tab activation while the game is still loading that tab's content.
 - Prevent a repeated action from a context menu while its first request is pending.
 - Keep a delayed Unread inbox update from moving focus after you open another message or leave the inbox.
+- Keep a newer cursor choice when the reading pane updates and return to the current message list with Alt+Left.
 
 ## [0.10.0] - 2026-12-29
 

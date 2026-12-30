@@ -53,6 +53,33 @@ test('a delayed reading pane cannot focus a body on a different screen',()=>{
  assert.equal(s.document.activeElement,null);
  assert.equal(s.messages.wantBody,false);
 });
+test('Alt+Left cannot follow an email button reused on another reading surface',()=>{
+ const s=readingPane();
+ const region={id:'new-list',focus(){s.document.activeElement=this;}};
+ const lookup=s.document.querySelector;
+ s.document.querySelector=selector=>selector==='[data-fm-msg-list]'?region:lookup(selector);
+ s.setRows([['first','11']]);
+ s.messages.open('first');
+ s.pane.textContent='New';
+ s.messages.focusBody();
+ s.messages.goLabel();
+ assert.equal(s.focus(),'first');
+ s.context.FMTOKEN='Other inbox';
+ s.setRows([['first','99']]);
+ s.messages.goLabel();
+ assert.equal(s.focus(),'new-list');
+});
+test('opening a new email cannot move focus away from a later cursor choice',()=>{
+ const s=readingPane();
+ const [first,next]=s.setRows([['first','11'],['next','22']]);
+ first.focus();
+ s.messages.open('first');
+ next.focus();
+ s.pane.textContent='New';
+ s.messages.focusBody();
+ assert.equal(s.document.activeElement,next);
+ assert.equal(s.messages.wantBody,false);
+});
 test('an old reading pane reply cannot schedule a poll for a newer message',()=>{
  const s=readingPane();
  s.messages.open('first');
