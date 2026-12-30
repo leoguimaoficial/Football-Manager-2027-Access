@@ -334,3 +334,9 @@
 - P1, origin bfe93bc, candidate a992be8. Run `node tests/stability/search-browser.cjs`. Reject the Port filter after typing Rio. The older failure added one announcement and one refresh. Reject the Braga filter after moving focus away. Two close requests were sent.
 - Cause — the generic failure handler only checked screen identity, and recovery competed with an already queued close. Allow a stale search to decline generic feedback while retaining logging and required cleanup. Reuse the queued close for the same field and owner.
 - Verification — Chromium passed the stale error, focus loss, switching from city to country and a lost current selection. Current uncertainty feedback and a fresh read remained available, with no replay. Twelfth cumulative gate passed. No game or manual NVDA. Rollback with git revert a992be8.
+
+## RACE-026 — Guard tab activation until the confirmed body
+
+- P1, origin e67db8f, candidate 450cf14. Build Release and run `node tests/stability/tabs-browser.cjs`. The fixture uses production TabBarHtml, which matches FM26 4d38a025 after the namespace rename. Hold Enter and press again while the tab is pending. Three activation requests arrived instead of one.
+- Cause — the ordinary button guard excluded all role-bearing buttons. Include the existing role=tab activation path. Retain disabled tabs, arrow browsing, the original Tab sequence and actions on other controls.
+- Verification — Chromium passed the held key, repeated presses before and after the reply, a fresh Space press on another tab, changed focus, selection and axe. 71 focused, 214 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No native play or NVDA. Rollback with git revert 450cf14.

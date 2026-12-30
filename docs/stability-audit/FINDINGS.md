@@ -183,3 +183,7 @@ P1, FM.search.key. A repeat from the key that loaded a result list could select 
 ## RACE-025 — Superseded search failure and duplicate cleanup
 
 P1, FM.search. A failed old filter interrupted a new query. A simultaneous focus change also caused a second close request. Corrected in a992be8.
+
+## RACE-026 — Repeated native tab activation
+
+P1, FM.core.act. The normal activation guard excluded native tabs. A held key and another press before the reply submitted three actions. Corrected in 450cf14. The renderer remains the shared FM26 component.
