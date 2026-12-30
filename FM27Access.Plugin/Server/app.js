@@ -3432,16 +3432,26 @@ FM.msgview = {
       FM.core.refresh(true);
       return;
     }
+    var owner = FM.core.screenIdentity(FMTOKEN), revision = FM.core.screenEventRevision;
+    function stillReturning() {
+      return owner === FM.core.screenIdentity(FMTOKEN) && revision === FM.core.screenEventRevision
+        && !FM.msgview.refreshAfterClose && !FM.msgview.active();
+    }
     FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
+      if (!stillReturning()) { return; }
       FM.core.actResult(t);
       // Removing a read row shifts the inbox's native row bindings. A clean replacement prevents
       // Idiomorph from retaining the departed row's label on a reused table node. The post-refresh
       // hook below returns focus to the same table position, never to the filter button.
       setTimeout(function () {
+        if (!stillReturning()) { return; }
         FM.msgview.restoreUnreadRow = true;
         FM.core.refresh(true);
       }, 400);
-    }, function () { FM.msgview.restoreUnreadRow = true; });
+    }, function () {
+      if (!stillReturning()) { return false; }
+      FM.msgview.restoreUnreadRow = true;
+    });
   },
 
   messageRow: function (rows, messageId) {

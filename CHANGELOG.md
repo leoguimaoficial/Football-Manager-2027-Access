@@ -55,6 +55,7 @@ Version 0.1.0 is the first public release.
 - Close a search list once when a filter fails as you move focus away.
 - Prevent a repeated tab activation while the game is still loading that tab's content.
 - Prevent a repeated action from a context menu while its first request is pending.
+- Keep a delayed Unread inbox update from moving focus after you open another message or leave the inbox.
 
 ## [0.10.0] - 2026-12-29
 

@@ -62,6 +62,30 @@ test('an old reading pane reply cannot schedule a poll for a newer message',()=>
  s.calls[1].reply('Activated second');
  assert.equal(s.timers.size,1);
 });
+
+for (const change of ['after command', 'during delay', 'new message', 'same inbox']) {
+ test('the deferred unread refresh respects its owner and visit during ' + change, async () => {
+  const s = create({same:true, unread:true});
+  s.filter.getAttribute = () => null;
+  s.filter.hasAttribute = name => name === 'data-fm-selected';
+  const timers = [], replies = [], reads = [];
+  s.context.setTimeout = fn => timers.push(fn);
+  s.context.FM.core.command = (url, reply) => { replies.push(reply); return Promise.resolve(); };
+  s.context.FM.core.refresh = hard => reads.push(hard);
+  s.open();
+  await new Promise(setImmediate);
+  reads.length = 0;
+  s.view.refreshUnread();
+  assert.equal(replies.length, 2);
+  if (change === 'after command') s.context.FMTOKEN = 'Other';
+  replies[1]('Activated Unread');
+  if (change === 'during delay') s.context.FMTOKEN = 'Other';
+  if (change === 'new message') s.view.open('old-last');
+  timers.forEach(fn => fn());
+  assert.deepEqual(reads, change === 'same inbox' ? [true] : []);
+  assert.equal(s.view.restoreUnreadRow, change === 'same inbox');
+ });
+}
 test('Portal to Messages restores the same native message despite changed DOM ids',()=>{const s=create();s.open();s.land([['new-first','11'],['new-origin','22'],['new-last','33']]);assert.equal(s.focus(),'new-origin');});
 test('a retained message follows its native identity after a same-inbox reorder',()=>{const s=create({same:true});s.open();s.land([['new-first','11'],['new-last','33'],['new-origin','22']]);assert.equal(s.focus(),'new-origin');});
 test('Unread removal preserves the inherited next-row position',()=>{const s=create({same:true,unread:true});s.open();s.land([['new-first','11'],['next-unread','33']]);assert.equal(s.focus(),'next-unread');});
