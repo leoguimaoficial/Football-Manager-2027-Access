@@ -719,3 +719,7 @@ P1, PanelOpenedObserver.DrainPending. A failed attachment read escaped the per-p
 ## EXP-014 — A missed Back click authorizes an unrelated later event
 
 P1, PanelHistoryBackPatch. An unused explicit permit survived the click window indefinitely. This also occurred when a button armed both allowances. Candidate 5e52a96 on codex/stability-panel-callbacks.
+
+## EXP-015 — An obsolete history command renews the form bindings
+
+P1, NativeEditSessionRefresh.DrainPending. The original operation still caused a renewal after a detached or moved button, a changed event or a replaced command. Candidate eb770c0 on codex/stability-edit-owner.

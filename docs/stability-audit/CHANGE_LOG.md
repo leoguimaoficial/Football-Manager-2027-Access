@@ -1110,3 +1110,9 @@
 
 - P1, origin 78a0170, candidate 5e52a96. Run `pwsh -NoProfile -File tests/stability/back-window.ps1`. The production prefix admitted a late event at frames 20 and 30 after unused allowances at 12 and 25. See stability-back-before and stability-back-after.
 - Consume the explicit allowance once within the existing three-frame button budget. Keep the independent button window and inactive pass-through. All 15 cases passed including immediate and deferred actions, expiry, clearing and a frame reset. Native delayed Back callbacks and real navigation require confirmation. Rollback with git revert 5e52a96.
+
+## EXP-015 — Revalidate the deferred history command
+
+- P1, origin 9481130, candidate eb770c0 on codex/stability-edit-owner. Run `pwsh -NoProfile -File tests/stability/edit-owner.ps1`. The real native history orchestration used a disposable panel and event model. Each of four stale scenarios called the renewal stub once (artifacts/stability-edit-owner-before.log).
+- Keep the original operation and check attachment, panel ancestry, current event identity and action id before renewing. Retain the existing scope, foreground, target and Revert readiness checks.
+- After, ten cases passed. Undo, Redo and a clean Revert each renewed once. Stale cases and an enabled Revert did not renew. All 18 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response, seed 3040 and 10,000 live transitions at seed 3041. Both Release builds passed. Verify real edit sessions, including replacement callbacks, before integration. Rollback with git revert eb770c0.
