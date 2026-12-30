@@ -368,6 +368,7 @@ public sealed class InstallationService
         var journal = Distribution.Read<TransactionJournal>(path);
         if (journal.Schema != 1 || journal.Phase is not ("preparing" or "applying" or "committed")) throw new InvalidDataException("Unknown recovery journal.");
         if (journal.Phase is "committed" or "preparing") { CleanupTransaction(root); return; }
+        var changed = new List<JournalEntry>();
         foreach (var entry in journal.Entries)
         {
             if (entry.Path != "BepInEx/config/BepInEx.cfg" && !Distribution.IsModPath(entry.Path) && !Distribution.IsLoaderPath(entry.Path))
@@ -379,8 +380,11 @@ public sealed class InstallationService
             if (current != entry.BeforeHash && current != entry.AfterHash) throw new IOException("Recovery conflict; changed file preserved: " + entry.Path);
             if (entry.BeforeHash is not null && !Distribution.Hash(InstallationStateService.StatePath(root, entry.Backup)).Equals(entry.BeforeHash, StringComparison.OrdinalIgnoreCase))
                 throw new IOException("Recovery backup damaged; transaction preserved.");
+            // An unchanged target may be the locked file that triggered rollback.
+            if (current != entry.BeforeHash) changed.Add(entry);
         }
-        foreach (var entry in journal.Entries.Reverse())
+        changed.Reverse();
+        foreach (var entry in changed)
         {
             string target = Distribution.Target(root, entry.Path);
             if (entry.BeforeHash is null) { if (File.Exists(target)) File.Delete(target); }
@@ -392,9 +396,8 @@ public sealed class InstallationService
                 File.Move(restored, target, true);
             }
         }
-        Restore("installation.json", journal.Receipt); Restore("logging.json", journal.Logging);
-        void Restore(string name, byte[]? bytes)
-        { string target = InstallationStateService.StatePath(root, name); if (bytes is null) File.Delete(target); else File.WriteAllBytes(target, bytes); }
+        Distribution.RestoreState(InstallationStateService.StatePath(root, "installation.json"), journal.Receipt);
+        Distribution.RestoreState(InstallationStateService.StatePath(root, "logging.json"), journal.Logging);
         CleanupTransaction(root);
     }
     private static void CleanupTransaction(string root)

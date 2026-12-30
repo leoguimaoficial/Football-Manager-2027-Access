@@ -9,6 +9,12 @@ if ($start -lt 0 -or $end -lt 0) { throw 'Cannot locate update helper.' }
 $apply = $source.Substring($start, $end - $start)
 $apply = $apply.Replace('public async Task StageAsync(', 'public static async Task StageAsync(')
 $apply = $apply.Replace('CancellationToken ct)', 'CancellationToken ct, DownloadService download)')
+$distribution = Get-Content -Raw (Join-Path $root 'installer/FM27Access.Installer.Core/Distribution.cs')
+$restore = $distribution.IndexOf('    internal static void RestoreState(')
+$restoreEnd = $distribution.IndexOf('    public static T Read<T>(', $restore)
+if ($restore -lt 0 -or $restoreEnd -lt 0) { throw 'Cannot locate state recovery.' }
+$apply = $apply.Replace('Distribution.RestoreState(', 'RestoreState(')
+$apply += $distribution.Substring($restore, $restoreEnd - $restore)
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -135,13 +141,14 @@ $tests = @'
             var args = new[] {"--apply-update", target, Distribution.Hash(helper), "1", "0", original};
             FakeProcess.Launches = 0;
             FakeProcess.Failure = failure;
-            using (var locked = failure == "receipt" ? File.Create(receipt + ".new")
+            if (failure == "receipt" && !prior) Directory.CreateDirectory(receipt);
+            using (var locked = failure == "receipt" && prior ? File.OpenRead(receipt)
                 : failure == "locked" ? File.OpenRead(target) : null)
             {
                 try { Apply(args); throw new InvalidOperationException("Expected update failure"); }
-                catch (IOException) { }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
             }
-            if (failure == "receipt") File.Delete(receipt + ".new");
+            if (failure == "receipt" && !prior) Directory.Delete(receipt);
             var exact = Directory.GetFiles(directory).Length == before.Count &&
                 before.All(pair => File.Exists(pair.Key) && File.ReadAllBytes(pair.Key).SequenceEqual(pair.Value));
             var expectedLaunches = failure is "receipt" or "locked" ? 0 : 1;

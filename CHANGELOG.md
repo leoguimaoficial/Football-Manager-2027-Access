@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Restore changed files when a locked configuration or receipt interrupts installation. Preserve earlier staging files.
 - Keep the installer open if its update helper fails to start and allow startup with a damaged cleanup receipt.
 - Keep searching for valid installations when a game folder or launcher record is damaged.
 - Show the compatibility warning when a damaged game file or invalid loader profile prevents startup.

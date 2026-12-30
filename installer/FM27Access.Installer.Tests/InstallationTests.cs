@@ -201,6 +201,56 @@ public sealed class InstallationTests
         await s.InstallAsync(f.Game, f.Staged, next, null, default);
         Assert.Equal("0.2.0", state.Read(f.Game)!.Version);
     }
+    [Fact]
+    public void SavingStatePreservesAnEarlierStagingFile()
+    {
+        using var f = new Fixture();
+        string path = Path.Combine(f.Root, "state.json");
+        File.WriteAllText(path, "old state");
+        File.WriteAllText(path + ".new", "earlier staging");
+        Distribution.Save(path, new { version = 2 });
+        Assert.Equal(2, Distribution.Read<JsonElement>(path).GetProperty("version").GetInt32());
+        Assert.Equal("earlier staging", File.ReadAllText(path + ".new"));
+    }
+
+    [Theory]
+    [InlineData("config", false)]
+    [InlineData("config", true)]
+    [InlineData("receipt", true)]
+    [InlineData("logging", true)]
+    public async Task LockedUnchangedFileDoesNotBlockRollback(string locked, bool update)
+    {
+        using var f = new Fixture();
+        Fixture.Write(f.Game, "BepInEx/config/BepInEx.cfg", "[Other]\nEnabled = true\n");
+        if (update)
+        {
+            await f.Service().InstallAsync(f.Game, f.Staged, f.Manifest, null, default);
+            Fixture.Write(f.Staged, Distribution.PluginRoot + "FM27Access.Plugin.dll", "new payload");
+            f.Build("0.2.0");
+        }
+        var path = locked switch
+        {
+            "receipt" => InstallationStateService.StatePath(f.Game, "installation.json"),
+            "logging" => InstallationStateService.StatePath(f.Game, "logging.json"),
+            _ => Distribution.Target(f.Game, "BepInEx/config/BepInEx.cfg")
+        };
+        string[] Files() => Directory.EnumerateFiles(f.Game, "*", SearchOption.AllDirectories)
+            .Where(file => file != InstallationStateService.StatePath(f.Game, "operation.lock"))
+            .OrderBy(file => file, StringComparer.Ordinal).ToArray();
+        var previous = Files().ToDictionary(file => file, File.ReadAllBytes);
+        using (File.OpenRead(path))
+        {
+            var error = await Record.ExceptionAsync(() => f.Service().InstallAsync(f.Game, f.Staged, f.Manifest, null, default));
+            Assert.True(error is IOException or UnauthorizedAccessException);
+            Assert.False(File.Exists(InstallationStateService.StatePath(f.Game, "journal.json")));
+            Assert.Equal(previous.Keys.ToArray(), Files());
+            foreach (var file in previous) Assert.Equal(file.Value, File.ReadAllBytes(file.Key));
+        }
+        await f.Service().InstallAsync(f.Game, f.Staged, f.Manifest, null, default);
+        var state = new InstallationStateService();
+        Assert.Empty(state.Verify(f.Game, state.Read(f.Game)!));
+    }
+
     [Fact] public async Task MidInstallFailureRollsBackEveryFileAndReceipts()
     {
         using var f = new Fixture();

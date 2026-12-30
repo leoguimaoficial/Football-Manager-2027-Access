@@ -131,10 +131,26 @@ public static class Distribution
     public static void Save<T>(string path, T value)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        string temp = path + ".new";
-        using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
-        { JsonSerializer.Serialize(stream, value, Json); stream.Flush(true); }
-        File.Move(temp, path, true);
+        string temp = path + ".new-" + Guid.NewGuid().ToString("N");
+        bool created = false;
+        try
+        {
+            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                created = true;
+                JsonSerializer.Serialize(stream, value, Json);
+                stream.Flush(true);
+            }
+            File.Move(temp, path, true);
+            created = false;
+        }
+        finally { if (created) File.Delete(temp); }
+    }
+    internal static void RestoreState(string path, byte[]? original)
+    {
+        if (original is null) { if (File.Exists(path)) File.Delete(path); }
+        else if (!File.Exists(path) || !File.ReadAllBytes(path).SequenceEqual(original))
+            File.WriteAllBytes(path, original);
     }
     public static T Read<T>(string path) => JsonSerializer.Deserialize<T>(File.ReadAllText(path), Json)
         ?? throw new InvalidDataException("Invalid state document.");

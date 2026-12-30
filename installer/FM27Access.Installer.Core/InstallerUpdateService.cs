@@ -109,8 +109,7 @@ public sealed class InstallerUpdateService(DownloadService download, string cach
                 File.Copy(backup, target, true);
                 if (hadBackup) File.Move(previousBackup, backup, true);
                 else File.Delete(backup);
-                if (oldReceipt is null) { if (File.Exists(receiptPath)) File.Delete(receiptPath); }
-                else File.WriteAllBytes(receiptPath, oldReceipt);
+                Distribution.RestoreState(receiptPath, oldReceipt);
             }
             throw;
         }
