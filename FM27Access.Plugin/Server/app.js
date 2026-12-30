@@ -2523,17 +2523,36 @@ FM.nav = {
 // take focus and the browser would otherwise drop the player to the top of the document.
 FM.tablepager = {
   pending: null,
+  turns: new Set(),
+  turnNumber: 0,
 
   go: function (id, otherId, tableId) {
-    var move = document.activeElement.id === id
-      ? { id: id, other: otherId, table: tableId, owner: FM.core.screenIdentity(FMTOKEN), ready: false } : null;
-    FM.tablepager.pending = move;
+    var move = { id: id, other: otherId, table: tableId, owner: FM.core.screenIdentity(FMTOKEN),
+      number: ++FM.tablepager.turnNumber, ready: false };
+    FM.tablepager.pending = document.activeElement.id === id ? move : null;
+    // Keep deliberate consecutive turns. If their replies arrive out of
+    // order, only the newest delivered position should be spoken.
+    FM.tablepager.turns.add(move);
     return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
-      FM.core.say(t);
-      if (move && FM.tablepager.pending === move) { move.ready = true; }
+      FM.tablepager.turns.delete(move);
+      if (move.owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
+      FM.tablepager.turns.forEach(function (turn) {
+        if (turn.owner === move.owner && turn.number < move.number && (turn.id === id || turn.id === otherId)) {
+          turn.superseded = true;
+        }
+      });
+      if (!move.superseded) { FM.core.say(t); }
+      if (FM.tablepager.pending === move) { move.ready = true; }
+      // Dispatch and reply order can differ. Read the actual page even
+      // after a superseded reply, without replaying the turn.
       FM.core.refresh();
     }, function () {
+      FM.tablepager.turns.delete(move);
       if (FM.tablepager.pending === move) { FM.tablepager.pending = null; }
+      if (move.superseded) {
+        if (move.owner === FM.core.screenIdentity(FMTOKEN)) { FM.core.refresh(); }
+        return false;
+      }
     });
   },
 

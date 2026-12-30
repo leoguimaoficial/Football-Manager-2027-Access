@@ -62,6 +62,7 @@ Version 0.1.0 is the first public release.
 - Keep delayed text, slider and stepper confirmations from interrupting the screen you have moved to.
 - Return focus to the dialog title when an update removes the focused control, so Tab continues inside the dialog.
 - Keep earlier button and radio responses from interrupting a new screen or clearing its pending action.
+- Keep page announcements in order when you turn pages quickly, and stop a delayed page count from interrupting a different screen.
 
 ## [0.10.0] - 2026-12-29
 
