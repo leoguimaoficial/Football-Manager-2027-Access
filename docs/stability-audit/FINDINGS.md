@@ -27,3 +27,11 @@ P1, Companion dropdown.load. Confirmed on de06e7e. A screen update parked during
 ## A11Y-004 — Full refresh lost when a popup opens
 
 P1, Companion core.refresh. Reproduced on 2e8692c. A required full DOM replacement became a morph after a pending popup interrupted the body read. Fixed in 46118d4. Native qualification pending.
+
+## RACE-004 — Repeated tactical instruction submissions
+
+P1, Companion FM.ti. Three Enter presses before the first reply produced three requests. An old reply also cleared the active dropdown on another screen. Fixed in 4f6444b. Controlled transport only.
+
+## RACE-005 — Duplicate set-piece move and premature focus
+
+P1, Companion FM.spmove. Two Enter presses sent two move requests and an unrelated refresh could displace focus before confirmation. Fixed in 223571a. Native move and NVDA pending.

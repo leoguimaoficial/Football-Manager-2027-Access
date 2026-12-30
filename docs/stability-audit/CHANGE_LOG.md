@@ -64,3 +64,19 @@
 - Change — preserve the hard requirement for a queued or interrupted full read, consume once when the next actual read begins, and clear stale pending metadata. Soft refreshes still morph. No changes to native commands.
 - Verification — 61 focused cases, 165 JS, 9 distribution, 1711 mod and seven script suites passed. Release build zero warnings and errors. Chromium panel fixture and seeded 2709 run passed. The new regression checks the next ordinary read and the soft-only case. Native and NVDA checks pending.
 - Rollback with git revert 46118d4. Next investigate speech and duplicate actions during an interrupted screen refresh.
+
+## RACE-004 — Single tactical instruction commit
+
+- P1, origin 46118d4, candidate 4f6444b. The loaded instruction select accepted repeated commits before the response and cleared the new dropdown on a late reply.
+- Reproduce with `node --test tests/companion/team-instructions.test.cjs`. Original exit 1, two failed. Three requests instead of one. An old success cleared the new owner. See artifacts/stability-ti-red.log.
+- Cause — committing tracked an id only for focusout. No in-flight key or reply ownership guard.
+- Fix — use an object for the individual selection. Block competing key actions during that commit, reject stale callbacks, and invalidate pending loads and commits on screen change. Retain focusout handling and confirmed feedback.
+- Verification — four focused, 169 JS, 9 distribution, 1711 mod and seven script suites passed. Release build clean. Four Chromium panel cases and seed 2710 passed. No native actions or NVDA. Rollback with git revert 4f6444b. Next inspect set-piece moves.
+
+## RACE-005 — Wait for the confirmed set-piece move
+
+- P1, origin 4f6444b, candidate 223571a. Repeated Enter sent two move commands and focus could jump to the destination before confirmation or after navigation.
+- Reproduce with `node --test tests/companion/set-piece-move.test.cjs`. Exit 1, one passed and three failed. See artifacts/stability-sp-red.log. Hold the response, repeat Enter, deliver an unrelated refresh or navigate before the reply.
+- Cause — FM.spmove stored the destination before confirmation, and its in-flight select was used only for blur handling.
+- Fix — guard the commit and invalidate it on screen change. Only a confirmed reply produces a focus target, consumed by a later body on the same screen. Refusal restores the original option.
+- Verification — four focused, 173 JS, 9 distribution, 1711 mod and seven script suites passed. Release build clean. Panel fixture and seed 2711 passed. Controlled transport only. Native set-piece handoff pending. Rollback with git revert 223571a. Next exercise both selectors with repeated input and delayed replies.
