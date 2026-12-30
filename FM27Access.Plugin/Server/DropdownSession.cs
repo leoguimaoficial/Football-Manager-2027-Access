@@ -189,6 +189,7 @@ internal static class DropdownSessionManager
                 CloseCurrentOnMainThread();
                 var adapter = ServerHandles.ResolveDropdownHandle(cardId, out var error);
                 if (adapter == null) return error;
+                if (adapter.IsDisabled()) return "This control is not available right now.";
                 adapter.ShowPopup();
                 _levels = new List<Level> { new Level { Adapter = adapter } };
                 _ownerId = cardId;
@@ -829,6 +830,11 @@ internal static class DropdownSessionManager
         // A native transition can happen before the next body clears the stack.
         error = ServerHandles.ValidateScreen(_ownerScreen);
         if (error != null) return null;
+        if (_levels[0].Adapter.IsDisabled())
+        {
+            error = "This control is not available right now.";
+            return null;
+        }
 
         var parts = string.IsNullOrEmpty(path) ? Array.Empty<string>() : path.Split('.');
         int target = parts.Length;
@@ -877,6 +883,7 @@ internal static class DropdownSessionManager
                 if (first && ServerHandles.ValidateScreen(_ownerScreen) != null) return true;
                 if (first && retry)
                 {
+                    if (level.Adapter.IsDisabled()) return true;
                     Log("popup not visible after ShowPopup, re-invoking");
                     level.Adapter.ShowPopup();
                 }

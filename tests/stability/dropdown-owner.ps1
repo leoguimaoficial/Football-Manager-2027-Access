@@ -52,7 +52,8 @@ static class Session
     private sealed class Adapter
     {
         public int Shows = 1, Scrolls, Reads;
-        public bool Visible, Ready;
+        public bool Visible, Ready, Disabled;
+        public bool IsDisabled() => Disabled;
         public bool IsPopupVisible() => Visible;
         public void ShowPopup() { Shows++; Visible = true; }
         public void HideEntireHierarchy() { }
@@ -95,6 +96,8 @@ static class Session
     public static int Main()
     {
         Run("visible", true, false, null, true, 1, 0, 0, 1);
+        Run("disabled-retry", false, false, () => TopOrNull.Adapter.Disabled = true, false, 1, 0, 0, 100);
+        Run("disabled-choice", true, true, () => TopOrNull.Adapter.Disabled = true, false, 1, 0, 0, 1);
         Run("same-owner-retry", false, false, () => ServerHandles.Current = "panel#binding:1\u001fnames:1", true, 2, 0, 0, 100);
         Run("closed", false, false, () => _levels = null, false, 1, 0, 0, 1);
         Run("changed-panel", false, false, () => ServerHandles.Current = "panel#binding:2", false, 1, 0, 0, 1);
