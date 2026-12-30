@@ -606,6 +606,7 @@ internal sealed class SetPieceMoveHandle : ServerHandles.Handle
         if (!ok) return message;
 
         long deadline = Environment.TickCount64 + ApplyBudgetMs;
+        bool interrupted = false;
         try
         {
             while (Environment.TickCount64 < deadline)
@@ -614,11 +615,21 @@ internal sealed class SetPieceMoveHandle : ServerHandles.Handle
                 {
                     // A recycled or closed category cannot confirm the move.
                     if (CategoryFrame.panel == null || !ElementBridge.IsVisibleInHierarchy(CategoryFrame)) return false;
-                    var categories = SetPieceInstructions.Categories(CategoryFrame);
-                    foreach (var cat in categories)
-                        if (cat.Frame.Pointer == CategoryFrame.Pointer)
-                            return ServerText.Clean(HeaderText(cat)) != before
-                                && SetPieceInstructions.ContainsSlot(cat, requestedSlot);
+                    try
+                    {
+                        var categories = SetPieceInstructions.Categories(CategoryFrame);
+                        foreach (var cat in categories)
+                            if (cat.Frame.Pointer == CategoryFrame.Pointer)
+                                return ServerText.Clean(HeaderText(cat)) != before
+                                    && SetPieceInstructions.ContainsSlot(cat, requestedSlot);
+                    }
+                    catch (Exception ex) when (ex is not ObjectDisposedException and not TimeoutException)
+                    {
+                        // The category can be rebinding after the drop. Retry
+                        // only its observation within the original budget.
+                        if (!interrupted) Log.Warn($"[SetPieceMove] Readback interrupted ({ex.GetType().Name}).");
+                        interrupted = true;
+                    }
                     return false;
                 });
                 if (applied) return message;

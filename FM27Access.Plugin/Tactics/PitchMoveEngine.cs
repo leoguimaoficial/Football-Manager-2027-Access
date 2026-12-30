@@ -222,6 +222,7 @@ internal static class PitchMoveEngine
         if (!ok || before == null) return message;
 
         long deadline = Environment.TickCount64 + MoveApplyBudgetMs;
+        bool interrupted = false;
         try
         {
             while (Environment.TickCount64 < deadline)
@@ -237,7 +238,18 @@ internal static class PitchMoveEngine
                     // End the wait without converting disappearance into success.
                     if (pitch == null || !ElementBridge.IsVisibleInHierarchy(pitch)
                         || owner != null && !owner.OwnsPitch()) return null;
-                    return PitchMoveConfirmation.IsApplied(before, PitchGrid.ReadOccupants(pitch), source, dest);
+                    try
+                    {
+                        return PitchMoveConfirmation.IsApplied(before, PitchGrid.ReadOccupants(pitch), source, dest);
+                    }
+                    catch (Exception ex) when (ex is not ObjectDisposedException and not TimeoutException)
+                    {
+                        // A transient binding failure after the drop only
+                        // interrupts this observation. Recheck ownership next frame.
+                        if (!interrupted) Log.Warn($"[PitchMove] Readback interrupted ({ex.GetType().Name}).");
+                        interrupted = true;
+                        return false;
+                    }
                 });
                 if (applied == true) return message;
                 if (applied == null) return Unconfirmed;

@@ -62,11 +62,11 @@ class DragAndDropSubsystem
     public void Drop(IDropTarget target)
     {
         Fixture.Drops++;
-        if (Fixture.Mode is "applied" or "normal") Fixture.Apply();
-        if (Fixture.Mode == "delayed") Fixture.Pending = 2;
+        if (Fixture.Mode is "applied" or "normal" or "read" or "read-after" or "persistent" or "disposed" or "lost") Fixture.Apply();
+        if (Fixture.Mode is "delayed" or "read-late") Fixture.Pending = 2;
         if (Fixture.Mode == "unrelated") Fixture.OtherChanged = true;
         if (Fixture.Mode == "detached") Fixture.Pitch.panel = null;
-        if (Fixture.Mode != "normal") throw new InvalidOperationException("Drop returned an error");
+        if (Fixture.Mode is not ("normal" or "read" or "read-late" or "persistent" or "disposed" or "lost")) throw new InvalidOperationException("Drop returned an error");
     }
 }
 static class GameSubsystems { public static T Get<T>() where T : new() => new(); }
@@ -76,7 +76,11 @@ static class Degrade { public static void Note(string message) { } }
 static class ScreenWalker { public static VisualElement FindDescendantNamed(VisualElement el, string name) => null; }
 static class PitchGrid
 {
-    public static Dictionary<string,string> ReadOccupants(VisualElement pitch) => new(Fixture.Occupants);
+    public static Dictionary<string,string> ReadOccupants(VisualElement pitch)
+    {
+        Fixture.Observe();
+        return new(Fixture.Occupants);
+    }
 }
 namespace FM27Access.Plugin.Server
 {
@@ -124,7 +128,11 @@ $between = @'
     class SetPieceMoveHandle
     {
         public VisualElement Chip = Fixture.Original, CategoryFrame = Fixture.Pitch;
-        private static string HeaderText(SetPieceInstructions.Category cat) => Fixture.OtherChanged ? "Other" : Fixture.Occupants["MC"];
+        private static string HeaderText(SetPieceInstructions.Category cat)
+        {
+            Fixture.Observe();
+            return Fixture.OtherChanged ? "Other" : Fixture.Occupants["MC"];
+        }
 '@
 $pitch = @'
     }
@@ -146,7 +154,18 @@ static class Fixture
 {
     public static string Mode;
     public static bool OtherChanged;
-    public static int Drops, Pending, Time;
+    public static int Drops, Pending, Time, Reads;
+    public static void Observe()
+    {
+        if (Drops == 0) return;
+        Reads++;
+        if (Mode == "disposed") throw new ObjectDisposedException("owner");
+        if (Mode == "persistent" || (Reads == 1 && Mode is "read" or "read-late" or "read-after" or "lost"))
+        {
+            if (Mode == "lost") Pitch.panel = null;
+            throw new InvalidOperationException("read interrupted");
+        }
+    }
     public static Dictionary<string,string> Occupants;
     public static VisualElement Pitch, Original;
     public static void Apply() => (Occupants["MC"], Occupants["AMC"]) = (Occupants["AMC"], Occupants["MC"]);
@@ -154,10 +173,10 @@ static class Fixture
     {
         int failed = 0;
         foreach (var surface in new[] { "pitch", "set-piece" })
-        foreach (var mode in new[] { "normal", "applied", "delayed", "unknown", "unrelated", "detached", "invalid", "preflight" })
+        foreach (var mode in new[] { "normal", "applied", "delayed", "unknown", "unrelated", "detached", "invalid", "preflight", "read", "read-after", "read-late", "persistent", "disposed", "lost" })
         {
             Mode = mode;
-            Drops = Pending = Time = 0;
+            Drops = Pending = Time = Reads = 0;
             OtherChanged = false;
             Pitch = new();
             Original = new FMDraggableObject();
@@ -167,10 +186,15 @@ static class Fixture
                 : new SetPieceMoveHandle().Activate();
             bool applied = Occupants["AMC"] == "Ana";
             bool success = message.StartsWith("Moved ") || message.StartsWith("Swapped ");
-            bool correct = success == applied && applied == (mode is "normal" or "applied" or "delayed")
+            bool correct = success == (mode is "normal" or "applied" or "delayed" or "read" or "read-after" or "read-late")
+                && applied == (success || mode is "persistent" or "disposed" or "lost")
+                && (mode != "persistent" || Reads > 1 && Reads <= 4)
+                && (mode != "disposed" || Reads == 1)
+                && (mode != "lost" || Reads == 1)
+                && (mode is not ("read" or "read-after" or "read-late") || Reads == 2)
                 && Drops == (mode is "invalid" or "preflight" ? 0 : 1)
-                && (mode is not ("unknown" or "unrelated" or "detached") || message.Contains("did not confirm"));
-            Console.WriteLine($"{surface} {mode} applied={applied} drops={Drops} reply={message} pass={correct}");
+                && (mode is not ("unknown" or "unrelated" or "detached" or "persistent" or "disposed" or "lost") || message.Contains("did not confirm"));
+            Console.WriteLine($"{surface} {mode} applied={applied} drops={Drops} reads={Reads} reply={message} pass={correct}");
             if (!correct) failed++;
         }
         foreach (var mode in new[] { "applied", "unknown", "invalid" })
