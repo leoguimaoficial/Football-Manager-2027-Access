@@ -40,6 +40,7 @@ Version 0.1.0 is the first public release.
 - Prevent repeated Enter presses from opening the same Navigator destination while its request is pending.
 - Keep checking for delayed screen changes after an action completes even if its reply is lost.
 - Start enabled wing and pressure sounds from the latest reading when their audio finishes loading.
+- Ignore an older screen read when you leave a page and return before its response arrives.
 
 ## [0.10.0] - 2026-12-29
 

@@ -708,8 +708,11 @@ FM.core = {
       clearTimeout(abortTimer);
       // A native arrival can overtake a response already on the wire. Leave
       // its older DOM, title and focus out of the transition and read again.
+      // A trip away and back can reuse the token. In that case a complete
+      // read predating the latest arrival still describes the previous visit.
       if (b.t && screenRevision !== FM.core.screenEventRevision
-          && FM.core.screenIdentity(b.t) !== FM.core.screenEventOwner) {
+          && (FM.core.screenIdentity(b.t) !== FM.core.screenEventOwner
+            || (b.readAt > 0 && b.readAt < FM.core.screenEventAt))) {
         FM.core.refresh(hard, neutral);
         FM.core.refreshing = false;
         FM.core.drainPendingRefresh();
