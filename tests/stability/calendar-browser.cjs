@@ -130,9 +130,15 @@ async function run() {
     assert.equal((await urls()).filter(url => url.startsWith('/date/set')).length, 0);
     await reply('/date/cal', mar);
     assert.equal(await focused(), '1');
-    await page.keyboard.press('Enter');
-    await reply('/date/set', 'That date is not available.');
-    await reply('/speak', '');
+    for (const key of ['Enter', 'Space']) {
+      const start = (await urls()).length;
+      await page.keyboard.down(key);
+      await reply('/date/set', 'That date is not available.');
+      await reply('/speak', '');
+      await page.keyboard.down(key);
+      await page.keyboard.up(key);
+      assert.equal((await urls()).slice(start).filter(url => url.startsWith('/date/set')).length, 1);
+    }
     assert.equal(await focused(), '1');
     assert.equal(await page.locator('#when').getAttribute('aria-expanded'), 'true');
     await page.keyboard.press('Escape');

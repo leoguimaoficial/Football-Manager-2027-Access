@@ -4436,6 +4436,7 @@ FM.date = {
 
     if (e.code === 'Enter' || e.code === 'Space') {
       e.preventDefault();
+      if (e.repeat) { return true; }
       if (cell.getAttribute('data-dis')) { FM.date.unavailable(); return true; }
       FM.date.pick(id, FM.date.pad(day) + '/' + FM.date.pad(cm) + '/' + cy);
       return true;

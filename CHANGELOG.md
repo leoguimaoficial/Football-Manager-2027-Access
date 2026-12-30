@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Require a fresh Enter or Space press to retry a refused calendar date.
 - Keep Alt+Enter available for Continue and reserve Alt+Left and Alt+Right for navigation when a calendar day has focus.
 - Let a dropdown selection or search close finish before opening a calendar, with Escape available to cancel the calendar request.
 - Keep keyboard focus on the next field when a dropdown finishes loading more options or changing submenu levels.
