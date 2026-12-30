@@ -311,6 +311,32 @@ async function run() {
     await reply('/speak', '');
     await body('<main><h1>Picker</h1><select id="picker" data-dd="1" aria-label="Choice"><option>Other</option></select></main>', 'picker');
     assert.equal(await page.evaluate(() => requests.filter(r => r.url.startsWith('/dropdown/select')).length), 1);
+    const instructions = value => '<main><h1>Tactics</h1><select id="instruction" data-ti="1" aria-label="Pressing" ' +
+      'data-ti-cur="' + (value === 'Hold' ? 0 : 1) + '" data-ti-names=\'["Hold","Press"]\' ' +
+      'data-ti-longs=\'["Hold, remain in position","Press, close down"]\'><option>' + value +
+      '</option></select><button id="next">Next</button></main>';
+    await stream('screen', 'tactics');
+    await body(instructions('Hold'), 'tactics');
+    await page.locator('#instruction').press('Enter');
+    await reply('/speak', '');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await reply('/teaminstructions/set', 'ok');
+    await reply('/speak', '');
+    await body(instructions('Press'), 'tactics');
+    assert.deepEqual(await page.locator('#instruction option').allTextContents(), ['Press']);
+    assert.equal(await page.locator('#instruction').getAttribute('data-loaded'), null);
+    assert.equal(await focus(), '');
+    await page.locator('#instruction').press('Enter');
+    await reply('/speak', '');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await reply('/teaminstructions/set', 'ok');
+    await reply('/speak', '');
+    await page.locator('#next').focus();
+    await body(instructions('Hold'), 'tactics');
+    assert.equal(await focus(), 'next');
+    assert.deepEqual(await page.locator('#instruction option').allTextContents(), ['Hold']);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

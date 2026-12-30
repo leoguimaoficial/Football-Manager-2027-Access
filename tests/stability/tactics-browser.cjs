@@ -65,7 +65,9 @@ async function run() {
     assert.deepEqual(await page.evaluate(() => [FM.core.dd, FM.core.ddpend, FM.core.fetchSeq]), [null, false, 2]);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'next');
     for (const kind of ['instruction', 'move']) {
-      for (const outcome of ['success', 'refused', 'navigation']) {
+      const outcomes = ['success', 'refused', 'navigation'];
+      if (kind === 'instruction') outcomes.push('moved-success', 'moved-refused');
+      for (const outcome of outcomes) {
         await page.evaluate(screen => {
           document.querySelector('main').replaceChildren(...new DOMParser().parseFromString(screen, 'text/html').querySelector('main').children);
           FM.core.abandonInteractionForScreenChange();
@@ -90,14 +92,16 @@ async function run() {
             document.getElementById('next').focus();
           });
         }
+        if (outcome.startsWith('moved-')) await page.locator('#next').focus();
         await page.evaluate(({kind, outcome}) => {
-          const reply = outcome === 'refused' ? 'Unavailable' : kind === 'instruction' ? 'ok' : 'Moved player to Box Threats';
+          const reply = outcome.endsWith('refused') ? 'Unavailable' : kind === 'instruction' ? 'ok' : 'Moved player to Box Threats';
           calls[0].result(reply);
         }, {kind, outcome});
         const focus = await page.evaluate(() => document.activeElement.id);
-        const expected = outcome === 'navigation' ? 'next' : kind === 'instruction' ? 'instruction' : outcome === 'success' ? 'category' : '';
+        const expected = outcome === 'navigation' || outcome.startsWith('moved-') ? 'next'
+          : kind === 'instruction' ? 'instruction' : outcome === 'success' ? 'category' : '';
         assert.equal(focus, expected, kind + ' ' + outcome);
-        if (outcome === 'refused') assert.equal(await select.evaluate(s => s.selectedIndex), 0);
+        if (outcome.endsWith('refused')) assert.equal(await select.evaluate(s => s.selectedIndex), 0);
         const audit = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
         assert.deepEqual(audit.violations.map(item => item.id), []);
         console.log(kind, outcome, 'one request', focus);

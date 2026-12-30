@@ -217,7 +217,8 @@ FM.core = {
       if (!FM.core.refreshing) { FM.core.refresh(); }
     });
   },
-  blur: false,
+  // Return to browse mode only at the control that submitted the choice.
+  blur: null,
   // One-shot focus override for the next refresh: an action that MOVES the thing the user is on
   // (a pitch move relocating a player) sets this to the id focus should land on after the morph,
   // taking precedence over the survived-id/remembered-position rules. Cleared when consumed.
@@ -850,7 +851,7 @@ FM.core = {
           // even though the incoming native body correctly contains checked.
           // An open native dropdown is already protected by the session gate
           // above. Its closed value must follow the game even while focused.
-          var preserveEdit = !!(activeEdit && (activeEdit.matches('input:not([type=radio]):not([type=checkbox]), textarea, select:not([data-dd])') || activeEdit.isContentEditable));
+          var preserveEdit = !!(activeEdit && (activeEdit.matches('input:not([type=radio]):not([type=checkbox]), textarea, select:not([data-dd],[data-ti])') || activeEdit.isContentEditable));
           if (preserveEdit && activeEdit.type === 'password'
               && FM.core.screenIdentity(b.t || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)) { preserveEdit = false; }
           var passwords = new WeakMap();
@@ -924,7 +925,7 @@ FM.core = {
             // has been restored; focusing a hidden leaf here does nothing.
             if (FM.navigator && el.getAttribute('role') === 'treeitem') { FM.navigator.refreshFocus = target; }
             if (document.activeElement !== el) { el.focus(); }
-            if (FM.core.blur) { el.blur(); }
+            if (!changedOwner && FM.core.blur === el.id) { el.blur(); }
             if (ready && target === original.origin && document.activeElement === el) { FM.core.provisionalFocus = null; }
           } else if (historyReturn && historyTarget
               && (document.activeElement === document.body
@@ -939,7 +940,7 @@ FM.core = {
           }
         }
       }
-      FM.core.blur = false;
+      FM.core.blur = null;
       FM.conversation.restore();
       if (!restoredPitch) { FM.core.restoreActionFocus(f); }
       // A native command can close a floating picker before its new full-screen
@@ -1663,7 +1664,7 @@ FM.dropdown = {
       // focus so the new card has a meaningful keyboard origin after refresh.
       if (rb && rb.hasAttribute('data-card-options')) {
         FM.dropdown.teardown();
-        if (ownsFocus) { FM.core.pos[FM.core.screenIdentity(FMTOKEN)] = id; FM.core.blur = false; }
+        if (ownsFocus) { FM.core.pos[FM.core.screenIdentity(FMTOKEN)] = id; FM.core.blur = null; }
         FM.core.refresh();
         return;
       }
@@ -1701,11 +1702,11 @@ FM.dropdown = {
         // reconciles it from the game's committed value; restore focus afterwards via the remembered
         // position.
         FM.dropdown.teardown();
-        if (ownsFocus) { FM.core.pos[FM.core.screenIdentity(FMTOKEN)] = id; FM.core.blur = true; }
+        if (ownsFocus) { FM.core.pos[FM.core.screenIdentity(FMTOKEN)] = id; FM.core.blur = id; }
       } else if (rb && ownsFocus) {
         // The morph reads the closed value from Unity. Keep the inherited
         // browse-mode blur only if the player is still at this field.
-        FM.core.blur = true;
+        FM.core.blur = id;
       }
       // The queued Confirm or Play owns the next refresh. Reading the old
       // table here could recycle its handles before that command runs.
@@ -2056,7 +2057,7 @@ FM.search = {
           input.value = t.slice(0, -9);
           input.setAttribute('value', input.value);
         }
-        if (document.activeElement === input) { FM.core.blur = true; }
+        if (document.activeElement === input) { FM.core.blur = input.id; }
         FM.core.refresh(!selection.accepted);
       } catch (err) { await FM.search.recover(job); }
     }).finally(function () {
@@ -4176,16 +4177,17 @@ FM.ti = {
         if (selection.owner !== FM.core.screenIdentity(FMTOKEN) || FM.core.dd !== s.id) { return; }
         FM.core.dd = null;
         var live = document.getElementById(s.id);
+        var ownsFocus = live && document.activeElement === live;
         if (t === 'ok') {
           // Spoken confirm matching the dropdown commit ("<option> selected", the short name),
           // then the flat dropdown's post-commit flow: keep position beside the combo, blur out
           // of it after the refresh restores focus.
           FM.core.say(short + ' selected');
-          if (live) { live.focus(); FM.core.blur = true; }
+          if (ownsFocus) { FM.core.blur = live.id; }
           FM.core.refresh();
         } else {
           FM.core.say(t);
-          if (live && FM.ti.is(live)) { FM.ti.restore(live, true); }
+          if (live && FM.ti.is(live)) { FM.ti.restore(live, ownsFocus); }
           FM.core.refresh();
         }
       }, function () {
