@@ -439,7 +439,12 @@ internal sealed class CursorNavigator
 
         Current = firstStop;
         if (firstStop != null)
+        {
+            // A newly announced fallback is the cursor's current position.
+            // A still-pending saved row retains its separate restore window.
+            if (!memory.NeedsCursorRestore) memory.RecordPosition(firstStop);
             host.Speak(_session.Announcer.GetDisplayAnnouncement(firstStop));
+        }
 
         Log.Info($"[NavigationManager] Rescan complete, cursor={firstStop?.Role ?? "none"}");
         return false;

@@ -517,6 +517,22 @@ public class CursorPositionRestoreTests : IDisposable
     }
 
     [Fact]
+    public void ASecondRescanUsesTheNewlyAnnouncedFallback()
+    {
+        RebuildElementsAs("Alpha", "Beta");
+        NavigationManager.OnPanelReady("list", "List", false);
+        NavigationManager.MoveCursor(NavigationDirection.Down);
+        RebuildElementsAs("Filter", "Gamma");
+        Assert.False(NavigationManager.RescanPanel());
+        Assert.Same(_elements[0], NavigationManager.GetCurrentElement());
+        _spoken.Clear();
+        RebuildElementsAs("Filter", "Beta");
+        Assert.True(NavigationManager.RescanPanel());
+        Assert.Same(_elements[0], NavigationManager.GetCurrentElement());
+        Assert.Empty(_spoken);
+    }
+
+    [Fact]
     public void DirectRescanWithMatchingContentRestoresSilently()
     {
         RebuildElementsAs("Alpha", "Beta", "Gamma");
