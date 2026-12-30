@@ -1064,3 +1064,9 @@
 - P2, origin 62babb8, candidate e46174c on codex/stability-name-observation. Run `pwsh -NoProfile -File tests/stability/name-observation.ps1`. The extracted method and production screen identity contract observed time 130 instead of 110 when a filter or Navigator followed the names segment. See stability-names-before and stability-names-after.
 - Match the exact name segment at the end or between delimiters. Keep the native screen guard and poll fallback. This addresses timestamp ordering. The effect on actual render counts is unmeasured.
 - Eight cases passed, including a new binding, changed filter, old revision, different revision prefix and first screen. All 17 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response and seed 3007. Both isolated and restored audit Release builds passed. Native callback timing and focus pending. Rollback with git revert e46174c.
+
+## RACE-077 — Order the live value owner by native read time
+
+- P1, origin d71cdeb, candidate 5b98e4c. Run `node tests/stability/companion-browser.cjs`. Deliver an optimistic body at 240, start the next read and deliver update 242 before body 241. The active card showed Base instead of Latest card (artifacts/stability-optimistic-before.log).
+- Prefer a completed body with a later native timestamp than the last observed screen. A delayed notification of that same rendered owner keeps its pending values. A new owner starts clean.
+- After, the label survived the late notification, while a new visit deferred its own values until its body arrived. All 16 targeted commands passed with 1743 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response and seed 3009. Release passed. Controlled Chromium only. Rollback with git revert 5b98e4c.

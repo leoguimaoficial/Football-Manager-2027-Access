@@ -687,3 +687,7 @@ P1, FMES values and FM.core.refresh. The server registered a new label before it
 ## EXP-009 — Name-only revisions are timed as new reads behind a filter
 
 P2, PlayerNameRequests.NameObservation. A trailing filter or Navigator signature caused the SSE poll timestamp to replace the earlier native callback time. Isolated candidate e46174c on codex/stability-name-observation.
+
+## RACE-077 — The preceding screen owns updates after an optimistic body arrives
+
+P1, live value ownership. Two reads for a new screen preceded its notification. A newer player name was attributed to the preceding screen and discarded on the second render. Fixed in 5b98e4c.
