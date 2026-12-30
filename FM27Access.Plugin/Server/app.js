@@ -1711,6 +1711,12 @@ FM.dropdown = {
   buffer: function (code, p = FM.dropdown.pending) {
     if (!p) { return; }
     if (code === 'Escape') { p.cancelled = true; return; }
+    if (p.cancelled) {
+      // A new preview can reuse this open. Discard the movements from
+      // the abandoned preview without issuing a second native command.
+      p.cancelled = false;
+      p.keys.length = 0;
+    }
     if ((code === 'ArrowDown' || code === 'ArrowUp' || code === 'Home' || code === 'End')
       && p.keys.length < 20) { p.keys.push(code); }
   },
@@ -5349,6 +5355,12 @@ document.addEventListener('mousedown', function (e) {
 document.addEventListener('focusout', function (e) {
   var s = e.target;
   if (FM.dropdown.waiting && FM.dropdown.waiting.el === s) FM.dropdown.waiting = null;
+  // Rebuilding a focused select for a live value briefly removes it.
+  // Only an actual focus transfer abandons the pending preview.
+  if (e.relatedTarget && FM.dropdown.is(s) && FM.dropdown.pending
+      && (FM.dropdown.pending.el === s || (s.id && FM.dropdown.pending.id === s.id))) {
+    FM.dropdown.pending.cancelled = true;
+  }
   if (!FM.dropdown.is(s) || !FM.core.dd || !s.getAttribute('data-loaded')) { return; }
   // Player sub-selects commit on Enter only: a cancel on every blur would thrash focus and could
   // fire while moving between sibling boxes. Leaving a sub-select just closes it; the next

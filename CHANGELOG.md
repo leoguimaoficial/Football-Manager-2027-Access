@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Respect a fresh preview after Escape while the dropdown is still opening.
 - Keep the current screen and focus when a delayed page from a missed visit arrives after reconnection.
 - Honor a fresh instruction selection after Escape while the game is still reading the setting.
 - Keep the selected pitch action during a refresh when the player can change roles or instructions but cannot move.

@@ -197,6 +197,55 @@ async function run() {
     await open(53);
     await region.press('Escape');
     await reply(55, '');
+    const restore = '<main><h1>World</h1><p><select id="region" data-dd="1" aria-label="Region">' +
+      '<option>World</option></select></p><button id="next" type="button">Next</button></main>';
+    await page.evaluate(() => FM.core.refresh());
+    await reply(56, restore);
+    await region.press('End');
+    await region.press('Escape');
+    await region.press('ArrowDown');
+    await reply(57, options.initial);
+    assert.equal(await region.getAttribute('data-loaded'), '1');
+    assert.equal(await region.inputValue(), '1');
+    assert.deepEqual((await urls()).slice(57), ['/dropdown/open?id=region&screen=team', '/speak?text=Europe%2C%20submenu']);
+    await reply(58, '');
+    await page.evaluate(() => FM.core.refreshOrDefer(true));
+    await region.press('Escape');
+    await reply(59, '');
+    await reply(60, restore);
+    for (const reopen of [false, true]) {
+      const index = (await urls()).length;
+      await region.press('End');
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'next');
+      await page.keyboard.press('Shift+Tab');
+      if (reopen) await region.press('Enter');
+      await reply(index, options.initial);
+      assert.equal(await region.getAttribute('data-loaded'), reopen ? '1' : null);
+      if (reopen) {
+        assert.equal(await region.inputValue(), '0');
+        await reply(index+1, '');
+        await region.press('Escape');
+        await reply(index+2, '');
+      } else {
+        assert.equal((await urls())[index+1], '/dropdown/close?id=region');
+        await reply(index+1, '');
+      }
+      assert.equal(await page.evaluate(() => FM.core.dd), null);
+    }
+    const duringOpen = (await urls()).length;
+    await region.press('ArrowDown');
+    await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('values', {
+      data: JSON.stringify({region:'Updated region', __fm_value_at:'301'})
+    })));
+    assert.equal(await region.evaluate(el => el === document.activeElement), true);
+    await reply(duringOpen, options.initial);
+    assert.equal(await region.getAttribute('data-loaded'), '1');
+    assert.equal(await region.inputValue(), '1');
+    await reply(duringOpen+1, '');
+    await region.press('Escape');
+    await reply(duringOpen+2, '');
+    assert.equal(await region.innerText(), 'Updated region');
     assert.deepEqual(errors, []);
     console.log('PASS: dropdown continuation, expand, collapse, cancellation and same-owner reopen');
   } finally {
