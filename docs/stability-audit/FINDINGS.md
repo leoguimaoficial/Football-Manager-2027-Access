@@ -1095,3 +1095,15 @@ P1, SseStreamer. A new token could appear between the observed epoch and the pay
 ## RACE-112 — Concurrent publishers lose action revisions
 
 P1, SseStreamer.ArmSettleAfterAction. Eight independent producers made 160,000 calls but the volatile increment counted 81,585. A short writer lock now preserves every publication. Fixed in fd83bc0.
+
+## RACE-113 — A queued form action crosses a return to the same screen
+
+P0 model, Companion. The first form-order integration dispatched the old button after two HTTP-only screen changes. The current visit now invalidates the pending activation even when the old token returns. Fixed in e737e49.
+
+## RACE-114 — A text reply releases a button before the replacement form is known
+
+P0 model, Companion. A successful text reply removed the pending edit while the old button remained visible. A subsequent press issued the stale command before the button could become a different action. Fixed in e737e49.
+
+## RACE-115 — A failed form read authorizes a queued activation
+
+P0 model, Companion. A successful edit and a failed authoritative body left the old control readable. Without checking the body result, the queued activation reached transport even though the target was unresolved. Fixed in e737e49.

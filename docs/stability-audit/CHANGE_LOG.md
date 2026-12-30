@@ -1539,3 +1539,18 @@
 
 - P1, origin 07f25b7. The same test starts eight real producer threads together, 20,000 publications each. Volatile increment was a non-atomic read and write. The fixture observed 81,585 out of 160,000. The candidate counted all 160,000, then all 800,000 with sixteen workers and 50,000 each (artifacts/stability-stream-stamps-load.log). No native calls or socket writes occur while holding the publication lock.
 - The original failed-response settle fixture and all 34 cumulative checks plus Release passed. Offline interleavings and controlled stream checks only. The new lock and immutable objects add a small cost per notification. Native simulation, real tick timing and NVDA remain pending. Integrate and recheck the previous audit branches next. Rollback with git revert fd83bc0.
+
+## RACE-113 — Bind the text-to-button handoff to the full visit
+
+- P0 model, origin de986e7 plus the first merge of 3fbee89. In `node tests/stability/companion-browser.cjs` trigger a text write and press a button before the reply. Return to the same token after an intermediate page. The earlier guard checked only the screen event and token. A second /activate?id=departed appeared in the old-response test (artifacts/stability-merge08-branches.log).
+- Use FM.core.captureVisit in the delayed continuation. Preserve the original lost-response test by starting its separate action before its edit. A new OldVisit case now explicitly verifies no queued dispatch even after the old form returns. Rollback with git revert e737e49.
+
+## RACE-114 — Keep the text gate until the post-write body settles
+
+- P0 model, origin de986e7 with 3fbee89. In the same Chromium fixture, acknowledge the edit, hold the new body and press Confirm. A request to /activate?id=saveText escaped before the body could replace Confirm with Delete (artifacts/stability-merge08-afterack-before.log).
+- Keep the outstanding text action until its body finishes. The changed control now yields the existing visible and spoken refusal. The test waits for the refusal’s own follow-up read separately. An unchanged form still receives one activation. Rollback with git revert e737e49.
+
+## RACE-115 — Require a successful body before releasing an action
+
+- P0 model, origin de986e7 with 3fbee89. Run the Unverified fixture. Deliver a successful edit followed by a failed body. In an isolated copy with the new read-state guard removed, the old button posted /activate?id=saveText (artifacts/stability-merge08-failed-body-before3.log). The harness first required correction for shell quoting, truncated input and cross-realm comparisons. The final runner used the original browser fixture and a single controlled mutation.
+- Suppress the activation while the read is pending, failed or still refreshing. The normal client announced the unresolved form, made no activation, read the recovery body and released the pending set. All 41 integration checks and Release passed on the combined source. Native FM27, a real form and manual NVDA remain pending. No native action was executed. A local merge rollback uses git revert -m 1 for this integration. Rollback with git revert e737e49.
