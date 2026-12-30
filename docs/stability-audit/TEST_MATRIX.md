@@ -3,7 +3,7 @@
 | Area | Required observation | Current evidence |
 | --- | --- | --- |
 | Startup, shutdown, reconnect | Single owner, no stale work, recovery after failure | Dispatcher and startup unit tests. Live lifecycle pending. |
-| Inbox, portal, news, profiles | Full content, read state, exact history origin | JS return tests. Native round trips pending. |
+| Inbox, portal, news, profiles | Full content, read state, exact history origin | JS return tests and Chromium modal, unread reorder and reopened message checks. Native round trips pending. |
 | Squad, database, tactics, training | Row identity, selection, paging, keyboard and focus | Existing contracts. Preserve the validated table slicing and timing. |
 | Search, offers, contracts, interviews | Current query, correct targets, one action, cancel and return | Controlled JS and C# suites. Native results pending. |
 | Dialogs, dropdowns, player cards | Focus isolation, Escape, late replies, correct action owner | Controlled browser and unit coverage of player cards, menu closes, search, tabs, calendar and tactical choices. Native validation pending. |

@@ -195,3 +195,7 @@ P2 investigation, FM.core.pos at 3300f42. In the synthetic report sequence, the 
 ## RACE-027 — Context menu actions repeated before confirmation
 
 P1, FM.core.act. A held Enter and another press sent three activation requests for one checked menu entry. Corrected in 12d7563. The separate Back and folder movement rules remain in effect.
+
+## RACE-028 — Late Unread refresh affects a later visit
+
+P1, FM.msgview.refreshUnread. The selected Unread button's delayed refresh could run after navigation or a new message opening. Corrected in d27a42e. The controlled inbox fixture verified the normal return as well.

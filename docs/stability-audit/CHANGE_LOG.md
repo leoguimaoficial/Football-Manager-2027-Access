@@ -346,3 +346,9 @@
 - P1, origin c0b2aa3, candidate 12d7563. Run `node tests/stability/companion-browser.cjs`. Open a menu with an unavailable option and a checked Compare action. Hold Enter on Compare, release and press again while waiting. Three requests were sent instead of one.
 - Cause — the button guard excluded menu actions. Include menu items and checked menu items with native activation. Keep the independent folder and Back queue, unavailable-item reading and Escape behavior.
 - Verification — Chromium passed a single activation, movement through the unavailable item, preserved focus and Escape. The tab fixture also passed. 69 focused, 214 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. Native play and NVDA pending. Rollback with git revert 12d7563.
+
+## RACE-028 — Cancel stale Unread follow-up
+
+- P1, origin e107eac, candidate d27a42e. Run `node --test tests/companion/message-return-focus.test.cjs` with the selected Unread button. Leave before its reply, leave during the 400 ms timer or open another message first. The original code triggered a hard refresh and a row return in all three cases. The fixture was corrected to settle the initial open before testing the next visit. Rechecking the original code confirmed all three failures.
+- Cause — the reply and timer lacked an owner check. Verify the originating screen, event revision and absence of a newer message before feedback, deferred refresh or failure recovery. Preserve the inherited filter action and the same-inbox return.
+- Verification — 47 focused tests passed. `node tests/stability/inbox-browser.cjs` passed three modal opens, two closes, two Unread actions, the exact row after ID reuse and three axe checks. The thirteenth cumulative gate passed. No native play or NVDA. Rollback with git revert d27a42e.
