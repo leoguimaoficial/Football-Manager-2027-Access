@@ -99,7 +99,14 @@ internal static class StatusFlagsReader
         // Flag 0 — the one badge the tree does hold. Its own text is the cross-check: a badge that
         // visibly says something but whose record will not read is a gap, not an empty cell.
         var visible = AlwaysVisible(typed);
-        var first = visible == null ? null : ReadBoundFlag(visible);
+        if (visible != null && !OwnsBadge(widget, visible, badge))
+        {
+            Degrade.Note("[StatusFlags] primary badge does not own the visible cell control.");
+            unreadable = true;
+            return null;
+        }
+        var first = visible == null ? null : ReadBoundFlag(visible, out unreadable);
+        if (unreadable) return null;
         if (first != null) flags.Add(first);
         else if (visible != null && HasText(visible, 0))
         {
@@ -111,6 +118,14 @@ internal static class StatusFlagsReader
         // Flags 1..N — the collapsed remainder, which exists only as data until the popup opens.
         if (!ReadItems(typed, flags))
         {
+            unreadable = true;
+            return null;
+        }
+        // The renderer binds the button only to flags[0]. An overflow
+        // record cannot stand in for an unresolved visible badge.
+        if (first == null && flags.Count > 0)
+        {
+            Degrade.Note("[StatusFlags] overflow present without a readable primary badge.");
             unreadable = true;
             return null;
         }
@@ -185,47 +200,84 @@ internal static class StatusFlagsReader
         }
     }
 
+    private static bool OwnsBadge(VisualElement widget, VisualElement visible, VisualElement badge)
+    {
+        bool found = false;
+        try
+        {
+            for (int i = 0; i < 20 && badge != null; i++, badge = badge.hierarchy.parent)
+            {
+                if (!ElementBridge.IsVisible(badge)) return false;
+                if (badge.Pointer == visible.Pointer) found = true;
+                if (badge.Pointer == widget.Pointer) return found;
+            }
+        }
+        catch (Exception e)
+        {
+            Degrade.Note($"[StatusFlags] primary badge ownership check failed ({e.GetType().Name}).");
+        }
+        return false;
+    }
+
     // The always-visible badge's flag record, reached through the binding subsystem: m_items holds
     // only the collapsed remainder, so this is the sole route to the badge the player already sees.
-    private static StatusFlagsHtml.StatusFlag ReadBoundFlag(VisualElement element)
+    private static StatusFlagsHtml.StatusFlag ReadBoundFlag(VisualElement element, out bool unreadable)
     {
+        unreadable = false;
         try
         {
             // FM27 wraps ExpandingListItem's BindingRoot in a TemplateContainer.
             // Stay within the visible badge, excluding its hidden tooltip roots.
-            var root = FindBadgeBindingRoot(element, 0);
+            SI.Bindable.BindingRoot root = null;
+            if (!FindBadgeBindingRoot(element, 0, ref root))
+            {
+                unreadable = true;
+                return null;
+            }
             if (root == null) return null;
             var bindings = SI.Core.GameSubsystems.Get<SI.Bindable.BindingSubsystem>();
             if (bindings == null) return null;
             var key = root.Key;
             if (!bindings.TryGetNode(ref key, out var node)) return null;
+            StatusFlagsHtml.StatusFlag result = null;
+            bool found = false;
             foreach (var child in node.Children)
             {
                 if (child.Name != FlagNode) continue;
+                if (found)
+                {
+                    unreadable = true;
+                    return null;
+                }
+                found = true;
                 var childKey = child.Key;
                 var value = bindings.Get(ref childKey);
-                return value == null ? null : ReadRecord(value.TryCast<SI.Core.TypedValue>());
+                result = value == null ? null : ReadRecord(value.TryCast<SI.Core.TypedValue>());
             }
-            return null;
+            return result;
         }
         catch (Exception e)
         {
             Degrade.Note($"[StatusFlags] visible badge binding read threw {e.GetType().Name}.");
+            unreadable = true;
             return null;
         }
     }
 
-    private static SI.Bindable.BindingRoot FindBadgeBindingRoot(VisualElement element, int depth)
+    private static bool FindBadgeBindingRoot(VisualElement element, int depth, ref SI.Bindable.BindingRoot result)
     {
-        if (element == null || depth > 8 || !ElementBridge.IsVisible(element)) return null;
+        if (element == null || !ElementBridge.IsVisible(element)) return true;
+        if (depth > 8) return false;
         var root = element.TryCast<SI.Bindable.BindingRoot>();
-        if (root != null) return root;
-        for (int i = 0; i < element.hierarchy.childCount; i++)
+        if (root != null)
         {
-            var found = FindBadgeBindingRoot(element.hierarchy[i], depth + 1);
-            if (found != null) return found;
+            if (result != null) return false;
+            result = root;
+            return true;
         }
-        return null;
+        for (int i = 0; i < element.hierarchy.childCount; i++)
+            if (!FindBadgeBindingRoot(element.hierarchy[i], depth + 1, ref result)) return false;
+        return true;
     }
 
     // One flag's title and reason off its Record. The reason carries inline entity-link tokens (a
@@ -301,12 +353,13 @@ internal static class StatusFlagsReader
     {
         if (cell == null || badge == null) return null;
         var current = badge;
+        VisualElement widget = null;
         for (int i = 0; i < 20 && current != null; i++)
         {
             try
             {
-                if (current.TryCast<SI.Bindable.ExpandingList>() != null) return current;
-                if (current.Pointer == cell.Pointer) return null;
+                if (widget == null && current.TryCast<SI.Bindable.ExpandingList>() != null) widget = current;
+                if (current.Pointer == cell.Pointer) return widget;
                 current = current.hierarchy.parent;
             }
             catch { return null; }
@@ -319,6 +372,7 @@ internal static class StatusFlagsReader
         if (element == null || depth > 10) return false;
         try
         {
+            if (!ElementBridge.IsVisible(element)) return false;
             if (element.GetIl2CppType().Name == "SIText"
                 && !string.IsNullOrEmpty(element.Cast<SI.Bindable.SIText>().text))
                 return true;
