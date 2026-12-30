@@ -729,3 +729,7 @@ Run `node tests/stability/navigation-browser.cjs 3510 1000000 paced 300` from 10
 - {"seed":3549,"count":10000,"totals":[1213,1220,1230,1314,1257,1263,1269,1234],"reads":13796,"updates":18801,"maxRetained":2}
 - elapsedMs=5035 rounds=203 executed=1336 expected=1336 expired=168 rejected=120 thrown=26 peak=8 pending=0 p95ms=35.094 handles=266 privateBytes=10559488 cpuMs=203 gc2=0
 - {"seed":3551,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Table profile cost — 31e8c9a
+
+A controlled microbenchmark used the production TableReadFrame and ProfileRegistry with an inline dispatcher, synthetic panel names and a direct reference path that activates and restores the same two profiles. Four warm-up pairs and 21 alternating measured pairs of 20,000 reads each. All one million reads matched their expected panel and restored speech. The direct path took 0.865–1.196 ms with a 1.124 ms median. The scoped path took 4.147–4.947 ms with a 4.331 ms median. Its 1,920,000 allocated bytes per batch correspond to 96 bytes per invocation, versus zero in the direct fixture. The median difference is approximately 0.160 microseconds per synthetic invocation. The inline driver excludes Unity binding access, the actual dispatcher queue and frame waits. No native timing inference. Log artifacts/stability-profile-benchmark.log.
