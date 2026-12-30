@@ -568,3 +568,14 @@ EXP-037 through EXP-039 from codex/stability-lobby-visibility at 3301623 integra
 - {"seed":3430,"count":10000,"totals":[1272,1292,1189,1233,1236,1271,1230,1277],"reads":13697,"updates":18713,"maxRetained":2}
 - elapsedMs=5021 rounds=203 executed=1336 expected=1336 expired=160 rejected=128 thrown=24 peak=8 pending=0 p95ms=33.840 handles=259 privateBytes=10342400 cpuMs=141 gc2=0
 - {"seed":3432,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Integration 24 — b172b43
+
+EXP-040 and EXP-041 from codex/stability-league-owner at 8cdad0f integrated at b172b43. 58 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 65808c8bd773a47de78457c611733caa0a88decc. Logs artifacts/stability-gatemerge24-*.log and stability-merge24-build.log. All 36 league cases passed. Additional checks covered nine failures in hidden and competing lists, nation and action controls, duplicate display indices and recovery. The model retained the other valid row and refused a foreign removal.
+
+- seed=3433 frames=50000 valid=19943 rejected=30057 elapsedMs=419
+- seed=3435 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4540 handles=275
+- {"seed":3436,"count":2000,"totals":[253,263,257,235,240,267,243,242],"pauses":0,"idleMs":0,"reads":3743,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3036.6751999999997}
+- {"seed":3437,"count":10000,"totals":[1281,1230,1204,1266,1211,1300,1216,1292],"reads":13644,"updates":18781,"maxRetained":2}
+- elapsedMs=5039 rounds=224 executed=1424 expected=1424 expired=256 rejected=112 thrown=26 peak=8 pending=0 p95ms=33.450 handles=281 privateBytes=10653696 cpuMs=188 gc2=0
+- {"seed":3439,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
