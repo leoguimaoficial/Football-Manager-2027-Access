@@ -36,6 +36,7 @@ Version 0.1.0 is the first public release.
 - Keep focus on the active search condition while a move or deletion is pending. Follow the changed row after the result is confirmed.
 - Keep the numeric position and spoken value of a focused slider together. Preserve pending keyboard and drag edits until the game confirms the result.
 - Clear the pending focus return after a refused Back or Forward request so it cannot affect the next screen.
+- Allow a new context menu after returning to a screen while an older menu request is still pending.
 - Start still-active match cues when their audio finishes loading, without replaying completed events.
 - Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
 - Close connections accepted during server shutdown instead of starting workers for the retired session.

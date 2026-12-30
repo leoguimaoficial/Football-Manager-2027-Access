@@ -3017,13 +3017,19 @@ FM.contextmenu = {
     // arrives. Only kept if the menu actually opened.
     var preToken = FMTOKEN, preHtml = document.getElementById('fmroot').innerHTML;
     var owner = FM.core.screenIdentity(preToken);
-    if (FM.contextmenu.opening && FM.contextmenu.opening.owner === owner) { return; }
-    var request = { owner: owner };
+    var revision = FM.core.screenEventRevision;
+    var prior = FM.contextmenu.opening;
+    if (prior && prior.owner === owner && prior.revision === revision) { return; }
+    var request = { owner: owner, revision: revision };
     FM.contextmenu.opening = request;
+    function current() {
+      return FM.contextmenu.opening === request && FM.core.screenEventRevision === revision
+        && FM.core.screenIdentity(FMTOKEN) === owner;
+    }
     return FM.core.command('/contextmenu?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(preToken), function (t) {
       // A screen event may already have installed the new menu and focus.
       // Its stash belongs to that transition, not this delayed response.
-      if (FM.contextmenu.opening !== request || FM.core.screenIdentity(FMTOKEN) !== owner) { return; }
+      if (!current()) { return; }
       // Success ("Opened menu") is redundant — the menu renders and the screen reader reads it — so
       // only an honest gap ("No context menu here.", "did not open", "Refresh") is spoken. Then resync.
       if (t === 'Opened menu') {
@@ -3033,7 +3039,7 @@ FM.contextmenu = {
         FM.core.say(t);
       }
       FM.core.refresh();
-    }).finally(function () {
+    }, current).finally(function () {
       if (FM.contextmenu.opening === request) { FM.contextmenu.opening = null; }
     });
   },
