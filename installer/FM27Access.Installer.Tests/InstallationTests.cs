@@ -393,6 +393,37 @@ public sealed class InstallationTests
         Assert.Contains("Setting = true", value); Assert.Contains("Fatal, Error, Warning", value); Assert.Contains("Enabled = false", value);
         Assert.Throws<InvalidDataException>(() => BepInExService.LoggingText("[Logging.Console]\n[Logging.Console]\n"));
     }
+
+    [Theory]
+    [InlineData("\uFEFF", "")]
+    [InlineData("", "  ")]
+    [InlineData("\uFEFF", "\t")]
+    public async Task LoggingProfileKeepsOneSettingPerSection(string prefix, string indent)
+    {
+        using var f = new Fixture();
+        string relative = "BepInEx/config/BepInEx.cfg";
+        var original = prefix + "[Logging.Console]\r\n" + indent + "Enabled = true\r\n"
+            + indent + "[Logging.Disk]\r\n" + indent + "Enabled = false\r\n"
+            + indent + "LogLevels = Error\r\n[Other]\r\nKeep = São Paulo\r\n";
+        Fixture.Write(f.Game, relative, original);
+        var file = Distribution.Target(f.Game, relative);
+        var before = File.ReadAllBytes(file);
+        await f.Service().InstallAsync(f.Game, f.Staged, f.Manifest, null, default);
+        string updated = Encoding.UTF8.GetString(File.ReadAllBytes(file));
+        var expected = original.Replace("Enabled = true", "Enabled = false")
+            .Replace("Enabled = false\r\n" + indent + "LogLevels = Error",
+                "Enabled = true\r\n" + indent + "LogLevels = Fatal, Error, Warning");
+        Assert.Equal(expected, updated);
+        Assert.Equal(updated, BepInExService.LoggingText(updated));
+        await f.Service().UninstallAsync(f.Game, null, default);
+        Assert.Equal(before, File.ReadAllBytes(file));
+    }
+
+    [Fact] public void LoggingProfileRejectsIndentedDuplicates()
+    {
+        Assert.Throws<InvalidDataException>(() => BepInExService.LoggingText("[Logging.Console]\nEnabled = true\n  Enabled = false\n"));
+        Assert.Throws<InvalidDataException>(() => BepInExService.LoggingText("\uFEFF[Logging.Disk]\n  [Logging.Disk]\n"));
+    }
 }
 
 public sealed class OnlineTests

@@ -73,6 +73,12 @@ Set-ProductionLogging $game $second
 Add-Content $cfg '# user changed configuration'
 Assert-Rejected {Restore-ProductionLogging $second} 'modified configuration'
 Assert-Rejected {Get-ProductionLoggingText "[Logging.Console]`nEnabled = true`nEnabled = false`n"} 'ambiguous settings'
+$inputConfig = [string][char]0xFEFF + "[Logging.Console]`r`n  Enabled = true`r`n  [Logging.Disk]`r`n  Enabled = false`r`n  LogLevels = Error`r`n[Other]`r`nKeep = São Paulo`r`n"
+$expectedConfig = [string][char]0xFEFF + "[Logging.Console]`r`n  Enabled = false`r`n  [Logging.Disk]`r`n  Enabled = true`r`n  LogLevels = Fatal, Error, Warning`r`n[Other]`r`nKeep = São Paulo`r`n"
+$updatedConfig = Get-ProductionLoggingText $inputConfig
+if($updatedConfig -cne $expectedConfig -or (Get-ProductionLoggingText $updatedConfig) -cne $updatedConfig){throw 'Logging profile duplicated or changed existing settings.'}
+Assert-Rejected {Get-ProductionLoggingText "[Logging.Console]`nEnabled = true`n  Enabled = false`n"} 'indented duplicate settings'
+Assert-Rejected {Get-ProductionLoggingText ([string][char]0xFEFF + "[Logging.Disk]`n  [Logging.Disk]`n")} 'duplicate sections with BOM'
 $diag=Join-Path $root 'diagnostics'
 New-Item -ItemType Directory -Force "$game/BepInEx" | Out-Null
 Set-Content "$game/BepInEx/LogOutput.log" "Cookie: fm27session=DO_NOT_EXPORT`npath C:\Users\PrivateName\game"

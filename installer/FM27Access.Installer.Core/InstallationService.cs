@@ -69,19 +69,21 @@ public sealed class BepInExService
     public static bool NeedsPreparation(string root) => !InteropGenerationState.IsCurrent(root);
     public static string LoggingText(string text)
     {
+        var prefix = text.StartsWith('\uFEFF') ? "\uFEFF" : "";
+        if (prefix.Length != 0) text = text[1..];
         foreach (var (section, key, value) in new[] { ("Logging.Console", "Enabled", "false"), ("Logging.Disk", "Enabled", "true"), ("Logging.Disk", "LogLevels", "Fatal, Error, Warning") })
         {
-            var sections = Regex.Matches(text, @"(?ms)^\[" + Regex.Escape(section) + @"\][^\r\n]*(?:\r?\n|$).*?(?=^\[|\z)");
+            var sections = Regex.Matches(text, @"(?ms)^[^\S\r\n]*\[" + Regex.Escape(section) + @"\][^\r\n]*(?:\r?\n|$).*?(?=^[^\S\r\n]*\[|\z)");
             if (sections.Count > 1) throw new InvalidDataException("Duplicate logging section.");
             if (sections.Count == 0) { text += $"\r\n[{section}]\r\n{key} = {value}\r\n"; continue; }
             var block = sections[0];
-            var keys = Regex.Matches(block.Value, "(?m)^" + Regex.Escape(key) + @"[^\S\r\n]*=[^\r\n]*");
+            var keys = Regex.Matches(block.Value, @"(?m)^([^\S\r\n]*)" + Regex.Escape(key) + @"[^\S\r\n]*=[^\r\n]*");
             if (keys.Count > 1) throw new InvalidDataException("Duplicate logging setting.");
             string updated = keys.Count == 0 ? block.Value.TrimEnd() + $"\r\n{key} = {value}\r\n"
-                : block.Value.Remove(keys[0].Index, keys[0].Length).Insert(keys[0].Index, $"{key} = {value}");
+                : block.Value.Remove(keys[0].Index, keys[0].Length).Insert(keys[0].Index, $"{keys[0].Groups[1].Value}{key} = {value}");
             text = text.Remove(block.Index, block.Length).Insert(block.Index, updated);
         }
-        return text;
+        return prefix + text;
     }
 }
 

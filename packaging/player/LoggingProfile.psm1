@@ -3,22 +3,24 @@ $ErrorActionPreference='Stop'
 
 function Get-ProductionLoggingText([string]$Text) {
     # Preserve comments and unrelated sections/keys. Refuse ambiguous duplicate settings.
+    $prefix=''
+    if($Text.StartsWith([char]0xFEFF)){$prefix=$Text.Substring(0,1);$Text=$Text.Substring(1)}
     foreach($setting in @(
         @('Logging.Console','Enabled','false'),
         @('Logging.Disk','Enabled','true'),
         @('Logging.Disk','LogLevels','Fatal, Error, Warning'))){
         $section=[regex]::Escape($setting[0]);$key=[regex]::Escape($setting[1]);$value=$setting[2]
-        $matches=[regex]::Matches($Text,"(?ms)^\[$section\][^\r\n]*(?:\r?\n|$).*?(?=^\[|\z)")
+        $matches=[regex]::Matches($Text,"(?ms)^[^\S\r\n]*\[$section\][^\r\n]*(?:\r?\n|$).*?(?=^[^\S\r\n]*\[|\z)")
         if($matches.Count -gt 1){throw "Duplicate BepInEx section: $($setting[0])"}
         if($matches.Count -eq 0){$Text+="`r`n[$($setting[0])]`r`n$($setting[1]) = $value`r`n";continue}
         $block=$matches[0].Value
-        $keys=[regex]::Matches($block,"(?m)^$key[^\S\r\n]*=[^\r\n]*")
+        $keys=[regex]::Matches($block,"(?m)^([^\S\r\n]*)$key[^\S\r\n]*=[^\r\n]*")
         if($keys.Count -gt 1){throw "Duplicate BepInEx setting: $($setting[0]).$($setting[1])"}
-        if($keys.Count -eq 1){$replacement=$block.Remove($keys[0].Index,$keys[0].Length).Insert($keys[0].Index,"$($setting[1]) = $value")}
+        if($keys.Count -eq 1){$replacement=$block.Remove($keys[0].Index,$keys[0].Length).Insert($keys[0].Index,"$($keys[0].Groups[1].Value)$($setting[1]) = $value")}
         else{$replacement=$block.TrimEnd()+"`r`n$($setting[1]) = $value`r`n"}
         $Text=$Text.Remove($matches[0].Index,$block.Length).Insert($matches[0].Index,$replacement)
     }
-    return $Text
+    return $prefix+$Text
 }
 
 function Set-ProductionLogging([string]$GamePath,[string]$ReceiptPath) {
