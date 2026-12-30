@@ -1935,3 +1935,11 @@ The comparison separates normal allocation between collections from retained obj
 - {"seed":4757,"count":10000,"totals":[1288,1279,1215,1345,1218,1213,1216,1226],"reads":13656,"updates":18662,"maxRetained":2}
 - elapsedMs=5021 rounds=219 executed=1304 expected=1304 expired=192 rejected=256 thrown=17 peak=8 pending=0 p95ms=34.897 handles=264 privateBytes=10825728 cpuMs=484 gc2=0
 - {"seed":4759,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## REPORT-002 — Substitution followed by Alt+P, pending integration
+
+A confirmed replacement can return the right speech but leave the previous player displayed. The queued playback request inherits the next refresh from the selection. Its spoken result, such as “resuming”, does not trigger that refresh. A refusal prevents the playback request and can leave the table stale as well.
+
+The controlled probe at client 8188e25 failed six of eight cases in artifacts/stability-playback-refresh-before.log. The eight cases passed with the candidate in stability-playback-refresh-candidate.log. The keyboard fixture sent Alt+P while the player selection was still pending. Three of five cases lacked the authoritative read. The empty navigation and lost playback reply already recovered. A missing DOM matches method was corrected in the test model. See stability-playback-key-red2.log and stability-playback-key-green2.log.
+
+The isolated change waits for playback before reading the body after a spoken result. A refusal that closed the dropdown triggers one read and no playback. A changed visit prevents a stale refresh. The combined menu recovery and queued playback suite passed all 102 cases in memory, up from 90 on the frozen client. See artifacts/stability-playback-suite-before.log and stability-playback-suite-after.log. The pending change is artifacts/stability-playback-pending.txt, SHA256 D8004D021C4B9F0E85C900B894A6A1CFA0DBFD74C3D25809905DCB74CCE80DCC. Apply it after the pending player recovery patch and repeat the full gate after the long run. The live player and manual NVDA checks remain open.
