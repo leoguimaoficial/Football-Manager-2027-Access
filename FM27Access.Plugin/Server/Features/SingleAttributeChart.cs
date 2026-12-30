@@ -99,10 +99,9 @@ internal static class SingleAttributeChart
                 Col = ticked[i].Column,
                 ElementIndex = ticked[i].ElementIndex,
                 NativeRowIdentity = ticked[i].NativeIdentity,
-                ActionOwner = screen,
                 RequireCheckedToggle = true,
             };
-            string result = handle.Activate();
+            string result = handle.ForAction(screen).Activate();
             attempted++;
             // A cell that will not untick is worth a line in the log, but the rest of the reduction
             // still runs: one stubborn row leaves two lines, which the caller's matcher handles.

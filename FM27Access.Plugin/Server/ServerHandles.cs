@@ -221,10 +221,15 @@ internal static class ServerHandles
 
     // Open the game menu on a specific live leaf (a promoted sender cell). Same confirm machinery as
     // the id path, but the element is supplied directly rather than looked up.
-    internal static string OpenContextMenuOn(VisualElement leaf) =>
-        OpenContextMenuLoop(() => leaf == null
-            ? (null, "No context menu here.", null)
-            : (leaf, null, null));
+    internal static string OpenContextMenuOn(VisualElement leaf, string expectedScreen = null) =>
+        OpenContextMenuLoop(() =>
+        {
+            var changed = ValidateScreen(expectedScreen);
+            if (changed != null) return (null, changed, null);
+            if (leaf?.panel == null || !ElementBridge.IsVisibleInHierarchy(leaf))
+                return (null, "No context menu here.", null);
+            return (leaf, null, null);
+        });
 
     // Standalone Actions buttons use their own native left-click controller.
     // Like right-click menus, their asynchronous result must be observed before
@@ -715,7 +720,11 @@ internal static class ServerHandles
                 if (messageTiming) Log.Debug($"[MessageTiming] historyRemembered={handleTiming.ElapsedMilliseconds}ms");
 #endif
                 DropdownSessionManager.CloseCurrentOnMainThread();
-                if (h.DispatchesAcrossFrames) { h.ActionOwner = expectedScreen; deferred = h; return null; }
+                if (h.DispatchesAcrossFrames)
+                {
+                    deferred = h.ForAction(expectedScreen);
+                    return null;
+                }
                 return action(h);
             });
             return deferred != null ? action(deferred) : result;
@@ -780,7 +789,7 @@ internal static class ServerHandles
     // string when the press could not do what it means ("back not available", "Message unavailable.").
     // The companion speaks a non-empty reply; it is not routed through Prism TTS as
     // NavigationManager.NavigateBack/Forward would be.
-    internal static string History(string dir)
+    internal static string History(string dir, string expectedScreen = null)
     {
         try
         {
@@ -794,10 +803,16 @@ internal static class ServerHandles
             // hang for the sum of them), and an older press finishing its restore after a newer press
             // has moved the player somewhere else.
             long deadline = Environment.TickCount64 + PressBudgetMs;
-            int generation = System.Threading.Interlocked.Increment(ref _historyGeneration);
+            int generation = 0;
             Func<bool> superseded = () => System.Threading.Volatile.Read(ref _historyGeneration) != generation;
 
-            var plan = MainThreadDispatcher.Invoke(() => PlanHistoryMove(dir));
+            var plan = MainThreadDispatcher.Invoke(() =>
+            {
+                var changed = ValidateScreen(expectedScreen);
+                if (changed != null) return HistoryPlan.Done(changed);
+                generation = System.Threading.Interlocked.Increment(ref _historyGeneration);
+                return PlanHistoryMove(dir);
+            });
             if (plan.Replaced != null) return plan.Replaced.Wait(deadline, superseded);
             switch (plan.Outcome)
             {
@@ -1297,7 +1312,18 @@ internal static class ServerHandles
 
     internal abstract class Handle
     {
-        internal string ActionOwner;
+        internal string ActionOwner { get; private set; }
+
+        // The registered handle can serve another request while this one waits
+        // for a frame. Keep the original native references but give each action
+        // its own screen guard, independent of the shared registry.
+        internal Handle ForAction(string screen)
+        {
+            var action = (Handle)MemberwiseClone();
+            action.ActionOwner = screen;
+            return action;
+        }
+
         protected bool ValidateActionOwner(out string error)
         {
             error = ValidateScreen(ActionOwner);
@@ -1374,7 +1400,7 @@ internal static class ServerHandles
         public override bool TryValidate(out string error)
         {
             error = null;
-            if (Leaf.panel == null || !ElementBridge.IsVisible(Leaf))
+            if (Leaf?.panel == null || !ElementBridge.IsVisibleInHierarchy(Leaf))
             {
                 error = "That element is no longer on screen. Refresh.";
                 return false;
@@ -1391,7 +1417,7 @@ internal static class ServerHandles
 
         // Left-click and Shift+F10 both land here (the mark routes the gesture to /contextmenu via
         // app.js), but a direct /activate is honoured too by opening the same menu.
-        public override string Activate() => OpenContextMenuOn(Leaf);
+        public override string Activate() => OpenContextMenuOn(Leaf, ActionOwner);
     }
 
     internal sealed class StopHandle : Handle
@@ -1471,7 +1497,7 @@ internal static class ServerHandles
 
         public override string Activate()
         {
-            if (HistoryDirection != null) return History(HistoryDirection);
+            if (HistoryDirection != null) return History(HistoryDirection, ActionOwner);
             if (El is Adapters.ContextMenuButtonAdapter) return OpenStandaloneMenu(this);
             if (ServerText.IsDisabled(El)) return "That control is disabled.";
             if (!El.CanActivate) return ServerText.Clean(El.GetAnnouncement()) + " is not activatable.";
@@ -2029,8 +2055,9 @@ internal static class ServerHandles
 
         public override bool TryValidate(out string error)
         {
+            if (!ValidateActionOwner(out error)) return false;
             error = null;
-            if (List.panel == null || !ElementBridge.IsVisibleInHierarchy(List))
+            if (List?.panel == null || !ElementBridge.IsVisibleInHierarchy(List))
             {
                 error = "That responsibilities list is no longer on screen. Refresh.";
                 return false;
@@ -2050,6 +2077,7 @@ internal static class ServerHandles
             {
                 var result = MainThreadDispatcher.Invoke(() =>
                 {
+                    if (!TryValidate(out var error)) return error;
                     var el = RealizeCell();
                     if (el == null) return null; // control not re-bound yet — retry
                     var adapter = ElementBridge.CreateAdapter(el, ElementClassification.Button);

@@ -11,6 +11,7 @@ function ReadSection($source, $begin, $end) {
     $source.Substring($start, $stop - $start)
 }
 $action = ReadSection $server '    internal sealed class CellHandle : Handle' '        private string ToggleManyRow('
+$owner = ReadSection $server '    internal abstract class Handle' '        // Most handles act in a single main-thread call.'
 $reducer = ReadSection $chart '    private static int ChooseSurvivor(' '    /// Re-reads each chart'
 $ticked = $chart.Substring($chart.IndexOf('    private static List<TickedCell> TickedCells('))
 $project = @'
@@ -117,16 +118,9 @@ static class Contexts
 static class ServerHandles
 {
     public static string screen = "chart";
-    internal abstract class Handle
-    {
-        internal string ActionOwner;
-        protected bool ValidateActionOwner(out string error)
-        {
-            error = ActionOwner == null || ActionOwner == screen ? null : "Changed";
-            return error == null;
-        }
+    static string ValidateScreen(string expected) => expected == null || expected == screen ? null : "Changed";
+    // Owner
         public abstract bool DispatchesAcrossFrames { get; }
-        public abstract bool TryValidate(out string error);
         public abstract string Activate();
     }
 '@
@@ -157,7 +151,7 @@ class Test
         {
             Table = new VisualElement { target = new Adapters.PluginAdapterBase() },
             IsManySelectRowSelector = false, IsSelectionDisclosure = false,
-            NativeRowIdentity = null, ActionOwner = null
+            NativeRowIdentity = null
         };
         if (ordinary.Activate() != "Activated Option" || ordinary.Table.target.clicks != 1) return 10;
         int failed = 0;
@@ -187,6 +181,7 @@ class Test
 }
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
+$program = $program.Replace('// Owner', $owner)
 Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program,$action,$between,$reducer,$ticked,$test -join [Environment]::NewLine) -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
 exit $LASTEXITCODE

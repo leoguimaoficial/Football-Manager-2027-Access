@@ -34,6 +34,7 @@ Version 0.1.0 is the first public release.
 - Wait for the played commentary events before naming a restart or advancing match audio cues.
 - Keep online search updates and dialog titles tied to the visible lobby and its current results.
 - Check the selected nation again before changing league settings or removing a league.
+- Prevent delayed menu, responsibility and history actions from running after a screen change.
 - Discard queued shortcut keys when leaving and reopening the key assignment screen.
 - Keep delayed Continue, holiday and bookmark feedback from interrupting a later visit.
 - Keep descriptions, Continue status and match shortcuts tied to the current visit when a screen changes between live updates.
