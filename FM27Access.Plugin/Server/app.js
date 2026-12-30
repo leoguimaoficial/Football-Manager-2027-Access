@@ -4082,19 +4082,21 @@ FM.date = {
 // first press best-first (descending), next press worst-first, toggling. Sort state lives in
 // the header's aria-sort only, so a body refresh restores the game's order.
 FM.attrs = {
-  sort: function (tid) {
+  sort: function (tid, direction) {
     var t = document.getElementById(tid);
     if (!t || !t.tHead || !t.tHead.rows[0] || !t.tBodies[0]) { return; }
     var th = t.tHead.rows[0].cells[0];
     var tb = t.tBodies[0];
-    var descending = th.getAttribute('aria-sort') !== 'descending';
+    var descending = direction ? direction === 'descending' : th.getAttribute('aria-sort') !== 'descending';
     var num = function (r) {
       var m = (r.cells[0] ? r.cells[0].textContent : '').match(/(\d+(\.\d+)?)\s*$/);
       return m ? parseFloat(m[1]) : -Infinity;
     };
     var rows = Array.prototype.slice.call(tb.rows);
     rows.sort(function (a, b) { return descending ? num(b) - num(a) : num(a) - num(b); });
-    for (var i = 0; i < rows.length; i++) { tb.appendChild(rows[i]); }
+    for (var i = 0; i < rows.length; i++) {
+      if (tb.rows[i] !== rows[i]) { tb.insertBefore(rows[i], tb.rows[i]); }
+    }
     th.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
   },
 };
@@ -6218,6 +6220,7 @@ FMES.addEventListener('values', function (e) {
   var valueAt = Number(m.__fm_value_at) || 0;
   delete m.__fm_value_at;
   var missing = {}, heal = false;
+  var sortedAttributes = new Map();
   for (var id in m) {
     if (!m.hasOwnProperty(id)) { continue; }
     var el = document.getElementById(id);
@@ -6281,8 +6284,19 @@ FMES.addEventListener('values', function (e) {
     else if (el.tagName === 'INPUT') {
       if (document.activeElement !== el && FM.core.dd !== el.id) { el.value = m[id]; }
     }
-    else { FM.core.writeLiveText(el, m[id]); }
+    else {
+      FM.core.writeLiveText(el, m[id]);
+      // A live stat can change its rank. Reorder once per affected report
+      // after all its values arrive, without toggling the user's direction.
+      if (el.tagName === 'TD' && el.cellIndex === 0) {
+        var table = el.closest('table');
+        var heading = table && table.querySelector('thead th[aria-sort] button[onclick^="fmattrs("]');
+        var direction = heading && heading.closest('th').getAttribute('aria-sort');
+        if (direction === 'ascending' || direction === 'descending') { sortedAttributes.set(table.id, direction); }
+      }
+    }
   }
+  sortedAttributes.forEach(function (direction, id) { FM.attrs.sort(id, direction); });
   FM.core.staleSeen = missing;
   FM.conversation.restore();
   // Self-heal: this page is confirmed behind the server (see above) - re-fetch it, exactly what

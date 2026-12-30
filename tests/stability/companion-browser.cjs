@@ -576,6 +576,32 @@ async function run() {
     await body(selection(false, 17), 'squad');
     assert.equal(await selected.isChecked(), false);
     assert.equal(await focus(), 'selected');
+    const stats = `<main><h1>Report</h1><table id="attrs"><thead><tr>
+      <th scope="col" aria-sort="none"><button type="button" onclick="fmattrs('attrs')">Stat</button></th>
+      <th scope="col">Change this month</th></tr></thead><tbody>
+      <tr><td id="pace">Pace 11</td><td><span id="pace-change"></span></td></tr>
+      <tr><td id="passing">Passing 12</td><td><span id="passing-change"></span></td></tr>
+      <tr><td id="vision">Vision 10</td><td><span id="vision-change"></span></td></tr>
+      </tbody></table></main>`;
+    await stream('screen', 'report');
+    await body(stats, 'report');
+    const sort = page.getByRole('button', {name:'Stat'});
+    const rows = page.locator('#attrs tbody tr td:first-child');
+    await sort.press('Enter');
+    assert.deepEqual(await rows.allTextContents(), ['Passing 12','Pace 11','Vision 10']);
+    await stream('values', JSON.stringify({__fm_value_at:18, pace:'Pace 13', 'pace-change':'Improved'}));
+    assert.equal(await page.locator('#attrs th').first().getAttribute('aria-sort'), 'descending');
+    assert.deepEqual(await rows.allTextContents(), ['Pace 13','Passing 12','Vision 10']);
+    assert.equal(await page.locator('#attrs tbody tr').first().innerText(), 'Pace 13\tImproved');
+    assert.equal(await sort.evaluate(el => el === document.activeElement), true);
+    await sort.press('Space');
+    assert.deepEqual(await rows.allTextContents(), ['Vision 10','Passing 12','Pace 13']);
+    await stream('values', JSON.stringify({__fm_value_at:19, passing:'Passing 9'}));
+    assert.deepEqual(await rows.allTextContents(), ['Passing 9','Vision 10','Pace 13']);
+    await page.evaluate(() => FM.core.refresh());
+    await body(stats, 'report');
+    assert.equal(await page.locator('#attrs th').first().getAttribute('aria-sort'), 'none');
+    assert.deepEqual(await rows.allTextContents(), ['Pace 11','Passing 12','Vision 10']);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
