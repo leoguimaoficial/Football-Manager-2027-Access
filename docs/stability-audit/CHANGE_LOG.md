@@ -1519,3 +1519,9 @@
 
 - P1, origin dc81d16. The same fixture starts a full replacement before the master save succeeds. A late body still containing the warning restored it. The combined original returned an empty notice list on failure and one visible warning on success instead of one and zero (artifacts/stability-sound-warning-both-before.log).
 - Keep the successful removal through the in-flight body only. Subsequent authoritative failure remains readable. Three distinct writes, exact slider focus, current volume, checkbox and keyboard behavior passed. All 31 cumulative checks and Release passed. Controlled browser and silent Web Audio only. Native storage, WebView2 and NVDA remain pending. Compare a fixed table workload against the baseline next. Rollback with git revert cb7c5d2.
+
+## PERF-003 — Size the live JSON buffer from the changed entries
+
+- P2, Navigation JsonMap.Encode. Origin cb7c5d2, candidate 07f25b7. Run `pwsh -NoProfile -File tests/stability/value-frames.ps1 -Samples 21`. Each 50, 200 and 1000 row input has no change, one change, ten percent changes and a full update. Compare the original 573003e and current ValueDiff and JsonMap, including exact bytes, JSON round trip, UTF-8 and no empty event.
+- Reserve 32 characters per changed entry capped at 8192 characters. The result does not alter the iterator, escaping, wire format or socket operation. A very short map may reserve unused space. The cap limits the initial allocation even for large collections.
+- The 15- and 21-pair measurements preserved the same allocation difference. All 33 cumulative commands and Release passed. See stress results for dispersion. Offline .NET 10 model only. Real IL2CPP frame latency and manual NVDA pending. Rollback with git revert 07f25b7. Next check concurrent settle publication.

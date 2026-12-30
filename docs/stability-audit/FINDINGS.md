@@ -1079,3 +1079,7 @@ P1, FM.soundsettings. A body started before a failed write erased the visible pe
 ## RACE-109 — A stale settings page restores a resolved warning
 
 P1, FM.soundsettings. A previously failed write was followed by a successful master change, yet an older body restored the old warning. The pending read now respects the successful write. Fixed in cb7c5d2.
+
+## PERF-003 — Live values serialization allocation
+
+P2, JsonMap.Encode. An otherwise small live value frame allocated several intermediate character buffers while the payload grew. With 20 changes in a 200-row snapshot, 500 iterations allocated 3,936,000 bytes. A bounded reservation based on the actual diff reduced this to 3,368,000 bytes with identical UTF-8 output. Candidate 07f25b7.
