@@ -147,6 +147,25 @@ async function run() {
     await reply(40, body(1), 'fixtures\x1fnames:1');
     assert.equal(await focus(), 'next');
     assert.equal(await page.locator('td').innerText(), 'Club 2');
+    const withSelection = i => body(i).replace('<table id="results-table">',
+      '<button type="button" id="page-selection" data-fm-command-context="page:' + i +
+      ':3:' + (i === 2 ? 3 : 50) + '" onclick="act(\'page-selection\')">Select all on page</button>' +
+      '<table id="results-table">');
+    await page.evaluate(() => FM.core.refresh());
+    await reply(41, withSelection(2), 'fixtures\x1fnames:1');
+    await page.locator('#page-selection').press('Enter');
+    assert.equal((await urls())[42], '/activate?id=page-selection&screen=fixtures%1Fnames%3A1&context=page%3A2%3A3%3A3');
+    await page.evaluate(() => FM.core.refresh());
+    await reply(43, withSelection(1), 'fixtures\x1fnames:1');
+    await reply(42, 'The table page changed. Refresh before selecting rows.', 'fixtures\x1fnames:1');
+    await reply(44, withSelection(1), 'fixtures\x1fnames:1');
+    await page.locator('#page-selection').press('Enter');
+    assert.equal((await urls())[45], '/activate?id=page-selection&screen=fixtures%1Fnames%3A1&context=page%3A1%3A3%3A50');
+    await reply(45, '50 selected');
+    await reply(46, '');
+    await reply(47, withSelection(1), 'fixtures\x1fnames:1');
+    assert.deepEqual((await urls()).slice(46), ['/speak?text=50%20selected', '/body?c=1']);
+    assert.equal(await focus(), 'page-selection');
     assert.deepEqual(errors, []);
     console.log('PASS: native pager markup, two turns, reversed delivery, edge focus, navigation and axe');
   } finally {

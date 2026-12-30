@@ -3097,12 +3097,16 @@ internal static class HtmlRenderer
             new ServerHandles.TableSelectionHandle { Table = t.Table, Clear = true }, tablePath + "|selclear");
         sb.Append("<p><button type=\"button\" id=\"").Append(allId)
           .Append("\" onclick=\"act('").Append(allId).Append("')\">Select all</button> ");
-        if (t.PageCount > 1)
+        if (t.PageCount > 1 && !t.Truncated && t.Rows.Count > 0 && t.Rows.All(row => row != null))
         {
-            string pageId = ServerHandles.RegisterKey(
-                new ServerHandles.TableSelectionHandle { Table = t.Table, PageTablePath = tablePath },
-                tablePath + "|selpage");
+            var selection = new ServerHandles.TableSelectionHandle
+            {
+                Table = t.Table, PageTablePath = tablePath, Page = t.Page,
+                PageCount = t.PageCount, VisibleRows = t.Rows.Count
+            };
+            string pageId = ServerHandles.RegisterKey(selection, tablePath + "|selpage");
             sb.Append("<button type=\"button\" id=\"").Append(pageId)
+              .Append("\" data-fm-command-context=\"").Append(selection.ClientContext)
               .Append("\" onclick=\"act('").Append(pageId).Append("')\">Select all on page</button> ");
         }
         sb.Append("<button type=\"button\" id=\"").Append(clearId)

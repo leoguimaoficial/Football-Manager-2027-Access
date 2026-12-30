@@ -13,6 +13,7 @@ Version 0.1.0 is the first public release.
 - Keep possession cues aligned with the current passage of play when a delayed read arrives after a cut, replay or camera change. Reset the previous match's tracking when a match ends or is replaced.
 - Check that a row is selectable and confirm the selected row itself before announcing a change in a multi-select table. Preserve a verified checkbox state when its label is unavailable.
 - Recover a table selection confirmation after a temporary read error without selecting the row again.
+- Keep Select all on page tied to the page you saw. If the page changes before selection, refresh it before trying again.
 - Keep focus on the loading screen when using panel navigation or Shift+Tab, and restore the waiting screen when loading finishes.
 - Recover the updated value after a temporary read error in a stepper or search condition.
 - Confirm a pitch or set-piece move after a temporary read error, with a single drop and a check of the updated position or category.

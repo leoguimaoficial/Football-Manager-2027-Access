@@ -1585,12 +1585,14 @@ internal sealed class TableContext : IContainerContext
         return SelectRowRange(0, rows - 1);
     }
 
-    public string SelectPageRows(int page, int pageSize)
+    public string SelectPageRows(int page, int pageSize, int expectedPages, int visibleRows)
     {
         int rows = RowCount();
         if (rows == 0) return "no rows";
         if (rows < 0) return Speech.Degrade.Value("table select page: row count unreadable");
         var (start, count) = TablePaging.Window(rows, pageSize, page);
+        if (TablePaging.PageCount(rows, pageSize) != expectedPages || count != visibleRows)
+            return "The table page changed. Refresh before selecting rows.";
         return SelectRowRange(start, start + count - 1);
     }
 

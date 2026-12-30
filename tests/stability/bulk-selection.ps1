@@ -7,6 +7,16 @@ $start = $source.IndexOf('    public string SelectAllRows()')
 $end = $source.IndexOf('    /// <summary>', $source.IndexOf('    private static int SelectedCount(', $start))
 if ($start -lt 0 -or $end -le $start) { throw 'Missing selection range methods.' }
 $selection = $source.Substring($start, $end - $start)
+function Extract($file, $from, $to) {
+    $text = Get-Content -Raw (Join-Path $root "FM27Access.Plugin/Server/$file")
+    $start = $text.IndexOf($from)
+    $end = $text.IndexOf($to, $start)
+    if ($start -lt 0 -or $end -le $start) { throw "Missing $from" }
+    $text.Substring($start, $end - $start)
+}
+$buttons = Extract 'HtmlRenderer.cs' '    private static void AppendSelectionButtons(' '    private static void StartTable('
+$handle = Extract 'ServerHandles.cs' '    internal sealed class TableSelectionHandle' '    // One menu-bearing sub-element'
+$run = Extract 'ServerHandles.cs' '                if (h is ConditionRowHandle condition && condition.ClientContext != expectedContext)' '                if (!h.TryValidate(out var err))'
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -21,7 +31,24 @@ $project = @'
 '@
 $program = @'
 using FM27Access.Navigation;
+using Navigation = FM27Access.Navigation;
+using System.Text;
 using static Fixture;
+class VisualElement { public object panel = new(); }
+class ClassificationCache {}
+static class ElementBridge { public static bool IsVisible(VisualElement table) => true; }
+static class StreamedTableLoader { public const int PageRows = 50; }
+static class TablePages { public static int Get(string path) => StoredPage; }
+static class ScreenWalker
+{
+    public class TableItem
+    {
+        public bool MultiSelect = true, Truncated;
+        public int Page, PageCount = 3;
+        public List<string> Rows;
+        public VisualElement Table = new();
+    }
+}
 namespace Il2CppSystem { class Object { public IntPtr Pointer => IntPtr.Zero; } }
 static class Speech
 {
@@ -75,15 +102,76 @@ namespace SI.UI
 class Fixture
 {
     public static string Mode;
-    public static int Writes;
+    public static int Writes, StoredPage, Total;
     public static List<int> Selected;
     Il2CppSystem.Object GetVirtualisedList() => new();
-    int RowCount() => Mode == "empty" ? 0 : Mode == "one" ? 1 : 103;
+    public int RowCount() => Mode == "empty" ? 0 : Mode == "one" ? 1 : Total;
+'@
+$between = @'
+}
+static class Contexts
+{
+    public class TableContext : Fixture
+    {
+        public TableContext(VisualElement table, ClassificationCache cache) {}
+    }
+}
+static class ServerHandles
+{
+    public abstract class Handle
+    {
+        public abstract bool TryValidate(out string error);
+        public abstract string Activate();
+    }
+    class ConditionRowHandle : Handle
+    {
+        public string ClientContext = "";
+        public override bool TryValidate(out string error) { error = null; return true; }
+        public override string Activate() => "";
+    }
+    class LeagueRowHandle : ConditionRowHandle {}
+    public static TableSelectionHandle PageHandle;
+    public static string RegisterKey(TableSelectionHandle handle, string key)
+    {
+        if (key.EndsWith("|selpage")) PageHandle = handle;
+        return key;
+    }
+    public static string Activate(Handle h, string expectedContext, bool activating = true)
+    {
+'@
+$render = @'
+        return h.TryValidate(out var err) ? h.Activate() : err;
+    }
+'@
+$fixture = @'
+}
+class Test
+{
 '@
 $tests = @'
+    static string Render(int page, int count, bool partial = false)
+    {
+        var output = new StringBuilder();
+        ServerHandles.PageHandle = null;
+        var rows = Enumerable.Range(50 * page, count).Select(i => i.ToString()).ToList();
+        if (Mode == "missing-row") rows[0] = null;
+        AppendSelectionButtons(output, new ScreenWalker.TableItem
+        {
+            Page = page, Rows = rows, Truncated = partial
+        }, "players");
+        return output.ToString();
+    }
+
+    static string Context(string html)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(html, "data-fm-command-context=\"([^\"]+)\"");
+        return match.Success ? match.Groups[1].Value : null;
+    }
+
     static int Main()
     {
         int failed = 0;
+        Total = 103;
         foreach (var mode in new[]{"all","page","capped","one","empty","single","anchor-before","anchor-after","anchor-refused","range-before","range-after","clear","clear-before","clear-after","unavailable"})
         {
             Mode = mode;
@@ -94,7 +182,7 @@ $tests = @'
             try
             {
                 result = mode.StartsWith("clear") ? fixture.ClearRowSelection()
-                    : mode == "page" ? fixture.SelectPageRows(2,50) : fixture.SelectAllRows();
+                    : mode == "page" ? fixture.SelectPageRows(2,50,3,3) : fixture.SelectAllRows();
             }
             catch (Exception ex) { result = ex.GetType().Name; }
             bool ok = mode switch
@@ -114,11 +202,38 @@ $tests = @'
             Console.WriteLine($"mode={mode} writes={Writes} count={Selected.Count} response={result} pass={ok}");
             if (!ok) failed++;
         }
+        foreach (var mode in new[]{"rendered","page-turn","new-body","shorter","longer","clamped","partial","missing-context","missing-row","empty-page","changed-total"})
+        {
+            Mode = mode;
+            Writes = 0;
+            Total = 103;
+            StoredPage = 2;
+            Selected = [5,6];
+            string html = Render(2, mode == "empty-page" ? 0 : 3, mode == "partial");
+            string context = Context(html);
+            if (mode == "page-turn") StoredPage = 1;
+            if (mode == "new-body") { StoredPage = 1; Render(1, 50); }
+            if (mode == "shorter") Total = 95;
+            if (mode == "longer") Total = 105;
+            if (mode == "changed-total") { StoredPage = 1; html = Render(1, 50); context = Context(html); Total = 150 + 1; }
+            if (mode == "clamped") StoredPage = 9;
+            if (mode == "missing-context") context = null;
+            string result = ServerHandles.PageHandle == null ? "omitted"
+                : ServerHandles.Activate(ServerHandles.PageHandle, context);
+            bool ok = mode switch
+            {
+                "rendered" or "clamped" => result == "3 selected" && Writes == 2 && Selected.SequenceEqual(new[]{100,101,102}),
+                "partial" or "missing-row" or "empty-page" => Writes == 0 && !html.Contains("Select all on page"),
+                _ => Writes == 0 && Selected.SequenceEqual(new[]{5,6})
+            };
+            Console.WriteLine($"page={mode} writes={Writes} response={result} pass={ok}");
+            if (!ok) failed++;
+        }
         return failed;
     }
 }
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
-Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program,$selection,$tests -join [Environment]::NewLine) -Encoding utf8
+Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program,$selection,$between,$run,$render,$handle,$fixture,$buttons,$tests -join [Environment]::NewLine) -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
 exit $LASTEXITCODE

@@ -153,6 +153,12 @@ static class ServerHandles
         public override bool DispatchesAcrossFrames => true;
         public override bool TryValidate(out string error) => ValidateActionOwner(out error);
     }
+    sealed class TableSelectionHandle : Handle
+    {
+        public string PageTablePath => "players";
+        public string ClientContext => "page:2:3:3";
+        public override bool TryValidate(out string error) => ValidateActionOwner(out error);
+    }
     sealed class TestHandle : Handle
     {
         public readonly object Source = new();
@@ -205,6 +211,10 @@ static class ServerHandles
         Check("league missing context", Run("league", h => "Activated", "B").Contains("nation"));
         Check("league exact context", Run("league", h => h.ActionOwner, "B", "league") == "B");
         Check("league neutral registry", _handles["league"].ActionOwner == null);
+        _handles["page"] = new TableSelectionHandle();
+        Check("page context mismatch", Run("page", h => "Activated", "B", "page:1:3:50", activating: true).Contains("page changed"));
+        Check("page exact context", Run("page", h => "Activated", "B", "page:2:3:3", activating: true) == "Activated");
+        Check("page description", Run("page", h => "Read", "B") == "Read");
         Check("replaced handle isolation", Run("row", handle =>
         {
             var replacement = new TestHandle();

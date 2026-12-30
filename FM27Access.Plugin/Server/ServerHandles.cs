@@ -737,6 +737,9 @@ internal static class ServerHandles
                     return "That search condition has changed. Refresh.";
                 if (h is LeagueRowHandle league && league.ClientContext != expectedContext)
                     return "That nation has changed. Refresh.";
+                if (activating && h is TableSelectionHandle { PageTablePath: not null } selection
+                    && selection.ClientContext != expectedContext)
+                    return "The table page changed. Refresh before selecting rows.";
                 if (!h.TryValidate(out var err))
                     return err;
 #if FM27_DEVELOPER_TOOLS
@@ -2675,6 +2678,8 @@ internal static class ServerHandles
         public VisualElement Table;
         public bool Clear;
         public string PageTablePath;
+        public int Page, PageCount, VisibleRows;
+        public string ClientContext => $"page:{Page}:{PageCount}:{VisibleRows}";
 
         public override bool TryValidate(out string error)
         {
@@ -2692,7 +2697,11 @@ internal static class ServerHandles
             var ctx = new Contexts.TableContext(Table, new ClassificationCache());
             if (Clear) return ctx.ClearRowSelection();
             if (PageTablePath != null)
-                return ctx.SelectPageRows(TablePages.Get(PageTablePath), StreamedTableLoader.PageRows);
+            {
+                if (Navigation.TablePaging.Clamp(TablePages.Get(PageTablePath), PageCount) != Page)
+                    return "The table page changed. Refresh before selecting rows.";
+                return ctx.SelectPageRows(Page, StreamedTableLoader.PageRows, PageCount, VisibleRows);
+            }
             return ctx.SelectAllRows();
         }
     }
