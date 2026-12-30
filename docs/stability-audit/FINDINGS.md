@@ -1491,3 +1491,11 @@ P1 offline, InstallerUpdateService.StageAsync. Process.Start could return null a
 ## BUG-068 — An invalid helper receipt interrupted installer startup
 
 P1 offline, InstallerUpdateService.CleanupCompletedHelper. A null document raised InvalidDataException and a missing helper name caused a null argument exception before InstallerForm was constructed. Reject incomplete metadata before checking the name and include invalid data in the cleanup filter. Fixed in 8c19b6d.
+
+## BUG-069 — A locked unchanged file prevented rollback of earlier writes
+
+P1 offline, InstallationService.Recover and Distribution.RestoreState. Rollback rewrote every file in the journal, including the unchanged configuration or receipt that blocked the initial move. Validate the full journal and backup set first, then restore only changed targets in reverse order. Skip identical state documents. Fixed in 0a20f05.
+
+## BUG-070 — Saving state consumed a preexisting staging file
+
+P1 offline, Distribution.Save. A fixed .new path was overwritten and moved, losing earlier staging data. A failed move could also leave new bytes in that location. Use an exclusive unique sibling and clean up only the file created by this attempt. Fixed in 0a20f05.

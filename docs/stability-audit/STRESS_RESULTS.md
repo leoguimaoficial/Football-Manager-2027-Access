@@ -1214,3 +1214,14 @@ The isolated installer test used `pwsh -NoProfile -File artifacts/stability-payl
 - {"seed":4068,"count":10000,"totals":[1214,1279,1221,1289,1284,1262,1230,1221],"reads":13750,"updates":18731,"maxRetained":2}
 - elapsedMs=5026 rounds=217 executed=1360 expected=1360 expired=208 rejected=168 thrown=23 peak=8 pending=0 p95ms=37.030 handles=280 privateBytes=10911744 cpuMs=422 gc2=0
 - {"seed":4070,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
+
+## Combined gate lockedRollback — 0a20f05
+
+84 commands and Release passed. 1765 mod, seven script suites, 104 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The installer preserved all preexisting bytes during four locked-file failures and recovered from 82 injected transaction boundaries. Staged tree 7561c6e9ae6196f27c809054e49c495185947f93. Logs artifacts/stability-gatelockedRollback-*.log and stability-lockedRollback-build.log.
+
+- seed=4075 frames=50000 valid=20022 rejected=29978 elapsedMs=407
+- seed=4077 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4698 handles=275
+- {"seed":4078,"count":2000,"totals":[252,249,257,249,245,252,246,250],"pauses":0,"idleMs":0,"reads":3743,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3083.4686}
+- {"seed":4079,"count":10000,"totals":[1246,1230,1250,1279,1243,1287,1234,1231],"reads":13717,"updates":18758,"maxRetained":2}
+- elapsedMs=5050 rounds=203 executed=1296 expected=1296 expired=128 rejected=200 thrown=31 peak=8 pending=0 p95ms=37.894 handles=281 privateBytes=10698752 cpuMs=281 gc2=0
+- {"seed":4081,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

@@ -1936,3 +1936,11 @@ Origin 7a0ffd2. Run `pwsh -NoProfile -File tests/stability/installer-update.ps1`
 ## BUG-068 — Preserve invalid helper receipts and continue opening the installer
 
 Origin 7a0ffd2. Run the same fixture. A null document and missing name no longer interrupt cleanup. The modified helper remains in place and an exact helper is removed once. The synthetic test verified the target bytes in all cases. See artifacts/stability-stage-before.log and stability-stage-after.log. A live process check remains open. Rollback with git revert 8c19b6d.
+
+## BUG-069 — Restore only changed targets and state documents
+
+Origin 8c19b6d. Run the installer tests with FullyQualifiedName~LockedUnchangedFile. The initial harness assumed IOException for all locks. The configuration cases also produced UnauthorizedAccessException during rollback. With both lock errors recognized, all four cases left a pending journal. The fixed installation and update cases restored the exact prior bytes while the lock was still held, cleared the journal and accepted a retry. See artifacts/stability-lock-before.log, stability-lock-repro.log and stability-lock-after.log. The update helper fixture now uses a locked receipt or a directory collision instead of locking the old staging name. The first harness revisions needed the shared internal recovery method and exact method boundaries. See artifacts/stability-locked-helper-before.log, stability-locked-helper-after.log and stability-locked-helper-final.log. Rollback with git revert 0a20f05.
+
+## BUG-070 — Give each state write its own staging file
+
+Origin 8c19b6d. Run the installer tests with FullyQualifiedName~SavingStatePreserves. The earlier .new file disappeared after a successful save. The corrected case kept its bytes and saved the new version. Failed receipt writes in the lock fixture left no extra staging entries. Rerun the synthetic transaction matrix with `pwsh -NoProfile -File artifacts/stability-transaction-matrix.ps1`. All 30 installation, 30 update and 22 removal interruptions preserved the preceding bytes. See artifacts/stability-locked-transactions.log. Rollback with git revert 0a20f05.
