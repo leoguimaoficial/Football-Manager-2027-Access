@@ -701,8 +701,8 @@ test('an in-place body read does not revive a remembered control while the reade
  context.FM.dialog = {beforeRefresh() {}};
  context.FM.conversation = {restore() {}};
  context.FMTOKEN = 'match\x1fnames:1';
- core.pos.match = play.id;
- core.pos.destination = play.id;
+ core.rememberPosition('match',play.id);
+ core.rememberPosition('destination',play.id);
  let incoming = 'match\x1fnames:2';
  context.fetch = async () => ({
   ok: true,
@@ -718,5 +718,32 @@ test('an in-place body read does not revive a remembered control while the reade
  await core.bodyRequest;
  assert.equal(context.document.activeElement, play, 'A real screen arrival retains focus memory');
  assert.deepEqual(logs, []);
+});
+test('names preceding a native overlay preserve the cursor and ordering of its observations', () => {
+ const {core} = create();
+ for (const overlay of ['filter:open','navigator:open','menu:open']) {
+  const first = '42#binding:1\x1fnames:3\x1f' + overlay;
+  const current = first.replace('names:3','names:30');
+  core.rememberPosition(first, 'opener');
+  assert.equal(core.pos.get(core.screenIdentity(current)), 'opener');
+  assert.equal(core.coversScreen(current, first), true);
+  assert.equal(core.coversScreen(first, current), false);
+  assert.equal(core.coversScreen(current.replace('binding:1','binding:2'), first), false);
+  assert.equal(core.coversScreen(current + '\x1fother', first), false);
+  assert.equal(core.coversScreen(current.replace('names:30','names:30a'), first), false);
+ }
+});
+test('recent cursor positions stay bounded while exact history survives eviction', () => {
+ const {core} = create();
+ core.rememberPosition('old','first');
+ core.rememberHistoryFocus(4,'old','first');
+ for (let i = 0; i < 511; i++) core.rememberPosition('player#binding:' + i,'row' + i);
+ core.rememberPosition('player#binding:0\x1fnames:7','updated');
+ core.rememberPosition('new','last');
+ assert.equal(core.pos.size,512);
+ assert.equal(core.pos.has('old'),false);
+ assert.equal(core.pos.get('player#binding:0'),'updated');
+ assert.equal(core.pos.get('new'),'last');
+ assert.equal(core.historyPos[core.historyKey(4,'old')],'first');
 });
 test('a failed refresh component is logged while later accessibility hooks continue',()=>{const s=create();let later=0;s.core.onRefresh(()=>{throw Error('Controlled component failure');});s.core.onRefresh(()=>later++);s.core.runAfterRefresh();assert.equal(later,1);assert.equal(s.logs.length,1);assert.match(s.logs[0],/afterRefresh hook 0 failed: Controlled component failure/);});

@@ -6,7 +6,7 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
  const c=await require('./original-client.cjs')({networkDiagnostics:true}),{page,poll,settled,activate}=c;
  const checks=[],audits=[],observations={};const player='Misa';let baseline;
  await page.evaluate(()=>{
-  window.qaHistoryFocus=[];function record(kind,extra){qaHistoryFocus.push({kind,time:Date.now(),token:FMTOKEN,focus:document.activeElement?.id,historyIndex:FM.core.historyIndex,move:FM.core.historyMove&&Object.assign({},FM.core.historyMove),historyPos:Object.assign({},FM.core.historyPos),pos:Object.assign({},FM.core.pos),...extra});if(qaHistoryFocus.length>200)qaHistoryFocus.shift();}
+  window.qaHistoryFocus=[];function record(kind,extra){qaHistoryFocus.push({kind,time:Date.now(),token:FMTOKEN,focus:document.activeElement?.id,historyIndex:FM.core.historyIndex,move:FM.core.historyMove&&Object.assign({},FM.core.historyMove),historyPos:Object.assign({},FM.core.historyPos),pos:Object.fromEntries(FM.core.pos),...extra});if(qaHistoryFocus.length>200)qaHistoryFocus.shift();}
   const focus=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(){record('focus call',{target:this.id,stack:new Error().stack});return focus.apply(this,arguments);};
   const refresh=FM.core.refresh;FM.core.refresh=function(){record('refresh start',{hard:arguments[0],neutral:arguments[1]});return refresh.apply(this,arguments);};FM.core.afterRefresh.push(()=>record('refresh end'));
  });

@@ -36,6 +36,7 @@ Version 0.1.0 is the first public release.
 - Check the selected nation again before changing league settings or removing a league.
 - Prevent delayed menu, responsibility and history actions from running after a screen change.
 - Keep protected edits tied to the original password field and omit submitted text from feedback.
+- Preserve the current control when player names arrive while a filter or menu is open.
 - Discard queued shortcut keys when leaving and reopening the key assignment screen.
 - Keep delayed Continue, holiday and bookmark feedback from interrupting a later visit.
 - Keep descriptions, Continue status and match shortcuts tied to the current visit when a screen changes between live updates.

@@ -102,7 +102,7 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   const result={success:true,mvid,ownedSave,newMedicalReport,checks,audits,saveUnchanged:true,errors:c.errors,requestFailures:c.requestFailures,networkFailures:c.network.failures,manualNVDA:false};
   fs.writeFileSync(path.resolve(__dirname,'../../artifacts/tests/web/native-dialogs.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));
  }catch(error){
-  const result={error:error.stack||String(error),ownedSave,checks,passes,audits,saveUnchanged:saveFile&&before?JSON.stringify(snapshot(saveFile))===JSON.stringify(before):null,errors:c.errors,requestFailures:c.requestFailures,network:c.network,transportTrace:await c.transportTrace(),browser:await page.evaluate(()=>({title:document.title,focus:document.activeElement?.id,dialog:FM.dialog?.state,returning:FM.dialog?.returning,trace:qaDialogTrace,inputTrace:qaInputTrace,position:FM.core.pos}))};
+  const result={error:error.stack||String(error),ownedSave,checks,passes,audits,saveUnchanged:saveFile&&before?JSON.stringify(snapshot(saveFile))===JSON.stringify(before):null,errors:c.errors,requestFailures:c.requestFailures,network:c.network,transportTrace:await c.transportTrace(),browser:await page.evaluate(()=>({title:document.title,focus:document.activeElement?.id,dialog:FM.dialog?.state,returning:FM.dialog?.returning,trace:qaDialogTrace,inputTrace:qaInputTrace,position:Object.fromEntries(FM.core.pos)}))};
   fs.writeFileSync(path.resolve(__dirname,'../../artifacts/tests/web/native-dialogs-failure.json'),JSON.stringify(result,null,2));throw error;
  }finally{await c.browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

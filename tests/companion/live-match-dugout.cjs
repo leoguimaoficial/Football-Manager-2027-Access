@@ -34,7 +34,7 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   await poll(()=>page.getByRole('combobox',{name:'Estatísticas do Jogo',exact:true}).count(),'original match view restored');
   // FM26 deliberately focuses then blurs a flat committed select to leave
   // forms mode. Preserve that contract and its exact remembered/read anchor.
-  assert.equal(await page.evaluate(()=>FM.core.pos[FM.core.screenIdentity(FMTOKEN)]),viewerOrigin);
+  assert.equal(await page.evaluate(()=>FM.core.pos.get(FM.core.screenIdentity(FMTOKEN))),viewerOrigin);
   assert.ok(await page.evaluate(id=>qaInputTrace.some(e=>e.kind==='focus'&&e.id===id),viewerOrigin));
   checks.push('All three native viewer modes, official mapped captions, two ten-row stat tables, goal/assist incident tables, original mode/focus restored');
   assert.deepEqual(await page.locator('#fmroot [id]').evaluateAll(es=>es.map(e=>e.id).filter((id,i,a)=>a.indexOf(id)!==i)),[]);
