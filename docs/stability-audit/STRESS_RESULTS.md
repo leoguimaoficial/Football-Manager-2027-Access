@@ -97,3 +97,16 @@ Twenty-seventh cumulative gate at 72da38e. Release clean, 1720 mod, seven script
 Twenty-eighth cumulative gate at 0911a07. Release clean, 1720 mod, seven script suites, 73 installer, 224 JS, nine distribution, 20 guide languages, eleven Chromium fixtures, listener lifecycle and failed-response checks passed. Seed 2840 passed 50,000 frames (20,038 valid and 29,962 expected rejections). Seed 2841 passed 10,000 panel responses. Seed 2842 passed 3328 loopback requests without duplicates or retained clients. Seed 2843 passed 2000 transitions. Cumulative diff check passed.
 
 Twenty-ninth cumulative gate at 4a5cd8c. Release clean, 1720 mod, seven script suites, 73 installer, 224 JS, nine distribution, 20 guide languages, eleven Chromium fixtures, listener lifecycle and failed-response checks passed. Seed 2846 passed 50,000 frames (20,163 valid and 29,837 expected rejections). Seed 2847 passed 10,000 panel responses. Seed 2848 passed 3328 loopback requests without duplicates or retained clients. Seed 2849 passed 2000 navigation transitions. Cumulative diff check passed.
+
+### Constrained browser runs
+
+Client 4a5cd8c, SHA256 880A12DAA6FE3BE961C0177A9B989B924AFE8DDD36912FD0DD17C2CFEC012AAB. Harness d11554c. Smoke seed 2850, 200 transitions, fourfold renderer CPU slowdown and 128 MiB V8 old-space limit, exit 0. Run `node tests/stability/navigation-browser.cjs 2851 2000 profile RATE LIMIT` with the combinations below. Zero means the default heap. One browser at a time, each with 50-row reports, 232 actions, 257 injected failures, 3716 reads and 20 samples. All exited 0 with empty queues, 13 positions and 33 history entries. Logs artifacts/stability-profile-RATE-LIMIT.log.
+
+| CPU rate | Old space MiB | Elapsed ms | p50 ms | p95 ms | Node CPU ms | JS heap bytes, min–max | Peak Node RSS bytes | Peak nodes | Peak listeners |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Default | 4292.1 | 1.0 | 2.1 | 1047 | 2147872–4300108 | 160227328 | 35769 | 177 |
+| 1 | 128 | 4647.4 | 1.1 | 2.2 | 1031 | 2199772–3810492 | 160428032 | 19411 | 118 |
+| 4 | Default | 26285.8 | 6.3 | 13.2 | 1437 | 2436784–4829568 | 159617024 | 35769 | 177 |
+| 4 | 128 | 26711.5 | 6.7 | 13.8 | 1671 | 2367200–4453288 | 159145984 | 33392 | 169 |
+
+CPU throttling applies to the renderer. The V8 old-space setting limits the browser heap configuration. The observed live heap remained under 5 MB, so these runs establish correctness under the configured limits without demonstrating exhaustion. The timings cover synthetic transitions with controlled responses. No native or whole-system benchmark.
