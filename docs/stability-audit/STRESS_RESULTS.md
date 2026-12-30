@@ -546,3 +546,14 @@ EXP-034 and EXP-035 from codex/stability-status-flags at 95a8d8f integrated at 9
 - {"seed":3416,"count":10000,"totals":[1270,1231,1263,1270,1245,1221,1248,1252],"reads":13742,"updates":18751,"maxRetained":2}
 - elapsedMs=5016 rounds=208 executed=1328 expected=1328 expired=152 rejected=184 thrown=17 peak=8 pending=0 p95ms=33.804 handles=282 privateBytes=10616832 cpuMs=234 gc2=0
 - {"seed":3418,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## Integration 22 — 853d766
+
+EXP-036 from codex/stability-event-window at 1cf5502 integrated at 853d766. 56 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 0504689aa1e07cf48ffd213d55d36a62c1f936f9. Logs artifacts/stability-gatemerge22-*.log and stability-merge22-build.log. Five playback scanners and the on-demand restart reader passed 10,000 windows at seed 3154. A separate probe exposed an incomplete tail naming a stale corner. All directed cases passed after requiring the complete played window.
+
+- seed=3419 frames=50000 valid=20103 rejected=29897 elapsedMs=383
+- seed=3421 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4560 handles=275
+- {"seed":3422,"count":2000,"totals":[253,222,262,245,251,257,275,235],"pauses":0,"idleMs":0,"reads":3738,"p50ms":0.30000001192092896,"p95ms":0.6000000238418579,"elapsedMs":2963.0933}
+- {"seed":3423,"count":10000,"totals":[1235,1244,1232,1290,1251,1297,1184,1267],"reads":13620,"updates":18788,"maxRetained":2}
+- elapsedMs=5035 rounds=205 executed=1296 expected=1296 expired=176 rejected=168 thrown=16 peak=8 pending=0 p95ms=33.421 handles=269 privateBytes=11157504 cpuMs=422 gc2=0
+- {"seed":3425,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
