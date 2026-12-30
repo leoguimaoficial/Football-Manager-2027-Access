@@ -244,3 +244,9 @@
 - P1, origin 29d84bb, candidate 8b5197c. Run `node tests/stability/companion-browser.cjs`. Hold Enter on a tree item, then press it again before the reply. Three requests reached the fixture instead of one. The same action was available from the search box.
 - Cause — both paths submitted on every keydown. Ignore keyboard repeats and guard goEl until the request settles. Keep selection by the current destination address, refusal speech and recovery.
 - Verification — Chromium passed both entry points, a refused destination, a successful new request, and a lost reply with no replay. Seventh cumulative gate passed. Native navigation and NVDA pending. Rollback with git revert 8b5197c.
+
+## BUG-002 — Classify idle sockets independently of language
+
+- P2, origin 0ad25f9, candidate 08d6722. Run `pwsh -NoProfile -File tests/stability/loopback.ps1 -Seed 2724 -Rounds 2`. Connect without sending bytes. After 2017 ms the Portuguese timeout was logged as a request failure. Expected an idle close. The red run exited 1.
+- Cause — English message matching. Use the socket error code and the reader's per-request progress in AccessibilityServer and HttpRequestReader. Keep incomplete commands, response write failures and timeouts after partial input distinct.
+- Verification — identical seed passed with idle and stalled reads classified separately. Seed 2725 passed 5376 unique echo requests, zero duplicates and zero retained clients, plus partial headers, body, shutdown and restart. Seed 2726 passed 50,000 frames. 1719 mod, seven script suites, 200 JS, nine distribution and listener lifecycle passed. Release clean. No gameplay or NVDA. Rollback with git revert 08d6722.

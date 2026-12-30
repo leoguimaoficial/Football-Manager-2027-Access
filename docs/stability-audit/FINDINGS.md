@@ -123,3 +123,7 @@ P1, FM.navigator. A delayed result count could interrupt the next page's speech.
 ## RACE-016 — Repeated Navigator destinations
 
 P1, FM.navigator. Repeated Enter dispatched overlapping navigation requests from both the tree and the search box. Corrected in 8b5197c. Test transport only.
+
+## BUG-002 — Localized idle connection reported as an error
+
+P2, HTTP worker. A normal timeout on an unused connection appeared as a failed request on Portuguese Windows. Corrected in 08d6722. A stalled partial request still reports a failure.
