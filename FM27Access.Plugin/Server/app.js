@@ -1500,16 +1500,22 @@ FM.dropdown = {
 
   // A live-value update for a closed dropdown's <select>: the game's selection changed under us
   // (a committed value that propagated a beat after the post-commit refresh, or a change made in
-  // the game window), so swap the shown value to match. Skipped while the user is browsing the
-  // open option list (data-loaded) so an interaction in flight is never disturbed, and a no-op
-  // when the value already matches. Rebuilt as a FRESH node, like restore(), so the screen reader
+  // the game window), so swap the shown value to match. While browsing, update only the value
+  // restored on cancellation. An unchanged closed value needs no rebuild. Use a FRESH node
+  // like restore() so the screen reader
   // re-reads the true value cleanly instead of caching the old one beside it. Preserves the id,
   // aria-label, and the data-dd/disabled nature so the rebuilt select behaves identically.
   syncValue: function (s, text, valueAt) {
-    if (s.getAttribute('data-loaded')) { return; }
     var observed = Number(s.getAttribute('data-fm-value-at')) || 0;
     if (valueAt && valueAt < observed) { return; }
+    var loaded = s.getAttribute('data-loaded');
+    if (loaded && (!s.id || s.id !== FM.core.dd || !s.hasAttribute('data-dd') || !s.hasAttribute('data-orig'))) { return; }
     if (valueAt) { s.setAttribute('data-fm-value-at', valueAt); }
+    if (loaded) {
+      // The stream only sends changes, so it may never send this value again.
+      s.setAttribute('data-orig', text);
+      return;
+    }
     var cur = s.options.length ? s.options[0].text : '';
     if (cur === text) { return; }
     var wasActive = (document.activeElement === s);

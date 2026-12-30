@@ -65,6 +65,7 @@ Version 0.1.0 is the first public release.
 - Keep page announcements in order when you turn pages quickly, and stop a delayed page count from interrupting a different screen.
 - Return focus to the same table when its results shrink to a single page and its page buttons disappear.
 - Keep a checkbox selection visible while its command is pending, even when an older update arrives from the game.
+- When a dropdown changes in the game while you browse its options, Escape now shows the latest value and keeps focus on the dropdown.
 
 ## [0.10.0] - 2026-12-29
 

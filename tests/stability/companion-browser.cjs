@@ -300,8 +300,14 @@ async function run() {
     await page.keyboard.down('Enter');
     await page.keyboard.up('Enter');
     assert.equal(await page.evaluate(() => requests.filter(r => r.url.startsWith('/dropdown/select')).length), 0);
+    await stream('values', JSON.stringify({__fm_value_at:50, picker:'Changed externally'}));
+    await stream('values', JSON.stringify({__fm_value_at:49, picker:'Earlier option'}));
+    assert.equal(await page.locator('#picker').inputValue(), '1');
+    assert.equal(await page.locator('#picker option').count(), 2);
     await page.keyboard.press('Escape');
     await reply('/dropdown/close', '');
+    assert.equal(await page.locator('#picker').innerText(), 'Changed externally');
+    assert.equal(await focus(), 'picker');
     await page.keyboard.press('Enter');
     await reply('/dropdown/open', '<option value="1">Current</option><option value="2">Other</option>');
     await reply('/speak', '');
