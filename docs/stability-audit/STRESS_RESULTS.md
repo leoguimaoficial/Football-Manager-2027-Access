@@ -1869,3 +1869,14 @@ The comparison separates normal allocation between collections from retained obj
 - {"seed":4737,"count":10000,"totals":[1273,1241,1268,1259,1207,1232,1268,1252],"reads":13749,"updates":18741,"maxRetained":2}
 - elapsedMs=5038 rounds=222 executed=1376 expected=1376 expired=168 rejected=232 thrown=16 peak=8 pending=0 p95ms=33.972 handles=268 privateBytes=10674176 cpuMs=219 gc2=0
 - {"seed":4739,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate text-readback — efc8390
+
+97 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 40 field and search condition scenarios passed, including changed protection, disposal and persistent failures. Staged tree 77365d0d7e182189a205ca3009a380ced54f4938. Logs artifacts/stability-gatetext-readback-*.log and stability-text-readback-build.log.
+
+- seed=4744 frames=50000 valid=19908 rejected=30092 elapsedMs=378
+- seed=4746 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4566 handles=275
+- {"seed":4747,"count":2000,"totals":[241,267,240,246,259,256,239,252],"pauses":0,"idleMs":0,"reads":3760,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3101.8596}
+- {"seed":4748,"count":10000,"totals":[1257,1247,1251,1225,1229,1322,1229,1240],"reads":13693,"updates":18739,"maxRetained":2}
+- elapsedMs=5020 rounds=207 executed=1280 expected=1280 expired=184 rejected=192 thrown=14 peak=8 pending=0 p95ms=39.031 handles=264 privateBytes=10539008 cpuMs=375 gc2=0
+- {"seed":4750,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

@@ -2236,3 +2236,11 @@ The original failed four checks across the two issues. All 34 passed with the up
 ## RACE-203 — Allow one more snapshot for an attached source
 
 Origin 4def78a. Run `pwsh -NoProfile -File tests/stability/stale-source.ps1`. Four new cases failed before the change. The recovered value reached the diff after two reads. A persistent failure stopped at two reads over 100 snapshots. A later detachment produced the structural invalidation, and another transient error after recovery healed again. The 32-reader sequence covered 2,378 refreshes and 822 already covered observations with no duplicates. See artifacts/stability-live-recovery-red.log and stability-live-recovery-green.log. Native attachment lifetime and reader feedback remain pending. Rollback with git revert 25a7b15.
+
+## RACE-204 — Retry the verified public field read once
+
+Origin 25a7b15. Run `pwsh -NoProfile -File tests/stability/protected-entry.ps1`. The original failed six of 40 expectations. A single interrupted read and a callback error followed by an interrupted read both confirmed the updated ordinary text. Persistent errors kept an uncertain result after two observations. Logs artifacts/stability-text-post-red.log and stability-text-post-green.log. Rollback with git revert efc8390.
+
+## RACE-205 — Keep the rule checks on the second observation
+
+Both field paths passed the 40-case fixture. A change to a protected field after the first read left the value undisclosed and prevented a second read. The protected write path retained its existing owner, private response and diagnostic checks. Native field rebinding and manual NVDA remain pending. Rollback with git revert efc8390.

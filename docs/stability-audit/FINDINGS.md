@@ -1791,3 +1791,11 @@ P1 model. A still-present controller with MatchID.None or a different match id b
 ## RACE-203 — A transient read could permanently stop a visible control from updating
 
 P1 model. LiveValues.Snapshot removed an attached source after its first exception. A new value on the following tick never reached the diff. Keep it for one additional observation, reset the retry after success and retain the existing immediate drop for detached sources. Fixed in 25a7b15.
+
+## RACE-204 — A transient read could hide an accepted ordinary text edit
+
+P1 model. SetOrdinaryText left an accepted write unconfirmed after a temporary exception during its first read. Recheck the current owner and field type before a second observation. Preserve the original single write. Fixed in efc8390.
+
+## RACE-205 — A search condition could lose its confirmed edit during rebinding
+
+P1 model. ConditionRowHandle.SetText uses the same readback on a search slot. Validate the unchanged rule and edited slot again. A protected replacement or disposed field must end the observation immediately. Fixed in efc8390.
