@@ -67,3 +67,7 @@ P1, AccessibilityServer.AcceptLoop. A connection held after accept but before re
 ## BUG-001 — Malformed local framing accepted
 
 P2, HttpRequestReader. Control characters in the request target and at header value boundaries passed validation. Corrected in 52b7db9. No real game requests used.
+
+## RACE-009 — Duplicate message close
+
+P1, FM.msgview. Repeated Escape submitted three close requests and a delayed refusal could clear a new inbox search intention. Fixed in aefc68c. Controlled transport only.

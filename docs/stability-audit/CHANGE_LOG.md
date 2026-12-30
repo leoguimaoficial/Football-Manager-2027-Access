@@ -143,3 +143,11 @@
 - Cause — an incomplete target control check and trimming all whitespace before validation.
 - Fix — reject raw control characters before trimming optional spaces and tabs. Preserve encoded Unicode, ordinary horizontal whitespace, body limits and framing.
 - Verification — 44 focused, 1718 mod, seven script suites, 182 JS and nine distribution cases passed. Release build clean. Seeded 10,000-frame stress passed. No live game or NVDA. Rollback with git revert 52b7db9.
+
+## RACE-009 — Shared close for messages
+
+- P1, origin a39f276, candidate aefc68c. Repeated Escape can issue multiple closes, and a late refusal can erase another inbox's search return.
+- Reproduce with `node --test tests/companion/message-return-focus.test.cjs`. Hold the close response, issue three Escape events, then exercise a delayed refusal after navigation. Exit 1, 37 passed and two failed. See artifacts/stability-close-red.log.
+- Cause — Escape bypassed the button guard and the response took ownership of the current search unconditionally.
+- Fix — share the close request across button and keyboard. Ignore key repeats, release the pending request on settlement and scope refusal feedback to the original screen. Keep the authoritative refresh.
+- Verification — 40 focused, 185 JS, nine distribution, 1718 mod and seven script suites passed. Release build clean, ten browser fixtures passed. The extra regression combines button and Escape. Real inbox and NVDA pending. Rollback with git revert aefc68c.
