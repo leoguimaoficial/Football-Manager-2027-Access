@@ -519,6 +519,7 @@ FM.core = {
     FM.core.actionRow = null;
     FM.core.revealedInput = null;
     FM.tablepager.pending = null;
+    if (FM.navigator) { FM.navigator.pendingGo = false; }
     if (FM.pitch) {
       FM.pitch.pending = null;
       FM.pitch.src = null;
@@ -4947,18 +4948,23 @@ FM.navigator = {
   // honestly; "Opening X" is redundant - the destination screen announces itself - so only an
   // error ("no longer available", "not found") is spoken.
   goEl: function (o) {
-    if (FM.navigator.pendingGo) { return; }
+    var owner = FM.core.screenIdentity(FMTOKEN);
+    if (FM.navigator.pendingGo && FM.navigator.pendingGo.owner === owner) { return; }
     var uid = o.getAttribute('data-uid');
     if (!uid) { FM.core.say('This destination could not be read.'); return; }
     var u = '/navigator/go?uid=' + encodeURIComponent(uid);
     var obj = o.getAttribute('data-obj');
     if (obj) { u += '&obj=' + encodeURIComponent(obj); }
-    FM.navigator.pendingGo = true;
+    var request = { owner: owner };
+    FM.navigator.pendingGo = request;
     FM.core.command(u, function (t) {
+      if (FM.navigator.pendingGo !== request || owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
       if (t && t.indexOf('Opening ') !== 0) { FM.core.say(t); }
       FM.core.refresh();
+    }, function () {
+      return FM.navigator.pendingGo === request;
     }).finally(function () {
-      FM.navigator.pendingGo = false;
+      if (FM.navigator.pendingGo === request) { FM.navigator.pendingGo = false; }
     });
   },
 
