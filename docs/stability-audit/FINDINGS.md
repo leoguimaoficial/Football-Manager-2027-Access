@@ -167,3 +167,7 @@ P1, FM.date. A month response returned focus to the grid after the player chose 
 ## RACE-023 — Holding Enter commits a preview
 
 P1, FM.ti and FM.dropdown. A key repeat could submit the option that was just opened before the player chose it. Corrected in 5ce6ab2. Controlled Chromium only.
+
+## A11Y-016 — Tactical cancellation strands a screen update
+
+P1, FM.ti.restore. Escape or focus loss collapsed a tactical instruction but left an already requested refresh pending. Corrected in e8f374f.

@@ -310,3 +310,9 @@
 - P1, origin af43818, candidate 5ce6ab2. Run `node tests/stability/tactics-browser.cjs` and `node tests/stability/companion-browser.cjs`. Hold Enter to open an instruction or dropdown and emit a repeated keydown after the options appear. Both paths submitted one unwanted command instead of zero.
 - Cause — the loaded list treated the repeat as confirmation. Ignore repeated Enter only for the commit. Keep the ordinary opening, arrow browsing, Escape and a fresh Enter.
 - Verification — both fixtures passed, including a fresh selection and a single request. Calendar browser passed. 53 focused, 214 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No native play or NVDA. Rollback with git revert 5ce6ab2.
+
+## A11Y-016 — Resume deferred updates after cancelling a tactical choice
+
+- P1, origin 992e206, candidate e8f374f. Run `node tests/stability/tactics-browser.cjs`. Open an instruction, queue a structure update, then press Escape. The session cleared but the pending flag remained true with zero reads. Expected one read.
+- Cause — restore cleared the owner without releasing its deferred work. Drain once after the replacement and its focusout guard finish, only for the owning select. Preserve a later focus choice and avoid an extra read on a commit.
+- Verification — Chromium passed Escape and focus loss with exactly one refresh each, plus all six previous action cases and axe. Eleventh cumulative gate passed. Native play and NVDA pending. Rollback with git revert e8f374f.
