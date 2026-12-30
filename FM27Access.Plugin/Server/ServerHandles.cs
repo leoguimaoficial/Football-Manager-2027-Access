@@ -1589,6 +1589,7 @@ internal static class ServerHandles
         // re-realisation — so a stale virtualised worldBound or shared-scroll shift cannot misfire it.
         public bool IsSelectionDisclosure;
         public bool IsManySelectRowSelector;
+        internal bool RequireCheckedToggle;
 
         // A streamed table only keeps a handful of rows realised; the rest are recycled once
         // scrolled away. Re-realising a recycled row scrolls it back in, but its controls re-bind
@@ -1682,6 +1683,7 @@ internal static class ServerHandles
                     if (!ctx.MatchesRowIdentity(row, NativeRowIdentity))
                         return confirmingToggle ? "The selection could not be confirmed because this row changed. Refresh." : null;
                     if (el == null) return null; // control not re-bound yet — retry
+                    if (RequireCheckedToggle && el is not Adapters.ToggleAdapter) return null;
                     if (!el.CanActivate && !ServerText.IsDisabled(el)) return null;
                     if (IsSelectionDisclosure || IsManySelectRowSelector)
                     {
@@ -1738,6 +1740,8 @@ internal static class ServerHandles
                     // disabled flag. Check native availability only after the
                     // same binding/layout settlement required before clicking.
                     if (ServerText.IsDisabled(el)) return "That control is disabled.";
+                    if (RequireCheckedToggle && el is not Adapters.ToggleAdapter { IsChecked: true })
+                        return "That selected attribute changed. Refresh.";
                     // A name link's text lands before the styling that carries its <link> markup;
                     // without markup there is no id to fire but a guess, so keep waiting.
                     if (el is Adapters.TableRowTextAdapter link && !link.LinkReady) return null;

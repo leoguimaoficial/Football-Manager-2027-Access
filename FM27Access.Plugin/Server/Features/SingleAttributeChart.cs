@@ -71,11 +71,11 @@ internal static class SingleAttributeChart
         => panel is VisualElement el && el.name == PanelName;
 
     /// <summary>
-    /// Reduces this panel's attribute selection to one. Returns true when it unticked anything, so
-    /// the caller knows the loaded rows and the chart it walked are now stale and must be re-read.
+    /// Reduces this panel's attribute selection to one. A reduction attempt
+    /// requires a fresh read even if the live cell was already unticked.
     /// Runs on the request thread between frames; never on the main thread.
     /// </summary>
-    internal static bool Reduce(List<ScreenWalker.RenderItem> items)
+    internal static bool Reduce(List<ScreenWalker.RenderItem> items, string screen)
     {
         var ticked = TickedCells(items);
         // Zero is the game between binds, one is the goal; neither needs anything done.
@@ -88,8 +88,8 @@ internal static class SingleAttributeChart
         int keep = ChooseSurvivor(ticked);
         _kept = ticked[keep].Name;
 
-        int unticked = 0;
-        for (int i = 0; i < ticked.Count && unticked < MaxUnticks; i++)
+        int attempted = 0, unticked = 0;
+        for (int i = 0; i < ticked.Count && attempted < MaxUnticks; i++)
         {
             if (i == keep) continue;
             var handle = new ServerHandles.CellHandle
@@ -98,18 +98,22 @@ internal static class SingleAttributeChart
                 Row = ticked[i].DataIndex,
                 Col = ticked[i].Column,
                 ElementIndex = ticked[i].ElementIndex,
+                NativeRowIdentity = ticked[i].NativeIdentity,
+                ActionOwner = screen,
+                RequireCheckedToggle = true,
             };
             string result = handle.Activate();
+            attempted++;
             // A cell that will not untick is worth a line in the log, but the rest of the reduction
             // still runs: one stubborn row leaves two lines, which the caller's matcher handles.
             if (!string.IsNullOrEmpty(result) && result.StartsWith("That "))
                 Degrade.Note($"Single-attribute reduction could not untick row {ticked[i].DataIndex}: {result}");
-            unticked++;
+            if (result?.StartsWith("Activated ", System.StringComparison.Ordinal) == true) unticked++;
         }
 
         if (unticked > 0)
             Log.Debug($"[SingleAttributeChart] Reduced attribute selection by {unticked} to keep one line.");
-        return unticked > 0;
+        return attempted > 0;
     }
 
     /// <summary>
@@ -183,7 +187,7 @@ internal static class SingleAttributeChart
                     for (int e = 0; e < cell.Elements.Count; e++)
                     {
                         if (!cell.Elements[e].IsToggle || !cell.Elements[e].IsChecked) continue;
-                        found.Add(new TickedCell(t.Table, row.DataIndex, c, e, RowName(row)));
+                        found.Add(new TickedCell(t.Table, row.DataIndex, c, e, RowName(row), row.NativeIdentity));
                     }
                 }
             }
@@ -210,14 +214,16 @@ internal static class SingleAttributeChart
         public readonly int Column;
         public readonly int ElementIndex;
         public readonly string Name;
+        public readonly string NativeIdentity;
 
-        public TickedCell(VisualElement table, int dataIndex, int column, int elementIndex, string name)
+        public TickedCell(VisualElement table, int dataIndex, int column, int elementIndex, string name, string nativeIdentity)
         {
             Table = table;
             DataIndex = dataIndex;
             Column = column;
             ElementIndex = elementIndex;
             Name = name;
+            NativeIdentity = nativeIdentity;
         }
     }
 }
