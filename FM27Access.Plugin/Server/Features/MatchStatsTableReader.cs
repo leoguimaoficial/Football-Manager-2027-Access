@@ -42,7 +42,7 @@ internal static class MatchStatsTableReader
         for (int i = 0; i < content.hierarchy.childCount; i++)
         {
             var rowEl = content.hierarchy[i];
-            if (!IsStatRow(rowEl)) continue;
+            if (!IsVisibleRow(rowEl)) continue;
 
             if (!TryReadRow(rowEl, out var row))
             {
@@ -52,12 +52,14 @@ internal static class MatchStatsTableReader
             rows.Add(row);
         }
 
-        if (rows.Count < MinRows) return null;
+        if (rows.Count < MinRows
+            || !TryReadTeamName(frameEl, "HomeTeam", out var home)
+            || !TryReadTeamName(frameEl, "AwayTeam", out var away)) return null;
 
         return new MatchStatsTable
         {
-            HomeTeam = ReadTeamName(frameEl, "HomeTeam"),
-            AwayTeam = ReadTeamName(frameEl, "AwayTeam"),
+            HomeTeam = home,
+            AwayTeam = away,
             Rows = rows,
         };
     }
@@ -76,9 +78,13 @@ internal static class MatchStatsTableReader
         for (int i = 0; i < textBlock.hierarchy.childCount; i++)
         {
             var child = textBlock.hierarchy[i];
+            if (!ElementBridge.IsVisible(child)) continue;
             if (child.TryCast<TextElement>() != null)
             {
-                if (label == null) label = ReadText(child);
+                var text = ReadText(child);
+                if (string.IsNullOrWhiteSpace(text)) continue;
+                if (label != null) return false;
+                label = text;
             }
             else
             {
@@ -86,87 +92,104 @@ internal static class MatchStatsTableReader
             }
         }
 
-        if (string.IsNullOrEmpty(label) || cells.Count < 2) return false;
+        if (string.IsNullOrEmpty(label) || cells.Count != 2) return false;
 
-        var home = MatchStatsHtml.FoldCell(CollectTexts(cells[0]));
-        var away = MatchStatsHtml.FoldCell(CollectTexts(cells[cells.Count - 1]));
+        if (!TryCollectTexts(cells[0], out var homeTexts)
+            || !TryCollectTexts(cells[1], out var awayTexts)) return false;
+        var home = MatchStatsHtml.FoldCell(homeTexts);
+        var away = MatchStatsHtml.FoldCell(awayTexts);
+        if (home.Length == 0 || away.Length == 0) return false;
         row = new MatchStatRow(label, home, away);
         return true;
     }
 
     // True for a "<Stat>Row" container holding a "TextBlock". The progress-bar block is hidden by the
     // panel profile but still present in the game tree; the TextBlock is the stable marker.
-    private static bool IsStatRow(VisualElement el)
+    private static bool IsVisibleRow(VisualElement el)
     {
         var name = el.name;
-        return !string.IsNullOrEmpty(name) && name.EndsWith("Row") && FindChild(el, "TextBlock") != null;
+        return ElementBridge.IsVisible(el) && !string.IsNullOrEmpty(name)
+            && name.EndsWith("Row");
     }
 
     private static int CountStatRows(VisualElement content)
     {
         int n = 0;
         for (int i = 0; i < content.hierarchy.childCount; i++)
-            if (IsStatRow(content.hierarchy[i])) n++;
+        {
+            var row = content.hierarchy[i];
+            if (IsVisibleRow(row) && FindChild(row, "TextBlock") != null) n++;
+        }
         return n;
     }
 
     // The team name lives on the first text leaf under a "HomeTeam"/"AwayTeam" element in the frame's
     // team-header block. The header container is named differently per tab ("Title" on Key Stats,
     // "TitleBlock" on Advanced Stats), so search the frame directly rather than a fixed container name;
-    // the header sits before the stat Content, so DFS reaches it first. Clean the rich-text markup the
-    // game wraps the name in. Returns "" when absent (a blank column header rather than a wrong one).
-    private static string ReadTeamName(VisualElement frame, string teamElementName)
+    // Preserve a missing heading, but never attribute a value to an arbitrary duplicate.
+    private static bool TryReadTeamName(VisualElement frame, string teamElementName, out string name)
     {
-        var team = FindDescendant(frame, teamElementName, 7);
-        if (team == null) return "";
-        var texts = CollectTexts(team);
-        return texts.Count > 0 ? TextFilters.CleanForDisplay(texts[0]) : "";
+        name = "";
+        VisualElement team = null;
+        if (!FindTeam(frame, teamElementName, 7, ref team)) return false;
+        if (team == null) return true;
+        if (!TryCollectTexts(team, out var texts)) return false;
+        if (texts.Count > 0) name = TextFilters.CleanForDisplay(texts[0]);
+        return true;
     }
 
     // All text leaves under an element, in document order. Bounded depth: the comparison cells and
     // team-name blocks are shallow (a few levels), so a small cap keeps the walk cheap and safe.
-    private static List<string> CollectTexts(VisualElement el)
+    private static bool TryCollectTexts(VisualElement el, out List<string> texts)
     {
-        var texts = new List<string>(2);
-        CollectTextsRec(el, texts, 6);
-        return texts;
+        texts = new List<string>(2);
+        return CollectTextsRec(el, texts, 6);
     }
 
-    private static void CollectTextsRec(VisualElement el, List<string> texts, int depth)
+    private static bool CollectTextsRec(VisualElement el, List<string> texts, int depth)
     {
-        if (depth < 0) return;
+        if (!ElementBridge.IsVisible(el)) return true;
+        if (depth < 0) return false;
         if (el.TryCast<TextElement>() != null)
         {
             var t = ReadText(el);
             if (!string.IsNullOrEmpty(t)) texts.Add(t);
         }
         for (int i = 0; i < el.hierarchy.childCount; i++)
-            CollectTextsRec(el.hierarchy[i], texts, depth - 1);
+            if (!CollectTextsRec(el.hierarchy[i], texts, depth - 1)) return false;
+        return true;
     }
 
     private static string ReadText(VisualElement el) => el.Cast<TextElement>().text;
 
     private static VisualElement FindChild(VisualElement parent, string name)
     {
+        VisualElement match = null;
         for (int i = 0; i < parent.hierarchy.childCount; i++)
         {
             var child = parent.hierarchy[i];
-            if (child.name == name) return child;
+            if (child.name != name || !ElementBridge.IsVisible(child)) continue;
+            if (match != null) return null;
+            match = child;
         }
-        return null;
+        return match;
     }
 
-    private static VisualElement FindDescendant(VisualElement el, string name, int depth)
+    private static bool FindTeam(VisualElement el, string name, int depth, ref VisualElement team)
     {
-        if (depth < 0) return null;
+        if (depth < 0) return true;
         for (int i = 0; i < el.hierarchy.childCount; i++)
         {
             var child = el.hierarchy[i];
-            if (child.name == name) return child;
-            var found = FindDescendant(child, name, depth - 1);
-            if (found != null) return found;
+            if (!ElementBridge.IsVisible(child)) continue;
+            if (child.name == name)
+            {
+                if (team != null) return false;
+                team = child;
+            }
+            else if (!FindTeam(child, name, depth - 1, ref team)) return false;
         }
-        return null;
+        return true;
     }
 }
 
