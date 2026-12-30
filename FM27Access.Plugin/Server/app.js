@@ -2060,6 +2060,10 @@ FM.dropdown = {
     // First keypress on an unpopulated dropdown select primes it (consumed into the replay
     // buffer); presses while the options load buffer via prime, and Escape abandons the open.
     if (FM.dropdown.is(e.target) && !e.target.getAttribute('data-loaded')) {
+      if (e.repeat && (e.code === 'Enter' || e.code === 'Space')) {
+        e.preventDefault();
+        return true;
+      }
       if (e.code === 'ArrowDown' || e.code === 'ArrowUp' || e.code === 'Home' || e.code === 'End'
         || e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); FM.dropdown.prime(e.target, e.code); return true; }
       var lp = FM.dropdown.pending;

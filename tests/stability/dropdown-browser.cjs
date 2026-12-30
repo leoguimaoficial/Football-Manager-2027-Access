@@ -182,12 +182,21 @@ async function run() {
     await region.press('Enter');
     await reply(49, options.more);
     await region.press('ArrowDown');
-    await region.press('Enter');
+    await page.keyboard.down('Enter');
     await reply(50, 'That option could not be applied. Nothing was changed.');
     await reply(51, '');
     assert.equal(await region.innerText(), 'Asia');
+    await page.keyboard.down('Enter');
+    assert.deepEqual((await urls()).slice(53), []);
     await reply(52, '<main><h1>World</h1><p><select id="region" data-dd="1" aria-label="Region"><option>Asia</option></select></p></main>');
     assert.equal(await page.evaluate(() => FM.core.dd), null);
+    await region.focus();
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    assert.deepEqual((await urls()).slice(53), []);
+    await open(53);
+    await region.press('Escape');
+    await reply(55, '');
     assert.deepEqual(errors, []);
     console.log('PASS: dropdown continuation, expand, collapse, cancellation and same-owner reopen');
   } finally {
