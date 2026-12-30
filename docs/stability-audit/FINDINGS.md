@@ -143,3 +143,7 @@ P1, FM.core.refresh. A response from the original visit could change markup befo
 ## A11Y-014 — Player menu focus after a role response
 
 P1, FM.player.panelRefresh. A successful response could take focus back from a new control. A refusal left an empty expanded card and focus on the document body. Corrected in 85387a8.
+
+## RACE-019 — Late close clears a new menu
+
+P1, FM.dropdown and FM.player. A close response could remove another menu or move focus away from the user's choice. Corrected in 30ac428. The client-side fix leaves the native ownership hypothesis RACE-003 open.

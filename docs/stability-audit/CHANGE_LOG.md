@@ -274,3 +274,9 @@
 - P1, origin f3b6e5b, candidate 85387a8. Run `node tests/stability/player-panel-browser.cjs`. Commit a role and focus Next before the menu returns. The successful response moved focus to the card. With a refusal and focus inside the menu the document body took focus instead.
 - Cause — unconditional focus on success and incomplete cleanup on refusal. Restore the card only when focus was inside the retiring menu. Collapse and refresh after a refusal. Keep the native text, single role submission and separate lost-response recovery.
 - Verification — six Chromium cases and axe passed, including a confirmed menu after a user focus change and a refused menu. Seed 2734 passed 10,000 responses including 1686 moved-focus cases. 40 focused, 205 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No native play or NVDA. Rollback with git revert 85387a8.
+
+## RACE-019 — Retire outdated menu close callbacks
+
+- P1, origin e766c4f, candidate 30ac428. Run `node --test tests/companion/match-player-change.test.cjs`. Start a collapse, cancellation or card switch and deliver the reply after navigation to a screen reusing the card ID. The three callbacks erased the new menu. A fourth case restored focus after the user had moved on. Forty passed and four failed.
+- Cause — asynchronous close callbacks lacked the current interaction guard. Use the dropdown generation, screen identity and active session. Advance the generation on departure and return focus only from the removed panel. Preserve native URLs, close ordering and the current owner's deferred refresh.
+- Verification — 45 focused tests passed including a newer menu on the same screen. Chromium confirmed a delayed close left the replacement menu and focus intact. Ninth cumulative gate passed. Native session arbitration and manual NVDA remain pending. Rollback with git revert 30ac428.
