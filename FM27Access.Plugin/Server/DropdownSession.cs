@@ -288,31 +288,51 @@ internal static class DropdownSessionManager
 
             var preparation = PrepareRequestedChoice(path, index);
             if (preparation != null) return preparation;
+            Level parent = null;
+            string screen = null;
+            IntPtr openedChild = IntPtr.Zero;
             var openError = MainThreadDispatcher.Invoke(() =>
             {
                 var level = ResolveAndPop(path, out var error);
                 error ??= _conditionGuard?.Invoke();
                 error ??= level == null ? SessionGoneMessage : ChoiceAvailabilityError(level, index);
                 if (error != null) return error;
-                level.Adapter.TriggerChildOpen(index);
+                parent = level;
+                screen = _ownerScreen;
+                openedChild = level.Adapter.TriggerChildOpen(index);
                 return (string)null;
             });
             if (openError != null) return openError;
 
+            // A native callback can change the parent or owning rule while
+            // the child is binding. Never attach the old request to a new menu.
+            string ValidateParent()
+            {
+                if (!ReferenceEquals(TopOrNull, parent)) return SessionGoneMessage;
+                var stale = ServerHandles.ValidateScreen(screen) ?? _conditionGuard?.Invoke();
+                if (stale != null) return stale;
+                return _levels[0].Adapter.IsDisabled() ? "This control is not available right now." : null;
+            }
+            string adoptionError = null;
             bool adopted = WaitFor(() =>
             {
-                var top = TopOrNull;
-                if (top == null) return false;
-                var child = top.Adapter.GetVisibleChildAdapter(index);
+                adoptionError = ValidateParent();
+                if (adoptionError != null) return true;
+                var child = parent.Adapter.GetVisibleChildAdapter(index);
                 if (child == null) return false;
+                adoptionError = ValidateParent();
+                if (child.BackingElement.Pointer != openedChild)
+                    adoptionError = "The submenu changed. Close and reopen the dropdown.";
+                if (adoptionError != null) return true;
                 _levels.Add(new Level
                 {
                     Adapter = child, ParentIndex = index,
-                    PlayerChange = top.PlayerChange != null && (!top.PlayerChange.Quick || top.Substitution == index)
-                        ? top.PlayerChange : null
+                    PlayerChange = parent.PlayerChange != null && (!parent.PlayerChange.Quick || parent.Substitution == index)
+                        ? parent.PlayerChange : null
                 });
                 return true;
             }, VisibleTimeoutMs, "adoptChild");
+            if (adoptionError != null) return adoptionError;
             if (!adopted) return "The submenu did not open.";
 
             Thread.Sleep(SettleMs);
@@ -822,7 +842,8 @@ internal static class DropdownSessionManager
 
     private static string ChoiceAvailabilityError(Level level, int index)
     {
-        if (!level.Adapter.TryReadChoiceDisabled(index, out var disabled))
+        if (index < 0 || index >= level.Choices.Count
+            || !level.Adapter.TryReadChoiceDisabled(index, out var disabled, level.Choices[index]))
             return "The option row is not ready. Close and reopen the dropdown.";
         return disabled ? "This option is not available right now." : null;
     }
@@ -896,13 +917,31 @@ internal static class DropdownSessionManager
             }
         }
 
-        while (_levels.Count - 1 > target)
+        var levels = _levels;
+        var requested = levels[target];
+        var screen = _ownerScreen;
+        while (levels.Count - 1 > target)
         {
-            var child = _levels[_levels.Count - 1];
-            _levels.RemoveAt(_levels.Count - 1);
+            var child = levels[levels.Count - 1];
+            levels.RemoveAt(levels.Count - 1);
             child.Adapter.HideEntireHierarchy();
+            // Closing a native child can replace the session or change the
+            // screen before the next hide or the requested parent action.
+            if (!ReferenceEquals(_levels, levels) || levels.Count <= target
+                || !ReferenceEquals(levels[target], requested))
+            {
+                error = "Stale dropdown state. Close and reopen the dropdown.";
+                return null;
+            }
+            error = ServerHandles.ValidateScreen(screen) ?? _conditionGuard?.Invoke();
+            if (error != null) return null;
+            if (levels[0].Adapter.IsDisabled())
+            {
+                error = "This control is not available right now.";
+                return null;
+            }
         }
-        return _levels[target];
+        return requested;
     }
 
     // --- Helpers ---

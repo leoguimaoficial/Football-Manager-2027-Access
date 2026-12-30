@@ -1237,7 +1237,7 @@ internal class DropdownAdapter : PluginAdapterBase
         return row == null ? null : StarRatingHelper.FindDescendantByType(row, "SIDropdown");
     }
 
-    public void TriggerChildOpen(int index)
+    public System.IntPtr TriggerChildOpen(int index)
     {
         var dropdown = GetDropdown();
         var childElement = FindChoiceChild(dropdown, index);
@@ -1257,6 +1257,7 @@ internal class DropdownAdapter : PluginAdapterBase
         // Harvesting a large list leaves a different window realized. Resolve the
         // child's actual row after scrolling, rather than indexing the controller pool.
         new DropdownAdapter(childElement).ShowDropdownDirect();
+        return childElement.Pointer;
     }
 
     internal bool PrepareChoice(int index)
@@ -1269,11 +1270,12 @@ internal class DropdownAdapter : PluginAdapterBase
 
     // Read the actual absolute row again immediately before invoking a native
     // command. A harvested flag is presentation state, not permission to act.
-    internal bool TryReadChoiceDisabled(int index, out bool disabled)
+    internal bool TryReadChoiceDisabled(int index, out bool disabled, string expectedLabel = null)
     {
         disabled = false;
         var row = FindRealizedRow(GetDropdown(), index);
-        if (row == null || TryReadRowLabel(row, out _) != RowRead.Ok) return false;
+        if (row == null || TryReadRowLabel(row, out var label) != RowRead.Ok
+            || (expectedLabel != null && label != expectedLabel)) return false;
         disabled = AnyDisabledInSubtree(row);
         return true;
     }
