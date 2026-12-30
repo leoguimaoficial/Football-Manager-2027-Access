@@ -221,12 +221,13 @@ async function run() {
           'JSEventListeners','TaskDuration','ScriptDuration','LayoutCount'].includes(m.name))
           .map(m => [m.name, m.value]));
         const {positions,history,queued} = await page.evaluate(() => ({
-          positions:Object.keys(FM.core.pos).length, history:Object.keys(FM.core.historyPos).length, queued:waiting.length
+          positions:FM.core.pos.size, history:Object.keys(FM.core.historyPos).length, queued:waiting.length
         }));
         const rss = process.memoryUsage().rss;
         const usage = process.cpuUsage(cpu);
         assert.ok(rss < 512*1024*1024 && stats.JSHeapUsedSize < 256*1024*1024 && stats.Nodes < 200000);
         assert.equal(queued, 0);
+        assert.ok(positions <= 512);
         assert.deepEqual(errors, []);
         const resources = paced ? await sampleProcesses(browserTools) : {};
         console.log(JSON.stringify({seed, index:index+1, ...stats, ...resources, positions, history, queued, rss,

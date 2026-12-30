@@ -193,7 +193,16 @@ FM.core = {
   // before each patch the focused id is committed under the outgoing screen's token; after
   // the patch, focus restores to the same id if it survived (same screen), else to the
   // incoming screen's remembered position.
-  pos: {},
+  pos: new Map(),
+  // Binding keys may change for every player or report. Keep recent fallback
+  // positions separate from the exact native history handoff.
+  rememberPosition: function (token, id) {
+    var owner = FM.core.screenIdentity(token);
+    var positions = FM.core.pos;
+    positions.delete(owner);
+    positions.set(owner, id);
+    if (positions.size > 512) positions.delete(positions.keys().next().value);
+  },
   // Resolved names change page content, not its native owner or bindings.
   // Keep the complete token for requests; normalize only lifecycle comparisons.
   screenIdentity: function (token) { return (token || '').replace(/\x1Fnames:\d+$/, ''); },
@@ -944,7 +953,7 @@ FM.core = {
         || !!(pendingMove && pendingMove.inFlight && pendingMove.fromKey
           && FM.core.historyKey(FM.core.historyIndex, FMTOKEN) !== pendingMove.fromKey);
       var historyControl = pendingMove && document.activeElement && document.activeElement.hasAttribute('data-fm-history');
-      if (rememberedFocus && !arriving && !historyControl) { FM.core.pos[FM.core.screenIdentity(FMTOKEN)] = rememberedFocus; }
+      if (rememberedFocus && !arriving && !historyControl) { FM.core.rememberPosition(FMTOKEN, rememberedFocus); }
       if (f && !arriving && !historyControl && FM.core.historyIndex !== null) {
         var messageOwner = document.querySelector('[data-fm-message-view-id]');
         FM.core.rememberHistoryFocus(FM.core.historyIndex, FMTOKEN, rememberedFocus,
@@ -1151,7 +1160,7 @@ FM.core = {
         // The message hook owns the first focus. A previous message shares
         // the same screen identity and can have the same body control id.
         var target = historyReturn ? historyTarget : openingMessage ? null : ready ? original.origin
-          : (f && document.getElementById(f)) ? f : FM.core.pos[FM.core.screenIdentity(FMTOKEN)];
+          : (f && document.getElementById(f)) ? f : FM.core.pos.get(FM.core.screenIdentity(FMTOKEN));
         if (target) {
           var el = document.getElementById(target);
           if (el) {
@@ -2056,7 +2065,7 @@ FM.dropdown = {
       // focus so the new card has a meaningful keyboard origin after refresh.
       if (rb && rb.hasAttribute('data-card-options')) {
         FM.dropdown.teardown();
-        if (ownsFocus) { FM.core.pos[FM.core.screenIdentity(FMTOKEN)] = id; FM.core.blur = null; }
+        if (ownsFocus) { FM.core.rememberPosition(FMTOKEN, id); FM.core.blur = null; }
         FM.core.refresh();
         return;
       }
@@ -2094,7 +2103,7 @@ FM.dropdown = {
         // reconciles it from the game's committed value; restore focus afterwards via the remembered
         // position.
         FM.dropdown.teardown();
-        if (ownsFocus) { FM.core.pos[FM.core.screenIdentity(FMTOKEN)] = id; FM.core.blur = id; }
+        if (ownsFocus) { FM.core.rememberPosition(FMTOKEN, id); FM.core.blur = id; }
       } else if (rb) {
         // The native list is already closed. Make the field usable again
         // before the body arrives, retaining only the acknowledged choice.
@@ -2922,7 +2931,7 @@ FM.dialog = {
       // before its answer dialog appears. Retain the command's actual origin,
       // rather than remembering the intervening progress screen/body.
       var prior = FM.dialog.actionOrigin;
-      FM.dialog.state = { key: key, origin: prior ? prior.origin : focused || FM.core.pos[FM.core.screenIdentity(FMTOKEN)],
+      FM.dialog.state = { key: key, origin: prior ? prior.origin : focused || FM.core.pos.get(FM.core.screenIdentity(FMTOKEN)),
         base: prior ? prior.base : FM.core.screenIdentity(FMTOKEN) };
       FM.dialog.pending = key; FM.dialog.returning = null;
       stack.push(FM.dialog.state);
@@ -2969,7 +2978,7 @@ FM.dialog = {
       // remembered opener; do not replace it with a heading merely because the
       // dialog's immediate origin belonged to the editor that also disappeared.
       var destination = FM.core.screenIdentity(FMTOKEN), active = document.activeElement;
-      if (returning.base !== destination && active && active.id === FM.core.pos[destination]
+      if (returning.base !== destination && active && active.id === FM.core.pos.get(destination)
           && FM.core.canFocus(active)) { return; }
       var headings = document.querySelectorAll('#fmroot [id^="fmsec"][id$="-h"]');
       if (headings.length) { var heading = headings[headings.length - 1]; heading.setAttribute('tabindex', '-1'); heading.focus(); }
@@ -7036,7 +7045,7 @@ FMES.addEventListener('screen', function (e) {
     if (mstash && mstash.base === stripMsgView(e.data) && !FM.core.dd) {
       document.getElementById('fmroot').innerHTML = mstash.html;
       FMTOKEN = e.data;
-      var mpos = FM.core.pos[FM.core.screenIdentity(FMTOKEN)];
+      var mpos = FM.core.pos.get(FM.core.screenIdentity(FMTOKEN));
       if (mpos) { var mel = document.getElementById(mpos); if (mel) { mel.focus(); } }
       FM.core.refresh();
       return;
@@ -7054,7 +7063,7 @@ FMES.addEventListener('screen', function (e) {
     if (stash && stash.base === stripMenu(e.data) && !FM.core.dd) {
       document.getElementById('fmroot').innerHTML = stash.html;
       FMTOKEN = e.data;
-      var pos = FM.core.pos[FM.core.screenIdentity(FMTOKEN)];
+      var pos = FM.core.pos.get(FM.core.screenIdentity(FMTOKEN));
       if (pos) { var el = document.getElementById(pos); if (el) { el.focus(); } }
       FM.core.refresh();
       return;
