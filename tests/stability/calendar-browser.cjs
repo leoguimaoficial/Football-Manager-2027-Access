@@ -57,7 +57,10 @@ async function run() {
     };
     const focused = () => page.evaluate(() => document.activeElement.getAttribute('data-day') || document.activeElement.id);
     const urls = () => page.evaluate(() => requests.map(r => r.url));
-    await page.locator('#when').press('Enter');
+    await page.locator('#when').focus();
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
     await reply('/date/cal', feb);
     assert.equal(await focused(), '29');
     assert.equal(await page.getByRole('gridcell', {name:'Tuesday February 29 2028'}).count(), 1);

@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep a held Enter key from reversing an attribute sort or dismissing a calendar as it opens.
 - Preserve nested controls, checked states and slider values when an incompatible or invalid live update arrives.
 - Keep live search results out of ordinary and protected text fields that reuse a search control's identifier.
 - Keep a previous menu or simulation arrival from changing focus after another page has already appeared.

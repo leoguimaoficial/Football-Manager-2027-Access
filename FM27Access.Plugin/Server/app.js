@@ -5958,7 +5958,8 @@ document.addEventListener('keydown', function (e) {
   }
   if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'Enter' || e.key === ' ')
       && (FM.core.pendingButtonAction(e.target) || e.repeat && (FM.core.isOrdinaryButton(e.target)
-        || e.target.matches?.('button[data-fm-history],button[onclick="fmback()"],button[onclick^="fmmsg("]')))) {
+        || e.target.matches?.('button[data-fm-history],button[onclick="fmback()"],button[onclick^="fmmsg("],'
+          + 'button[onclick^="fmattrs("],button[onclick^="fmdate("]')))) {
     e.preventDefault();
     return;
   }

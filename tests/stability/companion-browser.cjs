@@ -635,12 +635,24 @@ async function run() {
     await body(stats, 'report');
     assert.equal(await page.locator('#attrs th').first().getAttribute('aria-sort'), 'none');
     assert.deepEqual(await rows.allTextContents(), ['Pace 11','Passing 12','Vision 10']);
+    await sort.focus();
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    assert.equal(await page.locator('#attrs th').first().getAttribute('aria-sort'), 'descending');
+    assert.deepEqual(await rows.allTextContents(), ['Passing 12','Pace 11','Vision 10']);
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#attrs th').first().getAttribute('aria-sort'), 'ascending');
+    assert.equal(await sort.evaluate(el => el === document.activeElement), true);
     const cards = `<main><h1>Team</h1><button id="card" type="button" aria-expanded="false"
       onclick="fmplayer('card')">Player</button><div id="card-panel" class="fm-player-panel"></div>
       <button type="button" id="other">Other</button></main>`;
     await stream('screen', 'cards');
     await body(cards, 'cards');
-    await page.locator('#card').press('Enter');
+    await page.locator('#card').focus();
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
     await page.keyboard.press('Tab');
     assert.equal(await focus(), 'other');
     await reply('/player/panel?id=card', '<p>Role</p>');
