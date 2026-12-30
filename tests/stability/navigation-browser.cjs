@@ -6,13 +6,20 @@ const read = name => fs.readFileSync(require.resolve('../../FM27Access.Plugin/Se
 const seed = Number(process.argv[2] ?? 2731);
 const count = Number(process.argv[3] ?? 128);
 const uniqueReports = process.argv[4] === 'reports';
-const soak = process.argv[4] === 'soak';
-const seconds = soak ? Number(process.argv[5]) : 0;
-assert.ok(Number.isSafeInteger(seed) && Number.isSafeInteger(count) && count >= 1 && count <= (soak ? 1000000 : 10000));
-if (soak) assert.ok(Number.isSafeInteger(seconds) && seconds >= 1 && seconds <= 21600);
+const timed = process.argv[4] === 'soak';
+const profile = process.argv[4] === 'profile';
+const soak = timed || profile;
+const seconds = timed ? Number(process.argv[5]) : 0;
+const cpuRate = profile ? Number(process.argv[5]) : 1;
+const heapLimit = profile ? Number(process.argv[6]) : 0;
+assert.ok(Number.isSafeInteger(seed) && Number.isSafeInteger(count) && count >= 1 && count <= (timed ? 1000000 : 10000));
+if (timed) assert.ok(Number.isSafeInteger(seconds) && seconds >= 1 && seconds <= 21600);
+assert.ok(Number.isInteger(cpuRate) && cpuRate >= 1 && cpuRate <= 6);
+assert.ok(Number.isInteger(heapLimit) && (heapLimit === 0 || heapLimit >= 96 && heapLimit <= 256));
 
 async function run() {
-  const browser = await chromium.launch({headless:true});
+  const args = heapLimit ? ['--js-flags=--max-old-space-size=' + heapLimit] : [];
+  const browser = await chromium.launch({headless:true, args});
   try {
     const page = await browser.newPage();
     const errors = [];
@@ -45,13 +52,18 @@ async function run() {
     await page.addScriptTag({content:read('app.js')});
     const tools = await page.context().newCDPSession(page);
     await tools.send('Performance.enable');
+    if (cpuRate > 1) await tools.send('Emulation.setCPUThrottlingRate', {rate:cpuRate});
+    if (profile) {
+      const heap = await tools.send('Runtime.getHeapUsage');
+      console.log(JSON.stringify({seed, cpuRate, heapLimit, initialHeap:heap.usedSize, count}));
+    }
     const samples = [];
     const started = performance.now();
     const cpu = process.cpuUsage();
     let completed = 0;
     let expectedActions = 0;
     let lastReport = started;
-    if (soak) console.log(JSON.stringify({seed,seconds,count,started:new Date().toISOString()}));
+    if (timed) console.log(JSON.stringify({seed,seconds,count,started:new Date().toISOString()}));
     let random = seed >>> 0;
     const next = () => { random = (Math.imul(random, 1664525) + 1013904223) >>> 0; return random; };
     const totals = Array(8).fill(0);
@@ -138,9 +150,9 @@ async function run() {
       owner = last;
       completed++;
       const now = performance.now();
-      const finished = soak && now - started >= seconds * 1000;
+      const finished = timed && now - started >= seconds * 1000;
       if (index % 100 === 99 || index === count - 1 || finished) {
-        if (soak && now - lastReport < 30000 && !finished && index !== count - 1) continue;
+        if (timed && now - lastReport < 30000 && !finished && index !== count - 1) continue;
         lastReport = now;
         if (uniqueReports && (index % 1000 === 999 || index === count - 1)) {
           await tools.send('HeapProfiler.collectGarbage');
@@ -161,9 +173,9 @@ async function run() {
           failures:result.failures, reads:await page.evaluate(() => reads)}));
       }
       if (finished) break;
-      if (!soak && performance.now() - started > 90000) throw Error('Run budget exceeded');
+      if (!timed && performance.now() - started > 90000) throw Error('Run budget exceeded');
     }
-    if (soak) assert.ok(performance.now() - started >= seconds*1000, 'Iteration cap reached before target duration');
+    if (timed) assert.ok(performance.now() - started >= seconds*1000, 'Iteration cap reached before target duration');
     assert.deepEqual(errors, []);
     samples.sort((a,b) => a-b);
     const percentile = n => samples[Math.floor((samples.length-1)*n)];
