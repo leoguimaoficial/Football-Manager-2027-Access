@@ -999,3 +999,7 @@ P1, FM.sim and FM.core.refresh. A later visit to the anticipated panel could foc
 ## EXP-045 — Distinct profile bindings accumulate cursor positions
 
 P2, FM.core.pos. The controlled run retained 8756 positions after 10,000 transitions even though native history held only 19. This is an observed growth pattern under synthetic identities. Candidate 37b2909 on codex/stability-cursor-cache.
+
+## RACE-102 — A late search value can replace another text field
+
+P1, FM.core.applyPlainValue. A search result could overwrite an ordinary editor after its id was reused. The same path could write into a protected input. Require a searchable control or its disabled text representation and discard the obsolete cached value. Fixed in 8a3b940.

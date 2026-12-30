@@ -1422,3 +1422,8 @@
 ## EXP-045 — Compare recent fallback memory with long-term focus restoration
 
 - P2, origin 94d362e. Run `node tests/stability/navigation-browser.cjs 3198 10000 reports` on both the audit and codex/stability-cursor-cache. The experiment limits fallback memory to 512 recently used identities. The core test verifies name revision continuity and exact history retention after eviction. A very old profile may lose its fallback position. Keep separate pending review of the long-term cursor contract and native history behavior. Rollback with git revert 37b2909.
+
+## RACE-102 — Restrict live text input updates to search fields
+
+- P1, origin a3967c0. Run `node tests/stability/companion-browser.cjs`. A late Old lookup replaced Braga in the ordinary text field (artifacts/stability-input-reuse-before.log). After, the ordinary editor and protected field retain their correct values. An active search and the disabled search representation receive their latest value. A cached search value cannot return during a subsequent morph.
+- All 20 targeted commands passed including 1755 mod, seven scripts, 234 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, snapshot comparison, seed 3204 and 10,000 value transitions at seed 3205. Release passed. Controlled Chromium only. Rollback with git revert 8a3b940.
