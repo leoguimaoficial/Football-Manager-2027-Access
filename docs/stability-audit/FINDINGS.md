@@ -391,3 +391,7 @@ P1, FM.core.restoreActionFocus. An unrelated body returned during a pending rule
 ## A11Y-048 — A focused slider announces a different value from its position
 
 P1, FM.core and the values stream. A focused playback slider displayed one position while its accessible label described another. Fixed in c8aed1b.
+
+## RACE-043 — A live slider update overwrites an active drag
+
+P1, FM.core.editingSlider. A native value arriving between pointer down and release reset the position chosen by the player. Fixed in 4a5cd8c.

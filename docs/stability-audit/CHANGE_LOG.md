@@ -639,3 +639,9 @@
 - P1, origin 07161ac, candidate c8aed1b. Run `node tests/stability/companion-browser.cjs`. Focus a slider at position 2 and deliver position 3 with the 1.5x label. The position remained 2 while the caption changed.
 - Cause — the value stream treated ordinary focus as a pending edit. Apply position and caption together, protect in-flight keyboard changes through the existing checkbox guard and clear stale text on local input.
 - Verification — focused native updates, stale events, pending changes through both morph and replacement, confirmation and refusal passed. 82 focused, 224 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2845 and inbox fixture passed. Release clean. Native sliders and manual NVDA pending. Rollback with git revert c8aed1b.
+
+## RACE-043 — Guard the slider before its change event
+
+- P1, origin b960597, candidate 4a5cd8c. Run `node tests/stability/companion-browser.cjs`. Drag playback from 4 to 1, then deliver native position 4 before releasing the pointer. Position jumped back to 4.
+- Cause — the edit guard started only on change. Track the pressed slider and pointer through release or cancellation and clear it on blur or navigation.
+- Verification — drag, release, cancellation, actual submitted value and subsequent live update passed. Gate 29 passed. Native slider and manual NVDA pending. Rollback with git revert 4a5cd8c.
