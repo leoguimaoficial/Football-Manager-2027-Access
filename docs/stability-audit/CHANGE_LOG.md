@@ -352,3 +352,9 @@
 - P1, origin e107eac, candidate d27a42e. Run `node --test tests/companion/message-return-focus.test.cjs` with the selected Unread button. Leave before its reply, leave during the 400 ms timer or open another message first. The original code triggered a hard refresh and a row return in all three cases. The fixture was corrected to settle the initial open before testing the next visit. Rechecking the original code confirmed all three failures.
 - Cause — the reply and timer lacked an owner check. Verify the originating screen, event revision and absence of a newer message before feedback, deferred refresh or failure recovery. Preserve the inherited filter action and the same-inbox return.
 - Verification — 47 focused tests passed. `node tests/stability/inbox-browser.cjs` passed three modal opens, two closes, two Unread actions, the exact row after ID reuse and three axe checks. The thirteenth cumulative gate passed. No native play or NVDA. Rollback with git revert d27a42e.
+
+## A11Y-018 — Keep reading pane focus with the current page
+
+- P1, origin d523fd5, candidate 7a8a308. Run `node --test tests/companion/message-return-focus.test.cjs`. Open an email, move focus to another action, then deliver the changed body. The body took focus. Reuse the old email ID on another surface and press Alt+Left. The old ID won over the current list. Forty-seven passed and two failed.
+- Cause — the button memory lacked its owner and the read ignored a later focus choice. Retain the originating screen and apply body focus only when the original intent still owns it. Keep the existing list fallback.
+- Verification — 49 focused, 220 JS, nine distribution, 1719 mod and seven script suites passed. The inbox and full client fixtures verified keyboard focus and the current list fallback. Release clean. No native play or NVDA. Rollback with git revert 7a8a308.

@@ -199,3 +199,7 @@ P1, FM.core.act. A held Enter and another press sent three activation requests f
 ## RACE-028 — Late Unread refresh affects a later visit
 
 P1, FM.msgview.refreshUnread. The selected Unread button's delayed refresh could run after navigation or a new message opening. Corrected in d27a42e. The controlled inbox fixture verified the normal return as well.
+
+## A11Y-018 — Reading pane focus survives a change of owner
+
+P1, FM.messages. A late body could displace a new focus choice. Alt+Left could follow an old button ID reused on a different page. Corrected in 7a8a308.
