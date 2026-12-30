@@ -268,3 +268,9 @@
 - P1, origin 28530ad, candidate a58aab5. Run `node tests/stability/navigation-browser.cjs 2731 32`. At iteration 23, read Page9, observe Report2 then Page9, and deliver the previous Page9 body. The superseded response changed the DOM before recovery. Expected no intermediate change.
 - Cause — the current token matched the earlier visit. When an arrival overtakes the read, also check the complete body's observation time against the most recent screen event. Keep provisional reads, hard refreshes, name updates and newer responses intact.
 - Verification — same seed passed. Seed 2733 passed 10,000 transitions. 64 focused, 205 JS, nine distribution, 1719 mod, seven script suites and the full Companion fixture passed. Release clean. No native gameplay or NVDA. Rollback with git revert a58aab5.
+
+## A11Y-014 — Respect focus during player menu recovery
+
+- P1, origin f3b6e5b, candidate 85387a8. Run `node tests/stability/player-panel-browser.cjs`. Commit a role and focus Next before the menu returns. The successful response moved focus to the card. With a refusal and focus inside the menu the document body took focus instead.
+- Cause — unconditional focus on success and incomplete cleanup on refusal. Restore the card only when focus was inside the retiring menu. Collapse and refresh after a refusal. Keep the native text, single role submission and separate lost-response recovery.
+- Verification — six Chromium cases and axe passed, including a confirmed menu after a user focus change and a refused menu. Seed 2734 passed 10,000 responses including 1686 moved-focus cases. 40 focused, 205 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No native play or NVDA. Rollback with git revert 85387a8.

@@ -139,3 +139,7 @@ P1, FM.drone and FM.pressure. The first level could arrive before audio buffers 
 ## RACE-018 — Previous visit delivered after returning to the same screen
 
 P1, FM.core.refresh. A response from the original visit could change markup before the queued re-read on an A → B → A transition. Corrected in a58aab5. The browser fixture verifies the intermediate DOM as well as final convergence.
+
+## A11Y-014 — Player menu focus after a role response
+
+P1, FM.player.panelRefresh. A successful response could take focus back from a new control. A refusal left an empty expanded card and focus on the document body. Corrected in 85387a8.
