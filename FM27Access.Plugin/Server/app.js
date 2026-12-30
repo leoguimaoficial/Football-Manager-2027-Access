@@ -998,7 +998,10 @@ FM.core = {
         // A body may also arrive before the screen notification. Once the
         // old reading pane is gone its label id cannot identify a later visit.
         if (FM.messages) FM.messages.current = null;
-        if (FM.navigator) FM.navigator.modalRequest = null;
+        if (FM.navigator) {
+          FM.navigator.modalRequest = null;
+          FM.navigator.pendingGo = false;
+        }
         // A late speech response belongs to the screen it was requested on.
         FM.core.speechGeneration++;
         FM.core.speechNotice(false);
@@ -5111,18 +5114,19 @@ FM.navigator = {
   changeModal: function (opening) {
     var owner = FM.core.screenIdentity(FMTOKEN);
     if (FM.navigator.modalRequest && FM.navigator.modalRequest.owner === owner) { return; }
-    var request = { owner: owner };
+    var request = { owner: owner, replySeq: null };
     FM.navigator.modalRequest = request;
     FM.navigator.wantFocus = opening ? request : false;
     FM.core.command(opening ? '/navigator/open' : '/navigator/close', function (t) {
       if (FM.navigator.modalRequest !== request || owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
       if (t) { FM.core.say(t); FM.navigator.wantFocus = false; }
+      else { request.replySeq = FM.core.fetchSeq; }
       FM.core.refresh();
     }, function () {
       if (FM.navigator.modalRequest !== request) { return false; }
       FM.navigator.wantFocus = false;
     }).finally(function () {
-      if (FM.navigator.modalRequest === request) { FM.navigator.modalRequest = null; }
+      if (FM.navigator.modalRequest === request && request.replySeq === null) { FM.navigator.modalRequest = null; }
     });
   },
 
@@ -5133,6 +5137,11 @@ FM.navigator = {
   // the player); then the one-shot focus request from the open lands focus in the box once the
   // markup is actually in the DOM.
   focusBox: function () {
+    // A successful command can reply before the visible tree changes. Keep
+    // its guard until a read started after that reply has been applied.
+    var modal = FM.navigator.modalRequest, go = FM.navigator.pendingGo;
+    if (modal && modal.replySeq !== null && FM.core.fetchSeq > modal.replySeq) FM.navigator.modalRequest = null;
+    if (go && go.replySeq !== null && FM.core.fetchSeq > go.replySeq) FM.navigator.pendingGo = false;
     // After any refresh the widget is served fresh (full collapsed tree, empty box). Restore
     // the client state: a live query re-filters (its DOM pruning was wiped by the morph);
     // otherwise the remembered browse expansions re-apply. Then the one-shot focus request
@@ -5278,16 +5287,17 @@ FM.navigator = {
     var u = '/navigator/go?uid=' + encodeURIComponent(uid);
     var obj = o.getAttribute('data-obj');
     if (obj) { u += '&obj=' + encodeURIComponent(obj); }
-    var request = { owner: owner };
+    var request = { owner: owner, replySeq: null };
     FM.navigator.pendingGo = request;
     FM.core.command(u, function (t) {
       if (FM.navigator.pendingGo !== request || owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
       if (t && t.indexOf('Opening ') !== 0) { FM.core.say(t); }
+      else { request.replySeq = FM.core.fetchSeq; }
       FM.core.refresh();
     }, function () {
       return FM.navigator.pendingGo === request;
     }).finally(function () {
-      if (FM.navigator.pendingGo === request) { FM.navigator.pendingGo = false; }
+      if (FM.navigator.pendingGo === request && request.replySeq === null) { FM.navigator.pendingGo = false; }
     });
   },
 

@@ -120,6 +120,8 @@ async function run() {
     await page.keyboard.press('Enter');
     assert.equal((await actions()).length, 3);
     await reply('/navigator/go?uid=1', 'Opening Team');
+    await page.keyboard.press('Enter');
+    assert.equal((await actions()).length, 3);
     await reply('/body', tree(), 'report');
     await input.fill('tra');
     await page.waitForFunction(() => !FM.navigator.sayTimer, null, {timeout:2000, polling:25});
@@ -153,6 +155,9 @@ async function run() {
     const count = prefix => page.evaluate(path => requests.filter(r => r.url.startsWith(path)).length, prefix);
     assert.equal(await count('/navigator/open'), 1);
     await reply('/navigator/open', '');
+    await page.keyboard.press('Alt+m');
+    await reply('/matchchord?digit=m', 'menubrowser');
+    assert.equal(await count('/navigator/open'), 1);
     const modal = tree().replace('data-home="page"', 'data-home="modal"');
     await reply('/body', modal, 'empty\x1fnavigator:open');
     assert.equal(await focus(), 'fmnav-t0');
@@ -160,6 +165,8 @@ async function run() {
     await page.keyboard.press('Escape');
     assert.equal(await count('/navigator/close'), 1);
     await reply('/navigator/close', '');
+    await page.keyboard.press('Escape');
+    assert.equal(await count('/navigator/close'), 1);
     await reply('/body', pageWithoutTree, 'empty');
     assert.equal(await page.evaluate(() => FM.navigator.wantFocus), false);
     await page.keyboard.press('Alt+m');
