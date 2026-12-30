@@ -807,6 +807,23 @@ async function run() {
     await reply('/describe?id=continue', 'Open the next message');
     await reply('/speak?text=Open%20the%20next%20message', '');
     assert.equal(await speechCount(), speechBefore + 3);
+    // A dropped stream cannot deliver the stop event. Record the requested
+    // sounds without opening a device and check both possession channels.
+    await page.evaluate(() => {
+      window.ticks = [];
+      FM.audio.play = name => ticks.push(name);
+    });
+    for (const channel of ['cue', 'oppcue']) {
+      await stream(channel, 'attacking');
+      assert.equal(await page.evaluate(channel => FM[channel].sound, channel), channel === 'cue' ? 'medium' : 'opptick');
+      await stream('error', '');
+      assert.equal(await page.evaluate(channel => FM[channel].timer, channel), null);
+      assert.equal(await page.evaluate(channel => FM[channel].zone, channel), 'off');
+    }
+    await stream('open', '');
+    await stream('cue', 'attacking');
+    await stream('cue', 'off');
+    assert.deepEqual(await page.evaluate(() => ticks), ['medium', 'opptick', 'medium']);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

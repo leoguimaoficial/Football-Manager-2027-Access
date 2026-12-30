@@ -25,7 +25,11 @@ function start(AudioContext, matchAudio = true) {
   const init = source.indexOf("if (typeof FM_CAPABILITIES === 'undefined' || FM_CAPABILITIES.matchAudio");
   const end = source.indexOf('// EventSource auto-reconnects if the stream drops;', init);
   assert.ok(init >= 0 && end > init);
-  vm.runInContext(source.slice(init, end), context);
+  const metronomes = source.indexOf('FM.metronome = function');
+  vm.runInContext(source.slice(metronomes, source.indexOf('// --- FM.loop:', metronomes)), context);
+  const ff = source.indexOf('FM.ff = {');
+  vm.runInContext(source.slice(ff, source.indexOf('\n};', ff) + 3), context);
+  vm.runInContext(source.slice(source.indexOf('FM.cue = FM.metronome('), end), context);
   return { audio: context.FM.audio, streams, logs, listeners, context, events };
 }
 
@@ -128,6 +132,38 @@ test('reconnecting after a missed stop clears sustained cues without replaying t
   assert.equal(active.size, 0);
 });
 
+test('a disconnected stream stops fast-forward and discards pending match sounds', async () => {
+  const active = new Set();
+  const result = start(class {
+    state = 'running';
+    createGain() { return {connect() {}, gain: {cancelScheduledValues() {}, setTargetAtTime() {}}}; }
+    async decodeAudioData() { return {}; }
+    createBufferSource() {
+      return {connect() {}, disconnect() {}, start() { active.add(this); }, stop() { active.delete(this); }};
+    }
+  });
+  await new Promise(setImmediate);
+  const { FM } = result.context;
+  const begin = source.indexOf('FM.loop = function');
+  vm.runInContext(source.slice(begin, source.indexOf('// --- FM.drone:', begin)), result.context);
+  FM.contested = FM.loop('contested', true, 2);
+  FM.air = FM.loop('air', false, 33);
+  FM.contested.set('on');
+  FM.ff.set('on');
+  assert.equal(active.size, 2);
+  result.events.get('error')();
+  assert.equal(active.size, 0);
+  assert.equal(FM.ff.active, false);
+  assert.equal(FM.ff.src, null);
+  result.events.get('error')();
+  result.events.get('open')();
+  FM.ff.set('on');
+  assert.equal(active.size, 1);
+  FM.ff.set('off');
+  assert.equal(FM.ff.src.loop, false);
+  assert.equal(active.size, 1);
+});
+
 test('late audio decoding starts only the still-active sustained cues', async () => {
   const sources = [], decoders = [];
   const result = start(class {
@@ -140,8 +176,6 @@ test('late audio decoding starts only the still-active sustained cues', async ()
   });
   const begin = source.indexOf('FM.loop = function');
   vm.runInContext(source.slice(begin, source.indexOf('// --- FM.drone:', begin)), result.context);
-  const ff = source.indexOf('FM.ff = {');
-  vm.runInContext(source.slice(ff, source.indexOf('\n};', ff) + 3), result.context);
   const { FM } = result.context;
   FM.contested = FM.loop('contested', true, 2);
   FM.air = FM.loop('air', false, 33);

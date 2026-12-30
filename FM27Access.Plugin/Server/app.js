@@ -6122,6 +6122,15 @@ FM.ff = {
     // A very short ramp instead of a hard step so the cut never clicks.
     g.gain.setTargetAtTime(open ? 1 : 0, t, 0.02);
   },
+  disconnect: function () {
+    if (!FM.ff.active && !FM.ff.src) { return; }
+    FM.ff.set('off');
+    if (!FM.ff.src) { return; }
+    // The old stream cannot confirm the next highlight. End its loop now.
+    try { FM.ff.src.stop(0); } catch (e) {}
+    FM.ff.src.disconnect();
+    FM.ff.src = null;
+  },
   set: function (on) {
     FM.ff.active = on === 'on';
     if (on !== 'on') {
@@ -6216,14 +6225,20 @@ if (typeof FM_CAPABILITIES === 'undefined' || FM_CAPABILITIES.matchAudio !== fal
 // FMTOKEN, committing the outgoing screen's focus under the old token before adopting the new
 // one from the /body response. EventSource auto-reconnects if the stream drops.
 var FMES = new EventSource('/events');
-FMES.addEventListener('open', function () {
-  // A fresh stream starts these two channels at off and sends only changes.
-  // If the old connection missed a stop, its source must not survive the
-  // reconnect. A current contest or flight will arrive as a new on event.
+function resetMatchCues() {
+  // A lost stop must not leave the previous possession or highlight audible
+  // while EventSource retries. A fresh stream sends its current active cues.
+  FM.cue.set('off');
+  FM.oppcue.set('off');
+  FM.ff.disconnect();
   FM.contested.set('off');
   FM.air.set('off');
   if (FM.drone) { FM.drone.silence(); }
   if (FM.pressure) { FM.pressure.silence(); }
+}
+FMES.addEventListener('error', resetMatchCues);
+FMES.addEventListener('open', function () {
+  resetMatchCues();
   FM.msgview.deliveredOpen = null;
   FM.core.deliveredScreen = null;
   FM.core.confirmedScreen = null;

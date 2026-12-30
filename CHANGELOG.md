@@ -19,7 +19,7 @@ Version 0.1.0 is the first public release.
 - Keep focus on the intended unread message if the inbox reorders again after returning from a message.
 - Allow the next explicit speech request after a backend failure, even when the requested text is identical.
 - Keep screen updates available if the match audio device cannot start.
-- Clear stale contested-ball and in-flight cues when the Companion reconnects to the game.
+- Stop stale possession ticks, fast-forward audio and sustained match cues when the Companion loses its event stream. Resume from the new stream's current match state.
 - Start still-active match cues when their audio finishes loading, without replaying completed events.
 - Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
 - Close connections accepted during server shutdown instead of starting workers for the retired session.
