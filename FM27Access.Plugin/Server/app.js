@@ -39,6 +39,40 @@ FM.core = {
   // The score can arrive before the match heading exists. Keep just the
   // latest observation for this visit and reconcile it after either body path.
   score: null,
+  // A values event can overtake the body that registered the same ids.
+  // Retain only plain values for the current document and reconcile both
+  // the morph and full replacement paths against the native read order.
+  liveValues: new Map(),
+  bodyReadAt: 0,
+  applyPlainValue: function (el, text, at) {
+    var previous = FM.core.liveValues.get(el.id);
+    if (at && (at <= FM.core.bodyReadAt || previous && previous.at > at)) return false;
+    if (el.tagName === 'INPUT') {
+      if (document.activeElement === el || FM.core.dd === el.id) return false;
+      el.value = text;
+    } else {
+      FM.core.writeLiveText(el, text);
+    }
+    if (at) FM.core.liveValues.set(el.id, { at: at, text: text, tag: el.tagName, type: el.type,
+      context: el.getAttribute('data-fm-command-context') });
+    return true;
+  },
+  reconcilePlainValues: function (body, changedOwner) {
+    FM.core.bodyReadAt = Number.isSafeInteger(body.readAt) && body.readAt > 0 ? body.readAt : 0;
+    if (changedOwner || !FM.core.bodyReadAt) {
+      FM.core.liveValues.clear();
+      return;
+    }
+    FM.core.liveValues.forEach(function (value, id) {
+      var el = document.getElementById(id);
+      if (value.at <= FM.core.bodyReadAt || !el || el.tagName !== value.tag || el.type !== value.type
+          || el.getAttribute('data-fm-command-context') !== value.context || el.childElementCount) {
+        FM.core.liveValues.delete(id);
+        return;
+      }
+      FM.core.applyPlainValue(el, value.text, value.at);
+    });
+  },
   clearCommentary: function () {
     var live = document.getElementById('fmlive');
     if (live && live.textContent) live.textContent = '';
@@ -1033,6 +1067,7 @@ FM.core = {
         FM.core.speechNotice(false);
       }
       if (b.t) { FMTOKEN = b.t; }
+      FM.core.reconcilePlainValues(b, changedOwner);
       FM.core.applyScore();
       FM.core.acknowledgeScreen(b, changedOwner, hard, neutral);
       var openingMessage = FM.msgview && FM.msgview.acknowledgeOpen(b, hard, neutral);
@@ -6807,6 +6842,7 @@ FMES.addEventListener('screen', function (e) {
   if (FM.sim.token && FM.sim.token !== owner) { FM.sim.cancel(); }
   if (owner !== FM.core.screenEventOwner) {
     FM.core.score = null;
+    FM.core.liveValues.clear();
     FM.core.screenEventOwner = owner;
     FM.core.screenEventRevision++;
   }
@@ -7029,11 +7065,8 @@ FMES.addEventListener('values', function (e) {
       el.checked = m[id] === 'checked' || m[id] === 'on' || m[id] === 'selected';
       el.setAttribute('data-fm-value-at', valueAt);
     }
-    else if (el.tagName === 'INPUT') {
-      if (document.activeElement !== el && FM.core.dd !== el.id) { el.value = m[id]; }
-    }
     else {
-      FM.core.writeLiveText(el, m[id]);
+      if (!FM.core.applyPlainValue(el, m[id], valueAt)) continue;
       // A live stat can change its rank. Reorder once per affected report
       // after all its values arrive, without toggling the user's direction.
       if (el.tagName === 'TD' && el.cellIndex === 0) {
