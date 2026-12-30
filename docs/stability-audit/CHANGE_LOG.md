@@ -987,3 +987,9 @@
 - P1, origin 9de4d94, candidate b681d88. Run `node tests/stability/calendar-browser.cjs`. Leave City with Shift+Tab and press Enter on Role. Deliver the Role reply before the search close. The first run lost Role ownership (null instead of role, artifacts/stability-race69-before.log).
 - Wait for the pending close or selection and its body. Check visit, focus, field identity and command context. Buffer arrow keys, cancel on Escape or blur, and suppress opening after refusal or a changed field. The first amended test reused a replacement field in a later case. The driver now runs that replacement last (artifacts/stability-race69-debug.log).
 - After, six handoffs passed. All 16 targeted commands passed, including 1742 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response and seed 2976. Release passed. Controlled Chromium only. Rollback with git revert b681d88.
+
+## RACE-070 — Defer search ownership until the previous choice is acknowledged
+
+- P1, origin ab897b0, candidate a210fff. Run `node tests/stability/calendar-browser.cjs`. Select Role, Tab to City and press Down before the selection returns. The search opened, but the preceding selection never spoke its acknowledgement (timeout at line 349 in artifacts/stability-race70-before.log).
+- Keep the pending search separate from native ownership. Wait for the selection and its body, update the query during that interval and check the visit, field, focus and acceptance. Cancel waiting on Escape, blur or navigation.
+- After, five scenarios passed, including a changed query, typing alone, two cancellations and refusal. The 16 targeted commands passed, including 1742 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response and seed 2977. Release passed. Controlled Chromium only. Rollback with git revert a210fff.

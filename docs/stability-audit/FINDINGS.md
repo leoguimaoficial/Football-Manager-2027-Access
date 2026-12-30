@@ -627,3 +627,7 @@ P1, FixtureScheduleLoader. The schedule kept the initial cap after the list grew
 ## RACE-069 — A previous search clears the active dropdown
 
 P1, FM.dropdown.load and FM.search.cancel. Shift+Tab from City to Role and Enter opened Role before the search close returned. The late reply cleared the new owner and left the menu unusable. Fixed in b681d88.
+
+## RACE-070 — Typing into a search drops the preceding selection
+
+P1, FM.search.run. Tab to City and type before Role finishes. The search claimed dd, so the Role reply was discarded. The choice had no speech or accompanying body read. Fixed in a210fff.
