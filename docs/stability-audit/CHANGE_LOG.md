@@ -1200,3 +1200,9 @@
 - P1, origin 85dc05e, candidate fc5e3db. Run `node tests/stability/companion-browser.cjs`. Press a condition connector, replace the rule with the same id and a new command context, then press again. The second command was missing (artifacts/stability-condition-button-before.log).
 - Compare the native context on action admission, retirement and reply. The first implementation mishandled an ordinary non-checkbox action and timed out in the opening dialog (artifacts/stability-condition-button-after.log). Corrected the guard for that path.
 - After, the new command ran once. The old refusal and a lost response could not speak over the replacement. The checkbox retained focus. All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3085 and 10,000 value transitions at seed 3086. Release passed. Controlled Chromium only. Rollback with git revert fc5e3db.
+
+## RACE-086 — Keep select adjustments in submission order
+
+- P1, origin fff0622, candidate 4790797. Run `node tests/stability/companion-browser.cjs`. Adjust a condition, replace its context, adjust again and deliver the old reply last. The browser spoke 16 followed by 12 (artifacts/stability-condition-step-before.log).
+- Use the select's existing edit ordering and context for step feedback. Preserve the native commands and their reconciliation reads.
+- After, only 16 was announced. Two further adjustments in a single context announced the latest value 18 and cleared their guard. Existing preset and ordinary stepper focus passed. All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3087 and 10,000 value transitions at seed 3088. Release passed. Controlled Chromium only. Rollback with git revert 4790797.

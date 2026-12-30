@@ -787,3 +787,7 @@ P1, the client sent a second open while a close against the same id remained out
 ## RACE-085 — An old search condition blocked its replacement
 
 P1, FM.core.pendingButtonAction used the button id alone within a page. A replacement rule kept the id and inherited the old action guard. Check the native command context and suppress old button and checkbox feedback on the replacement. Fixed in fc5e3db.
+
+## RACE-086 — An earlier condition adjustment spoke over a newer value
+
+P1, FM.core.step used the unguarded feedback path. A delayed response announced 12 after the replacement control showed 16. Use the existing edit guard for a select and its native command context. Fixed in 4790797.
