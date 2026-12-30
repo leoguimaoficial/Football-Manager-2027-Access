@@ -391,6 +391,51 @@ test('a late role response cannot undo a completed Escape', async () => {
   assert.equal(s.calls.length, 3);
 });
 
+for (const close of ['collapse','cancel','switch']) {
+  test('a delayed ' + close + ' cannot change a replacement screen with a reused player id', async () => {
+    const s = setup();
+    if (close === 'collapse') s.player.collapse('card');
+    if (close === 'cancel') s.dropdown.cancel(true);
+    if (close === 'switch') s.player.toggle('card2');
+    assert.equal(s.calls.length, 1);
+    s.core.abandonInteractionForScreenChange();
+    s.context.FMTOKEN = '43';
+    s.core.dd = s.core.player = 'card';
+    s.panel.innerHTML = '<p>New options</p>';
+    const focus = s.document.activeElement = { id: 'next' };
+    s.calls[0].reply('');
+    await new Promise(setImmediate);
+    assert.equal(s.panel.innerHTML, '<p>New options</p>');
+    assert.equal(s.document.activeElement, focus);
+    assert.equal(s.core.dd, 'card');
+    assert.equal(s.core.player, 'card');
+    assert.equal(s.calls.length, 1);
+  });
+}
+
+test('a completed close cannot steal focus after the user tabs away', async () => {
+  const s = setup();
+  s.player.collapse('card');
+  const focus = s.document.activeElement = { id: 'next' };
+  s.calls[0].reply('');
+  await new Promise(setImmediate);
+  assert.equal(s.panel.innerHTML, '');
+  assert.equal(s.document.activeElement, focus);
+});
+
+test('a late close cannot collapse a new menu on the same screen', async () => {
+  const s = setup();
+  s.player.collapse('card');
+  s.player.toggle('card');
+  s.calls[1].reply('<p>New menu</p>');
+  await new Promise(setImmediate);
+  s.calls[0].reply('');
+  await new Promise(setImmediate);
+  assert.equal(s.panel.innerHTML, '<p>New menu</p>');
+  assert.equal(s.core.player, 'card');
+  assert.equal(s.core.dd, 'card');
+});
+
 test('a lost role panel response announces uncertainty and recovers without replaying the role', async () => {
   const s = setup({ change: false });
   s.dropdown.resolve(s.field);

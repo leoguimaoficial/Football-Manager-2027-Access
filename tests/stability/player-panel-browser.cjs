@@ -89,6 +89,18 @@ async function run() {
       assert.deepEqual(audit.violations.map(item => item.id), []);
       console.log(scenario, result.focus, result.urls.length);
     }
+    await page.evaluate(() => {
+      FM.player.collapse('card');
+      FM.core.abandonInteractionForScreenChange();
+      FMTOKEN = '43';
+      FM.core.player = FM.core.dd = 'card';
+      document.getElementById('card-panel').innerHTML = '<p>New role</p>';
+      document.getElementById('next').focus();
+      calls.at(-1).reply('');
+    });
+    assert.equal(await page.locator('#card-panel').innerText(), 'New role');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'next');
+    assert.equal(await page.evaluate(() => FM.core.dd), 'card');
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

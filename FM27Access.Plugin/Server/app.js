@@ -529,9 +529,11 @@ FM.core = {
       p.cancelled = true;
       clearTimeout(p.timer);
       FM.dropdown.pending = null;
-      FM.dropdown.gen++;
     }
-    if (FM.dropdown) { FM.dropdown.committing = null; }
+    if (FM.dropdown) {
+      FM.dropdown.gen++;
+      FM.dropdown.committing = null;
+    }
     if (FM.spmove) {
       FM.spmove.committing = null;
       FM.spmove.pending = null;
@@ -1522,6 +1524,18 @@ FM.dropdown = {
     FM.player.teardownPanels();
   },
 
+  // A close may finish after another menu opened or the screen changed.
+  // Only the interaction that sent it can update the controls on return.
+  closeSession: function (id, onClosed) {
+    var generation = ++FM.dropdown.gen;
+    var screen = FM.core.screenIdentity(FMTOKEN);
+    var url = '/dropdown/close' + (id ? '?id=' + encodeURIComponent(id) : '');
+    FM.core.command(url, function () {
+      if (generation !== FM.dropdown.gen || screen !== FM.core.screenIdentity(FMTOKEN) || FM.core.dd) { return; }
+      onClosed();
+    });
+  },
+
   // keepFocus: Escape cancels in place and focus stays on the (rebuilt) combobox; a focusout
   // cancel (Tab/quick-nav away) leaves focus wherever it already moved.
   cancel: function (keepFocus) {
@@ -1540,11 +1554,13 @@ FM.dropdown = {
         if (keepFocus && fresh) { fresh.focus(); }
       }
     }
-    FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {
+    FM.dropdown.closeSession(id, function () {
+      var panel = pid && document.getElementById(pid + '-panel');
+      var restoreFocus = panel && panel.contains(document.activeElement);
       FM.dropdown.teardown();
       // A cancelled player panel removes its select, so focus would be lost; return it to
       // the card button.
-      if (pid) { var b = document.getElementById(pid); if (b) { b.focus(); } }
+      if (restoreFocus) { var b = document.getElementById(pid); if (b) { b.focus(); } }
       // A lost selection reply can follow a successful native commit. Re-read
       // its real value instead of leaving the pre-request data-orig on screen.
       // Replace only for this exceptional recovery, so a focused select cannot
@@ -2120,7 +2136,7 @@ FM.player = {
     if (!FM.core.dd) { FM.player.open(id); return; }
     // Some other session is open (another card, or a stray dropdown): close it, then open this.
     FM.core.dd = null; FM.core.player = null;
-    FM.core.command('/dropdown/close', function () {
+    FM.dropdown.closeSession(null, function () {
       FM.dropdown.teardown();
       FM.player.open(id);
     });
@@ -2208,11 +2224,15 @@ FM.player = {
   collapse: function (id) {
     if (FM.dropdown.committing) { return; }
     FM.core.dd = null; FM.core.player = null;
-    FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {
+    FM.dropdown.closeSession(id, function () {
       var panel = document.getElementById(id + '-panel');
+      var restoreFocus = panel && panel.contains(document.activeElement);
       if (panel) { panel.innerHTML = ''; }
       var btn = document.getElementById(id);
-      if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
+      if (btn) {
+        btn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) { btn.focus(); }
+      }
       if (FM.core.ddpend) { FM.core.ddpend = false; FM.core.refresh(); }
     });
   },
