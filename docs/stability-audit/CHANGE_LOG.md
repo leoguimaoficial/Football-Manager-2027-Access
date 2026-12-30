@@ -735,3 +735,9 @@
 - P1, origin a8b4012, candidate 08b0ea8. Run `node tests/stability/companion-browser.cjs`. Press Enter on the plain decrease button at €1 and deliver €0 with the button disabled. Exit 1, empty focus id instead of fee_up (artifacts/stability-stepbefore.log).
 - The non-preset decrease button owns the unqualified id. Register the existing paired increase button as a fallback for that shape only.
 - After, minimum and maximum handoffs, intentional focus movement to another term and the preset list return all passed. Gate 34 passed. Native negotiation and manual NVDA pending. Rollback with git revert 08b0ea8.
+
+## A11Y-053 — Reconcile the submitted value after native adjustment
+
+- P1, origin 08b0ea8, candidate c8ae96b. Run `node tests/stability/companion-browser.cjs`. Enter 42 in a day field with maximum 30. Return Set to 30 and a fresh body. Exit 1, 42 instead of 30 (artifacts/stability-numberbefore.log).
+- The active-edit override treated a confirmed number as a draft. Track the submitted value using the existing body sequence guard. Allow reconciliation once the reply is covered, unless a newer value is being entered.
+- After, the older body preserved the draft, the confirmed body displayed 30 and a new edit survived an intervening response. A refusal restored the authoritative value. Focused cases, 227 JS, nine distribution, 1720 mod and seven script suites passed. Browser, dropdown, seed 2889 and Release passed. Native numeric controls and manual NVDA pending. Rollback with git revert c8ae96b.

@@ -455,3 +455,7 @@ P1, Companion FMES.open. A quiet stream after a disconnect left the old goal com
 ## A11Y-052 — Keyboard focus disappears at the minimum of an amount field
 
 P1, FM.core.step. A money control without a preset list lost keyboard focus when its decrease button became unavailable. Fixed in 08b0ea8.
+
+## A11Y-053 — A focused number field retains the rejected value
+
+P1, FM.core.setvalue and refresh. Enter left an out-of-range holiday duration in the focused field even after the reply and body agreed on the accepted number. Fixed in c8ae96b.
