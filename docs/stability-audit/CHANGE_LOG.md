@@ -711,3 +711,9 @@
 - P1, origin b7473d0, candidate bd46b27. Run `node tests/stability/companion-browser.cjs`. Hold a 25% body, send a 70% progress update, then deliver the older body. Exit 1, Loading 25% instead of Preparing 70% (artifacts/stability-progressbefore.log).
 - The progress renderer had no read stamp and the client applied arrivals unconditionally. Use the existing NativeValueRevision for the rendered element, check it during live updates and preserve the newer caption, description and text during both refresh paths.
 - After, both paths retained 70%, discarded an older push and accepted a fresh 95% and a new owner's 0%. 75 focused, 226 JS, nine distribution, 1720 mod and seven script suites passed. Browser, dropdown, seed 2876 and Release passed. Native progress and manual NVDA pending. Rollback with git revert bd46b27.
+
+## RACE-053 — Apply the latest observed match score to the current heading
+
+- P1, origin bd46b27, candidate f6e1378. Run `node tests/stability/companion-browser.cjs`. Begin a match body read, send a 1–0 score and deliver the older 0–0 heading. Exit 1, 0–0 instead of 1–0 (artifacts/stability-scorebefore.log).
+- The client patched only an existing node. Stamp both score render paths with NativeValueRevision and carry the read order in the score event id. Keep one observation for the current visit. Compare it against the displayed heading on event delivery and after each body. Preserve the silent score and separate commentary channels.
+- After, initial arrival, morph and replacement retained the latest observation. A fresh body replaced it, a stale event lost, explicit clears worked and a different match started empty of old state. 77 focused checks, Release, seeds 2877–2878 and gate 33 passed. Native clock, match audio and manual NVDA pending. Rollback with git revert f6e1378.

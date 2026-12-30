@@ -439,3 +439,7 @@ P1, FM.core.preserveCheckedValue and toggle guards. An unchecked replacement rul
 ## RACE-052 — A delayed body overwrites a live progress update
 
 P1, HtmlRenderer and Companion live values. After a newer progress event, a delayed body returned the visible percentage and screen-reader description to an earlier state. Fixed in bd46b27.
+
+## RACE-053 — A delayed match heading loses the latest score
+
+P1, SseStreamer, match score rendering and Companion. A goal reported before the heading appeared was lost. An older report could also replace the current score during a refresh. Fixed in f6e1378.
