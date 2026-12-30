@@ -2046,3 +2046,38 @@ The resulting client matches the five-change browser run at SHA256 ba53b7901b9ae
 By 10851.835 s, all 2774 expected activations had executed across 22656 transitions, 42445 reads and 2814 injected failures. All 354 samples had zero queued requests. The full run was still active. The conversation had reached 20 active hours.
 
 The first and latest 20-sample windows after five minutes averaged 101.99 to 116.88 MiB of browser private memory, 234.06 to 249.33 MiB of browser working set, 102.59 to 109.15 MiB of runner RSS and 2.49 to 2.70 MiB of JS heap. DOM node means moved from 3432.85 to 3190.05. Listener means moved from 59.5 to 58.75. Mean handle counts stayed at 247 and 1,674. The runner buffer and renderer heap fluctuate between collections. The browser working set still rises, so use separate comparison runs to distinguish browser retention from data held by the application.
+
+## Renderer memory experiment — 8188e25 and isolated candidates
+
+The six-hour run stayed on its frozen client. Independent copies of the browser fixture isolated the renderer with seed 4831. In five 10,000-step tests, the mean browser private bytes over samples at steps 2500–4000 and 8500–10000 changed as follows.
+
+| Isolated workload | Earlier mean | Later mean | Change |
+| --- | ---: | ---: | ---: |
+| Full client and periodic collection | 136873984 | 184367104 | 47493120 |
+| Full client, final collection only | 180542464 | 225038336 | 44495872 |
+| Table morph alone | 99141632 | 100491264 | 1349632 |
+| Idle page | 89650176 | 90195968 | 545792 |
+| Five pending changes | 141144064 | 189848576 | 48704512 |
+
+The first client retained 50 listeners, with mean node counts of 333 and 319.25 and used JS heaps of 2179424 and 2244023 bytes after collection. A separate 4000-step process sample showed renderer private memory rising from 62554112 to 79302656 bytes between steps 1000 and 4000. The browser, network and GPU processes varied by about 20 KiB each. See artifacts/stability-iso-*.log and stability-iso-proc.log. These runs identify a renderer allocation trend. A retained application object or a leak in WebView2 would require separate evidence.
+
+The component probes at seed 4831 isolated screen changes, focus, values, history, logging, callback registration and replacement. The same-screen case showed the strongest growth, and removing the 50-row table reduced it. A logging-off probe initially failed its expected diagnostic count. Its revised control counts intentional suppression separately. The focus-off variant failed its focus assertion and was excluded. See artifacts/stability-component-*.log, stability-compared-*.log and stability-variants-*.log.
+
+A repeated assignment to the page language was isolated with a mutation observer and the browser's style counters. The probe at seed 4951 ran 4000 transitions in each of two fresh pages, discarding the first 1000 steps for private-memory deltas. The same-screen case made 5011 writes and triggered 5985 style recalculations. The proposed equality guard made one write and triggered 1466 recalculations. Renderer private growth fell from 78569472 to 26906624 bytes. The changing-screen case went from 24068096 to 19607552 bytes. Both variants had 7506 body reads, 333 nodes and 50 listeners after collection. The same-screen refresh-only control went from 19808256 to 782336 bytes of growth. Repeated assignments on an otherwise static page showed little growth. See artifacts/stability-languageSet-*.log and stability-language-growth.cjs.
+
+The first test with the unmodified client recorded a write when the original language was already English. The isolated guard passed seven observations including a regional change, a missing header and a return to English. The full Companion fixture passed with all six pending patches loaded. The combined client SHA256 is ae7575069404af893c5cb06d8e45f100e915276f55841a2d598417078907d71a. The language patch is artifacts/stability-language-pending.txt, SHA256 8B991A016605A7425ADF9C59CD4A380084C43E8CA80A1BEE518EE067BF50B6F7. See artifacts/stability-language-baseline.log, stability-language-candidate.log and stability-language-full-six.log.
+
+The same probe in artifacts/stability-language-size.cjs varied table size and the seed. Each pair started with a fresh browser. The difference in renderer private bytes spans the first 1000-step sample to the final sample. The p95 covers all transitions in each respective run. The only client difference was the language guard.
+
+| Seed | Rows | Steps | Screen | Language writes | Style recalculations | Renderer growth in bytes | p95 in ms |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 4987 | 20 | 4000 | Same | 5040 → 1 | 6141 → 1658 | 31129600 → 15437824 | 1.7 → 1.2 |
+| 4987 | 20 | 4000 | Changing | 5040 → 1 | 1983 → 1658 | 19005440 → 8658944 | 1.2 → 1.1 |
+| 4981 | 50 | 4000 | Same | 5059 → 1 | 6126 → 1601 | 76881920 → 26107904 | 2.6 → 2.0 |
+| 4981 | 50 | 4000 | Changing | 5059 → 1 | 1981 → 1601 | 27095040 → 22179840 | 1.9 → 1.8 |
+| 4993 | 100 | 3000 | Same | 3784 → 1 | 4587 → 1211 | 81424384 → 29847552 | 4.1 → 3.3 |
+| 4993 | 100 | 3000 | Changing | 3784 → 1 | 1683 → 1211 | 25395200 → 21577728 | 3.4 → 3.4 |
+| 4999 | 200 | 2000 | Same | 2489 → 1 | 2994 → 761 | 69943296 → 11886592 | 7.3 → 6.1 |
+| 4999 | 200 | 2000 | Changing | 2489 → 1 | 1266 → 761 | 23392256 → 9678848 | 5.6 → 5.1 |
+
+All pairs kept the same number of reads, activations, failures, final nodes and listeners. All queues drained. See artifacts/stability-lang20-*.log, stability-lang50-*.log, stability-lang100-*.log and stability-lang200-*.log. The latency samples are descriptive. The controlled result is the elimination of redundant language writes and fewer style recalculations. Hard replacement and long-term native memory behavior remain under investigation.
