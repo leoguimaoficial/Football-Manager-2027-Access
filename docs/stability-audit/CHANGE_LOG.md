@@ -849,3 +849,9 @@
 - P1, origin 5236a59, candidate 6a18f7f. Run `node tests/stability/calendar-browser.cjs`. Hold Enter on March 1, return the refusal and send another keydown without keyup. Exit 1, two /date/set requests (artifacts/stability-dateheldbefore.log).
 - A refused date remains focused. The pending guard expires on reply and the grid treated an auto-repeat as a fresh choice. Consume repeats only for Enter and Space in day cells.
 - After, each held activation sent one request. A new press still worked, the refusal remained audible and the day retained focus. Arrow navigation was preserved. 115 focused, 227 JS, nine distribution, 1731 mod and seven scripts passed. Calendar, dropdown, search, Companion, seed 2926 and Release passed. Native gameplay and manual NVDA pending. Rollback with git revert 6a18f7f.
+
+## RACE-061 — Bind a delayed calendar request to its original command context
+
+- P1, origin 6a18f7f, candidate 4ea2040. Run `node tests/stability/calendar-browser.cjs`. Leave a search with Tab, activate the date and complete the search close with a body reusing the same field id for a different rule. Exit 1, /date/cal with context=replacement (artifacts/stability-datecontextbefore.log).
+- The deferred action checked screen, visit and focus but looked up the native rule anew. Preserve the original command context and verify it and availability before resuming. Announce the replacement and leave the player in control.
+- After, the replacement received no request until a fresh Enter. Normal openings and cancellation remained covered. Gate 41 passed. Native rule replacement and manual NVDA pending. Rollback with git revert 4ea2040.

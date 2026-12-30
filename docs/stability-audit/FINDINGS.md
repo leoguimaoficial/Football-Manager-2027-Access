@@ -535,3 +535,7 @@ P1, FM.date.key. The day grid consumed Alt+Enter as a date selection and Alt+Lef
 ## A11Y-063 — A held key retries a refused date
 
 P1, FM.date.gridKey. A repeated keydown sent a second date command after the first response had released the pending guard. Fixed in 6a18f7f.
+
+## RACE-061 — A pending calendar opens a replacement rule
+
+P1, FM.date.openCal. A search close replaced a rule behind a focused date button. The client's pending request opened the new rule with its new capability. Fixed in 4ea2040.
