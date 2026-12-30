@@ -2040,3 +2040,11 @@ Origin a700991. Run the installer tests with FullyQualifiedName~InstallerProtect
 ## BUG-080 — Refuse an undecodable configuration before changing files
 
 Origin a700991. Run the same filter. The invalid byte case originally installed with a modified configuration. The corrected test rejected it and preserved the exact previous file without a new installation receipt. The standalone player package test also checked the original bytes and an absent logging receipt. See artifacts/stability-config-before.log and stability-config-after.log. Rollback with git revert d8ac340.
+
+## RACE-166 — Confirm the selected segment after a single click
+
+Origin d8ac340. Run `pwsh -NoProfile -File tests/stability/segment-result.ps1`. The normal, delayed and interrupted commits each confirmed one click. Unchanged and pre-commit errors remained unconfirmed. Already selected options needed zero clicks. See artifacts/stability-segment-baseline.log and stability-segment-after.log. Rollback with git revert 7618b68.
+
+## RACE-167 — Check the original row, option and availability
+
+The same twelve-case fixture covered disabled options, both or neither highlighted, a replaced row, a different screen and reordered labels. All avoided false confirmation. Native opposition-grid checks remain pending. Rollback with git revert 7618b68.

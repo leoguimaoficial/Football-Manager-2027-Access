@@ -1414,3 +1414,14 @@ The five screen families ran 103, 104, 104, 109, 96 times in message, form, Cale
 - {"seed":4314,"count":10000,"totals":[1272,1223,1231,1282,1290,1181,1297,1224],"reads":13890,"updates":18732,"maxRetained":2}
 - elapsedMs=5026 rounds=223 executed=1408 expected=1408 expired=216 rejected=160 thrown=31 peak=8 pending=0 p95ms=33.693 handles=273 privateBytes=10641408 cpuMs=547 gc2=0
 - {"seed":4316,"count":1000,"events":14000,"frames":512000,"p50ms":0.40000003576278687,"p95ms":0.6000000238418579}
+
+## Combined gate segment-result — 7618b68
+
+92 commands and Release passed. 1765 mod, seven script suites, 129 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The opposition grid model exercised twelve selection outcomes. Staged tree 97410c5d842818eb3d216dc532e8494592ea2850. Logs artifacts/stability-gatesegment-result-*.log and stability-segment-result-build.log.
+
+- seed=4327 frames=50000 valid=19949 rejected=30051 elapsedMs=404
+- seed=4329 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4563 handles=275
+- {"seed":4330,"count":2000,"totals":[269,235,241,258,217,278,239,263],"pauses":0,"idleMs":0,"reads":3759,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3087.8949000000002}
+- {"seed":4331,"count":10000,"totals":[1277,1318,1236,1201,1253,1260,1230,1225],"reads":13719,"updates":18633,"maxRetained":2}
+- elapsedMs=5025 rounds=207 executed=1328 expected=1328 expired=136 rejected=192 thrown=18 peak=8 pending=0 p95ms=35.716 handles=271 privateBytes=10694656 cpuMs=172 gc2=0
+- {"seed":4333,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

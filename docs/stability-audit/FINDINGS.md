@@ -1595,3 +1595,11 @@ P1 offline, InstallationService.InstallAsync. Reading an existing configuration 
 ## BUG-080 — Unreadable configuration bytes were silently replaced during installation
 
 P1 offline, InstallationService.InstallAsync. The default UTF-8 decoder silently substituted replacement characters in a damaged file. Report invalid data before creating or changing the logging receipt. Fixed in d8ac340.
+
+## RACE-166 — The opposition grid announced a selection before the game applied it
+
+P1 model. CellHandle.SetSegment returned success for an unchanged choice. A callback exception could escape after the choice took effect. Confirm the result within the existing readback budget without repeating the click. Fixed in 7618b68.
+
+## RACE-167 — An ambiguous or replaced segment could appear selected
+
+P1 model. The selected-index reader inferred the second option even when neither was selected. The handler also accepted a disabled choice. Require one active segment, the original row and the requested label. Fixed in 7618b68.
