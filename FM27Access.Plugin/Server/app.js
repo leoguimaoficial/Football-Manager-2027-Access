@@ -1992,7 +1992,6 @@ FM.search = {
     if (FM.search.committing) { return; }
     if (FM.search.timer) { clearTimeout(FM.search.timer); }
     FM.search.intent++;
-    input.removeAttribute('data-search-query');
     FM.search.clearList(input); // old native indices must not survive a new query
     var q = input.value;
     // Prepare only the popup while the user types. The first keystroke may
@@ -2045,16 +2044,17 @@ FM.search = {
       if (!FM.search.current(job) || input.value !== q) { return; }
       var lb = FM.search.listbox(input);
       if (!lb) { return; }
-      input.setAttribute('data-search-query', q);
       if (h.charAt(0) !== '<') {
         FM.search.clearList(input);
         FM.core.say(h);
-        if (!/^No results for |^Type to search\.$/.test(h)) {
-          input.removeAttribute('data-search-query');
+        if (/^No results for |^Type to search\.$/.test(h)) {
+          input.setAttribute('data-search-query', q);
+        } else {
           await FM.search.recover(job);
         }
         return;
       }
+      input.setAttribute('data-search-query', q);
       lb.innerHTML = h;
       var opts = lb.querySelectorAll('[role="option"]');
       for (var i = 0; i < opts.length; i++) { opts[i].id = input.id + '-lb-o' + i; }
@@ -2138,6 +2138,7 @@ FM.search = {
   clearList: function (input) {
     var lb = FM.search.listbox(input);
     if (lb) { lb.innerHTML = ''; lb.hidden = true; }
+    input.removeAttribute('data-search-query');
     input.setAttribute('aria-expanded', 'false');
     input.removeAttribute('aria-activedescendant');
   },
