@@ -1,12 +1,14 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('../companion/node_modules/playwright');
+const { setTimeout: delay } = require('node:timers/promises');
 
 const read = name => fs.readFileSync(require.resolve('../../FM27Access.Plugin/Server/' + name), 'utf8');
 const seed = Number(process.argv[2] ?? 2731);
 const count = Number(process.argv[3] ?? 128);
 const uniqueReports = process.argv[4] === 'reports';
-const timed = process.argv[4] === 'soak';
+const paced = process.argv[4] === 'paced';
+const timed = process.argv[4] === 'soak' || paced;
 const profile = process.argv[4] === 'profile';
 const soak = timed || profile;
 const seconds = timed ? Number(process.argv[5]) : 0;
@@ -61,9 +63,12 @@ async function run() {
     const started = performance.now();
     const cpu = process.cpuUsage();
     let completed = 0;
+    let sampleStart = 0;
+    let pauses = 0;
+    let idleMs = 0;
     let expectedActions = 0;
     let lastReport = started;
-    if (timed) console.log(JSON.stringify({seed,seconds,count,started:new Date().toISOString()}));
+    if (timed) console.log(JSON.stringify({seed,seconds,count,paced,started:new Date().toISOString()}));
     let random = seed >>> 0;
     const next = () => { random = (Math.imul(random, 1664525) + 1013904223) >>> 0; return random; };
     const totals = Array(8).fill(0);
@@ -73,8 +78,8 @@ async function run() {
       totals[mode]++;
       const first = 'Report' + (index % 7);
       const last = mode === 0 ? owner : uniqueReports ? '42#binding:' + index : 'Page' + (index % 13);
-      const step = {index, mode, owner, first, last, soak};
-      const result = await page.evaluate(async ({index,mode,owner,first,last,soak}) => {
+      const step = {index, mode, owner, first, last, soak, paced};
+      const result = await page.evaluate(async ({index,mode,owner,first,last,soak,paced}) => {
         const initial = performance.now();
         const clock = index * 10 + 1;
         const screen = (token, at) => FMES.dispatchEvent(new MessageEvent('screen', {data:token,lastEventId:String(at)}));
@@ -94,7 +99,7 @@ async function run() {
             }),
             text:async () => {
               const rows = soak ? '<table><thead><tr><th scope="col">Jogador</th><th scope="col">Nota</th></tr></thead><tbody>' +
-                Array.from({length:50}, (_,i) => '<tr><td>Jogador ' + i + '</td><td>' + ((index+i)%20) + '</td></tr>').join('') +
+                Array.from({length:50}, (_,i) => '<tr><td>Jogador ' + i + '</td><td' + (paced ? ' id="rating' + i + '"' : '') + '>' + ((index+i)%20) + '</td></tr>').join('') +
                 '</tbody></table>' : '';
               return '<main><h1>' + token + '</h1><button type="button" id="focus"' + (soak ? ' onclick="act(\'focus\')"' : '') + '>Ação ' +
                 index + '</button>' + rows + '</main>';
@@ -140,6 +145,16 @@ async function run() {
           throw Error('Stale report rows');
         }
         focus.focus();
+        if (paced) {
+          // A late value must not undo a newer observation of the same cell.
+          const patch = (at, rating) => FMES.dispatchEvent(new MessageEvent('values', {
+            data: JSON.stringify({__fm_value_at:String(at), rating0:rating})
+          }));
+          patch(clock + 7, 'Latest');
+          patch(clock + 6, 'Stale');
+          if (document.getElementById('rating0').textContent !== 'Latest' || FM.core.liveValues.size !== 1)
+            throw Error('Live value ownership changed');
+        }
         return {elapsed:performance.now() - initial, reads:reads-before, failures, activations};
       }, step).catch(error => { throw Error(JSON.stringify({seed,...step}) + ' ' + error.message); });
       assert.ok(result.reads >= 1 && result.reads <= 2, JSON.stringify(step));
@@ -149,9 +164,24 @@ async function run() {
       samples.push(result.elapsed);
       owner = last;
       completed++;
+      if (paced) {
+        // Alternate browsing bursts with idle time, keeping the navigation
+        // seed and the measured action latency independent of the delays.
+        const idle = completed % 16 === 0;
+        const duration = idle ? 3000 + (index % 7) * 500 : 125 + (index % 4) * 50;
+        const remaining = seconds * 1000 - (performance.now() - started);
+        if (remaining > 0) {
+          const before = performance.now();
+          await delay(Math.min(remaining, duration));
+          if (idle) {
+            pauses++;
+            idleMs += performance.now() - before;
+          }
+        }
+      }
       const now = performance.now();
       const finished = timed && now - started >= seconds * 1000;
-      if (index % 100 === 99 || index === count - 1 || finished) {
+      if (index % 100 === 99 || index === count - 1 || finished || paced && now - lastReport >= 30000) {
         if (timed && now - lastReport < 30000 && !finished && index !== count - 1) continue;
         lastReport = now;
         if (uniqueReports && (index % 1000 === 999 || index === count - 1)) {
@@ -170,7 +200,9 @@ async function run() {
         assert.deepEqual(errors, []);
         console.log(JSON.stringify({seed, index:index+1, ...stats, positions, history, queued, rss,
           elapsedMs:now-started, cpuMs:(usage.user+usage.system)/1000, activations:result.activations,
-          failures:result.failures, reads:await page.evaluate(() => reads)}));
+          failures:result.failures, pauses, idleMs, expectedActions, reads:await page.evaluate(() => reads),
+          intervalP95ms:samples.slice(sampleStart).sort((a,b) => a-b)[Math.floor((samples.length-sampleStart-1)*.95)]}));
+        sampleStart = samples.length;
       }
       if (finished) break;
       if (!timed && performance.now() - started > 90000) throw Error('Run budget exceeded');
@@ -179,7 +211,7 @@ async function run() {
     assert.deepEqual(errors, []);
     samples.sort((a,b) => a-b);
     const percentile = n => samples[Math.floor((samples.length-1)*n)];
-    console.log(JSON.stringify({seed,count:completed,totals,reads:await page.evaluate(() => reads),p50ms:percentile(.5),
+    console.log(JSON.stringify({seed,count:completed,totals,pauses,idleMs,reads:await page.evaluate(() => reads),p50ms:percentile(.5),
       p95ms:percentile(.95),elapsedMs:performance.now()-started}));
   } finally {
     await browser.close();
