@@ -3,10 +3,12 @@ $root = Resolve-Path (Join-Path $PSScriptRoot '../..')
 $source = Get-Content -Raw (Join-Path $root 'installer/FM27Access.Installer.Core/InstallerUpdateService.cs')
 $work = Join-Path $root ('artifacts/installer-update-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
-$start = $source.IndexOf('    public static void Apply(')
-$end = $source.IndexOf('    public static void CleanupCompletedHelper()', $start)
+$start = $source.IndexOf('    public async Task StageAsync(')
+$end = $source.LastIndexOf('}')
 if ($start -lt 0 -or $end -lt 0) { throw 'Cannot locate update helper.' }
 $apply = $source.Substring($start, $end - $start)
+$apply = $apply.Replace('public async Task StageAsync(', 'public static async Task StageAsync(')
+$apply = $apply.Replace('CancellationToken ct)', 'CancellationToken ct, DownloadService download)')
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -31,6 +33,8 @@ sealed class FakeProcess : IDisposable
 {
     public static string Failure = "";
     public static int Launches;
+    public int Id => 1;
+    public static FakeProcess GetCurrentProcess() => new FakeProcess();
     public static FakeProcess GetProcessById(int pid) => throw new ArgumentException();
     public DateTime StartTime => DateTime.UnixEpoch;
     public bool WaitForExit(int ms) => true;
@@ -47,9 +51,69 @@ static class Fixture
 {
 '@
 $tests = @'
-    static int Main()
+    private sealed class Handler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent("next") });
+    }
+
+    static int CheckStaging()
     {
         int failures = 0;
+        using var download = new DownloadService(new Handler());
+        foreach (string failure in new[] { "null", "throw", "ok" })
+        {
+            var directory = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N"))).FullName;
+            var target = Path.Combine(directory, "FM27Access-Installer.exe");
+            Environment.ProcessPath = target;
+            File.WriteAllText(target, "current");
+            var update = new InstallerUpdate(1, "1.0.6", Convert.ToHexString(
+                System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("next"))), 4,
+                new Uri("https://github.com/" + Distribution.Repository + "/releases/download/fixture/installer.exe"));
+            FakeProcess.Failure = failure;
+            FakeProcess.Launches = 0;
+            bool rejected = false;
+            try { StageAsync(update, null, default, download).GetAwaiter().GetResult(); }
+            catch (IOException) { rejected = true; }
+            bool ok = rejected == (failure != "ok") && FakeProcess.Launches == 1
+                && Directory.GetFiles(directory).Length == (rejected ? 1 : 2) && File.ReadAllText(target) == "current";
+            Console.WriteLine($"staging={failure} refused={rejected} launches={FakeProcess.Launches} pass={ok}");
+            if (!ok) failures++;
+        }
+        return failures;
+    }
+
+    static int CheckCleanup()
+    {
+        int failures = 0;
+        var directory = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N"))).FullName;
+        var target = Path.Combine(directory, "FM27Access-Installer.exe");
+        var receipt = target + ".update.json";
+        var helper = Path.Combine(directory, "FM27Access-Installer.update-" + Guid.NewGuid().ToString("N") + ".exe");
+        Environment.ProcessPath = target;
+        File.WriteAllText(target, "current");
+        File.WriteAllText(helper, "helper");
+        string current = Distribution.Hash(target), staged = Distribution.Hash(helper);
+        foreach (string test in new[] { "null", "missing", "changed", "valid" })
+        {
+            if (test == "null") File.WriteAllText(receipt, "null");
+            else Distribution.Save(receipt, new InstallerUpdateReceipt(current, current,
+                test == "missing" ? null! : Path.GetFileName(helper), test == "changed" ? current : staged));
+            try
+            {
+                CleanupCompletedHelper();
+                bool ok = File.Exists(helper) == (test != "valid") && File.ReadAllText(target) == "current";
+                Console.WriteLine($"cleanup={test} pass={ok}");
+                if (!ok) failures++;
+            }
+            catch (Exception e) { Console.WriteLine($"cleanup={test} error={e.GetType().Name}"); failures++; }
+        }
+        return failures;
+    }
+
+    static int Main()
+    {
+        int failures = CheckStaging() + CheckCleanup();
         foreach (bool prior in new[] {false,true})
         foreach (string failure in new[] {"throw","null","receipt","locked"})
         {

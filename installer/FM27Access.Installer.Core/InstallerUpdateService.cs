@@ -53,7 +53,7 @@ public sealed class InstallerUpdateService(DownloadService download, string cach
             var start = new ProcessStartInfo(staged) { UseShellExecute = false, WorkingDirectory = directory };
             foreach (string arg in new[] { "--apply-update", target, update.Sha256, parent.Id.ToString(), parent.StartTime.ToUniversalTime().Ticks.ToString(), Distribution.Hash(target) })
                 start.ArgumentList.Add(arg);
-            Process.Start(start)?.Dispose();
+            using var helper = Process.Start(start) ?? throw new IOException("The installer update helper did not start.");
         }
         catch { if (File.Exists(staged)) File.Delete(staged); throw; }
     }
@@ -132,11 +132,13 @@ public sealed class InstallerUpdateService(DownloadService download, string cach
         try
         {
             var receipt = Distribution.Read<InstallerUpdateReceipt>(self + ".update.json");
-            if (!System.Text.RegularExpressions.Regex.IsMatch(receipt.HelperName, @"^FM27Access-Installer\.update-[a-f0-9]{32}\.exe$")
+            if (string.IsNullOrEmpty(receipt.HelperName)
+                || !System.Text.RegularExpressions.Regex.IsMatch(receipt.HelperName, @"^FM27Access-Installer\.update-[a-f0-9]{32}\.exe$")
                 || !Distribution.Hash(self).Equals(receipt.CurrentHash, StringComparison.OrdinalIgnoreCase)) return;
             string helper = Distribution.Target(Path.GetDirectoryName(self)!, receipt.HelperName);
             if (File.Exists(helper) && Distribution.Hash(helper).Equals(receipt.HelperHash, StringComparison.OrdinalIgnoreCase)) File.Delete(helper);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { /* A still-running helper can be cleaned on the next launch. */ }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        { /* Leave an invalid receipt or a still-running helper in place. */ }
     }
 }
