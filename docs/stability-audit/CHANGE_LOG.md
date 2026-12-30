@@ -2268,3 +2268,11 @@ Origin fd9e43d. Run `pwsh -NoProfile -File tests/stability/checkbox-confirmation
 ## RACE-211 — Read the original toggle after an interrupted callback
 
 The same fixture covered ordinary switches, checkboxes, the statistics disclosure and both table selector controls. One dispatch produced the verified result even after a callback exception. No second click was needed. The screen and detachment cases stopped without reading a replacement. Native binding timing and manual NVDA remain pending. Rollback with git revert 308e8be.
+
+## RACE-212 — Check search control availability and confirm the new state
+
+Origin 5a91123. Run `pwsh -NoProfile -File tests/stability/checkbox-confirmation.ps1`. All 28 new search cases failed on the original action, with the 76 earlier cases still passing. The new path confirmed a changed state after one click, including interrupted callbacks and a transient read. The first fixture needed initialized model fields and the production deferred-owner boundary. See artifacts/stability-rule-toggle-red.log, stability-rule-toggle-baseline.log, stability-rule-toggle-green.log and stability-rule-toggle-final.log. Rollback with git revert 35f70c3.
+
+## RACE-213 — Keep the native value context when checking a changed condition
+
+A replacement identity, a different value and a different native binding with the same visible caption each stopped the confirmation before reading a replacement. The expanded 108 cases passed. Native control timing, dynamic rule updates and NVDA remain pending. Rollback with git revert 35f70c3.

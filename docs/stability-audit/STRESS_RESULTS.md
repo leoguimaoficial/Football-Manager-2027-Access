@@ -1913,3 +1913,14 @@ The comparison separates normal allocation between collections from retained obj
 - {"seed":4737,"count":10000,"totals":[1273,1241,1268,1259,1207,1232,1268,1252],"reads":13749,"updates":18741,"maxRetained":2}
 - elapsedMs=5014 rounds=208 executed=1272 expected=1272 expired=160 rejected=232 thrown=15 peak=8 pending=0 p95ms=37.151 handles=270 privateBytes=11206656 cpuMs=203 gc2=0
 - {"seed":4739,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate rule-toggle — 35f70c3
+
+98 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 108 checkbox, switch, category and condition checks passed, including the two search controls and a replacement binding with the same caption. Staged tree a1294b5aacfcd897ed9a85c6e67efffd735b5b9a. Logs artifacts/stability-gaterule-toggle-*.log and stability-rule-toggle-build.log.
+
+- seed=4741 frames=50000 valid=19903 rejected=30097 elapsedMs=434
+- seed=4743 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4578 handles=275
+- {"seed":4744,"count":2000,"totals":[291,270,243,249,239,238,214,256],"pauses":0,"idleMs":0,"reads":3757,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3071.7055}
+- {"seed":4745,"count":10000,"totals":[1227,1253,1284,1206,1253,1297,1239,1241],"reads":13737,"updates":18764,"maxRetained":2}
+- elapsedMs=5031 rounds=214 executed=1320 expected=1320 expired=200 rejected=192 thrown=19 peak=8 pending=0 p95ms=34.934 handles=266 privateBytes=10805248 cpuMs=156 gc2=0
+- {"seed":4747,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

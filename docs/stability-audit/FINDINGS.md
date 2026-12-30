@@ -1823,3 +1823,11 @@ P1 model. StopHandle.Activate prepared its reply before the callback. A change f
 ## RACE-211 — An interrupted switch callback could report failure after applying its change
 
 P1 model. Native checkbox and category actions could throw after changing state. Perform one dispatch and observe the same control. Allow a second observation for a transient read failure. A changed owner, disposal or unsupported starting state must prevent false confirmation. Fixed in 308e8be.
+
+## RACE-212 — A search checkbox could report the old state or dispatch while disabled
+
+P1 model. ConditionRowHandle.Activate used its pre-click label and did not check the live availability of the control. The enable and And/Or paths now share checkbox confirmation. An unavailable control receives no click. Fixed in 35f70c3.
+
+## RACE-213 — A recycled search condition could receive a stale toggle confirmation
+
+P1 model. Confirm a toggle only when its original rule, other values and native binding remain current. Ignore just the changed field in the comparison. If the row, cell or screen changes, withhold confirmation. Fixed in 35f70c3.
