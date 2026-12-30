@@ -1,5 +1,10 @@
-param([switch]$Transport, [switch]$Restart, [switch]$Readers)
+param(
+    [switch]$Transport, [switch]$Restart, [switch]$Readers,
+    [ValidateRange(1,100)][int]$Rounds = 1,
+    [ValidateRange(0,250)][int]$IntervalMs = 0
+)
 $ErrorActionPreference = 'Stop'
+if (($Rounds -gt 1 -or $IntervalMs -gt 0) -and !$Readers) { throw 'Repeated batches require -Readers.' }
 $root = Resolve-Path (Join-Path $PSScriptRoot '../..')
 $source = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/AccessibilityServer.cs')
 $streamer = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/SseStreamer.cs')
@@ -226,7 +231,44 @@ static class Fixture
         return client;
     }
 
-    private static void TestReaders()
+    private static void TestReaders(int rounds, int intervalMs)
+    {
+        using var process = Process.GetCurrentProcess();
+        var clock = Stopwatch.StartNew();
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+        http.DefaultRequestHeaders.ConnectionClose = true;
+        for (int batch = 1; batch <= rounds; batch++)
+        {
+            Connected.Reset();
+            ReleaseReaders.Reset();
+            TestReaderBatch(batch, http);
+            if (SseStreamer.Connections != batch * 8 || Reads != batch)
+                throw new InvalidOperationException("Unexpected stream or body count");
+            if (clock.Elapsed.TotalSeconds > 60) throw new TimeoutException("Reader batch budget");
+            process.Refresh();
+            if (process.HandleCount > 5000 || process.PrivateMemorySize64 > 256 * 1024 * 1024)
+                throw new InvalidOperationException("Reader resource budget");
+            if (batch == 1 || batch % 10 == 0 || batch == rounds)
+            {
+                Console.WriteLine($"batch={batch} streams={SseStreamer.Connections} refreshes={batch * 8} bodies={Reads} clients={Registered()} elapsedMs={clock.ElapsedMilliseconds} handles={process.HandleCount} threads={process.Threads.Count} privateBytes={process.PrivateMemorySize64}");
+            }
+            if (batch < rounds && intervalMs > 0) Thread.Sleep(intervalMs);
+        }
+        if (rounds > 1)
+        {
+            // Separate temporary runtime resources from live listener state.
+            Thread.Sleep(1000);
+            process.Refresh();
+            Console.WriteLine($"idle handles={process.HandleCount} threads={process.Threads.Count} privateBytes={process.PrivateMemorySize64}");
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            process.Refresh();
+            Console.WriteLine($"collected handles={process.HandleCount} threads={process.Threads.Count} privateBytes={process.PrivateMemorySize64} clients={Registered()}");
+        }
+    }
+
+    private static void TestReaderBatch(int batch, HttpClient http)
     {
         var clients = new List<TcpClient>();
         try
@@ -240,10 +282,9 @@ static class Fixture
             }
             if (!Connected.Wait(3000) || Registered() != 8)
                 throw new InvalidOperationException("Reader registration incomplete");
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
-            http.DefaultRequestHeaders.ConnectionClose = true;
             var origin = "http://127.0.0.1:" + ((IPEndPoint)_listener.LocalEndpoint).Port;
-            if (!http.GetStringAsync(origin + "/body").GetAwaiter().GetResult().Contains("First"))
+            var expected = batch == 1 ? "First" : "Second";
+            if (!http.GetStringAsync(origin + "/body").GetAwaiter().GetResult().Contains(expected))
                 throw new InvalidOperationException("Body read failed while readers were connected");
             ReleaseReaders.Set();
             foreach (var client in clients)
@@ -257,7 +298,6 @@ static class Fixture
             }
             if (!SpinWait.SpinUntil(() => Registered() == 0, 3000))
                 throw new InvalidOperationException("Retained reader after disconnect");
-            Console.WriteLine($"streams={SseStreamer.Connections} refreshes=8 bodies={Reads} clients={Registered()}");
         }
         finally
         {
@@ -338,15 +378,15 @@ static class Fixture
 
     public static void Main(string[] args)
     {
-        Transport = args.Length == 1 && args[0] == "transport";
-        Restart = args.Length == 1 && args[0] == "restart";
-        Readers = args.Length == 1 && args[0] == "readers";
+        Transport = args[0] == "transport";
+        Restart = args[0] == "restart";
+        Readers = args[0] == "readers";
         Start();
         try
         {
             if (Readers)
             {
-                TestReaders();
+                TestReaders(int.Parse(args[1]), int.Parse(args[2]));
                 return;
             }
             if (Restart)
@@ -384,5 +424,5 @@ static class Fixture
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
 Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program, $headers, $feed, $refresh, $readerFeed, $writer, $fixture, $routes, $server, '}' -join [Environment]::NewLine) -Encoding utf8
 $mode = if ($Restart) { 'restart' } elseif ($Transport) { 'transport' } elseif ($Readers) { 'readers' } else { 'browser' }
-& (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release -- $mode
+& (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release -- $mode $Rounds $IntervalMs
 exit $LASTEXITCODE
