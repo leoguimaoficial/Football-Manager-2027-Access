@@ -899,3 +899,7 @@ The Chromium client on 8982ee4 passed `node tests/stability/form-browser.cjs 366
 - {"seed":3712,"count":10000,"totals":[1260,1250,1227,1256,1227,1287,1265,1228],"reads":13758,"updates":18718,"maxRetained":2}
 - elapsedMs=5021 rounds=215 executed=1344 expected=1344 expired=240 rejected=136 thrown=22 peak=8 pending=0 p95ms=34.122 handles=267 privateBytes=10932224 cpuMs=188 gc2=0
 - {"seed":3714,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
+
+## Body recovery — e3a7bef
+
+`pwsh -NoProfile -File tests/stability/body-recovery.ps1` compiled the production body handler, response headers and breaker with controlled panel and history reads. Ten checks passed. A timeout produced the status fragment and the next request skipped the walk. At the cooldown boundary one intentionally held reader kept the compose bracket active while all 32 other requests received the busy fragment. After release the successful response carried its screen revision. A history timeout reopened the breaker, a non-timeout probe failure allowed a subsequent read and the compose count returned to zero. Logs artifacts/stability-body-probe1.log and stability-body-probe2.log. No actual game dispatch or TCP transport in this fixture.
