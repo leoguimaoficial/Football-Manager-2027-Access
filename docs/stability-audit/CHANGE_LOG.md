@@ -376,3 +376,9 @@
 - P1, origin 6830092, candidate 64d2754. Run `node tests/stability/companion-browser.cjs`. Submit a text change with Tab, navigate and deliver the first response after the next form. The client sent /speak with the old club and started /body again. Expected no additional requests.
 - Cause — the shared confirmation used the current screen at reply time. Check the initiating screen identity before speech or refresh. Preserve results across name revisions.
 - Verification — controlled Chromium passed for a delayed text reply, a slider confirmation after a name update and a late stepper reply. The fixture first needed an explicit evaluation argument, encoded token headers and the production slider query order. Seven focused, 220 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. Native speech and NVDA pending. Rollback with git revert 64d2754.
+
+## A11Y-020 — Recover dialog focus after a background update
+
+- P1, origin 06205a8, candidate 68413e8. Run `node tests/stability/companion-browser.cjs`. Tab to Save in the editor and deliver a neutral body with Done instead. The focused ID was empty. Expected focus on the editor heading and Tab to Done.
+- Cause — the dialog hook tracked only arrivals and returns. Record whether focus was inside the dialog before the patch. Restore the title when the body takes focus and no return is pending.
+- Verification — the controlled browser passed removal, disabled control, surviving focus and intentionally unfocused refresh. A nested confirmation through a loading screen returned first to Save and then to Edit. Sixty-four focused, 220 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. Native play and manual NVDA pending. Rollback with git revert 68413e8.

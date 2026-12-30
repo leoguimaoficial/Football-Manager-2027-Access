@@ -215,3 +215,7 @@ P1, FM.core.refresh. A new club form showed the previous manager draft. Fixed in
 ## A11Y-019 — A delayed edit confirmation interrupts the next screen
 
 P1, FM.core.sayPost. A response from the former form initiated speech and another body read after the new form had already loaded. Fixed in 64d2754.
+
+## A11Y-020 — Removing the focused control drops modal focus
+
+P1, FM.dialog. Chromium moved focus to the document body when a neutral refresh removed the focused action from the active dialog. Fixed in 68413e8.
