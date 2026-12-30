@@ -519,3 +519,9 @@
 - P1, origin 5b479c4, candidate bf3a838. Run `node tests/stability/companion-browser.cjs`. Keep Ana focused and send a right-button context event to Bia’s label. The client requested Ana. A right-click on a plain button also risked intercepting the browser menu.
 - Cause — the focused control always won. Use the actual event target and its menu-bearing ancestor for a right-button gesture. Keep the focused-control path for keyboard requests.
 - Verification — Chromium recorded the correct target, preserved the plain button's default event, opened the keyboard menu and returned focus on Escape. A separate Playwright right-click also targeted Bia. The fixture dispatches a MouseEvent to supply the intended button. Five focused cases and gate 22 passed. Native actions and manual NVDA pending. Rollback with git revert bf3a838.
+
+## RACE-039 — Protect the outgoing context menu during a level change
+
+- P1, origin 987212c, candidate 2d4f087. Run `node tests/stability/companion-browser.cjs`. Open Reports with Right and press Down and Enter before the new body. The client sent Compare from the outgoing menu.
+- Cause — only folder changes had a pending guard. Suppress outgoing actions for the same owner and level during the bounded transition, preserving Back and dismissal.
+- Verification — Chromium rejected the extra request, reached the first action in the child and allowed its activation. The controlled child menu starts with the intended actionable item. Return focus after right-click also passed. Sixty-nine focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2809 passed 2000 transitions. Release clean. Native menus and manual NVDA pending. Rollback with git revert 2d4f087.

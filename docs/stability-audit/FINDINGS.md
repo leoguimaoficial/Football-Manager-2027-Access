@@ -311,3 +311,7 @@ P1, FM.navigator.focusMenuTree and close. Two Alt+M responses during an unfinish
 ## BUG-004 — The right-click menu targets the wrong player
 
 P1, FM.contextmenu.owner. A right-button event over Bia’s nested label opened Ana’s menu while Ana held keyboard focus. Fixed in bf3a838.
+
+## RACE-039 — An outgoing menu action can fire after a submenu request
+
+P1, FM.contextmenu and FM.core.act. A rapid Right, Down, Enter sequence submitted the previous menu’s leaf after requesting its submenu. Fixed in 2d4f087.
