@@ -4481,6 +4481,7 @@ document.addEventListener('contextmenu', function (e) {
 // navigates via /navigator/go (the server re-resolves the destination live); Escape clears the
 // query, then closes the modal.
 FM.navigator = {
+  pendingGo: false,
   wantFocus: false,
   query: '',
   queryContext: null,
@@ -4632,14 +4633,18 @@ FM.navigator = {
   // honestly; "Opening X" is redundant - the destination screen announces itself - so only an
   // error ("no longer available", "not found") is spoken.
   goEl: function (o) {
+    if (FM.navigator.pendingGo) { return; }
     var uid = o.getAttribute('data-uid');
     if (!uid) { FM.core.say('This destination could not be read.'); return; }
     var u = '/navigator/go?uid=' + encodeURIComponent(uid);
     var obj = o.getAttribute('data-obj');
     if (obj) { u += '&obj=' + encodeURIComponent(obj); }
+    FM.navigator.pendingGo = true;
     FM.core.command(u, function (t) {
       if (t && t.indexOf('Opening ') !== 0) { FM.core.say(t); }
       FM.core.refresh();
+    }).finally(function () {
+      FM.navigator.pendingGo = false;
     });
   },
 
@@ -4782,7 +4787,7 @@ FM.navigator = {
     }
     if (e.code === 'Home') { e.preventDefault(); items = FM.navigator.treeItems(); if (items.length) { FM.navigator.focusTreeItem(items[0]); } return true; }
     if (e.code === 'End') { e.preventDefault(); items = FM.navigator.treeItems(); if (items.length) { FM.navigator.focusTreeItem(items[items.length - 1]); } return true; }
-    if (e.code === 'Enter') { e.preventDefault(); FM.navigator.goEl(item); return true; }
+    if (e.code === 'Enter') { e.preventDefault(); if (!e.repeat) { FM.navigator.goEl(item); } return true; }
     if (e.code === 'Escape') {
       // First Escape clears a live query (restoring the browse tree, focus kept); an empty
       // query closes the modal. On the title bar home an empty-query Escape is consumed.
@@ -4842,7 +4847,7 @@ FM.navigator = {
     if (e.code === 'Enter') {
       // Go to the first match without ever entering the tree; no query, no target.
       e.preventDefault();
-      if (input.value && FM.navigator.matches.length) { FM.navigator.goEl(FM.navigator.matches[0]); }
+      if (!e.repeat && input.value && FM.navigator.matches.length) { FM.navigator.goEl(FM.navigator.matches[0]); }
       return true;
     }
     if (e.code === 'Escape') {
