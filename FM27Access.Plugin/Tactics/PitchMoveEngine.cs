@@ -24,7 +24,13 @@ internal static class PitchMoveEngine
     {
         public readonly bool Ok;
         public readonly string Message;
-        public Result(bool ok, string message) { Ok = ok; Message = message; }
+        public readonly string PendingMessage;
+        public Result(bool ok, string message, string pendingMessage = null)
+        {
+            Ok = ok;
+            Message = message;
+            PendingMessage = pendingMessage;
+        }
     }
 
     private static readonly BindingFlags AllInstance =
@@ -81,9 +87,11 @@ internal static class PitchMoveEngine
         if (srcSlot == destSlot) return new Result(false, "That player is already there.");
 
         DragAndDropSubsystem subsystem = null;
+        string attempted = null;
+        Dictionary<string, string> occupants = null;
         try
         {
-            var occupants = PitchGrid.ReadOccupants(pitch);
+            occupants = PitchGrid.ReadOccupants(pitch);
             occupants.TryGetValue(srcSlot, out var srcPlayer);
             occupants.TryGetValue(destSlot, out var destPlayer);
             srcPlayer = Clean(srcPlayer);
@@ -133,18 +141,32 @@ internal static class PitchMoveEngine
                 return new Result(false, $"That player can't move to {destSlot}.");
             }
 
-            subsystem.Drop(target.Cast<IDropTarget>());
-
+            var dropTarget = target.Cast<IDropTarget>();
             string who = srcPlayer ?? "player";
-            string message = string.IsNullOrEmpty(destPlayer)
+            attempted = string.IsNullOrEmpty(destPlayer)
                 ? $"Moved {who} to {destSlot}"
                 : $"Swapped {who} and {destPlayer}";
-            return new Result(true, message);
+            subsystem.Drop(dropTarget);
+            return new Result(true, attempted);
         }
         catch (Exception e)
         {
             try { subsystem?.CancelDrag(); } catch { /* best-effort cleanup */ }
             Log.Error($"[PitchMove] Move {srcSlot}->{destSlot} failed: {e}");
+            // A drop can change the formation before its callback throws.
+            // Check the immediate result for the in-game keyboard handler.
+            // The server can also observe later frames without dropping again.
+            if (attempted != null)
+            {
+                try
+                {
+                    if (pitch.panel != null && ElementBridge.IsVisibleInHierarchy(pitch)
+                        && PitchMoveConfirmation.IsApplied(occupants, PitchGrid.ReadOccupants(pitch), srcSlot, destSlot))
+                        return new Result(true, attempted);
+                }
+                catch (Exception readError) { Log.Warn($"[PitchMove] Readback failed: {readError.Message}"); }
+                return new Result(false, Unconfirmed, attempted);
+            }
             return new Result(false, "The move couldn't be completed.");
         }
     }
@@ -195,7 +217,7 @@ internal static class PitchMoveEngine
                 return ("The game did not expose the player at the original position. Try again.", false, occupants);
             }
             var result = TryMove(pitch, source, dest);
-            return (result.Message, result.Ok, occupants);
+            return (result.PendingMessage ?? result.Message, result.Ok || result.PendingMessage != null, occupants);
         });
         if (!ok || before == null) return message;
 

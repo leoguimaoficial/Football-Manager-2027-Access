@@ -213,9 +213,9 @@ internal static class SetPieceInstructions
 
     internal readonly struct MoveResult
     {
-        public readonly bool Ok;
+        public readonly bool Dispatched;
         public readonly string Message;
-        public MoveResult(bool ok, string message) { Ok = ok; Message = message; }
+        public MoveResult(bool dispatched, string message) { Dispatched = dispatched; Message = message; }
     }
 
     private static readonly System.Reflection.BindingFlags AllInstance =
@@ -225,6 +225,7 @@ internal static class SetPieceInstructions
     internal static MoveResult TryMove(VisualElement chipEl, Category dest, string slot)
     {
         DragAndDropSubsystem subsystem = null;
+        bool dispatched = false;
         try
         {
             var src = chipEl.Cast<FMDraggableObject>();
@@ -251,13 +252,16 @@ internal static class SetPieceInstructions
                 return new MoveResult(false, $"The game refused moving {slot} to {dest.Name}.");
             }
 
-            subsystem.Drop(target.Cast<IDropTarget>());
+            var dropTarget = target.Cast<IDropTarget>();
+            dispatched = true;
+            subsystem.Drop(dropTarget);
             return new MoveResult(true, null);
         }
         catch (Exception e)
         {
             try { subsystem?.CancelDrag(); } catch { /* best-effort cleanup */ }
             Log.Error($"[SetPieceMove] {slot} -> {dest.Name} failed: {e}");
+            if (dispatched) return new MoveResult(true, null);
             return new MoveResult(false, "The move couldn't be completed.");
         }
     }
@@ -351,6 +355,13 @@ internal static class SetPieceInstructions
             HasFallback = hasFallback,
         });
         return true;
+    }
+
+    internal static bool ContainsSlot(Category category, string slot)
+    {
+        foreach (var chip in CollectChips(category.DropTarget))
+            if (SlotOf(chip) == slot) return true;
+        return false;
     }
 
     // The category's chips in document order: FMDraggableObject descendants holding a slot text.
@@ -567,6 +578,7 @@ internal sealed class SetPieceMoveHandle : ServerHandles.Handle
 
     public override string Activate()
     {
+        string requestedSlot = null;
         var (message, ok, before) = MainThreadDispatcher.Invoke(() =>
         {
             var categories = SetPieceInstructions.Categories(Chip);
@@ -587,7 +599,8 @@ internal sealed class SetPieceMoveHandle : ServerHandles.Handle
             // the moment the game applies the move. Read it before dispatching.
             string countBefore = ServerText.Clean(HeaderText(dest));
             var result = SetPieceInstructions.TryMove(Chip, dest, slot);
-            if (!result.Ok) return (result.Message, false, (string)null);
+            if (!result.Dispatched) return (result.Message, false, (string)null);
+            requestedSlot = slot;
             return ($"Moved {slot} to {dest.Name}", true, countBefore);
         });
         if (!ok) return message;
@@ -604,7 +617,8 @@ internal sealed class SetPieceMoveHandle : ServerHandles.Handle
                     var categories = SetPieceInstructions.Categories(CategoryFrame);
                     foreach (var cat in categories)
                         if (cat.Frame.Pointer == CategoryFrame.Pointer)
-                            return ServerText.Clean(HeaderText(cat)) != before;
+                            return ServerText.Clean(HeaderText(cat)) != before
+                                && SetPieceInstructions.ContainsSlot(cat, requestedSlot);
                     return false;
                 });
                 if (applied) return message;
