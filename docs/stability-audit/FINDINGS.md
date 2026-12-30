@@ -995,3 +995,7 @@ P1, FM.core.refresh. A close that reached the browser without a stream notificat
 ## RACE-101 — An intervening body leaves an obsolete simulation arrival armed
 
 P1, FM.sim and FM.core.refresh. A later visit to the anticipated panel could focus the old heading even after a different panel had arrived. Fixed in d86e60a.
+
+## EXP-045 — Distinct profile bindings accumulate cursor positions
+
+P2, FM.core.pos. The controlled run retained 8756 positions after 10,000 transitions even though native history held only 19. This is an observed growth pattern under synthetic identities. Candidate 37b2909 on codex/stability-cursor-cache.
