@@ -1908,3 +1908,11 @@ Origin 4f72d7e. Run `pwsh -NoProfile -File tests/stability/installer-update.ps1`
 ## BUG-061 — Require a launched installer before committing the update
 
 Origin 4f72d7e. Run `pwsh -NoProfile -File tests/stability/installer-update.ps1`. The simulation returned null and the original path completed without restoring the previous version. The updated test verified one launch attempt, full rollback and a successful subsequent retry, with and without an existing history. The locked receipt and target cases produced zero launch attempts before retry. See artifacts/stability-engine-extra-before.log, stability-engine-extra-after.log and stability-engine-final.log. Native process behavior pending. Rollback with git revert 5ec1941.
+
+## BUG-062 — Remove only files created by the failed extraction
+
+Origin 5ec1941. Run the installer tests with FullyQualifiedName~InterruptedExtraction. On the first cancellation two files survived instead of one. A late collision left 16 files instead of two and a bad checksum left 16 instead of one. All three cases now preserve preexisting bytes. Reuse of the same directory succeeded after cancellation and checksum failure. See artifacts/stability-extract-before.log and stability-extract-after.log. Rollback with git revert 85532ca.
+
+## BUG-063 — Honor cancellation after the final archive entry
+
+Origin 5ec1941. Run the same extraction filter. Cancellation from the last progress report originally returned normally. The test now observes OperationCanceledException, retains the unrelated file and successfully retries. All four cases passed before the combined gate. Rollback with git revert 85532ca.

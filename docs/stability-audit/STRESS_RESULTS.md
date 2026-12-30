@@ -1170,3 +1170,14 @@ The isolated installer test used `pwsh -NoProfile -File artifacts/stability-payl
 - {"seed":4014,"count":10000,"totals":[1290,1262,1238,1224,1199,1258,1269,1260],"reads":13743,"updates":18711,"maxRetained":2}
 - elapsedMs=5026 rounds=213 executed=1344 expected=1344 expired=136 rejected=224 thrown=18 peak=8 pending=0 p95ms=36.369 handles=273 privateBytes=10752000 cpuMs=203 gc2=0
 - {"seed":4016,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate extraction — 85532ca
+
+83 commands and Release passed. 1760 mod, seven script suites, 94 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Four new extraction cases checked the original files, failed package cleanup and retries. Staged tree c7b93eb431175dd238dccf90df3953f4c71f119d. Logs artifacts/stability-gateextraction-*.log and stability-extraction-build.log.
+
+- seed=4023 frames=50000 valid=19938 rejected=30062 elapsedMs=457
+- seed=4025 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=5021 handles=275
+- {"seed":4026,"count":2000,"totals":[232,264,254,264,239,258,264,225],"pauses":0,"idleMs":0,"reads":3746,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3025.9785}
+- {"seed":4027,"count":10000,"totals":[1243,1232,1285,1317,1259,1268,1218,1178],"reads":13701,"updates":18706,"maxRetained":2}
+- elapsedMs=5035 rounds=201 executed=1352 expected=1352 expired=160 rejected=96 thrown=24 peak=8 pending=0 p95ms=34.621 handles=280 privateBytes=10473472 cpuMs=422 gc2=0
+- {"seed":4029,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}

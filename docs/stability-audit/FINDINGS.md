@@ -1463,3 +1463,11 @@ P1 model, InstallerUpdateService.Apply. File.Replace changed the backup as well 
 ## BUG-061 — A missing process result could be treated as a successful update
 
 P1 model, InstallerUpdateService.Apply. A null launch result left the replaced installer active despite no process being returned. Treat the missing launch as an update failure and perform the same rollback. Fixed in 5ec1941.
+
+## BUG-062 — An interrupted extraction left files that prevented a retry
+
+P2 offline, InstallationService.ExtractAsync. A canceled copy, late collision or last-file checksum mismatch left partially extracted files in the caller’s staging directory. Track only successful CreateNew paths and validate each path again during rollback. The GUI already isolates its own working directory. Fixed in 85532ca.
+
+## BUG-063 — Cancellation during the final extraction progress callback returned success
+
+P2 offline, InstallationService.ExtractAsync. Only an incoming entry polled the token. Check cancellation at the completion boundary and unwind the extracted files. Fixed in 85532ca.
