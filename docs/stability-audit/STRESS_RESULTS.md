@@ -427,3 +427,14 @@ EXP-015 from codex/stability-edit-owner at eb770c0 integrated at 667e807. 45 com
 - {"seed":3339,"count":10000,"totals":[1283,1224,1248,1279,1260,1218,1251,1237],"reads":13763,"updates":18730,"maxRetained":2}
 - elapsedMs=5027 rounds=188 executed=1216 expected=1216 expired=168 rejected=120 thrown=20 peak=8 pending=0 p95ms=45.933 handles=348 privateBytes=10465280 cpuMs=453 gc2=0
 - {"seed":3341,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Integration 12 — 4bbdd53
+
+EXP-016 and EXP-017 from codex/stability-pitch-identity at b8a9959 integrated at 4bbdd53. 46 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 6af4f0cf36ac1ec2257790ef544485bec4f3d9fe. Logs artifacts/stability-gatemerge12-*.log and stability-merge12-build.log. All fourteen pitch identity cases passed. A combined pitch without a movement phase still exposes a validated role or instructions command. Movement requires a known phase. Changed players, slots, tactics and absent identities were rejected. Controlled pitch keyboard and accessibility checks passed.
+
+- seed=3342 frames=50000 valid=19999 rejected=30001 elapsedMs=914
+- seed=3344 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4874 handles=275
+- {"seed":3345,"count":2000,"totals":[233,274,259,254,232,249,244,255],"pauses":0,"idleMs":0,"reads":3741,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3153.0681000000004}
+- {"seed":3346,"count":10000,"totals":[1261,1224,1303,1271,1195,1216,1312,1218],"reads":13820,"updates":18733,"maxRetained":2}
+- elapsedMs=5022 rounds=150 executed=1008 expected=1008 expired=40 rejected=152 thrown=18 peak=8 pending=0 p95ms=46.520 handles=340 privateBytes=9871360 cpuMs=453 gc2=0
+- {"seed":3348,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
