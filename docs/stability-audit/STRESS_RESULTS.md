@@ -13,3 +13,5 @@ The 30-minute run started 2026-12-30 02:14:10 UTC using the same frozen binary, 
 ### Player panel
 
 On 485026d, `node tests/stability/player-panel.cjs 2703 10000` passed 10,000 controlled responses in 44.4 ms. Current 2004, navigation 1983, Escape 2020, replacement 2005 and newer menu 1988. The harness reuses one VM context. The first harness allocated a context per trial and reached 246 MB RSS at 1000 trials with seed 2702. The revised harness reported 48,480,256 bytes at exit. These are harness measurements. The full Companion transport and native popup were outside this experiment.
+
+On 8f9cce6, seed 2705 passed 10,000 controlled responses in 62.1 ms. `node tests/stability/player-panel-browser.cjs` passed four Chromium scenarios with the production control sizing rule and zero axe violations. Confirmed and lost responses placed focus on the card, navigation and user-moved focus retained the next button. One selection per scenario. The initial fixture lacked the control sizing rule and failed axe target-size. The fixture now reads the rule from HtmlRenderer. This is a local DOM check with controlled fetch.

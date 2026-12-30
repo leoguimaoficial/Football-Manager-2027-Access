@@ -7,3 +7,7 @@ P1, MainThreadDispatcher.Invoke. Reproduced on 573003e. After an initial Drain, 
 ## A11Y-001 — Delayed player panel refresh
 
 P1, Companion. Confirmed on f9037e7 in controlled transport. A delayed role reply after navigation or Escape inserts stale HTML, reopens the panel and can move focus away from the current control. The response originally used only the card id. Fixed in 485026d and verified in JS. Native qualification pending.
+
+## A11Y-002 — Lost panel response after a confirmed role
+
+P1, Companion. Confirmed on 485026d. A failed panel read left the previous menu active and gave no failure feedback. Corrected in 8f9cce6. Controlled browser and unit checks passed. Native qualification pending.

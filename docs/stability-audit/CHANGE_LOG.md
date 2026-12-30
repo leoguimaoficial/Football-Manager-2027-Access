@@ -22,3 +22,12 @@
 - Evidence — `node --test tests/companion/match-player-change.test.cjs` exited 1 with 26 passing and two failing before correction, then 0 with 28 passing. The positive control checks the new role and card focus. See artifacts/stability-panel-red2.log and stability-panel-green.log.
 - Verification — node syntax check, 153 Companion, 9 distribution, 1711 mod, seven script suites and 73 installer tests passed using baseline commands. Release build with pinned Steam inputs passed without warnings. Diff reviewed. No game or NVDA run. Native session ownership after a late server reply needs separate investigation.
 - Rollback — revert 485026d on the audit branch. Decision — isolated candidate pending live checks. Next test overlapping opens and delayed failures.
+
+## A11Y-002 — Recover a lost player panel reply
+
+- P1, Companion, origin 485026d and candidate 8f9cce6. A confirmed role selection followed by a rejected panel request left the old controls and no uncertainty announcement.
+- Reproduction — `node --test tests/companion/match-player-change.test.cjs` with the new lost-response case. Exit 1, 28 passed and one failed. The only announcement was “Role selected”. See artifacts/stability-lost-red.log.
+- Cause — panelRefresh passed the card id to dropdown.failed after the commit cleared dd. Its owner comparison suppressed the failure.
+- Fix — use the existing screen, card and generation guard. Announce the uncertainty, collapse stale panels, return focus only from inside the removed menu, close the original session once and resync. Preserve a newer interaction and never retry the selection.
+- Regression — 30 focused tests passed including the stale failure case. Full JS 155, distribution 9, mod 1711 and seven script suites passed. Release build matched the Steam pin with zero warnings and errors. Browser fixture and 10,000 seeded responses passed. See [stress results](STRESS_RESULTS.md).
+- Review — the native close is owner-scoped. An already superseded reply sends no close. Real gameplay, NVDA and native popup lifecycle remain unverified. Rollback with git revert 8f9cce6. Next examine deferred dispatch and server ownership.
