@@ -1281,6 +1281,24 @@ async function run() {
     await reply('/speak?text=That%20field', '');
     await body(days(15), 'holiday');
     assert.equal(await duration.inputValue(), '15');
+    const interview = (question, first, second) => `<main><h1>Press conference</h1>
+      <p id="question" tabindex="-1" data-fm-conversation-question>${question}</p>
+      <button id="first" data-fm-conversation-answer onclick="act('first')">${first}</button>
+      <button id="second" data-fm-conversation-answer onclick="act('second')">${second}</button></main>`;
+    const opening = interview('How did it go?', 'Great', 'Well');
+    await stream('screen', 'interview');
+    await body(opening, 'interview');
+    await page.locator('#first').press('Enter');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await reply('/activate?id=first&screen=interview', 'That answer is no longer available.');
+    await reply('/speak?text=That%20answer', '');
+    await body(opening, 'interview');
+    await reply('/activate?id=second&screen=interview', 'Activated Well');
+    await body(interview('What comes next?', 'Training', 'Rest'), 'interview');
+    assert.equal(await focus(), 'question');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'first');
     const slider = (value, label) => '<main><h1>Speed</h1><label>Playback <input type="range" id="speed" ' +
       'min="1" max="4" step="1" value="' + value + '" aria-valuetext="' + label +
       '" onchange="setvalue(\'speed\',this.value)"></label></main>';

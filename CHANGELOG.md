@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep focus on the next interview question when a refusal for an earlier answer arrives late.
 - Show the number the game accepted after Enter, including limits and refusals, while preserving a newer edit.
 - Keep keyboard focus on the paired increase button when a money field without presets reaches its minimum.
 - Clear the last commentary line on reconnection when the match is quiet.

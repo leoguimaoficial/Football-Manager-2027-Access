@@ -1331,7 +1331,7 @@ FM.core = {
     }
     var closingMessage = history && history.hasAttribute('data-fm-message-view-id');
     if (closingMessage && FM.msgview.closing) { return; }
-    if (FM.conversation) { FM.conversation.begin(history); }
+    var answer = FM.conversation && FM.conversation.begin(history);
     if (document.querySelector('table[data-takers]')) { return FM.takers.panelAct(id); }
     var send = function () {
       var owner = FM.core.screenIdentity(FMTOKEN);
@@ -1352,7 +1352,9 @@ FM.core = {
         if (FM.core.actResult(t)) {
           if (menuMove) { FM.contextmenu.cancelMove(menuMove); }
           if (history && history.hasAttribute('data-fm-message-view-id')) { FM.msgview.searchReturn = null; }
-          if (FM.conversation) { FM.conversation.waiting = null; }
+          // A refusal belongs to the answer that sent it. Another choice
+          // may already be awaiting its own next question.
+          if (answer && FM.conversation.waiting === answer) { FM.conversation.waiting = null; }
           if (FM.core.actionFocus && FM.core.actionFocus.id === id) { FM.core.actionFocus.rowMove = null; FM.core.actionFocus.rowRemoval = null; }
         }
         FM.core.refresh(); return t;
@@ -1484,6 +1486,7 @@ FM.conversation = {
     if (question && document.activeElement === button) {
       FM.conversation.waiting = { origin: button.id, text: question.textContent.trim(),
         owner: FM.core.historyKey(FM.core.historyIndex, FMTOKEN), until: Date.now() + 25000 };
+      return FM.conversation.waiting;
     }
   },
   restore: function () {
