@@ -323,3 +323,7 @@ P1, FM.continuebtn. A successful reply cleared a later dropdown session after it
 ## A11Y-033 — A late Continue read announces the previous action or time
 
 P1, FM.continuebtn. Two status replies delivered in reverse order announced an old game time after the current one. Fixed in 3fece5b.
+
+## A11Y-034 — An old description survives a change of command
+
+P1, FM.describe. The same focused Continue control changed to Read message and the old description was still spoken. Fixed in f800156.

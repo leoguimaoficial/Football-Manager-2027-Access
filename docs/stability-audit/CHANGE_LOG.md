@@ -537,3 +537,9 @@
 - P1, origin 397613a, candidate 3fece5b. Run `node tests/stability/companion-browser.cjs`. Press Alt+Backslash twice and return 10:00 before 09:00. Both announcements were sent. A late result also remained eligible after the native ribbon changed.
 - Cause — the read checked only the screen. Match the newest read and the actual ribbon context before speech or failure feedback.
 - Verification — Chromium issued only the newest status, ignored an outdated reply after the Processing change and announced the next explicit request. Gate 23 passed. Actual native dates and manual NVDA pending. Rollback with git revert 3fece5b.
+
+## A11Y-034 — Tie Alt+I to the current native command
+
+- P1, origin 739adef, candidate f800156. Run `node tests/stability/companion-browser.cjs`. Request Alt+I and update the native ribbon context while retaining the focused node. The old reply requested speech for Advance to tomorrow.
+- Cause — the read checked only the node and screen. Check the original command context as well.
+- Verification — Chromium ignored the old response and announced the current message description on the next explicit read. Eighteen focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2814 passed 2000 transitions. Release clean. Native speech and manual NVDA pending. Rollback with git revert f800156.
