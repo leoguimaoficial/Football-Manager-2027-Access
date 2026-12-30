@@ -47,20 +47,43 @@ static class Adapters
         public VisualElement BackingElement = new();
         public int clicks;
         public bool CanActivate => true;
-        public string GetAnnouncement() => "Option";
+        public string GetAnnouncement()
+        {
+            if (this is ToggleAdapter { Mode: "label" }) throw new InvalidOperationException("label");
+            return "Option";
+        }
         public virtual void Activate() => clicks++;
     }
     public class ToggleAdapter : PluginAdapterBase
     {
         public bool IsMultiSelectRowSelector;
         public string Mode;
-        public bool IsChecked = true;
+        private bool state = true;
+        public int Reads;
+        public bool IsChecked
+        {
+            get
+            {
+                if (clicks != 0)
+                {
+                    Reads++;
+                    if (Mode == "disposed") throw new ObjectDisposedException("toggle");
+                    if (Mode == "persistent" || (Reads == 1 && Mode is "read" or "read-change" or "read-after"))
+                    {
+                        if (Mode == "read-change") BackingElement.identity = "other";
+                        throw new InvalidOperationException("read");
+                    }
+                }
+                return state;
+            }
+            set => state = value;
+        }
         public override void Activate()
         {
             base.Activate();
             if (Mode == "before") throw new InvalidOperationException("before");
-            if (Mode != "unchanged") IsChecked = !IsChecked;
-            if (Mode == "after") throw new InvalidOperationException("after");
+            if (Mode != "unchanged") state = !state;
+            if (Mode is "after" or "read-after") throw new InvalidOperationException("after");
             if (Mode == "changed") BackingElement.identity = "other";
         }
     }
@@ -163,7 +186,7 @@ class Test
         };
         if (ordinary.Activate() != "Activated Option" || ordinary.Table.target.clicks != 1) return 10;
         int failed = 0;
-        foreach (var mode in new[] { "normal", "after", "before", "unchanged", "changed" })
+        foreach (var mode in new[] { "normal", "after", "before", "unchanged", "changed", "read", "read-change", "read-after", "label", "persistent", "disposed" })
         {
             var toggle = new Adapters.ToggleAdapter { Mode = mode, IsMultiSelectRowSelector = true };
             var table = new VisualElement { target = toggle };
@@ -172,9 +195,14 @@ class Test
             string result;
             try { result = handle.Activate(); }
             catch (Exception ex) { result = ex.GetType().Name; }
-            bool confirmed = mode is "normal" or "after";
-            bool ok = toggle.clicks == 1 && (confirmed ? result == "Activated Option" : result.Contains("could not be confirmed"));
-            Console.WriteLine($"selector={mode} result={result} clicks={toggle.clicks} pass={ok}");
+            bool confirmed = mode is "normal" or "after" or "read" or "read-after" or "label";
+            bool ok = toggle.clicks == 1 && (confirmed ? result == (mode == "label" ? "Activated checkbox, unchecked" : "Activated Option")
+                : result.Contains("could not be confirmed"))
+                && (mode != "read-change" || toggle.Reads == 1)
+                && (mode != "disposed" || toggle.Reads == 1)
+                && (mode != "persistent" || toggle.Reads > 1)
+                && (mode is not ("read" or "read-after") || toggle.Reads == 2);
+            Console.WriteLine($"selector={mode} result={result} clicks={toggle.clicks} reads={toggle.Reads} pass={ok}");
             if (!ok) failed++;
         }
         foreach (var test in new[] {"normal", "changed-row", "already-clear", "other-control", "new-screen", "no-identity"})

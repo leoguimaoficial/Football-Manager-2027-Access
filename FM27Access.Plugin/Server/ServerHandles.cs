@@ -1822,6 +1822,7 @@ internal static class ServerHandles
             int nudges = 0;                           // overshoot attempts spent un-clipping the row
             bool confirmingToggle = false;            // click fired; waiting on the game's own state
             bool toggleBefore = false;                // the bound value it must move away from
+            bool interrupted = false;
             while (true)
             {
                 var result = MainThreadDispatcher.Invoke(() =>
@@ -1854,9 +1855,26 @@ internal static class ServerHandles
                     // control each attempt (never the pre-click one): the row is being rebound
                     // underneath us, and the bound value is the only proof the game accepted it.
                     if (confirmingToggle)
-                        return el is Adapters.ToggleAdapter confirming && confirming.IsChecked != toggleBefore
-                            ? "Activated " + ServerText.Clean(el.GetAnnouncement())
-                            : null;
+                    {
+                        if (el is not Adapters.ToggleAdapter confirming) return null;
+                        bool current;
+                        try { current = confirming.IsChecked; }
+                        catch (Exception ex)
+                        {
+                            if (!interrupted) ServerText.LogBackground($"Row selection read interrupted ({ex.GetType().Name}).");
+                            interrupted = true;
+                            return ex is ObjectDisposedException or TimeoutException
+                                ? "The selection could not be confirmed. Check the current row before trying again."
+                                : null;
+                        }
+                        if (current == toggleBefore) return null;
+                        try { return "Activated " + ServerText.Clean(el.GetAnnouncement()); }
+                        catch (Exception ex)
+                        {
+                            ServerText.LogBackground($"Row label unavailable ({ex.GetType().Name}).");
+                            return "Activated checkbox, " + (current ? "checked" : "unchecked");
+                        }
+                    }
                     if (el is not Adapters.PluginAdapterBase a) { el.Activate(); return "Activated " + ServerText.Clean(el.GetAnnouncement()); }
                     // A just-scrolled-in row's control exists before it is laid out, and an SIText
                     // link only fires its action once rendered (its link table is parsed at layout).

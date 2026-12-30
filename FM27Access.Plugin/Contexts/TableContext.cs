@@ -1708,8 +1708,24 @@ internal sealed class TableContext : IContainerContext
         return true;
     }
 
+    // A change in count can belong to a different row. Require the actual
+    // selection indices to agree with the count before reporting a toggle.
+    private static bool? SelectedRow(SI.UI.VirtualisedList list, int index, int count)
+    {
+        if (count < 0) return null;
+        try
+        {
+            var selected = list.SelectionInternal;
+            return selected != null && selected.Count == count ? selected.Contains(index) : null;
+        }
+        catch (System.Exception ex)
+        {
+            Speech.Degrade.Note($"table selection indices unreadable ({ex.GetType().Name})");
+            return null;
+        }
+    }
+
     // FM26 0.2.17: use the native ctrl-click entry for Many-mode row selectors.
-    // Read the selection count back; a dispatch alone never confirms a change.
     public bool ToggleRowSelection(int dataIndex, out bool? nowSelected, out string label)
     {
         nowSelected = null;
@@ -1719,8 +1735,10 @@ internal sealed class TableContext : IContainerContext
         var vl = new SI.UI.VirtualisedList(((Il2CppSystem.Object)virtList).Pointer);
         if (vl.SelectionMode != SI.UI.VirtualisedList.SelectionModes.Many) return false;
         var controller = vl.Controller;
-        if (controller == null || dataIndex < 0 || dataIndex >= RowCount()) return false;
+        if (controller == null || dataIndex < 0 || dataIndex >= RowCount()
+            || !vl.IsItemSelectable(dataIndex)) return false;
         int before = SelectedCount(vl);
+        bool? wasSelected = SelectedRow(vl, dataIndex, before);
         try { controller.UpdateSelection(true, false, dataIndex); }
         catch (System.Exception ex)
         {
@@ -1728,7 +1746,10 @@ internal sealed class TableContext : IContainerContext
             Speech.Degrade.Note($"table selection callback interrupted ({ex.GetType().Name})");
         }
         int after = SelectedCount(vl);
-        if (before >= 0 && after >= 0 && after != before) nowSelected = after > before;
+        bool? isSelected = SelectedRow(vl, dataIndex, after);
+        if (wasSelected.HasValue && isSelected.HasValue && wasSelected != isSelected
+            && after - before == (isSelected.Value ? 1 : -1))
+            nowSelected = isSelected;
         if (nowSelected == null) return true;
         try
         {

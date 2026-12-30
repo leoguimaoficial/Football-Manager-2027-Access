@@ -41,7 +41,16 @@ namespace SI.UI
         public enum SelectionModes { Many, One, ExactlyOne, AtLeastOne }
         public SelectionModes SelectionMode => Mode == "changed-mode" ? SelectionModes.Many : Disclosure
             ? (Mode == "exact" ? SelectionModes.ExactlyOne : SelectionModes.One) : SelectionModes.Many;
-        public List<int> SelectionInternal => Mode == "detached" ? null : new() { SelectedIndex };
+        public List<int> SelectionInternal
+        {
+            get
+            {
+                if (Mode == "detached" || Mode == "unreadable-index" || (Mode == "detached-many" && Clicks > 0)) return null;
+                if (Disclosure) return new() { SelectedIndex };
+                if (Mode == "index-error" && Clicks > 0) throw new InvalidOperationException("selection");
+                return Rows;
+            }
+        }
         public bool IsItemSelectable(int index) => Mode != "disabled";
         public Selection<int> Selection => Mode == "unavailable" ? null : new();
         public VirtualisedList Controller => this;
@@ -55,7 +64,13 @@ namespace SI.UI
                 if (Mode == "after") throw new InvalidOperationException("after");
                 return;
             }
-            if (Mode != "unchanged") Selected += Mode == "remove" ? -1 : 1;
+            if (Mode != "unchanged")
+            {
+                if (Mode == "wrong-removal") Rows.Remove(0);
+                else if (Mode == "remove") Rows.Remove(index);
+                else Rows.Add(Mode == "other-row" ? 2 : index);
+                Selected = Rows.Count + (Mode == "count-disagrees" ? 1 : 0);
+            }
             if (Mode == "after") throw new InvalidOperationException("after");
         }
     }
@@ -86,6 +101,7 @@ $between = @'
 class Program
 {
     public static int Clicks, Selected;
+    public static List<int> Rows;
     public static bool Disclosure;
     public static int SelectedIndex;
     public static string Mode;
@@ -95,15 +111,18 @@ $test = @'
     static int Main()
     {
         int failures = 0;
-        foreach (var mode in new[] { "add","remove","after","before","label","unchanged","unavailable" })
+        foreach (var mode in new[] { "add","remove","after","before","label","unchanged","unavailable","disabled","other-row","index-error","unreadable-index","wrong-removal","already-selected","count-disagrees","detached-many" })
         {
             Mode = mode; Clicks = 0; Selected = 1;
+            Rows = new() { mode is "remove" or "already-selected" ? 1 : 0 };
+            if (mode == "wrong-removal") { Rows.Add(1); Selected = 2; }
             var test = new Program();
             string result;
             try { result = test.ToggleManyRow(new Contexts.TableContext()); }
             catch (Exception e) { result = e.GetType().Name; }
             bool applied = mode is "add" or "remove" or "after" or "label";
-            bool ok = Clicks == 1 && (applied ? result.StartsWith("Activated") && result.EndsWith(mode == "remove" ? "unchecked" : "checked")
+            bool ok = mode == "disabled" ? Clicks == 0 && result.Contains("no longer available")
+                : Clicks == 1 && (applied ? result.StartsWith("Activated") && result.EndsWith(mode == "remove" ? "unchecked" : "checked")
                 : result.Contains("could not be confirmed"));
             Console.WriteLine($"mode={mode} count={Selected} clicks={Clicks} result={result} pass={ok}");
             if (!ok) failures++;
