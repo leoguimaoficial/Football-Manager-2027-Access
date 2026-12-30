@@ -699,3 +699,9 @@
 - P1, origin 442853d, candidate 5905bfa. Run `node tests/stability/companion-browser.cjs`. Edit age 18 to 22. Replace the rule with age 30 and a new command context. Exit 1, displayed 22 and sent /settext?id=age&screen=rules&value=22&context=new on Tab. See artifacts/stability-conditionbefore.log and stability-conditionblur.log.
 - The active edit survived the native context change. The first candidate restored the value but blur still posted 30 (stability-conditionafter.log). Restore the incoming default and value on context changes and skip an unchanged contextual text submission.
 - After, focus and same-context editing survived. The updated field displayed 30 and blur sent nothing. The next explicit edit sent 25 once under the new context. Gate 32 passed. Actual conditions and NVDA pending. Rollback with git revert 5905bfa.
+
+## RACE-051 — Scope optimistic checks to the initiating condition
+
+- P1, origin 5905bfa, candidate b7473d0. Run `node tests/stability/companion-browser.cjs`. Toggle Age enabled, hold the reply and replace the command context with an unchecked rule. Exit 1, true instead of false (artifacts/stability-togglebefore.log).
+- The guard followed the id. Invalidate it on context replacement and keep the new native value. The new rule can be toggled independently and its optimistic state survives the earlier reply.
+- After, exact keyboard focus and both correct contexts verified. 75 focused, 226 JS, nine distribution, 1720 mod and seven script suites passed. Dropdown, full browser and seed 2875 passed. Release clean. Native search and manual NVDA pending. Rollback with git revert b7473d0.

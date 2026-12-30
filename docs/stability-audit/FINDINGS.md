@@ -431,3 +431,7 @@ P1, FM.player.panelRefresh and FM.dropdown. A second Enter and sibling submenu i
 ## RACE-050 — A draft from an earlier condition is submitted under the new context
 
 P1, FM.core.refresh and settext. A rule replacement retained the old age draft and sent it under the new context when the user pressed Tab. Fixed in 5905bfa.
+
+## RACE-051 — A replaced rule inherits the previous checkbox state
+
+P1, FM.core.preserveCheckedValue and toggle guards. An unchecked replacement rule initially appeared enabled while the old command was pending. Fixed in b7473d0.
