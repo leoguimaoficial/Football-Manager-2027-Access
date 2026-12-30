@@ -37,6 +37,16 @@ namespace SI.Bindable
         {
             Clicks++;
             if (Mode == "before") throw new InvalidOperationException("before");
+            if (Mode.StartsWith("settings-"))
+            {
+                if (Mode != "settings-before" && Mode != "settings-prior")
+                {
+                    Card = new VisualElement { name = Mode == "settings-other" ? "OtherCard" : "MatchPreferencesCard" };
+                    if (Mode == "settings-hidden") Card.Visible = false;
+                    if (Mode == "settings-detached") Card.panel = null;
+                }
+                throw new InvalidOperationException("interrupted");
+            }
             if (hierarchy.Count > 0)
                 hierarchy[0].sprite = hierarchy[0].sprite == "pause" ? "play" : "pause";
             if (Mode == "replace")
@@ -55,7 +65,9 @@ namespace FM27Access.Navigation
 {
     static class NavigationManager
     {
-        public static (object Panel,string Title)[] GetAllOpenPanels() => [(Root,"overlay")];
+        public static (object Panel,string Title)[] GetAllOpenPanels() =>
+            Card == null ? [(Root,"overlay")] : [(Root,"overlay"),(Card,"card")];
+        public static string GetPanelName(object panel) => (panel as VisualElement)?.name;
     }
 }
 namespace FM27Access.Speech
@@ -82,12 +94,14 @@ namespace FM27Access.Plugin.Server
 class Fixture
 {
     public static VisualElement Root;
+    public static VisualElement Card;
     public static int Clicks;
     public static string Mode;
     static void Build(string mode, string sprite, bool settings)
     {
         Mode = mode;
         Clicks = 0;
+        Card = mode == "settings-prior" ? new VisualElement { name = "MatchPreferencesCard" } : null;
         Root = new();
         if (mode == "missing") return;
         VisualElement button = mode == "wrong-type" ? new VisualElement() : new SI.Bindable.SIButton();
@@ -131,6 +145,14 @@ class Fixture
             Build(mode, "play", true);
             var result = FM27Access.Plugin.Server.MatchPlayback.OpenSettings();
             bool ok = mode == "normal" ? Clicks == 1 && result == "" : Clicks == 0 && result.Contains("unavailable");
+            Console.WriteLine($"settings={mode} clicks={Clicks} reply={result} pass={ok}");
+            if (!ok) failures++;
+        }
+        foreach (var mode in new[]{"settings-after","settings-before","settings-other","settings-hidden","settings-detached","settings-prior"})
+        {
+            Build(mode, "play", true);
+            var result = FM27Access.Plugin.Server.MatchPlayback.OpenSettings();
+            bool ok = Clicks == 1 && (mode == "settings-after" ? result == "" : result.Contains("could not be confirmed"));
             Console.WriteLine($"settings={mode} clicks={Clicks} reply={result} pass={ok}");
             if (!ok) failures++;
         }

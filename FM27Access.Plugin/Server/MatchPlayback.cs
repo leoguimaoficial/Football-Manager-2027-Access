@@ -143,8 +143,37 @@ internal static class MatchPlayback
             Degrade.Note("[MatchPlayback] settings button not found on the playback strip.");
             return $"match settings {Degrade.Unavailable}";
         }
-        if (!ClickSIButton(button, SettingsName)) return $"match settings {Degrade.Unavailable}";
-        return "";
+        bool? wasOpen = SettingsVisible();
+        try
+        {
+            return ClickSIButton(button, SettingsName) ? "" : $"match settings {Degrade.Unavailable}";
+        }
+        catch (Exception ex)
+        {
+            // The click can already have opened the settings card. A card
+            // that was present before the click cannot confirm this action.
+            Degrade.Note($"Match settings callback interrupted ({ex.GetType().Name}).");
+            return wasOpen == false && SettingsVisible() == true ? ""
+                : "Opening match settings could not be confirmed. Check the current screen.";
+        }
+    }
+
+    private static bool? SettingsVisible()
+    {
+        try
+        {
+            var panels = NavigationManager.GetAllOpenPanels();
+            if (panels == null) return null;
+            foreach (var entry in panels)
+                if (entry.Panel is VisualElement panel && NavigationManager.GetPanelName(panel) == "MatchPreferencesCard"
+                    && panel.panel != null && ElementBridge.IsVisibleInHierarchy(panel)) return true;
+            return false;
+        }
+        catch (Exception ex)
+        {
+            Degrade.Note($"Match settings visibility unavailable ({ex.GetType().Name}).");
+            return null;
+        }
     }
 
     internal static (VisualElement Button, bool? Playing) FindPlayPause()
