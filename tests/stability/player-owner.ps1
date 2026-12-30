@@ -47,6 +47,8 @@ static class MainThreadDispatcher
 }
 sealed class Adapter
 {
+    public static bool Disabled;
+    public bool IsDisabled() => Disabled;
     public void ShowPopup() => Fixture.Opened++;
 }
 sealed class Level
@@ -107,7 +109,13 @@ $finish = @'
                 || _ownerId != "existing" || _ownerScreen != "existing-screen" || _ownerContext != "existing-context"
                 || _conditionGuard?.Invoke() != "existing")) throw new Exception("Old session changed");
         }
-        Console.WriteLine("PASS: eight screen cases, no mutation on stale player-panel commands");
+        Adapter.Disabled = true;
+        Closed = Opened = Resolved = 0;
+        MainThreadDispatcher.Destination = origin;
+        var unavailable = OpenPanel("card", origin);
+        if (unavailable != "This control is not available right now." || Opened != 0 || Resolved != 1)
+            throw new Exception("Disabled card opened");
+        Console.WriteLine("PASS: eight screen cases and disabled card, no popup on a stale or disabled command");
     }
 }
 '@
