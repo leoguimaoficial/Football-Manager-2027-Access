@@ -4837,6 +4837,12 @@ FM.ti = {
     var p = FM.ti.pending;
     if (p && p.id === s.id) {
       if (code === 'Escape') { p.cancelled = true; return; }
+      // Reuse the pending read for fresh input after Escape. Only keys
+      // from this new visit belong to the resulting option list.
+      if (p.cancelled) {
+        p.cancelled = false;
+        p.keys.length = 0;
+      }
       if ((code === 'ArrowDown' || code === 'ArrowUp' || code === 'Home' || code === 'End')
         && p.keys.length < 20) { p.keys.push(code); }
       return;
@@ -4845,7 +4851,7 @@ FM.ti = {
     p = { id: s.id, keys: [], cancelled: false, timer: 0 };
     if (code === 'ArrowDown' || code === 'ArrowUp' || code === 'Home' || code === 'End') { p.keys.push(code); }
     p.timer = setTimeout(function () {
-      if (FM.ti.pending === p && !p.cancelled) { FM.core.say('Loading'); }
+      if (FM.ti.pending === p && !p.cancelled && document.activeElement === s) { FM.core.say('Loading'); }
     }, 400);
     FM.ti.pending = p;
     // Hold the refresh deferral for the WHOLE load, not just from populate: the state session
@@ -5356,6 +5362,7 @@ document.addEventListener('focusout', function (e) {
 document.addEventListener('focusout', function (e) {
   var s = e.target;
   if (!FM.ti.is(s) || FM.ti.committing?.id === s.id) { return; }
+  if (FM.ti.pending?.id === s.id) FM.ti.pending.cancelled = true;
   if (s.getAttribute('data-loaded')) { FM.ti.restore(s); }
 });
 

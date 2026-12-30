@@ -1833,6 +1833,33 @@ async function run() {
     await reply('/speak?text=back%20not%20available', '');
     await body(form('Club', 'New'), 'destination\x1fnames:2');
     assert.equal(await page.evaluate(() => FM.core.historyMove), null);
+    await stream('screen', 'remote-reopen');
+    await body(remoteInstruction, 'remote-reopen');
+    await instruction.press('ArrowDown');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Home');
+    await reply('/teaminstructions/remotestate', 'idx:1');
+    assert.equal(await instruction.getAttribute('data-loaded'), '1');
+    assert.equal(await instruction.evaluate(s => s.selectedIndex), 0);
+    await reply('/speak?text=Hold%2C%20remain', '');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
+    for (const reopen of [false, true]) {
+      await instruction.press('End');
+      await page.keyboard.press('Tab');
+      assert.equal(await focus(), 'next');
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await focus(), 'instruction');
+      if (reopen) await page.keyboard.press('Enter');
+      await reply('/teaminstructions/remotestate', 'idx:0');
+      assert.equal(await instruction.getAttribute('data-loaded'), reopen ? '1' : null);
+      if (reopen) {
+        assert.equal(await instruction.evaluate(s => s.selectedIndex), 0);
+        await reply('/speak?text=Hold%2C%20remain', '');
+        await page.keyboard.press('Escape');
+      }
+      assert.equal(await page.evaluate(() => FM.core.dd), null);
+    }
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
