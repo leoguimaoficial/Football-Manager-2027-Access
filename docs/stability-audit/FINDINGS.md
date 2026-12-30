@@ -599,3 +599,7 @@ P1, PanelTracker.OnPanelReady. A second callback for the same loading or deferre
 ## BUG-009 — Closing a nested loading screen enables the underlying screen too early
 
 P1, PanelTracker. When an inner loading screen closed, the outer one acquired an ordinary cursor and stopped deferring other panels. Fixed in 27ff82a.
+
+## EXP-001 — Dialog close clears the restored reading profile
+
+P1, PanelClosedPatch.Postfix. The test host restored Home and activated its profile. The hook then cleared the active profile. Isolated 6f3539b on codex/stability-panel-profile. No change to the audit candidate pending native qualification.
