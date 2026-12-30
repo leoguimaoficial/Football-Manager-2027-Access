@@ -727,10 +727,22 @@ async function run() {
     await page.keyboard.press('Escape');
     await reply('/dropdown/close?id=card', '');
     await body(cards, 'cards');
-    await page.locator('#card').press('Enter');
+    await page.locator('#card').focus();
+    await page.keyboard.down('Enter');
     await reply('/player/panel?id=card', '<p><button type="button" data-player-leaf="1" onclick="fmpselect(0)">Profile</button></p>');
-    await page.getByRole('button', {name:'Profile'}).press('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    assert.equal(await page.evaluate(() => FM.core.player), 'card');
+    assert.equal(await page.locator('#card').getAttribute('aria-expanded'), 'true');
+    await page.getByRole('button', {name:'Profile'}).focus();
+    const beforeLeaf = await page.evaluate(() => requests.length);
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    assert.deepEqual(await page.evaluate(start => requests.slice(start).map(r => r.url), beforeLeaf),
+      ['/dropdown/select?path=&index=0&id=card']);
     assert.equal(await focus(), 'card');
+    assert.equal(await page.evaluate(() => FM.dropdown.pending), null);
     await page.waitForFunction(() => requests.some(r => r.url.startsWith('/dropdown/select?path=&index=0&id=card')));
     await stream('screen', 'profile');
     await body('<main><h1>Profile</h1><button type="button" id="back">Back</button></main>', 'profile');
