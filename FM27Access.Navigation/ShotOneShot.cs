@@ -59,7 +59,7 @@ public struct ShotOneShot
         if (_cursor.PassChanged) _fired = false;
         if (!mayFire || !occurred) return null;
 
-        if (_fired && Math.Abs(slice - _lastSlice) < DuplicateWindowSlices) return null;
+        if (_fired && Math.Abs((long)slice - _lastSlice) < DuplicateWindowSlices) return null;
         _fired = true;
         _lastSlice = slice;
         return "shotattempt";

@@ -52,7 +52,7 @@ public struct PutInPlayOneShot
         // same-take dedupe cannot carry across it — see ShotOneShot for the same reasoning.
         if (_cursor.PassChanged) _fired = false;
         if (!mayFire || !occurred) return false;
-        if (_fired && Math.Abs(slice - _lastFiredSlice) < DuplicateWindowSlices) return false;
+        if (_fired && Math.Abs((long)slice - _lastFiredSlice) < DuplicateWindowSlices) return false;
 
         _fired = true;
         _lastFiredSlice = slice;

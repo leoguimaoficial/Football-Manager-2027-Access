@@ -9,6 +9,17 @@ namespace FM27Access.Tests;
 // easily be driven through by hand.
 public class ShotOneShotTests
 {
+    [Theory]
+    [InlineData(0, int.MinValue)]
+    [InlineData(int.MaxValue, int.MinValue)]
+    public void DistantSlicesRemainDistinctAtTheIntegerBoundary(int first, int next)
+    {
+        var s = new ShotOneShot();
+        Assert.Null(s.Observe(true, 0, false, false, 0));
+        Assert.Equal("shotattempt", s.Observe(true, 1, false, true, first));
+        Assert.Equal("shotattempt", s.Observe(true, 2, false, true, next));
+    }
+
     [Fact]
     public void FirstReadBaselinesSilently_AndReportsMinusOneBefore()
     {

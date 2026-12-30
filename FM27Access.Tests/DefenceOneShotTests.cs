@@ -9,6 +9,21 @@ namespace FM27Access.Tests;
 // behaviour the live scan cannot easily be driven through by hand.
 public class DefenceOneShotTests
 {
+    [Theory]
+    [InlineData(0, int.MinValue)]
+    [InlineData(int.MaxValue, int.MinValue)]
+    public void DistantSlicesRemainDistinctAtTheIntegerBoundary(int first, int next)
+    {
+        foreach (bool forRef in new[] { true, false })
+        {
+            string expected = forRef ? "gooddefence" : "oppgooddefence";
+            var d = new DefenceOneShot();
+            Assert.Null(d.Observe(true, 0, false, false, forRef, 0));
+            Assert.Equal(expected, d.Observe(true, 1, false, true, forRef, first));
+            Assert.Equal(expected, d.Observe(true, 2, false, true, forRef, next));
+        }
+    }
+
     [Fact]
     public void FirstReadBaselinesSilently_AndReportsMinusOneBefore()
     {

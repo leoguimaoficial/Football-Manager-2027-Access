@@ -63,13 +63,13 @@ public struct DefenceOneShot
 
         if (forRef)
         {
-            if (_firedRef && Math.Abs(slice - _lastRefSlice) < DuplicateWindowSlices) return null;
+            if (_firedRef && Math.Abs((long)slice - _lastRefSlice) < DuplicateWindowSlices) return null;
             _firedRef = true;
             _lastRefSlice = slice;
             return "gooddefence";
         }
 
-        if (_firedOpp && Math.Abs(slice - _lastOppSlice) < DuplicateWindowSlices) return null;
+        if (_firedOpp && Math.Abs((long)slice - _lastOppSlice) < DuplicateWindowSlices) return null;
         _firedOpp = true;
         _lastOppSlice = slice;
         return "oppgooddefence";

@@ -9,6 +9,17 @@ namespace FM27Access.Tests;
 // time slices. Each test pins one behaviour the live scan cannot easily be driven through by hand.
 public class PutInPlayOneShotTests
 {
+    [Theory]
+    [InlineData(0, int.MinValue)]
+    [InlineData(int.MaxValue, int.MinValue)]
+    public void DistantSlicesRemainDistinctAtTheIntegerBoundary(int first, int next)
+    {
+        var p = new PutInPlayOneShot();
+        Assert.False(p.Observe(true, 0, false, false, 0));
+        Assert.True(p.Observe(true, 1, false, true, first));
+        Assert.True(p.Observe(true, 2, false, true, next));
+    }
+
     [Fact]
     public void FirstReadBaselinesSilently_AndReportsMinusOneBefore()
     {

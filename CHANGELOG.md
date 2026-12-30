@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep distinct shot, defence and restart cues separate across large match clock changes.
 - Keep match audio at the last valid position when a reading is nonfinite and limit touchline volume to its intended maximum.
 - Ignore malformed match sound names and settings so an invalid update cannot start a cue or enable an audio bed.
 - Release a calendar when a pending page read changes screens and ignore obsolete dropdown confirmations, playback requests and table updates.
