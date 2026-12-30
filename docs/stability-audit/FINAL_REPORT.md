@@ -16,6 +16,16 @@ The campaign started at 573003e in the original checkout. All 30 original audit 
 
 The 51 experiments, RACE-003 and five measured optimizations are tracked separately. The ledger and findings each reference the same 430 distinct identifiers.
 
+| Classification | P0 | P1 | P2 | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Confirmed and corrected with local regression evidence | 13 | 328 | 32 | 373 |
+| Integrated experiments awaiting native qualification, including RACE-003 | 16 | 33 | 3 | 52 |
+| Measured optimizations | 0 | 0 | 5 | 5 |
+
+The priority counts use the individual finding and the corresponding change record for A11Y-077 through A11Y-079. The P0 cases include acting on the wrong player, stale commands, protected fields, the wrong nation and unintended bulk selection. The [matrix](TEST_MATRIX.md) maps the original experiment revisions to integrations. Actual native control behavior remains a release gate.
+
+Three additional investigations sit outside these totals. OBS-001 measured cursor retention as distinct screen tokens grew. TEST-001 corrected a loopback test to accept a reset on its deliberately interrupted connection. The first-modal mismatch hypothesis was rejected because the injected response bypassed the server's delivery guard.
+
 The latest verified tree 149cabb3ff643694cf0b2d378cc55036fbf2103c passed 97 commands and Release. The baseline had 1,709 mod, 73 installer and 151 JavaScript tests. The combined candidate passed 1,767 mod, 141 installer and 281 JavaScript tests, alongside nine distribution tests, seven script suites, 20 guide editions and the dedicated offline scenarios. The matrix distinguishes the original branch gates from subsequent verification. See [baseline](BASELINE.md) and [stress results](STRESS_RESULTS.md).
 
 - RACE-001 passed offline dispatcher checks.
