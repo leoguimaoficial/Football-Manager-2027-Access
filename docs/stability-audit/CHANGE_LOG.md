@@ -1816,3 +1816,11 @@ The one-millisecond future receipt was previously accepted. The corrected fixtur
 ## PERF-005 — Decode complete headers directly
 
 - P2, origin 76c7edf. Run `pwsh -NoProfile -File tests/stability/http-benchmark.ps1 -Samples 21`. The control compared the unchanged reader with itself. Both subsequent paired runs matched exact request content and connection state across the four sizes. Boundary tests use fragments of 1, 4096 and 4097 bytes. Rollback with git revert 230771d.
+
+## A11Y-082 — Respect the native disabled slider and its value text
+
+Origin 230771d. Run `node tests/stability/companion-browser.cjs`. During a pending change to position 2, a disabled slider showed position 0 with the obsolete caption 1x. See artifacts/stability-range-before.log. The corrected morph and hard replacement both kept Fixed at position 0. The refusal produced one response and the control remained disabled. Native and manual NVDA checks pending. Rollback with git revert eeea33c.
+
+## A11Y-083 — Preserve a pending choice only if the replacement can represent it
+
+Origin 230771d. Run `node tests/stability/companion-browser.cjs`. A range ending at 1 showed 1x instead of Slow after the disabled-state guard alone. See artifacts/stability-range-bound-fail.log. With the normalization check, both refresh paths kept the native Slow caption at 1 and Normal at 3 under a new step of 2. The earlier valid edits still survived. See artifacts/stability-range-step.log. Native and manual NVDA checks pending. Rollback with git revert eeea33c.

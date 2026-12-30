@@ -1371,3 +1371,11 @@ P1 model, ComposedShape. A receipt issued after a tick was sampled passed the fr
 ## PERF-005 — Temporary copies during header decoding
 
 P2, HttpRequestReader. Copying the complete header list allocated another array for each request. The local list is complete before decoding, so 230771d reads only the finished header span. The connection buffer retains subsequent body and request bytes.
+
+## A11Y-082 — A disabled slider retained the caption of a pending edit
+
+P1 controlled Companion, FM.core.preserveCheckedValue. A pending edit carried its previous caption into a disabled 0–0 range. Accept that control’s native state. Fixed in eeea33c.
+
+## A11Y-083 — A changed range or step could leave an impossible value caption
+
+P1 controlled Companion, FM.core.preserveCheckedValue. A narrower range clamped the pending choice and retained its old label. Compare the browser-normalized position and restore the native default when it differs. Fixed in eeea33c.

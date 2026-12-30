@@ -949,3 +949,14 @@ Four sequential runs of `node tests/stability/table-latency.cjs 573003e b0a7045 
 | b0a7045 | 4.625–5.350 | 6.322–10.000 | 9.277 | 1.8–2.8 |
 
 The candidate showed higher median page p95, with overlapping ranges. The four additional listeners are input, focusout, pointerup, pointercancel, blur and stream error handlers offset by removal of two global input handlers. The timing fixture does not exercise the pointer and stream failure paths. Their individual cost remains unmeasured. Repeat in isolation before final review.
+
+## Combined gate rangeState — eeea33c
+
+78 commands and Release passed. 1760 mod, seven script suites, 73 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Six new Chromium cases exercised disabled, narrowed and stepped sliders during pending edits. The separate resource run continued on the previous client. Staged tree b5e78ac3e40de0b31dc51b5d42b73123537466f2. Logs artifacts/stability-gaterangeState-*.log and stability-rangeState-build.log.
+
+- seed=3780 frames=50000 valid=20182 rejected=29818 elapsedMs=571
+- seed=3782 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4587 handles=275
+- {"seed":3783,"count":2000,"totals":[245,236,247,238,258,250,278,248],"pauses":0,"idleMs":0,"reads":3753,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3005.2346000000002}
+- {"seed":3784,"count":10000,"totals":[1240,1303,1263,1208,1194,1294,1256,1242],"reads":13707,"updates":18699,"maxRetained":2}
+- elapsedMs=5023 rounds=198 executed=1320 expected=1320 expired=128 rejected=136 thrown=26 peak=8 pending=0 p95ms=35.935 handles=268 privateBytes=10657792 cpuMs=344 gc2=0
+- {"seed":3786,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
