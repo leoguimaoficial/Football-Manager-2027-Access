@@ -1230,3 +1230,9 @@
 - P1, origin bac4df0, candidate ac3f8a7. Run `node tests/stability/companion-browser.cjs`. Hold three readouts while two bodies leave and return to the same page. All three old replies spoke (artifacts/stability-visit-readout-before.log).
 - Capture the visit for each read and tap. Keep the existing double-tap timing and order for a continuous visit.
 - After, all three old replies stayed silent. Fresh readings and name-only updates worked. The command fixture verified a new tap did not inherit a previous visit. All 20 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3098 and 10,000 value transitions at seed 3099. Release passed. Controlled Chromium only. Rollback with git revert ac3f8a7.
+
+## RACE-090 — Scope shortcut feedback and duplicate suppression
+
+- P1, origin 93f5fad, candidate 4eca38e. Run `node tests/stability/companion-browser.cjs`. Withhold holiday, bookmark and Continue responses, issue two bodies that leave and return, then release the refusals. Three old announcements and a new body read followed (artifacts/stability-shortcuts-visit-before.log).
+- Use the shared visit guard for these responses and scope refusal suppression to the actual Continue context. Preserve the history command and pending press contracts.
+- After, all three stale refusals were silent. A current refusal spoke once and became eligible again after a departure. Repeated Alt+Enter still dispatched once. All 28 commands and Release passed. Controlled Chromium only. Rollback with git revert 4eca38e.

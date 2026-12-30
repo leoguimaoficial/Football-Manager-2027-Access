@@ -811,3 +811,7 @@ P1, FM.core.act and related feedback relied on the screen token and the stream r
 ## RACE-089 — Delayed readouts interrupted a subsequent visit
 
 P1, Alt+I, Continue status and match readouts accepted old speech after a body-only screen round trip. A tap from the earlier visit could also turn a fresh press into a double tap. Reuse the visit guard for all three. Fixed in ac3f8a7.
+
+## RACE-090 — Shortcut refusals returned to a later visit
+
+P1, delayed holiday, bookmark and Continue replies spoke after a body-only departure and return. Apply the originating visit guard and limit Continue refusal deduplication to the same visit and command context. Fixed in 4eca38e.
