@@ -651,3 +651,9 @@
 - P1, origin 537919e, candidate 349ea5e. Run `node tests/stability/companion-browser.cjs`. Refuse Alt+BracketLeft with back not available and deliver the current body. A completed Back intent remained in the client with index 4.
 - Cause — command settlement handled transport completion without consulting the history reply. Retire the issuing intent on a nonempty server refusal, retaining the existing deferred read and the empty success path.
 - Verification — both shortcut directions and the native Back button spoke their refusals and cleared the intent. A later successful press kept the normal return. 115 focused, 224 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2852 and inbox fixture passed. Release clean. Native history and manual NVDA pending. Rollback with git revert 349ea5e.
+
+## RACE-045 — Scope a context-menu request to its visit
+
+- P1, origin dab54ab, candidate cc878e2. Run `node tests/stability/companion-browser.cjs`. Request Ana’s menu, visit another profile, return and request Bia’s menu. Only four of five expected total gestures reached transport.
+- Cause — the guard used the screen identity alone. Include the visit revision in duplicate suppression and feedback ownership.
+- Verification — the new menu opened. The original refusal and an old failed response were quiet. A fixture edit was initially inserted before an existing count assertion. Moving that new case to the end preserved the original check and the full fixture passed. 69 focused, 224 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2853 and player panel fixture passed. Release clean. Native menu and manual NVDA pending. Rollback with git revert cc878e2.

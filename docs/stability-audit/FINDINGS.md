@@ -399,3 +399,7 @@ P1, FM.core.editingSlider. A native value arriving between pointer down and rele
 ## RACE-044 — A refused history move survives its command
 
 P1, FM.core.historyCommand. A refused Back or Forward remained eligible to restore the cursor on a later unrelated transition. Fixed in 349ea5e.
+
+## RACE-045 — A pending menu blocks the next visit to the squad
+
+P1, FM.contextmenu.open. A pending menu on Ana blocked a new menu on Bia after leaving the squad and returning to it. Fixed in cc878e2.
