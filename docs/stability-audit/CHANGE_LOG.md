@@ -1218,3 +1218,9 @@
 - P1, origin abed770, candidate f720d2e. Run `node tests/stability/pager-browser.cjs`. Turn the page, leave the screen, return and deliver the first reply. It announced Page 2 of 3 and requested another body (artifacts/stability-pager-visit-before.log).
 - Clear outstanding turns when the owner changes through either a screen event or a body. A reply or transport failure must still own its turn to affect the browser.
 - After, both round trips kept their focus and the first row. A name-only change preserved the later valid turn. The first cumulative run exposed an absent pager in the standalone core fixture (artifacts/stability-gate56-0.log). Made the cleanup conditional. All 28 commands and Release passed on repeat. Controlled Chromium only. Rollback with git revert f720d2e.
+
+## RACE-088 — Track body visits independently of stream events
+
+- P1, origin 1560642, candidate b05f8fc. Run `node tests/stability/companion-browser.cjs`. Hold an activation, deliver two bodies that leave and return to the report, then refuse the action. The refusal spoke and triggered another body (artifacts/stability-visit-only-body-before.log).
+- Capture the document visit alongside the stream revision for form actions, edit replies and failures. A name-only revision remains eligible.
+- After, old button, radio, text and lost-response cases produced no stale speech or refresh. The current refusal remained audible. The expanded fixture first reused an existing identifier, then mistakenly awaited its deliberately held edit. Renamed the fixture and corrected dispatch. Stopped the obsolete isolated browser run and verified its child exited. All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3096 and 10,000 value transitions at seed 3097. Release passed. Controlled Chromium only. Rollback with git revert b05f8fc.
