@@ -741,3 +741,9 @@
 - P1, origin 08b0ea8, candidate c8ae96b. Run `node tests/stability/companion-browser.cjs`. Enter 42 in a day field with maximum 30. Return Set to 30 and a fresh body. Exit 1, 42 instead of 30 (artifacts/stability-numberbefore.log).
 - The active-edit override treated a confirmed number as a draft. Track the submitted value using the existing body sequence guard. Allow reconciliation once the reply is covered, unless a newer value is being entered.
 - After, the older body preserved the draft, the confirmed body displayed 30 and a new edit survived an intervening response. A refusal restored the authoritative value. Focused cases, 227 JS, nine distribution, 1720 mod and seven script suites passed. Browser, dropdown, seed 2889 and Release passed. Native numeric controls and manual NVDA pending. Rollback with git revert c8ae96b.
+
+## A11Y-054 — Keep conversation focus with the corresponding answer
+
+- P1, origin c8ae96b, candidate 3da1de6. Run `node tests/stability/companion-browser.cjs`. Select the first answer, then Tab and select the next. Refuse the first, accept the second and update the question. Exit 1, second instead of question (artifacts/stability-conversationbefore.log).
+- Any refusal cleared the shared handoff. Retain the initiating answer object and clear it only if still current. Keep explicit failure feedback.
+- After, the next question received focus, Tab reached its first choice and the original refusal was reported. 115 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Browser, dropdown, seed 2890 and Release passed. Native interview and manual NVDA pending. Rollback with git revert 3da1de6.
