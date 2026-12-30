@@ -5667,6 +5667,11 @@ if (typeof FM_CAPABILITIES === 'undefined' || FM_CAPABILITIES.matchAudio !== fal
 // one from the /body response. EventSource auto-reconnects if the stream drops.
 var FMES = new EventSource('/events');
 FMES.addEventListener('open', function () {
+  // A fresh stream starts these two channels at off and sends only changes.
+  // If the old connection missed a stop, its source must not survive the
+  // reconnect. A current contest or flight will arrive as a new on event.
+  FM.contested.set('off');
+  FM.air.set('off');
   FM.msgview.deliveredOpen = null;
   FM.core.deliveredScreen = null;
   FM.core.confirmedScreen = null;

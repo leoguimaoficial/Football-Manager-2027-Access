@@ -19,6 +19,7 @@ Version 0.1.0 is the first public release.
 - Keep focus on the intended unread message if the inbox reorders again after returning from a message.
 - Allow the next explicit speech request after a backend failure, even when the requested text is identical.
 - Keep screen updates available if the match audio device cannot start.
+- Clear stale contested-ball and in-flight cues when the Companion reconnects to the game.
 
 ## [0.10.0] - 2026-12-29
 

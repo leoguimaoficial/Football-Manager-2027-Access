@@ -5,12 +5,15 @@ const vm = require('node:vm');
 const source = fs.readFileSync(require.resolve('../../FM27Access.Plugin/Server/app.js'), 'utf8');
 
 function start(AudioContext, matchAudio = true) {
-  const logs = [], streams = [], listeners = [];
+  const logs = [], streams = [], listeners = [], events = new Map();
   const context = vm.createContext({
     window: {AudioContext}, FM_CAPABILITIES: {matchAudio},
-    FM: {core: {clog: text => logs.push(text), requestText: async () => '{}'}},
+    FM: {msgview: {}, core: {clog: text => logs.push(text), requestText: async () => '{}'}},
     document: {addEventListener: name => listeners.push(name)},
-    EventSource: class { constructor(url) { streams.push(url); } },
+    EventSource: class {
+      constructor(url) { streams.push(url); }
+      addEventListener(name, callback) { events.set(name, callback); }
+    },
     fetch: async () => ({ok: true, arrayBuffer: async () => new ArrayBuffer(0)})
   });
   for (const name of ['soundsettings', 'audio']) {
@@ -20,10 +23,10 @@ function start(AudioContext, matchAudio = true) {
     vm.runInContext(source.slice(offset, end + 3), context);
   }
   const init = source.indexOf("if (typeof FM_CAPABILITIES === 'undefined' || FM_CAPABILITIES.matchAudio");
-  const end = source.indexOf("FMES.addEventListener('open'", init);
+  const end = source.indexOf('// EventSource auto-reconnects if the stream drops;', init);
   assert.ok(init >= 0 && end > init);
   vm.runInContext(source.slice(init, end), context);
-  return { audio: context.FM.audio, streams, logs, listeners };
+  return { audio: context.FM.audio, streams, logs, listeners, context, events };
 }
 
 test('the local screen stream starts even when creating an audio device fails', () => {
@@ -69,4 +72,34 @@ test('an available device retains cue routing and gesture listeners', async () =
   assert.ok(result.audio.buffers.goalfor);
   assert.ok(result.audio.buffers.goalagainst);
   assert.ok(result.audio.buffers.replaystart);
+});
+
+test('reconnecting after a missed stop clears sustained cues without replaying them', async () => {
+  const active = new Set();
+  const result = start(class {
+    state = 'running';
+    createGain() { return {connect() {}, gain: {setTargetAtTime() {}}}; }
+    async decodeAudioData() { return {}; }
+    createBufferSource() {
+      return {connect() {}, disconnect() {}, start() { active.add(this); }, stop() { active.delete(this); }};
+    }
+  });
+  await new Promise(setImmediate);
+  const begin = source.indexOf('FM.loop = function');
+  const end = source.indexOf('// --- FM.drone:', begin);
+  vm.runInContext(source.slice(begin, end), result.context);
+  const { FM } = result.context;
+  FM.contested = FM.loop('contested', true, 2);
+  FM.air = FM.loop('air', false, 33);
+  result.events.get('open')();
+  FM.contested.set('on');
+  FM.air.set('on');
+  assert.equal(active.size, 2);
+  result.events.get('open')();
+  assert.equal(active.size, 0);
+  FM.contested.set('on');
+  FM.contested.set('on');
+  assert.equal(active.size, 1);
+  FM.contested.set('off');
+  assert.equal(active.size, 0);
 });
