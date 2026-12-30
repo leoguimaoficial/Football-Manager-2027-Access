@@ -525,3 +525,9 @@
 - P1, origin 987212c, candidate 2d4f087. Run `node tests/stability/companion-browser.cjs`. Open Reports with Right and press Down and Enter before the new body. The client sent Compare from the outgoing menu.
 - Cause — only folder changes had a pending guard. Suppress outgoing actions for the same owner and level during the bounded transition, preserving Back and dismissal.
 - Verification — Chromium rejected the extra request, reached the first action in the child and allowed its activation. The controlled child menu starts with the intended actionable item. Return focus after right-click also passed. Sixty-nine focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2809 passed 2000 transitions. Release clean. Native menus and manual NVDA pending. Rollback with git revert 2d4f087.
+
+## RACE-040 — Preserve popup ownership across Continue replies
+
+- P1, origin 594facb, candidate d8a4449. Run `node tests/stability/companion-browser.cjs`. Press Alt+Enter, move to a new screen and open a dropdown before the original reply. The old response cleared the owner and orphaned the choices.
+- Cause — the successful callback unconditionally reset active sessions. Check the issuing screen and arrival revision, then release only pre-existing interactions. Defer a current read behind a newer popup on the same screen.
+- Verification — Chromium kept the later dropdown both across navigation and on the same screen. An older popup still closed on a new Continue. Repeated Alt+Enter submitted once. Eighteen focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Dropdown and search fixtures passed. Release clean. Native Continue and manual NVDA pending. Rollback with git revert d8a4449.

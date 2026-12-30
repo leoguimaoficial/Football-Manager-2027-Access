@@ -315,3 +315,7 @@ P1, FM.contextmenu.owner. A right-button event over Bia’s nested label opened 
 ## RACE-039 — An outgoing menu action can fire after a submenu request
 
 P1, FM.contextmenu and FM.core.act. A rapid Right, Down, Enter sequence submitted the previous menu’s leaf after requesting its submenu. Fixed in 2d4f087.
+
+## RACE-040 — A late Continue reply detaches a newer dropdown
+
+P1, FM.continuebtn. A successful reply cleared a later dropdown session after its options were already visible. Fixed in d8a4449.
