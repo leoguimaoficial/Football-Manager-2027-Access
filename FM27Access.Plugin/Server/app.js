@@ -4858,6 +4858,7 @@ FM.navigator = {
         var item = tree.querySelector('[data-key="' + key + '"]');
         if (item) { FM.navigator.setExpanded(item, true); }
       }
+      FM.navigator.ensureTreeTabStop(tree);
       FM.navigator.announceCount(-1);
       return;
     }
@@ -4891,6 +4892,7 @@ FM.navigator = {
       }
     }
     FM.navigator.matches = matched;
+    FM.navigator.ensureTreeTabStop(tree);
     FM.navigator.announceCount(matched.length);
   },
 
@@ -4983,12 +4985,24 @@ FM.navigator = {
     return p && p.getAttribute('role') === 'treeitem' ? p : null;
   },
 
+  // Filtering from the input can hide the single tab stop. Keep a visible
+  // entry point without moving focus away from the text being edited.
+  ensureTreeTabStop: function (tree) {
+    var current = tree.querySelector('[role="treeitem"][tabindex="0"]');
+    var visible = FM.navigator.treeItems();
+    if (visible.indexOf(current) >= 0) { return; }
+    FM.navigator.setTreeTabStop(tree, FM.navigator.matches[0] || visible[0]);
+  },
+
+  setTreeTabStop: function (tree, item) {
+    var all = tree.querySelectorAll('[role="treeitem"]');
+    for (var i = 0; i < all.length; i++) { all[i].setAttribute('tabindex', all[i] === item ? '0' : '-1'); }
+  },
+
   focusTreeItem: function (item) {
     var tree = document.getElementById('fmnav-tree');
     if (!tree || !item) { return; }
-    var all = tree.querySelectorAll('[role="treeitem"]');
-    for (var i = 0; i < all.length; i++) { all[i].setAttribute('tabindex', '-1'); }
-    item.setAttribute('tabindex', '0');
+    FM.navigator.setTreeTabStop(tree, item);
     item.focus();
   },
 
@@ -5050,7 +5064,7 @@ FM.navigator = {
       if (item.getAttribute('aria-expanded') === 'false') { FM.navigator.setExpanded(item, true); }
       else {
         var g = FM.navigator.group(item);
-        var kid = g ? g.querySelector('[role="treeitem"]') : null;
+        var kid = g && !g.hidden ? g.querySelector('[role="treeitem"]:not([hidden])') : null;
         if (kid) { FM.navigator.focusTreeItem(kid); }
       }
       return true;
