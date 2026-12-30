@@ -1,0 +1,72 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync(require.resolve('../../FM27Access.Plugin/Server/app.js'), 'utf8');
+
+function start(AudioContext, matchAudio = true) {
+  const logs = [], streams = [], listeners = [];
+  const context = vm.createContext({
+    window: {AudioContext}, FM_CAPABILITIES: {matchAudio},
+    FM: {core: {clog: text => logs.push(text), requestText: async () => '{}'}},
+    document: {addEventListener: name => listeners.push(name)},
+    EventSource: class { constructor(url) { streams.push(url); } },
+    fetch: async () => ({ok: true, arrayBuffer: async () => new ArrayBuffer(0)})
+  });
+  for (const name of ['soundsettings', 'audio']) {
+    const offset = source.indexOf('FM.' + name + ' = {');
+    const end = source.indexOf('\n};', offset);
+    assert.ok(offset >= 0 && end > offset);
+    vm.runInContext(source.slice(offset, end + 3), context);
+  }
+  const init = source.indexOf("if (typeof FM_CAPABILITIES === 'undefined' || FM_CAPABILITIES.matchAudio");
+  const end = source.indexOf("FMES.addEventListener('open'", init);
+  assert.ok(init >= 0 && end > init);
+  vm.runInContext(source.slice(init, end), context);
+  return { audio: context.FM.audio, streams, logs, listeners };
+}
+
+test('the local screen stream starts even when creating an audio device fails', () => {
+  const result = start(class { constructor() { throw new Error('Device unavailable'); } });
+  assert.deepEqual(result.streams, ['/events']);
+  assert.equal(result.audio.ctx, null);
+  assert.equal(result.logs.length, 1);
+  assert.match(result.logs[0], /Device unavailable/);
+});
+
+test('disabled match audio never opens a device', () => {
+  const result = start(class { constructor() { assert.fail('Unexpected device'); } }, false);
+  assert.deepEqual(result.streams, ['/events']);
+  assert.equal(result.audio.ctx, null);
+  assert.deepEqual(result.logs, []);
+});
+
+test('a routing failure releases a partially created context and keeps screen updates', () => {
+  let closed = 0;
+  const result = start(class {
+    createGain() { throw new Error('Gain node unavailable'); }
+    async close() { closed++; }
+  });
+  assert.equal(closed, 1);
+  assert.equal(result.audio.ctx, null);
+  assert.deepEqual(result.streams, ['/events']);
+  assert.deepEqual(result.listeners, []);
+  assert.match(result.logs[0], /Gain node unavailable/);
+});
+
+test('an available device retains cue routing and gesture listeners', async () => {
+  const devices = [];
+  const result = start(class {
+    constructor() { this.state = 'running'; devices.push(this); }
+    createGain() { return {connect() {}, gain: {setTargetAtTime() {}}}; }
+    createStereoPanner() { return {connect() {}}; }
+    async decodeAudioData() { return {}; }
+  });
+  await new Promise(setImmediate);
+  assert.equal(result.audio.ctx, devices[0]);
+  assert.deepEqual(result.listeners, ['keydown', 'pointerdown']);
+  assert.deepEqual(result.streams, ['/events']);
+  assert.ok(result.audio.buffers.goalfor);
+  assert.ok(result.audio.buffers.goalagainst);
+  assert.ok(result.audio.buffers.replaystart);
+});

@@ -18,6 +18,7 @@ Version 0.1.0 is the first public release.
 - Wait for a confirmed set-piece move and a fresh screen before focusing the destination. Repeated Enter presses during the move send one request.
 - Keep focus on the intended unread message if the inbox reorders again after returning from a message.
 - Allow the next explicit speech request after a backend failure, even when the requested text is identical.
+- Keep screen updates available if the match audio device cannot start.
 
 ## [0.10.0] - 2026-12-29
 

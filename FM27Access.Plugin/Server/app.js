@@ -4994,7 +4994,26 @@ FM.audio = {
   init: function () {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) { return; }                 // no Web Audio -> cues are silently unavailable
-    var ctx = FM.audio.ctx = new AC();
+    // An unavailable device must not prevent the screen event stream from
+    // starting. Publish the context only after its routing graph is ready.
+    var ctx;
+    try {
+      ctx = new AC();
+      FM.audio.connectGraph(ctx);
+    } catch (error) {
+      FM.core.clog('audio: startup failed: ' + error.message);
+      FM.audio.panner = null;
+      FM.audio.cueGate = null;
+      if (ctx) {
+        ctx.close().catch(function (err) { FM.core.clog('audio: cleanup failed: ' + err.message); });
+      }
+      return;
+    }
+    FM.audio.ctx = ctx;
+    FM.audio.loadSounds();
+  },
+
+  connectGraph: function (ctx) {
     // Master gain, above everything the player can hear from the match. It has to sit here rather than
     // on the cue gate because three paths deliberately bypass the gate (fast forwarding, the replay
     // markers, previews) and a master that missed them would not be a master.
@@ -5042,6 +5061,9 @@ FM.audio = {
     // so the bed localises to the ball.
     FM.audio.pressureBus = ctx.createGain();
     FM.audio.pressureBus.connect(FM.audio.cueGate);
+  },
+
+  loadSounds: function () {
     // medium ticks the reference team's possession metronome, opptick the opposition's; contested loops
     // while the ball is a 50-50 and air plays once per uncontested flight; fastforwarding loops while
     // the game skips ahead between highlights (FM.ff, its own un-panned channel); the rest play once on
