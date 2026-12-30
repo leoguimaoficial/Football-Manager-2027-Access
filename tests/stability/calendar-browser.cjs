@@ -215,6 +215,23 @@ async function run() {
     await reply('/continue/press', '');
     await reply('/body', withSearch);
     assert.equal(await page.evaluate(() => FM.core.dd), null);
+    await page.locator('#city').fill('Por');
+    await page.keyboard.press('ArrowDown');
+    await reply('/searchdropdown/open', '');
+    await reply('/searchdropdown/filter', '<li role="option" data-index="0">Porto</li>');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    const start = (await urls()).length;
+    await reply('/searchdropdown/close', 'Search closed.');
+    await reply('/body', withSearch.replace('context="window"', 'context="replacement"'));
+    assert.equal(await focused(), 'when');
+    assert.deepEqual((await urls()).slice(start).filter(url => url.startsWith('/date/cal')), []);
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
+    await reply('/speak?text=The%20date%20field%20changed', '');
+    await page.keyboard.press('Enter');
+    await reply('/date/cal?id=when&screen=calendar&context=replacement', feb);
+    assert.equal(await focused(), '29');
+    await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
   } finally {

@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Ask for a fresh calendar selection if the game replaces a date rule while another field is closing.
 - Require a fresh Enter or Space press to retry a refused calendar date.
 - Keep Alt+Enter available for Continue and reserve Alt+Left and Alt+Right for navigation when a calendar day has focus.
 - Let a dropdown selection or search close finish before opening a calendar, with Escape available to cancel the calendar request.

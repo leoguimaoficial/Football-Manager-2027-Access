@@ -4265,15 +4265,21 @@ FM.date = {
     if (pending) {
       // A search can already be closing on blur. Wait for that close or
       // the pending selection and its body before opening the calendar.
-      var request = { id: id, revision: FM.core.screenEventRevision, owner: FM.core.screenIdentity(FMTOKEN) };
+      var request = { id: id, revision: FM.core.screenEventRevision, owner: FM.core.screenIdentity(FMTOKEN),
+        context: document.getElementById(id).getAttribute('data-fm-command-context') };
       FM.date.waiting = request;
       return pending.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
         if (FM.date.waiting !== request) return;
         FM.date.waiting = null;
-        if ((!selection || selection.accepted) && request.revision === FM.core.screenEventRevision
-            && request.owner === FM.core.screenIdentity(FMTOKEN) && document.activeElement.id === id) {
-          FM.date.openCal(id, y, m);
+        var field = document.activeElement;
+        if ((selection && !selection.accepted) || request.revision !== FM.core.screenEventRevision
+            || request.owner !== FM.core.screenIdentity(FMTOKEN) || field.id !== id) return;
+        // A virtualized rule may reuse its field id in the refreshed body.
+        if (field.disabled || field.getAttribute('data-fm-command-context') !== request.context) {
+          FM.core.say('The date field changed. Check the current field before trying again.');
+          return;
         }
+        FM.date.openCal(id, y, m);
       });
     }
     FM.date.waiting = null;
