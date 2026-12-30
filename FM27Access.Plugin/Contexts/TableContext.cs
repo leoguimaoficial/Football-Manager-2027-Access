@@ -1675,15 +1675,28 @@ internal sealed class TableContext : IContainerContext
         var controller = vl.Controller;
         if (controller == null || dataIndex < 0 || dataIndex >= RowCount()) return false;
         int before = SelectedCount(vl);
-        controller.UpdateSelection(true, false, dataIndex);
+        try { controller.UpdateSelection(true, false, dataIndex); }
+        catch (System.Exception ex)
+        {
+            // An interrupted callback can leave the native selection changed.
+            Speech.Degrade.Note($"table selection callback interrupted ({ex.GetType().Name})");
+        }
         int after = SelectedCount(vl);
         if (before >= 0 && after >= 0 && after != before) nowSelected = after > before;
         if (nowSelected == null) return true;
-        var row = FindRowByDataIndex(dataIndex);
-        if (row != null)
-            label = _container.name == "playertable" && ElementBridge.IsInPanel(_container, "PlayerSearchReport")
-                ? BuildSelectionLabel(CollectColumnCells(row), null)
-                : BuildRowModel(row, dataIndex).SelectionLabel;
+        try
+        {
+            var row = FindRowByDataIndex(dataIndex);
+            if (row != null)
+                label = _container.name == "playertable" && ElementBridge.IsInPanel(_container, "PlayerSearchReport")
+                    ? BuildSelectionLabel(CollectColumnCells(row), null)
+                    : BuildRowModel(row, dataIndex).SelectionLabel;
+        }
+        catch (System.Exception ex)
+        {
+            // A recycled label is optional once the selection count has changed.
+            Speech.Degrade.Note($"table selection label unavailable ({ex.GetType().Name})");
+        }
         return true;
     }
 

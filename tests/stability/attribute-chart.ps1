@@ -52,9 +52,17 @@ static class Adapters
     }
     public class ToggleAdapter : PluginAdapterBase
     {
-        public bool IsMultiSelectRowSelector => false;
+        public bool IsMultiSelectRowSelector;
+        public string Mode;
         public bool IsChecked = true;
-        public override void Activate() { base.Activate(); IsChecked = !IsChecked; }
+        public override void Activate()
+        {
+            base.Activate();
+            if (Mode == "before") throw new InvalidOperationException("before");
+            if (Mode != "unchanged") IsChecked = !IsChecked;
+            if (Mode == "after") throw new InvalidOperationException("after");
+            if (Mode == "changed") BackingElement.identity = "other";
+        }
     }
     public class TableRowTextAdapter : PluginAdapterBase { public bool LinkReady => true; }
 }
@@ -155,6 +163,20 @@ class Test
         };
         if (ordinary.Activate() != "Activated Option" || ordinary.Table.target.clicks != 1) return 10;
         int failed = 0;
+        foreach (var mode in new[] { "normal", "after", "before", "unchanged", "changed" })
+        {
+            var toggle = new Adapters.ToggleAdapter { Mode = mode, IsMultiSelectRowSelector = true };
+            var table = new VisualElement { target = toggle };
+            toggle.BackingElement = table;
+            var handle = new ServerHandles.CellHandle { Table = table, NativeRowIdentity = "one" };
+            string result;
+            try { result = handle.Activate(); }
+            catch (Exception ex) { result = ex.GetType().Name; }
+            bool confirmed = mode is "normal" or "after";
+            bool ok = toggle.clicks == 1 && (confirmed ? result == "Activated Option" : result.Contains("could not be confirmed"));
+            Console.WriteLine($"selector={mode} result={result} clicks={toggle.clicks} pass={ok}");
+            if (!ok) failed++;
+        }
         foreach (var test in new[] {"normal", "changed-row", "already-clear", "other-control", "new-screen", "no-identity"})
         {
             // Each case starts at the first chart of a separate session.

@@ -1847,7 +1847,12 @@ internal static class ServerHandles
                         toggleBefore = toggle.IsChecked;
                         confirmingToggle = true;
                         start = Environment.TickCount64;   // the confirm phase gets its own budget
-                        el.Activate();
+                        try { toggle.Activate(); }
+                        catch (Exception ex)
+                        {
+                            // The callback may have changed the selection before it threw.
+                            ServerText.LogBackground("Row selection interrupted: " + ex.Message);
+                        }
                         return null;
                     }
 
@@ -1863,8 +1868,8 @@ internal static class ServerHandles
                 if (!confirmingToggle) return "That row is no longer available. Refresh.";
                 // Request thread: Log.* would hard-crash off the main thread, use the background log.
                 ServerText.LogBackground(
-                    $"[Cell] row {Row} col {Col} selector still reads {toggleBefore} after {ConfirmBudgetMs}ms; reporting it unchanged.");
-                return "The selection did not change. Try again.";
+                    $"[Cell] row {Row} col {Col} selector did not confirm a change within {ConfirmBudgetMs}ms.");
+                return "The selection could not be confirmed. Check the current row before trying again.";
             }
         }
 
@@ -1875,7 +1880,7 @@ internal static class ServerHandles
             if (selected == null)
             {
                 Speech.Degrade.Note($"[Cell] row {Row} selection toggle left the selected count unchanged or unreadable");
-                return "The selection did not change. Try again.";
+                return "The selection could not be confirmed. Check the current row before trying again.";
             }
             return "Activated " + (string.IsNullOrEmpty(label) ? "" : label + ", ")
                 + "checkbox, " + (selected.Value ? "checked" : "unchecked");
