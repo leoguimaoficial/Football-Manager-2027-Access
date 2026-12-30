@@ -267,3 +267,7 @@ P1, FM.search. Closing the list retained a marker for results that no longer exi
 ## A11Y-027 — A delayed player card takes focus back after Tab
 
 P1, FM.player.open and FM.player.key. The delayed menu focused its original card even after Tab moved to another action. Escape during opening had no effect. Fixed in 23bffd0.
+
+## BUG-003 — A rebuilt player submenu loses the native choice index
+
+P1, FM.dropdown.restore. After switching from Role to Duty, the rebuilt Role select lacked its submenu flag, card and index. Fixed in 7846d4c.

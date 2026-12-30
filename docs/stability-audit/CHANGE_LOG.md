@@ -453,3 +453,9 @@
 - P1, origin 82b9fc4, candidate 23bffd0. Run `node tests/stability/companion-browser.cjs`. Press Enter on the player card and Tab before the reply. Focus moved back from Other to the card. Pressing Escape during a second open also failed to cancel it.
 - Cause — opening focused the card unconditionally and Escape only recognized an already expanded card. Retain the initial focus and use the pending request's cancellation flag. Close the original session if it opened after cancellation.
 - Verification — Chromium kept the new focus, cancelled a delayed open, ignored a repeated press during cancellation and reopened normally. Seed 2781 passed 10,000 controlled panel responses. Forty-nine focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Dropdown and player browser cases passed. Release clean. Native match cards and manual NVDA pending. Rollback with git revert 23bffd0.
+
+## BUG-003 — Preserve the player card context when changing submenus
+
+- P1, origin 65aaa22, candidate 7846d4c. Run `node tests/stability/companion-browser.cjs`. Open Role at index 2 and then Duty at index 4 on a card. The rebuilt Role lost its data-player-sub marker. The ordinary dropdown route would have been used when reopening it.
+- Cause — restore copied general attributes only. Preserve the native submenu marker, parent card and root index on the new select.
+- Verification — Chromium returned to Role through the correct card and index, restored Duty and kept focus. Seed 2787 passed 10,000 panel responses. Forty-nine focused, 220 JS, nine distribution, 1720 mod, seven script suites and both dropdown and player browser checks passed. Release clean. Live player selection and manual NVDA pending. Rollback with git revert 7846d4c.
