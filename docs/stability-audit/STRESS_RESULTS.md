@@ -1880,3 +1880,14 @@ The comparison separates normal allocation between collections from retained obj
 - {"seed":4748,"count":10000,"totals":[1257,1247,1251,1225,1229,1322,1229,1240],"reads":13693,"updates":18739,"maxRetained":2}
 - elapsedMs=5020 rounds=207 executed=1280 expected=1280 expired=184 rejected=192 thrown=14 peak=8 pending=0 p95ms=39.031 handles=264 privateBytes=10539008 cpuMs=375 gc2=0
 - {"seed":4750,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate many-readback — 554f4ce
+
+97 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 34 table selection scenarios passed. A transient exception after the native action triggered an observation only, and no action was repeated. Staged tree d7a2d716ada65e6ca593200ce60fda30bed8f9ed. Logs artifacts/stability-gatemany-readback-*.log and stability-many-readback-build.log.
+
+- seed=4717 frames=50000 valid=20053 rejected=29947 elapsedMs=396
+- seed=4719 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4585 handles=275
+- {"seed":4720,"count":2000,"totals":[249,231,240,254,253,234,283,256],"pauses":0,"idleMs":0,"reads":3760,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":2997.1800000000003}
+- {"seed":4721,"count":10000,"totals":[1275,1255,1224,1280,1268,1227,1239,1232],"reads":13752,"updates":18705,"maxRetained":2}
+- elapsedMs=5018 rounds=201 executed=1352 expected=1352 expired=144 rejected=112 thrown=20 peak=8 pending=0 p95ms=36.516 handles=265 privateBytes=10465280 cpuMs=281 gc2=0
+- {"seed":4723,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

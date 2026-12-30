@@ -1799,3 +1799,11 @@ P1 model. SetOrdinaryText left an accepted write unconfirmed after a temporary e
 ## RACE-205 — A search condition could lose its confirmed edit during rebinding
 
 P1 model. ConditionRowHandle.SetText uses the same readback on a search slot. Validate the unchanged rule and edited slot again. A protected replacement or disposed field must end the observation immediately. Fixed in efc8390.
+
+## RACE-206 — A temporary selection read error could hide an accepted multi-select change
+
+P1 model. The native row selection changed but an interrupted count or index read prevented confirmation. Read both together once more on the same selection mode. Require the original row membership and count delta to agree. Fixed in 554f4ce.
+
+## RACE-207 — An interrupted disclosure read could hide the selected row
+
+P1 model. An interrupted read of the native single selection hid a completed disclosure. A second read can confirm exactly the requested row when the list still supports one selection. A changed mode or disposed list ends observation. Fixed in 554f4ce.

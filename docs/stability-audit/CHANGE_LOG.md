@@ -2244,3 +2244,11 @@ Origin 25a7b15. Run `pwsh -NoProfile -File tests/stability/protected-entry.ps1`.
 ## RACE-205 — Keep the rule checks on the second observation
 
 Both field paths passed the 40-case fixture. A change to a protected field after the first read left the value undisclosed and prevented a second read. The protected write path retained its existing owner, private response and diagnostic checks. Native field rebinding and manual NVDA remain pending. Rollback with git revert efc8390.
+
+## RACE-206 — Read the count and selected indices again after an interrupted observation
+
+Origin 9105cb0. Run `pwsh -NoProfile -File tests/stability/many-selection.ps1`. Three of 30 expectations failed in the original, including the interrupted count and index paths. The new model includes four additional checks for mode changes and disposal. A persistent index error stopped after two reads. Logs artifacts/stability-many-readback-red.log and stability-many-readback-green.log. Rollback with git revert 554f4ce.
+
+## RACE-207 — Check a single selected index again after a transient exception
+
+The same fixture covered disclosure, refusal and pending history. The temporary index failure recovered with one native action. All 34 scenarios passed. Actual game table transitions and NVDA feedback remain pending. Rollback with git revert 554f4ce.
