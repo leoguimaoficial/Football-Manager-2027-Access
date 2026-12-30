@@ -1843,6 +1843,7 @@ FM.search = {
   session: null,
   committing: null,
   filtering: null,
+  closing: null,
   enqueue: function (work) {
     var next = FM.search.tail.then(work);
     FM.search.tail = next.catch(function (err) { FM.core.clog('Search interaction failed: ' + err.message); });
@@ -1862,6 +1863,7 @@ FM.search = {
   // A failed reply may follow a successful selection. Close only that native
   // session, then observe the real value; never repeat a selection automatically.
   recover: async function (job) {
+    if (job.owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
     if (FM.search.session && FM.search.session.input === job.input) { FM.search.session = null; }
     await FM.core.command('/searchdropdown/close?id=' + encodeURIComponent(job.input.id), function () {});
     if (!FM.search.current(job)) { return; }
@@ -1871,6 +1873,7 @@ FM.search = {
   },
   abandon: function () {
     FM.search.filtering = null;
+    FM.search.closing = null;
     if (FM.search.committing) {
       FM.search.committing.input.readOnly = false;
       FM.search.committing = null;
@@ -2040,19 +2043,32 @@ FM.search = {
     if (input) { FM.search.clearList(input); }
     var owner = input || (FM.core.dd && document.getElementById(FM.core.dd));
     if (!owner || !FM.search.is(owner)) { return; } // not a search session
+    var closing = FM.search.closing;
+    if (closing && closing.input === owner && FM.search.current(closing)) { return closing.promise; }
     if (!FM.search.timer && FM.core.dd !== owner.id && (!FM.search.session || FM.search.session.input !== owner)) { return; }
     clearTimeout(FM.search.timer); FM.search.timer = null;
     var job = FM.search.job(owner);
     // As in FM26, closing the list does not replace the native search text with
     // a previous choice. FM27 keeps that query independently of selection.
-    return FM.search.enqueue(async function () {
-      try { await FM.search.request('/searchdropdown/close?id=' + encodeURIComponent(owner.id)); }
-      catch (err) { await FM.search.recover(job); return; }
+    FM.search.closing = job;
+    function release() {
       if (FM.search.session && FM.search.session.input === owner) { FM.search.session = null; }
-      if (!FM.search.current(job)) { return; }
+      if (!FM.search.current(job)) { return false; }
       FM.core.dd = null;
-      FM.core.ddpend = false; FM.core.refresh();
+      FM.core.ddpend = false;
+      return true;
+    }
+    job.promise = FM.search.enqueue(function () {
+      if (job.owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
+      // A lost close reply is uncertain. Let the shared failure handler
+      // re-read the screen after release, without sending another close.
+      return FM.core.command('/searchdropdown/close?id=' + encodeURIComponent(owner.id), function () {
+        if (release()) { FM.core.refresh(); }
+      }, release);
+    }).finally(function () {
+      if (FM.search.closing === job) { FM.search.closing = null; }
     });
+    return job.promise;
   },
 
   // Key handler (registered with FM.core.onKey). All keys are handled on the combobox input, where

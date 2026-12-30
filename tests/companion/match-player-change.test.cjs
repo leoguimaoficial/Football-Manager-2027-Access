@@ -151,6 +151,35 @@ for (const scenario of ['typing', 'enter', 'cancel', 'blur', 'navigation', 'refu
   });
 }
 
+for (const situation of ['repeat', 'lost', 'screen change']) {
+  test('search cancellation dispatches no duplicate or obsolete close for ' + situation, async () => {
+    const s = setup({ card: false, change: false });
+    const { search } = s.context.FM;
+    const input = s.field;
+    input.tagName = 'INPUT';
+    input.hasAttribute = name => name === 'data-sdd';
+    input.removeAttribute = () => {};
+    input.matches = () => false;
+    search.session = { input, owner: '42' };
+    search.cancel(input);
+    await new Promise(setImmediate);
+    if (situation === 'repeat') search.cancel(input);
+    if (situation === 'screen change') {
+      s.context.FMTOKEN = '43';
+      s.core.abandonInteractionForScreenChange();
+      s.core.dd = 'new-owner';
+    }
+    if (situation === 'repeat') s.calls[0].reply('Search closed.');
+    else s.calls[0].reject(new Error('Lost close response'));
+    await new Promise(setImmediate);
+    for (const call of s.calls.slice(1)) call.reply('Search closed.');
+    await search.tail;
+    assert.equal(s.calls.filter(call => call.url.startsWith('/searchdropdown/close')).length, 1);
+    assert.equal(s.core.dd, situation === 'screen change' ? 'new-owner' : null);
+    assert.equal(s.refreshes.length, situation === 'screen change' ? 0 : 1);
+  });
+}
+
 test('Enter and Down reuse a pending filter and highlight the first result', async () => {
   const s = setup({ card: false, change: false });
   const { search } = s.context.FM;

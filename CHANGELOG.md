@@ -25,6 +25,7 @@ Version 0.1.0 is the first public release.
 - Close connections accepted during server shutdown instead of starting workers for the retired session.
 - Reject malformed local request targets and headers before they reach game commands.
 - Keep the inbox search return intact when closing a message with Escape or its Close button, even during repeated key presses.
+- Close a search list once when Escape and focus loss overlap, and recover from a lost reply without repeating the close.
 
 ## [0.10.0] - 2026-12-29
 
