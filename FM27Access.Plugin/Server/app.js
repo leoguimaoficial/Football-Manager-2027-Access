@@ -1145,9 +1145,13 @@ FM.core = {
   },
 
   // An action whose reply IS the feedback (a stepper's new value, a slider's clamped value,
-  // "Set to X", or an error). The reply is always spoken, then the screen resyncs.
+  // "Set to X", or an error). Speak the reply and resync while the same screen is current.
   sayPost: function (u, options) {
+    var owner = FM.core.screenIdentity(FMTOKEN);
     return FM.core.command(u, function (t) {
+      // A completed edit on a departed form must not speak over the new
+      // screen or start a second read there. Name updates keep the same owner.
+      if (owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
       FM.core.say(t);
       FM.core.refresh();
     }, null, options);

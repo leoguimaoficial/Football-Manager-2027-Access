@@ -59,6 +59,7 @@ Version 0.1.0 is the first public release.
 - Keep a newer cursor choice when the reading pane updates and return to the current message list with Alt+Left.
 - Keep queued shortcut keys tied to the field where you pressed them when a different settings screen opens.
 - Show the new screen's own field values when a form reuses an input ID, while keeping unfinished edits during updates to the same screen.
+- Keep delayed text, slider and stepper confirmations from interrupting the screen you have moved to.
 
 ## [0.10.0] - 2026-12-29
 

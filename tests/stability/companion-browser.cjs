@@ -53,7 +53,7 @@ async function run() {
     };
     const focus = () => page.evaluate(() => document.activeElement.id);
     async function body(html, token) {
-      await reply('/body', html, {'X-FM-Token':token,'X-FM-History-Index':'4','X-FM-Language':'en'});
+      await reply('/body', html, {'X-FM-Token':encodeURIComponent(token),'X-FM-History-Index':'4','X-FM-Language':'en'});
       await page.waitForFunction(() => !FM.core.refreshing, null, {timeout:3000});
     }
     await stream('open', '');
@@ -423,6 +423,29 @@ async function run() {
     await body(form('Club', 'Porto FC'), 'third-form');
     assert.equal(await name.inputValue(), 'Porto FC');
     assert.equal((await captureUrls()).length, 5);
+    await name.fill('Old club');
+    await page.keyboard.press('Tab');
+    await page.waitForFunction(() => requests.some(r => r.url.startsWith('/settext?id=name&screen=third-form')));
+    await stream('screen', 'fourth-form');
+    await body(form('Club', 'Braga'), 'fourth-form');
+    const beforeReply = await page.evaluate(() => requests.length);
+    await reply('/settext?id=name&screen=third-form&value=Old%20club', 'Set to Old club');
+    assert.deepEqual(await page.evaluate(start => requests.slice(start).map(r => r.url), beforeReply), []);
+    assert.equal(await name.inputValue(), 'Braga');
+    await page.evaluate(() => {
+      FM.core.setvalue('speed', 3);
+      FM.core.step('limit', 1);
+    });
+    await stream('screen', 'fourth-form\x1fnames:1');
+    await body(form('Club', 'Braga'), 'fourth-form\x1fnames:1');
+    await reply('/setvalue?id=speed&value=3&screen=fourth-form', 'Set to 3');
+    await reply('/speak?text=Set%20to%203', '');
+    await body(form('Club', 'Braga'), 'fourth-form\x1fnames:1');
+    await stream('screen', 'fifth-form');
+    await body(form('Club', 'Lisbon'), 'fifth-form');
+    const afterNavigation = await page.evaluate(() => requests.length);
+    await reply('/step?id=limit&dir=1&screen=fourth-form', 'Set to 2');
+    assert.equal(await page.evaluate(() => requests.length), afterNavigation);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
