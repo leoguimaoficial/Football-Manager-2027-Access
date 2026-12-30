@@ -15,21 +15,18 @@ namespace FM27Access.Navigation;
 /// </summary>
 public sealed class IdRegistry
 {
-    private readonly HashSet<string> _used = new();
+    // Base ids are always e followed by eight hex digits. A suffixed id
+    // cannot collide with a base id, so only the count per base is needed.
+    private readonly Dictionary<string, int> _counts = new();
 
-    public void Clear() => _used.Clear();
+    public void Clear() => _counts.Clear();
 
     public string Allocate(string key)
     {
         var id = "e" + Fnv1a(key).ToString("x8");
-        if (_used.Contains(id))
-        {
-            int n = 2;
-            while (_used.Contains(id + "-" + n)) n++;
-            id = id + "-" + n;
-        }
-        _used.Add(id);
-        return id;
+        _counts.TryGetValue(id, out int count);
+        _counts[id] = ++count;
+        return count == 1 ? id : id + "-" + count;
     }
 
     private static uint Fnv1a(string s)

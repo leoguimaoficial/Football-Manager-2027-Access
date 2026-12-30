@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Reduce the work needed to assign stable focus IDs to repeated controls and labels.
 - Open the intended player card after a date change and check the player again if the page was rebuilt.
 - Wait for a confirmed date and check the current field before opening a dropdown.
 - Preserve a search query and caret when a date selection rebuilds the page.

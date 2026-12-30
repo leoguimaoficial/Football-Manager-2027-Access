@@ -33,6 +33,23 @@ public class IdRegistryTests
     }
 
     [Fact]
+    public void RepeatedKeysKeepIndependentOrdinalsAcrossInterleavingAndClear()
+    {
+        var registry = new IdRegistry();
+        for (int render = 0; render < 2; render++)
+        {
+            var first = registry.Allocate("row");
+            var second = registry.Allocate("heading");
+            for (int ordinal = 2; ordinal <= 1000; ordinal++)
+            {
+                Assert.Equal(first + "-" + ordinal, registry.Allocate("row"));
+                Assert.Equal(second + "-" + ordinal, registry.Allocate("heading"));
+            }
+            registry.Clear();
+        }
+    }
+
+    [Fact]
     public void Clear_ResetsCollisionPool()
     {
         var reg = new IdRegistry();
