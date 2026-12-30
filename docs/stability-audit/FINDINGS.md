@@ -683,3 +683,7 @@ P1, the values listener and FM.core.refresh. An older live update rewrote the cu
 ## RACE-076 — An early live update is lost before its control exists
 
 P1, FMES values and FM.core.refresh. The server registered a new label before its HTTP response was delivered. A newer event arrived first and was discarded, leaving the earlier label on the page. Fixed in 8d2c615.
+
+## EXP-009 — Name-only revisions are timed as new reads behind a filter
+
+P2, PlayerNameRequests.NameObservation. A trailing filter or Navigator signature caused the SSE poll timestamp to replace the earlier native callback time. Isolated candidate e46174c on codex/stability-name-observation.
