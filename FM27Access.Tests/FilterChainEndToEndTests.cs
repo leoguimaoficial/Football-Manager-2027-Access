@@ -27,6 +27,63 @@ public class FilterChainEndToEndTests : IDisposable
     }
 
     [Fact]
+    public void FailedSpeechDoesNotSuppressAnExplicitRepeat()
+    {
+        var oldAction = SpeechPipeline.SpeakAction;
+        var oldClock = SpeechPipeline.TimeSource;
+        var oldObserver = SpeechPipeline.Observer;
+        var spoken = new List<string>();
+        int attempts = 0;
+        try
+        {
+            SpeechPipeline.TimeSource = () => 1000;
+            SpeechPipeline.Observer = spoken.Add;
+            SpeechPipeline.SpeakAction = (text, interrupt) =>
+            {
+                if (++attempts == 1) throw new InvalidOperationException("Unavailable");
+            };
+            Assert.Throws<InvalidOperationException>(() => SpeechPipeline.SpeakInterrupt("Player unavailable"));
+            SpeechPipeline.SpeakInterrupt("Player unavailable");
+            SpeechPipeline.SpeakInterrupt("Player unavailable");
+            Assert.Equal(2, attempts);
+            Assert.Equal(new[] { "Player unavailable" }, spoken);
+        }
+        finally
+        {
+            SpeechPipeline.SpeakAction = oldAction;
+            SpeechPipeline.TimeSource = oldClock;
+            SpeechPipeline.Observer = oldObserver;
+        }
+    }
+
+    [Fact]
+    public void DeduplicationUsesOnlyTheLastFiftyMilliseconds()
+    {
+        var oldAction = SpeechPipeline.SpeakAction;
+        var oldClock = SpeechPipeline.TimeSource;
+        long now = 2000;
+        var output = new List<bool>();
+        try
+        {
+            SpeechPipeline.TimeSource = () => now;
+            SpeechPipeline.SpeakAction = (text, interrupt) => output.Add(interrupt);
+            SpeechPipeline.SpeakQueued("Press");
+            now += 49;
+            SpeechPipeline.SpeakInterrupt("Press");
+            now++;
+            SpeechPipeline.SpeakInterrupt("Press");
+            now -= 500;
+            SpeechPipeline.SpeakQueued("Press");
+            Assert.Equal(new[] { false, true, false }, output);
+        }
+        finally
+        {
+            SpeechPipeline.SpeakAction = oldAction;
+            SpeechPipeline.TimeSource = oldClock;
+        }
+    }
+
+    [Fact]
     public void PlayerNameWithLinkAndCaptainSprite()
     {
         var input = "<link=\"player_123\"><b>John Smith</b></link> <sprite name=\"captain\">";
