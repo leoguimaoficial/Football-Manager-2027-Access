@@ -2026,7 +2026,7 @@ FM.dropdown = {
         FM.core.refresh();
       }
     }
-    FM.core.requestText('/dropdown/open?id=' + encodeURIComponent(p.id) + '&screen=' + encodeURIComponent(FMTOKEN)).then(function (h) {
+    p.promise = FM.core.requestText('/dropdown/open?id=' + encodeURIComponent(p.id) + '&screen=' + encodeURIComponent(FMTOKEN)).then(function (h) {
       if (!FM.dropdown.adopt(p)) { return; }
       var live = document.getElementById(p.id);
       var wanted = !p.cancelled && FM.dropdown.is(live) && document.activeElement === live;
@@ -2040,8 +2040,7 @@ FM.dropdown = {
       // re-resolve by id rather than the closure node). Close the orphaned game popup instead
       // of populating a control the user is no longer on.
       if (!wanted) {
-        FM.core.command('/dropdown/close?id=' + encodeURIComponent(p.id), resumeRefresh);
-        return;
+        return FM.core.command('/dropdown/close?id=' + encodeURIComponent(p.id), resumeRefresh);
       }
       // The server closed any previous session when this one opened; mirror that in the DOM
       // before adopting the new session.
@@ -2058,8 +2057,9 @@ FM.dropdown = {
       if (FM.dropdown.adopt(p)) {
         // A failed reply can follow a successful native popup open. Close
         // only this owner, so an unseen menu cannot block the next action.
-        FM.core.command('/dropdown/close?id=' + encodeURIComponent(p.id), resumeRefresh);
+        var close = FM.core.command('/dropdown/close?id=' + encodeURIComponent(p.id), resumeRefresh);
         if (!p.cancelled && document.activeElement === p.el) { FM.core.say('The dropdown could not be confirmed.'); }
+        return close;
       }
     });
   },
@@ -2153,24 +2153,25 @@ FM.search = {
   waiting: null,
   waitForDropdown: function (input, focusFirst) {
     var selection = FM.dropdown.committing;
+    var previous = selection || FM.dropdown.pending;
     var pending = FM.search.waiting;
-    if (!selection && !pending) return false;
+    if (!previous && !pending) return false;
     if (pending && pending.input === input) {
       pending.query = input.value;
       pending.focusFirst = pending.focusFirst || focusFirst;
       return true;
     }
-    if (!selection) return false;
-    // Claiming dd before the preceding selection settles would discard
-    // its acknowledgement and leave the old menu open in the document.
+    if (!previous) return false;
+    // A pending open can still adopt its menu after a search has taken
+    // ownership. Finish it or the selection before opening the search.
     var job = FM.search.job(input);
     job.query = input.value;
     job.focusFirst = focusFirst;
     FM.search.waiting = job;
-    selection.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
+    previous.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
       if (FM.search.waiting !== job) return;
       FM.search.waiting = null;
-      if (!selection.accepted || !FM.search.current(job) || input !== document.activeElement
+      if ((selection && !selection.accepted) || !FM.search.current(job) || input !== document.activeElement
           || input.disabled || input.value !== job.query) return;
       if (job.focusFirst) FM.search.run(input, job.query, true);
       else FM.search.onInput(input);
@@ -2521,14 +2522,15 @@ FM.player = {
     var origin = document.activeElement;
     var opening = FM.dropdown.begin(button);
     opening.card = true;
-    FM.core.requestText('/player/panel?id=' + encodeURIComponent(id)).then(function (h) {
+    opening.promise = FM.core.requestText('/player/panel?id=' + encodeURIComponent(id)).then(function (h) {
       if (!FM.dropdown.adopt(opening)) { return; }
       var panel = document.getElementById(id + '-panel');
       if (opening.cancelled || h.charAt(0) !== '<' || !panel || !button.isConnected) {
-        if (h.charAt(0) === '<') { FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {}); }
+        var close;
+        if (h.charAt(0) === '<') { close = FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {}); }
         else if (!opening.cancelled) { FM.core.say(h); }
         if (FM.core.ddpend) { FM.core.refresh(); }
-        return;
+        return close;
       }
       panel.innerHTML = h;
       FM.core.player = id;
@@ -2540,10 +2542,11 @@ FM.player = {
       }
     }).catch(function (err) {
       if (!FM.dropdown.adopt(opening)) { return; }
-      FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {});
+      var close = FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {});
       FM.core.clog('Player menu response failed: ' + err.message);
       if (!opening.cancelled) { FM.core.say('The player menu could not be confirmed.'); }
       if (FM.core.ddpend) { FM.core.refresh(); }
+      return close;
     });
   },
 
@@ -2564,7 +2567,7 @@ FM.player = {
         && screen === FM.core.screenIdentity(FMTOKEN)
         && button && button.isConnected && document.getElementById(id) === button;
     }
-    FM.core.requestText('/player/panel?id=' + encodeURIComponent(id)).then(function (h) {
+    reopening.promise = FM.core.requestText('/player/panel?id=' + encodeURIComponent(id)).then(function (h) {
       if (!FM.dropdown.adopt(reopening) || !current()) { return; }
       var panel = document.getElementById(id + '-panel');
       if (!panel) { FM.core.player = null; FM.core.dd = null; return; }
@@ -2595,7 +2598,7 @@ FM.player = {
       FM.core.ddpend = false;
       FM.player.teardownPanels();
       if (restoreFocus) { button.focus(); }
-      FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {
+      return FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {
         if (screen === FM.core.screenIdentity(FMTOKEN) && generation === FM.dropdown.gen) {
           FM.core.refresh();
         }
@@ -2672,7 +2675,7 @@ FM.player = {
     var loaded = document.querySelectorAll('select[data-player-sub][data-loaded]');
     for (var k2 = 0; k2 < loaded.length; k2++) { if (loaded[k2] !== s) { FM.dropdown.restore(loaded[k2]); } }
     var idx = s.getAttribute('data-index');
-    FM.core.requestText('/dropdown/expand?path=&index=' + idx + '&id=' + FM.dropdown.own()).then(function (h) {
+    p.promise = FM.core.requestText('/dropdown/expand?path=&index=' + idx + '&id=' + FM.dropdown.own()).then(function (h) {
       if (!FM.dropdown.adopt(p)) { return; }
       if (p.cancelled || !s.isConnected || document.activeElement !== s) { return; }
       if (h.charAt(0) !== '<') { FM.core.say(h); return; }

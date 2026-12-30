@@ -385,6 +385,30 @@ async function run() {
       }
       assert.equal(await page.evaluate(() => FM.core.dd), null);
     }
+    for (const mode of ['leave', 'escape', 'search']) {
+      await page.locator('#role').press('Enter');
+      await page.keyboard.press('Tab');
+      await city.fill('Lisboa');
+      await page.keyboard.press('ArrowDown');
+      if (mode === 'escape') await page.keyboard.press('Escape');
+      if (mode === 'leave') await page.keyboard.press('Tab');
+      const start = (await urls()).length;
+      await reply('/dropdown/open', '<option value="0">New</option>');
+      assert.equal(await page.evaluate(() => FM.core.dd), null);
+      assert.deepEqual((await urls()).slice(start), ['/dropdown/close?id=role']);
+      await reply('/dropdown/close', 'Closed.');
+      if (mode === 'search') {
+        await reply('/searchdropdown/open', '');
+        await reply('/searchdropdown/filter?q=Lisboa', '<li role="option" data-index="0">Lisboa</li>');
+        assert.equal(await page.evaluate(() => FM.core.dd), 'city');
+        await page.keyboard.press('Escape');
+        await reply('/searchdropdown/close', 'Search closed.');
+        await reply('/body', withSearch);
+      } else {
+        assert.deepEqual((await urls()).slice(start), ['/dropdown/close?id=role']);
+      }
+      assert.equal(await page.evaluate(() => FM.search.waiting), null);
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
   } finally {

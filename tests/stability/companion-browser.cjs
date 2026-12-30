@@ -1641,6 +1641,19 @@ async function run() {
       }
       assert.equal(await page.evaluate(() => FM.core.dd), null);
     }
+    await page.locator('#ana').press('Enter');
+    await page.keyboard.press('Shift+Tab');
+    await page.locator('#city').fill('Lima');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
+    await reply('/player/panel?id=ana', leaf('Ana'));
+    await reply('/searchdropdown/open', '');
+    await reply('/searchdropdown/filter', '<li role="option" data-index="0">Lima</li>');
+    assert.equal(await page.evaluate(() => FM.core.dd), 'city');
+    assert.equal(await page.locator('#ana-panel button').count(), 0);
+    await page.keyboard.press('Escape');
+    await reply('/searchdropdown/close', 'Search closed.');
+    await body(cardSearch, 'cards');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

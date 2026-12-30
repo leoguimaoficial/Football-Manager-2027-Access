@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep a search active when a player card or dropdown finishes opening after focus has moved.
 - Keep the previous dropdown choice and the latest search text when typing before a selection finishes.
 - Keep a newly opened dropdown usable when the preceding search closes or saves a choice.
 - Keep the announced cursor position when the game rebuilds a panel more than once.
