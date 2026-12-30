@@ -36,6 +36,36 @@ public class DropdownReadbackTests
     }
 
     [Fact]
+    public void InterruptedReadCanRecoverWithoutReplayingTheChoice()
+    {
+        long time = 0;
+        int reads = 0;
+        Assert.True(DropdownReadback.Confirm(() =>
+        {
+            if (++reads == 1) throw new InvalidOperationException("Binding still loading");
+            return (1, "New");
+        }, 1, "New", out var caption, () => time, delay => time += delay));
+        Assert.Equal(2, reads);
+        Assert.Equal(50, time);
+        Assert.Equal("New", caption);
+    }
+
+    [Fact]
+    public void RepeatedFailuresDoNotReturnAStaleCaption()
+    {
+        long time = 0;
+        int reads = 0;
+        Assert.False(DropdownReadback.Confirm(() =>
+        {
+            if (++reads == 1) return (0, "Old");
+            throw new InvalidOperationException("Binding unavailable");
+        }, 1, "New", out var caption, () => time, delay => time += delay));
+        Assert.Equal(2500, time);
+        Assert.Equal(51, reads);
+        Assert.Null(caption);
+    }
+
+    [Fact]
     public void CountsTimeSpentInUnity()
     {
         long time = 0;

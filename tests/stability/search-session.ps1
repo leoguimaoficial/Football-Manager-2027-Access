@@ -16,6 +16,7 @@ $project = @'
     <Compile Include="../../FM27Access.Navigation/DropdownHtml.cs" />
     <Compile Include="../../FM27Access.Speech/TextFilters.cs" />
     <Compile Include="../../FM27Access.Speech/Log.cs" />
+    <Compile Include="../../FM27Access.Speech/Degrade.cs" />
   </ItemGroup>
 </Project>
 '@
@@ -48,7 +49,13 @@ namespace FM27Access.Plugin.Adapters
             if (Mode == "screen") ServerHandles.Screen = "other";
             if (Mode == "after") throw new InvalidOperationException("after");
         }
-        public string ReadSelectionText() => Caption;
+        public int Reads;
+        public string ReadSelectionText()
+        {
+            if (Picks > 0 && (Mode == "unreadable" || Mode == "read" && ++Reads == 1))
+                throw new InvalidOperationException("Read interrupted");
+            return Caption;
+        }
     }
 }
 namespace FM27Access.Plugin.Server
@@ -128,9 +135,9 @@ namespace FM27Access.Plugin.Server
             if (mode == "stale") ServerHandles.Screen = "other";
             var result = SearchDropdownSession.Select(0, "city");
             var duplicate = SearchDropdownSession.Select(0, "city");
-            bool ok = opened == "" && filtered.StartsWith("<li") && (result == "Porto selected") == (mode == "after")
+            bool ok = opened == "" && filtered.StartsWith("<li") && (result == "Porto selected") == (mode is "after" or "read")
                 && !result.StartsWith("Error:") && adapter.Picks == (mode == "stale" ? 0 : 1)
-                && adapter.Hides == (mode is "screen" ? 0 : 1)
+                && adapter.Hides == (mode is "screen" or "read" or "unreadable" ? 0 : 1)
                 && !duplicate.EndsWith(" selected");
             Console.WriteLine($"mode={mode} native={native} ok={ok} picks={adapter.Picks} hides={adapter.Hides} result={result}");
             if (!ok) Failures++;
@@ -148,7 +155,7 @@ namespace FM27Access.Plugin.Server
             Case("legacy-publish", false, 0, 3, false);
             Case("native-read", true, 0, 2, false);
             foreach (bool native in new[] { true, false })
-            foreach (string mode in new[] { "after", "before", "same", "stale", "screen" })
+            foreach (string mode in new[] { "after", "before", "same", "stale", "screen", "read", "unreadable" })
                 Selection(mode, native);
             return Failures == 0 ? 0 : 1;
         }
