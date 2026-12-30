@@ -614,3 +614,14 @@ EXP-045 from codex/stability-cursor-cache at 37b2909 integrated at c3e5c94. 64 c
 - {"seed":3467,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5999999642372131}
 
 Seed 3198 on the integrated tree completed 10,000 transitions with 18,822 reads, 1314 simulated failures, 22 nodes, 49 listeners and 1,986,300 bytes of used JS heap after collection. Median 0.2 ms and p95 0.6 ms. The cap can evict a long-unused fallback. Native history and manual NVDA remain pending.
+
+## Integration 28 — 13ce68d
+
+EXP-046 and EXP-047 from codex/stability-name-callbacks at 15480d8 integrated at 13ce68d. 65 commands and Release passed. 1755 mod, seven script suites, 73 installer, 239 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree d2f520e4a8bf21c1474b62e4914f8fe1fc4a41bd. Logs artifacts/stability-gatemerge28-*.log and stability-merge28-build.log. All 23 checks and 10,000 shuffled callback answers passed at seed 3211. Three additional failures involved the same record and key across roots and two simultaneous readers. The current scope shares verified names. An ambiguous key reused during the five-second retention interval stays unnamed.
+
+- seed=3468 frames=50000 valid=20201 rejected=29799 elapsedMs=522
+- seed=3470 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4591 handles=275
+- {"seed":3471,"count":2000,"totals":[224,243,253,253,256,281,245,245],"pauses":0,"idleMs":0,"reads":3747,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":2986.6751999999997}
+- {"seed":3472,"count":10000,"totals":[1231,1276,1215,1275,1267,1245,1278,1213],"reads":13824,"updates":18706,"maxRetained":2}
+- elapsedMs=5034 rounds=206 executed=1344 expected=1344 expired=120 rejected=184 thrown=17 peak=8 pending=0 p95ms=33.492 handles=269 privateBytes=10641408 cpuMs=281 gc2=0
+- {"seed":3474,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
