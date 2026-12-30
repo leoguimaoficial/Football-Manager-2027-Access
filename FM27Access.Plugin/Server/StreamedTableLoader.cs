@@ -8,6 +8,28 @@ using UnityEngine.UIElements;
 
 namespace FM27Access.Plugin.Server;
 
+// Each harvest runs on a request thread and yields between frames. Apply
+// its profile only to the individual Unity read, then restore speech before
+// another action runs, including on a timeout or failed adapter.
+internal readonly struct TableReadFrame
+{
+    private readonly object panel;
+
+    internal TableReadFrame(object panel) => this.panel = panel;
+
+    internal T Invoke<T>(Func<T> read, [System.Runtime.CompilerServices.CallerMemberName] string caller = null,
+        [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
+    {
+        var owner = panel;
+        return MainThreadDispatcher.Invoke(() =>
+        {
+            using var restore = new AccessibilityServer.RestoreSpeechProfile();
+            AccessibilityServer.ActivateProfileFor(owner);
+            return read();
+        }, caller: caller, line: line);
+    }
+}
+
 /// <summary>
 /// Reads a streamed table's rows on the request (background) thread, filling a walked
 /// <see cref="ScreenWalker.TableItem"/>'s Rows/Truncated. Streamed rows bind their cell data
@@ -83,13 +105,14 @@ internal static class StreamedTableLoader
         lock (_readLock) return operation();
     }
 
-    internal static void Load(ScreenWalker.TableItem item, VisualElement playerSearch = null)
+    internal static void Load(ScreenWalker.TableItem item, object panel, VisualElement playerSearch = null)
     {
+        var frame = new TableReadFrame(panel);
         // The database walks its live headers on the render frame. That
         // walk validates the loaded grid before attaching the rows.
         if (playerSearch != null)
         {
-            LoadCore(item, playerSearch);
+            LoadCore(item, playerSearch, frame);
             return;
         }
         // FM27 can rebind an existing table's columns after a tab action. The
@@ -99,11 +122,11 @@ internal static class StreamedTableLoader
         // Bounded: continuous changes remain provisional, never mislabeled data.
         for (int attempt = 0; attempt < 3; attempt++)
         {
-            LoadCore(item, playerSearch);
+            LoadCore(item, playerSearch, frame);
             // The original loader already reports a vanished/unrealized list
             // as provisional. Do not turn that into another header-rebind load.
             if (item.Rows == null) return;
-            if (MainThreadDispatcher.Invoke(() => ReadHeadersAndFooter(item))) return;
+            if (frame.Invoke(() => ReadHeadersAndFooter(item))) return;
         }
         item.Rows = null;
         ServerText.LogBackground("[StreamedTableLoader] Columns changed throughout harvest; keeping the table provisional.");
@@ -130,7 +153,7 @@ internal static class StreamedTableLoader
         return true;
     }
 
-    private static void LoadCore(ScreenWalker.TableItem item, VisualElement playerSearch)
+    private static void LoadCore(ScreenWalker.TableItem item, VisualElement playerSearch, TableReadFrame frame)
     {
         var ctx = item.Context;
         try
@@ -151,7 +174,7 @@ internal static class StreamedTableLoader
                 {
                     try
                     {
-                        int? count = MainThreadDispatcher.Invoke<int?>(() =>
+                        int? count = frame.Invoke<int?>(() =>
                         {
                             if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                             // A detached table cannot realize again. Check its owner
@@ -216,7 +239,7 @@ internal static class StreamedTableLoader
                 // One slice. Each game-touching op aborts when a context menu is open or opening: the
                 // sweep's scrolling would recycle the menu's anchor row and the game would drop the
                 // menu (see ContextMenuGuard). The page being read is behind the modal menu anyway.
-                HarvestSlicer.Slice RunSlice(int fromIdx, int maxRows, HarvestSlicer.PendingRows pendingRows) => MainThreadDispatcher.Invoke(() =>
+                HarvestSlicer.Slice RunSlice(int fromIdx, int maxRows, HarvestSlicer.PendingRows pendingRows) => frame.Invoke(() =>
                 {
                     if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                     // The recommendations tile binds after the report arrives.
@@ -323,12 +346,12 @@ internal static class StreamedTableLoader
                             // resume the sliced harvest without waiting out
                             // the stalled-row budget. Every other row still
                             // has to pass its own readiness check.
-                            bool sharedReadiness = playerSearch != null || MainThreadDispatcher.Invoke(() =>
+                            bool sharedReadiness = playerSearch != null || frame.Invoke(() =>
                                 ElementBridge.IsInPanel(item.Table, "TeamSquadReport"));
                             if (sharedReadiness)
                                 observedPending.WaitForReadyRow(StuckStillMs, RowReadyStepMs,
                                     () => Environment.TickCount64,
-                                    () => MainThreadDispatcher.Invoke(() => ctx.PendingCellsAt(candidate)) == 0,
+                                    () => frame.Invoke(() => ctx.PendingCellsAt(candidate)) == 0,
                                     Thread.Sleep);
                             else Thread.Sleep((int)stillLeft);
                             // Rows that finished binding during the top-up sleep are picked up ready,
@@ -362,7 +385,7 @@ internal static class StreamedTableLoader
                         {
                             int from = i;
                             int to = Math.Min(i + StalledReadRows, stalled.Count);
-                            MainThreadDispatcher.Invoke(() =>
+                            frame.Invoke(() =>
                             {
                                 if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                                 for (int j = from; j < to; j++)
@@ -396,7 +419,7 @@ internal static class StreamedTableLoader
                         if (unstable) return -1;
                         if (idx == pageEnd && totalRows >= 0) return idx < totalRows ? 0 : -1;
                         if (cache.ContainsKey(idx)) return 0;
-                        bool realized = MainThreadDispatcher.Invoke(() =>
+                        bool realized = frame.Invoke(() =>
                         {
                             if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                             return ctx.ScrollToRow(idx) != null;
@@ -422,7 +445,7 @@ internal static class StreamedTableLoader
                     // game is not binding, and the poll answers ready with the row's honest current
                     // state instead of letting it wait out the full row budget. Closure state is
                     // only written inside dispatches while this thread blocks on them.
-                    PollAndRead = idx => MainThreadDispatcher.Invoke(() =>
+                    PollAndRead = idx => frame.Invoke(() =>
                     {
                         if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                         var polled = ctx.CountAndReadRow(idx);
@@ -440,7 +463,7 @@ internal static class StreamedTableLoader
                         stallSettled++;
                         return (0, row);
                     }),
-                    ReadRow = idx => cache.TryGetValue(idx, out var cached) ? cached : MainThreadDispatcher.Invoke(() =>
+                    ReadRow = idx => cache.TryGetValue(idx, out var cached) ? cached : frame.Invoke(() =>
                     {
                         if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                         ServerText.LogBackground($"[StreamedTableLoader] row {idx} never ready: {ctx.DescribePendingCells(idx)}");

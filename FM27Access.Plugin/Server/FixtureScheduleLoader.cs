@@ -59,8 +59,9 @@ internal static class FixtureScheduleLoader
     // must not scroll their validated row away while it realizes/rebinds.
     internal static readonly object ReadLock = new object();
 
-    internal static void Load(ScreenWalker.FixtureScheduleItem item)
+    internal static void Load(ScreenWalker.FixtureScheduleItem item, object panel)
     {
+        var frame = new TableReadFrame(panel);
         try
         {
             lock (ReadLock)
@@ -76,7 +77,7 @@ internal static class FixtureScheduleLoader
                 {
                     try
                     {
-                        totalRows = MainThreadDispatcher.Invoke(() =>
+                        totalRows = frame.Invoke(() =>
                         {
                             if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                             return item.Context.RowCount();
@@ -111,7 +112,7 @@ internal static class FixtureScheduleLoader
                 bool duplicatesLogged = false;
                 // One slice. Aborts when a context menu is open or opening — the sweep's scrolling
                 // would recycle the menu's anchor row and kill it (see ContextMenuGuard).
-                HarvestSlicer.Slice RunSlice(int fromIdx, int maxSliceRows) => MainThreadDispatcher.Invoke(() =>
+                HarvestSlicer.Slice RunSlice(int fromIdx, int maxSliceRows) => frame.Invoke(() =>
                 {
                     if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                     long t0 = Stopwatch.GetTimestamp();
@@ -181,7 +182,7 @@ internal static class FixtureScheduleLoader
                     ScrollAndCheckReady = idx =>
                     {
                         if (cache.ContainsKey(idx)) return 0;
-                        int pending = MainThreadDispatcher.Invoke(() =>
+                        int pending = frame.Invoke(() =>
                         {
                             if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                             return item.Context.ScrollToRowPending(idx);
@@ -200,12 +201,12 @@ internal static class FixtureScheduleLoader
                         }
                         return pending;
                     },
-                    PollAndRead = idx => MainThreadDispatcher.Invoke(() =>
+                    PollAndRead = idx => frame.Invoke(() =>
                     {
                         if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                         return item.Context.CountAndReadRow(idx);
                     }),
-                    ReadRow = idx => cache.TryGetValue(idx, out var cached) ? cached : MainThreadDispatcher.Invoke(() =>
+                    ReadRow = idx => cache.TryGetValue(idx, out var cached) ? cached : frame.Invoke(() =>
                     {
                         if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                         return item.Context.ReadRow(idx);

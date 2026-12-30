@@ -51,28 +51,22 @@ internal static class ReadingView
         // resolve renames/hides against the speech panel's profile.
         foreach (var (panel, _, items) in sections)
         {
-            bool activated = false;
             foreach (var item in items)
             {
                 bool streamed = item is ScreenWalker.TableItem { Context: not null }
                     or ScreenWalker.FixtureScheduleItem or ScreenWalker.ConditionTableItem
                     or ScreenWalker.ResponsibilitiesTableItem or ScreenWalker.StaffDutiesTableItem;
                 if (!streamed) continue;
-                if (!activated)
-                {
-                    MainThreadDispatcher.Invoke(() => { AccessibilityServer.ActivateProfileFor(panel); return true; }, 10000);
-                    activated = true;
-                }
                 if (item is ScreenWalker.TableItem t && t.Context != null)
-                    StreamedTableLoader.Load(t);
+                    StreamedTableLoader.Load(t, panel);
                 else if (item is ScreenWalker.FixtureScheduleItem fs)
-                    FixtureScheduleLoader.Load(fs);
+                    FixtureScheduleLoader.Load(fs, panel);
                 else if (item is ScreenWalker.ConditionTableItem ct)
-                    ConditionTableLoader.Load(ct);
+                    ConditionTableLoader.Load(ct, panel);
                 else if (item is ScreenWalker.ResponsibilitiesTableItem rt)
-                    ResponsibilitiesLoader.Load(rt);
+                    ResponsibilitiesLoader.Load(rt, panel);
                 else if (item is ScreenWalker.StaffDutiesTableItem sd)
-                    ResponsibilitiesLoader.LoadStaffDuties(sd);
+                    ResponsibilitiesLoader.LoadStaffDuties(sd, panel);
             }
         }
 

@@ -32,15 +32,16 @@ internal static class ResponsibilitiesLoader
     /// rows carry no controls, so each is read as text at its own index and nothing needs
     /// re-realising afterwards.
     /// </summary>
-    internal static void LoadStaffDuties(ScreenWalker.StaffDutiesTableItem item)
+    internal static void LoadStaffDuties(ScreenWalker.StaffDutiesTableItem item, object panel)
     {
+        var frame = new TableReadFrame(panel);
         var ctx = item.Context;
         try
         {
             lock (_readLock)
             {
                 long deadline = Environment.TickCount64 + SweepBudgetMs;
-                int total = MainThreadDispatcher.Invoke(() =>
+                int total = frame.Invoke(() =>
                 {
                     if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                     return ctx.StaffDutyCount();
@@ -54,7 +55,7 @@ internal static class ResponsibilitiesLoader
                     long rowDeadline = Environment.TickCount64 + GroupReadyBudgetMs;
                     while (true)
                     {
-                        row = MainThreadDispatcher.Invoke(() =>
+                        row = frame.Invoke(() =>
                         {
                             if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                             return ctx.ReadStaffDuty(i);
@@ -86,8 +87,9 @@ internal static class ResponsibilitiesLoader
         }
     }
 
-    internal static void Load(ScreenWalker.ResponsibilitiesTableItem item)
+    internal static void Load(ScreenWalker.ResponsibilitiesTableItem item, object panel)
     {
+        var frame = new TableReadFrame(panel);
         var ctx = item.Context;
         try
         {
@@ -95,7 +97,7 @@ internal static class ResponsibilitiesLoader
             {
                 long deadline = Environment.TickCount64 + SweepBudgetMs;
 
-                int total = MainThreadDispatcher.Invoke(() =>
+                int total = frame.Invoke(() =>
                 {
                     if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                     return ctx.GroupCount();
@@ -113,7 +115,7 @@ internal static class ResponsibilitiesLoader
                     long groupDeadline = Environment.TickCount64 + GroupReadyBudgetMs;
                     while (true)
                     {
-                        bool ready = MainThreadDispatcher.Invoke(() =>
+                        bool ready = frame.Invoke(() =>
                         {
                             if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                             return ctx.ScrollToGroupReady(g);
@@ -130,7 +132,7 @@ internal static class ResponsibilitiesLoader
                     long bindDeadline = Environment.TickCount64 + GroupReadyBudgetMs;
                     while (true)
                     {
-                        group = MainThreadDispatcher.Invoke(() =>
+                        group = frame.Invoke(() =>
                         {
                             if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                             return ctx.ReadGroup(g);
@@ -152,7 +154,7 @@ internal static class ResponsibilitiesLoader
                         while (Environment.TickCount64 < bindDeadline && Environment.TickCount64 < deadline)
                         {
                             Thread.Sleep(StepMs);
-                            var again = MainThreadDispatcher.Invoke(() =>
+                            var again = frame.Invoke(() =>
                             {
                                 if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                                 return ctx.ReadGroup(g);

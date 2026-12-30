@@ -1037,35 +1037,29 @@ internal static class AccessibilityServer
         // re-activates per section and restores the speech panel's profile when it finishes.
         foreach (var (panel, _, _, _, items) in sections)
         {
-            bool activated = false;
             foreach (var item in items)
             {
                 if (!IsStreamedItem(item)) continue;
-                if (!activated)
-                {
-                    MainThreadDispatcher.Invoke(() => { ActivateProfileFor(panel); return true; }, ComposeTimeoutMs);
-                    activated = true;
-                }
                 if (item is ScreenWalker.TableItem t && t.Context != null)
                 {
 #if FM27_DEVELOPER_TOOLS
                     var tableTiming = System.Diagnostics.Stopwatch.StartNew();
 #endif
-                    StreamedTableLoader.Load(t, t == playerSearch ? (VisualElement)panel : null);
+                    StreamedTableLoader.Load(t, panel, t == playerSearch ? (VisualElement)panel : null);
 #if FM27_DEVELOPER_TOOLS
                     Log.Debug($"[ComposeTiming] table={tableTiming.ElapsedMilliseconds}ms rows={t.Rows?.Count} columns={t.Headers.Count}");
 #endif
                 }
                 else if (item is ScreenWalker.FixtureScheduleItem fs)
-                    FixtureScheduleLoader.Load(fs);
+                    FixtureScheduleLoader.Load(fs, panel);
                 else if (item is ScreenWalker.LeagueTableItem lt)
-                    LeagueTableLoader.Load(lt);
+                    LeagueTableLoader.Load(lt, panel);
                 else if (item is ScreenWalker.ConditionTableItem ct)
-                    ConditionTableLoader.Load(ct);
+                    ConditionTableLoader.Load(ct, panel);
                 else if (item is ScreenWalker.ResponsibilitiesTableItem rt)
-                    ResponsibilitiesLoader.Load(rt);
+                    ResponsibilitiesLoader.Load(rt, panel);
                 else if (item is ScreenWalker.StaffDutiesTableItem sd)
-                    ResponsibilitiesLoader.LoadStaffDuties(sd);
+                    ResponsibilitiesLoader.LoadStaffDuties(sd, panel);
             }
         }
 
@@ -1081,7 +1075,7 @@ internal static class AccessibilityServer
             // The rows and the chart were read before the unticking, so both are now stale.
             foreach (var item in items)
                 if (item is ScreenWalker.TableItem t && t.Context != null)
-                    StreamedTableLoader.Load(t);
+                    StreamedTableLoader.Load(t, panel);
             MainThreadDispatcher.Invoke(() =>
             {
                 using var restore = new RestoreSpeechProfile();

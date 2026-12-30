@@ -25,8 +25,9 @@ internal static class LeagueTableLoader
     // scroll each other's rows out mid-read.
     private static readonly object _readLock = new object();
 
-    internal static void Load(ScreenWalker.LeagueTableItem item)
+    internal static void Load(ScreenWalker.LeagueTableItem item, object panel)
     {
+        var frame = new TableReadFrame(panel);
         try
         {
             lock (_readLock)
@@ -47,7 +48,7 @@ internal static class LeagueTableLoader
                     foreach (var kv in item.Context.SweepReadyRows(fromIdx, cache.ContainsKey))
                         cache[kv.Key] = kv.Value;
                 }
-                MainThreadDispatcher.Invoke(() =>
+                frame.Invoke(() =>
                 {
                     if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                     Harvest(0);
@@ -55,7 +56,7 @@ internal static class LeagueTableLoader
                 });
                 var ops = new StreamedTableReader<LeagueTableContext.Row>.Ops
                 {
-                    ScrollAndCheckReady = idx => cache.ContainsKey(idx) ? 0 : MainThreadDispatcher.Invoke(() =>
+                    ScrollAndCheckReady = idx => cache.ContainsKey(idx) ? 0 : frame.Invoke(() =>
                     {
                         if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                         int pending = item.Context.ScrollToRowPending(idx);
@@ -64,12 +65,12 @@ internal static class LeagueTableLoader
                         if (pending >= 0) Harvest(idx + 1);
                         return pending;
                     }),
-                    PollAndRead = idx => MainThreadDispatcher.Invoke(() =>
+                    PollAndRead = idx => frame.Invoke(() =>
                     {
                         if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                         return item.Context.CountAndReadRow(idx);
                     }),
-                    ReadRow = idx => cache.TryGetValue(idx, out var cached) ? cached : MainThreadDispatcher.Invoke(() =>
+                    ReadRow = idx => cache.TryGetValue(idx, out var cached) ? cached : frame.Invoke(() =>
                     {
                         if (ContextMenuGuard.MenuActive()) throw new ContextMenuGuard.AbortException();
                         return item.Context.ReadRow(idx);

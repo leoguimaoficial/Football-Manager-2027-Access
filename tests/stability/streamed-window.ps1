@@ -1,5 +1,9 @@
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '../..')
+$source = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/AccessibilityServer.cs')
+$begin = $source.IndexOf('    internal static void ActivateProfileFor(object panel)')
+$stop = $source.IndexOf('    public static void Start()', $begin)
+$profile = $source.Substring($begin, $stop - $begin)
 $work = Join-Path $root ('artifacts/window-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
 # Use the production loader, slicer, pager and reader with a changing
@@ -10,9 +14,11 @@ $project = @'
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>annotations</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../FM27Access.Navigation/FM27Access.Navigation.csproj" />
+    <Compile Include="../../FM27Access.Tests/TestHostSpec.cs" />
     <Compile Include="../../FM27Access.Plugin/Server/StreamedTableLoader.cs" />
     <Compile Include="../../FM27Access.Plugin/Server/FixtureScheduleLoader.cs" />
     <Compile Include="../../FM27Access.Plugin/Server/HarvestSlicer.cs" />
@@ -23,6 +29,8 @@ $project = @'
 '@
 $program = @'
 using FM27Access.Plugin.Contexts;
+using FM27Access.Navigation;
+using FM27Access.Tests;
 using FM27Access.Plugin.Server;
 using UnityEngine.UIElements;
 using Row = FM27Access.Plugin.Contexts.TableRow;
@@ -59,9 +67,24 @@ namespace FM27Access.Plugin
 }
 namespace FM27Access.Plugin.Server
 {
+    static class AccessibilityServer
+    {
+        // Profile
+    }
     static class MainThreadDispatcher
     {
-        internal static T Invoke<T>(Func<T> action) => action();
+        internal static int WrongProfile, LostSpeech;
+        internal static T Invoke<T>(Func<T> action, string caller = null, int line = 0)
+        {
+            // Between harvest calls, another panel restores its speech profile.
+            FM27Access.Navigation.Profiles.ProfileRegistry.ActivateForPanel("speech");
+            try { return action(); }
+            finally
+            {
+                if (FM27Access.Navigation.Profiles.ProfileRegistry.GetActiveProfile()?.PanelName != "speech")
+                    LostSpeech++;
+            }
+        }
     }
     static class ContextMenuGuard
     {
@@ -106,11 +129,21 @@ namespace FM27Access.Plugin.Contexts
         public int Sweeps;
         public int Visible = int.MaxValue;
         public int[] Changes;
-        public int RowCount() => Count;
-        public List<TableHeader> GetHeaders() => new();
+        public int RowCount()
+        {
+            return Count;
+        }
+        public List<TableHeader> GetHeaders()
+        {
+            if (FM27Access.Navigation.Profiles.ProfileRegistry.GetActiveProfile()?.PanelName != "table")
+                MainThreadDispatcher.WrongProfile++;
+            return new();
+        }
         public List<KeyValuePair<int, Row>> SweepReadyRows(int from, Func<int,bool> has, int end,
             int max, bool first, HarvestSlicer.PendingRows pending, out bool hitCap)
         {
+            if (FM27Access.Navigation.Profiles.ProfileRegistry.GetActiveProfile()?.PanelName != "table")
+                MainThreadDispatcher.WrongProfile++;
             Sweeps++;
             if (Sweeps <= Changes.Length && Changes[Sweeps - 1] != Count)
             {
@@ -133,7 +166,12 @@ namespace FM27Access.Plugin.Contexts
             return i < Count ? (VisualElement)Scope : null;
         }
         public (int pending, Row row) CountAndReadRow(int i) => (0, ReadRow(i));
-        public Row ReadRow(int i) => i < Count ? new Row(i, Generation) : null;
+        public Row ReadRow(int i)
+        {
+            if (FM27Access.Navigation.Profiles.ProfileRegistry.GetActiveProfile()?.PanelName != "table")
+                MainThreadDispatcher.WrongProfile++;
+            return i < Count ? new Row(i, Generation) : null;
+        }
         public int PendingCellsAt(int i) => 0;
         public Row ReadRowIfPendingStill(int i, int pending) => throw new InvalidOperationException();
         public string DescribePendingCells(int i) => "no pending cells";
@@ -169,7 +207,7 @@ static class Program
         item.Context.Count = initialCount;
         item.Context.Changes = counts;
         item.Context.Visible = visible;
-        StreamedTableLoader.Load(item);
+        StreamedTableLoader.Load(item, "table");
         var generations = item.Rows?.Select(row => row.Generation).Distinct().ToArray() ?? Array.Empty<int>();
         Console.WriteLine($"{name} sweeps={item.Context.Sweeps} actual={item.Context.Count} pages={item.PageCount} " +
             $"rows={item.Rows?.Count.ToString() ?? "unloaded"} generations={string.Join(",",generations)}");
@@ -188,7 +226,7 @@ static class Program
         var table = item.Context.Table;
         table.Changes = counts;
         table.Visible = visible;
-        FixtureScheduleLoader.Load(item);
+        FixtureScheduleLoader.Load(item, "table");
         var generations = item.Rows?.Select(row => row.Generation).Distinct().ToArray() ?? Array.Empty<int>();
         Console.WriteLine($"schedule {name} sweeps={table.Sweeps} actual={table.Count} " +
             $"rows={item.Rows?.Count.ToString() ?? "unloaded"} generations={string.Join(",",generations)}");
@@ -203,6 +241,25 @@ static class Program
     }
     public static void Main()
     {
+        foreach (var name in new[] { "table", "speech" })
+            FM27Access.Navigation.Profiles.ProfileRegistry.Register(new FM27Access.Navigation.Profiles.PanelProfile { PanelName = name });
+        new TestHostSpec {
+            GetPanelName = panel => (string)panel,
+            OnActivePanelChanged = FM27Access.Navigation.Profiles.ProfileRegistry.ActivateForPanel
+        }.Apply();
+        NavigationManager.OnPanelReady("speech", "Speech", false);
+        FM27Access.Navigation.Profiles.ProfileRegistry.ActivateForPanel("table");
+        var frame = new TableReadFrame("table");
+        try
+        {
+            frame.Invoke<int>(() => throw new ApplicationException("failed read"));
+            failures++;
+        }
+        catch (ApplicationException)
+        {
+            if (FM27Access.Navigation.Profiles.ProfileRegistry.GetActiveProfile()?.PanelName != "speech")
+                failures++;
+        }
         Run("stable", new[] {100}, 50, 2);
         Run("grow", new[] {100, 120}, 50, 3);
         Run("shrink", new[] {100, 20}, 20, 1);
@@ -226,11 +283,14 @@ static class Program
         Schedule("changes before first slice", new[] {120}, 120);
         Schedule("stable post-scroll", new[] {100}, 100, visible: 4);
         Schedule("changed post-scroll", new[] {100, 120}, 120, true, 4);
+        Console.WriteLine($"WrongProfile={MainThreadDispatcher.WrongProfile} LostSpeech={MainThreadDispatcher.LostSpeech}");
+        if (MainThreadDispatcher.WrongProfile + MainThreadDispatcher.LostSpeech != 0) failures++;
         if (failures != 0) throw new InvalidOperationException($"{failures} failed scenarios");
         Console.WriteLine("PASS: page count and generation consistency");
     }
 }
 '@
+$program = $program.Replace('// Profile', $profile)
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
 Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value $program -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release

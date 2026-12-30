@@ -65,25 +65,19 @@ internal static class ContextMenuCensusReport
         // their cell labels at read time), exactly as ComposeBody and ReadingView do.
         foreach (var (panel, items) in sections)
         {
-            bool activated = false;
             foreach (var item in items)
             {
                 bool streamed = item is ScreenWalker.TableItem { Context: not null }
                     or ScreenWalker.FixtureScheduleItem or ScreenWalker.ConditionTableItem;
                 if (!streamed) continue;
-                if (!activated)
-                {
-                    MainThreadDispatcher.Invoke(() => { AccessibilityServer.ActivateProfileFor(panel); return true; }, 10000);
-                    activated = true;
-                }
                 try
                 {
                     if (item is ScreenWalker.TableItem t && t.Context != null)
-                        StreamedTableLoader.Load(t);
+                        StreamedTableLoader.Load(t, panel);
                     else if (item is ScreenWalker.FixtureScheduleItem fs)
-                        FixtureScheduleLoader.Load(fs);
+                        FixtureScheduleLoader.Load(fs, panel);
                     else if (item is ScreenWalker.ConditionTableItem ct)
-                        ConditionTableLoader.Load(ct);
+                        ConditionTableLoader.Load(ct, panel);
                 }
                 catch (Exception ex) { Log.Warn($"[ctxcensus] streamed load failed, marks from that table skipped: {ex.Message}"); }
             }
