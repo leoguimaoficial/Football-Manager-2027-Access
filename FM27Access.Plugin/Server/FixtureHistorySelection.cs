@@ -145,7 +145,7 @@ internal sealed class FixtureHistorySelection
         if (reference != _snapshot.Reference)
             throw new InvalidOperationException("The previously selected fixture has changed. Choose it again.");
         Issued = true;
-        if (!context.SelectRow(_snapshot.Index, out _))
+        if (!context.IssueRowSelection(_snapshot.Index, out _))
             throw new InvalidOperationException("The previously selected fixture is not available now.");
         return false;
     }

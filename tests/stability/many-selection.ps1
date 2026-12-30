@@ -38,14 +38,23 @@ namespace SI.UI
     class VirtualisedList
     {
         public VirtualisedList(IntPtr ptr) { }
-        public enum SelectionModes { Many, One }
-        public SelectionModes SelectionMode => SelectionModes.Many;
+        public enum SelectionModes { Many, One, ExactlyOne, AtLeastOne }
+        public SelectionModes SelectionMode => Mode == "changed-mode" ? SelectionModes.Many : Disclosure
+            ? (Mode == "exact" ? SelectionModes.ExactlyOne : SelectionModes.One) : SelectionModes.Many;
+        public List<int> SelectionInternal => Mode == "detached" ? null : new() { SelectedIndex };
+        public bool IsItemSelectable(int index) => Mode != "disabled";
         public Selection<int> Selection => Mode == "unavailable" ? null : new();
         public VirtualisedList Controller => this;
         public void UpdateSelection(bool toggle, bool range, int index)
         {
             Clicks++;
             if (Mode == "before") throw new InvalidOperationException("before");
+            if (Disclosure)
+            {
+                if (Mode is not ("refused" or "late")) SelectedIndex = index;
+                if (Mode == "after") throw new InvalidOperationException("after");
+                return;
+            }
             if (Mode != "unchanged") Selected += Mode == "remove" ? -1 : 1;
             if (Mode == "after") throw new InvalidOperationException("after");
         }
@@ -65,7 +74,7 @@ namespace Contexts
         Il2CppSystem.Object GetVirtualisedList() => new();
         int RowCount() => 3;
         TableContext FindRowByDataIndex(int index) => this;
-        TableContext ReadRow(int index) => this;
+        TableContext ReadRow(int index) => Disclosure && Mode == "label" ? throw new InvalidOperationException("label") : this;
         TableContext BuildRowModel(TableContext row, int index) => row;
         object CollectColumnCells(TableContext row) => row;
         string BuildSelectionLabel(object cells, object model)
@@ -77,6 +86,8 @@ $between = @'
 class Program
 {
     public static int Clicks, Selected;
+    public static bool Disclosure;
+    public static int SelectedIndex;
     public static string Mode;
     readonly int Row = 1;
 '@
@@ -97,6 +108,25 @@ $test = @'
             Console.WriteLine($"mode={mode} count={Selected} clicks={Clicks} result={result} pass={ok}");
             if (!ok) failures++;
         }
+        Disclosure = true;
+        foreach (var mode in new[]{"normal","exact","after","before","refused","label","detached","disabled","changed-mode","invalid"})
+        {
+            Mode = mode; Clicks = 0; SelectedIndex = 0;
+            string label = null;
+            bool confirmed = false, threw = false;
+            try { confirmed = new Contexts.TableContext().SelectRow(mode == "invalid" ? 3 : 1, out label); }
+            catch (Exception) { threw = true; }
+            bool expected = mode is "normal" or "exact" or "after" or "label";
+            bool ok = !threw && confirmed == expected && Clicks == (mode is "disabled" or "changed-mode" or "invalid" ? 0 : 1)
+                && (!expected || SelectedIndex == 1) && (mode != "label" || label == null);
+            Console.WriteLine($"mode={mode} selected={SelectedIndex} clicks={Clicks} confirmed={confirmed} threw={threw} pass={ok}");
+            if (!ok) failures++;
+        }
+        Mode = "late"; Clicks = 0; SelectedIndex = 0;
+        bool issued = new Contexts.TableContext().IssueRowSelection(1, out var list);
+        bool pending = issued && Clicks == 1 && list.SelectionInternal[0] == 0;
+        Console.WriteLine($"history pending={pending} calls={Clicks}");
+        if (!pending) failures++;
         return failures;
     }
 }

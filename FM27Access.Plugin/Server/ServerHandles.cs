@@ -1785,7 +1785,7 @@ internal static class ServerHandles
                     if (!TryValidate(out var error)) return error;
                     var ctx = new Contexts.TableContext(Table, new ClassificationCache());
                     if (!ctx.SelectRow(Row, out var label))
-                        return "That row is no longer available. Refresh.";
+                        return "The row selection could not be confirmed. Refresh.";
                     return string.IsNullOrEmpty(label) ? "Selected" : "Selected " + label;
                 });
             }
@@ -1829,7 +1829,7 @@ internal static class ServerHandles
                         if (Contexts.TableContext.CountPendingCells(row) > 0 || ++stable < StableFrames) return null;
                         if (ServerText.IsDisabled(el)) return "That control is disabled.";
                         if (IsManySelectRowSelector) return ToggleManyRow(ctx);
-                        if (!ctx.SelectRow(Row, out var label)) return "That row is no longer available. Refresh.";
+                        if (!ctx.SelectRow(Row, out var label)) return "The row selection could not be confirmed. Refresh.";
                         return string.IsNullOrEmpty(label) ? "Selected" : "Selected " + label;
                     }
                     // The click has already gone in; the only thing left is to see the game own the

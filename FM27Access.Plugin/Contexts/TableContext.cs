@@ -1665,18 +1665,46 @@ internal sealed class TableContext : IContainerContext
     /// container directly and the index is the stored data index, so there is NO ScrollTo and no element
     /// re-realisation — it cannot be defeated by a recycled row's stale worldBound or a shared-scroll
     /// shift. Sets <paramref name="label"/> to the row's selection label for the announcement when the
-    /// row happens to be realised (best-effort, no scroll). False if the list or its controller is gone.
+    /// row happens to be realised (best-effort, no scroll). False if the selected index is unconfirmed.
     /// </summary>
     public bool SelectRow(int dataIndex, out string label)
     {
         label = null;
+        if (!IssueRowSelection(dataIndex, out var vl)) return false;
+        try
+        {
+            if (vl.SelectionInternal is not { Count: 1 } selected || selected[0] != dataIndex) return false;
+        }
+        catch (System.Exception ex)
+        {
+            Speech.Degrade.Note($"table disclosure selection unreadable ({ex.GetType().Name})");
+            return false;
+        }
+        try { label = ReadRow(dataIndex)?.SelectionLabel; }
+        catch (System.Exception ex)
+        {
+            Speech.Degrade.Note($"table disclosure label unavailable ({ex.GetType().Name})");
+        }
+        return true;
+    }
+
+    // History restoration observes the selected fixture independently over
+    // subsequent frames. Its initial call only needs to issue the selection.
+    internal bool IssueRowSelection(int dataIndex, out SI.UI.VirtualisedList vl)
+    {
+        vl = null;
         var virtList = GetVirtualisedList();
         if (virtList == null) return false;
-        var vl = new SI.UI.VirtualisedList(((Il2CppSystem.Object)virtList).Pointer);
+        vl = new SI.UI.VirtualisedList(((Il2CppSystem.Object)virtList).Pointer);
         var controller = vl.Controller;
-        if (controller == null) return false;
-        controller.UpdateSelection(false, false, dataIndex);
-        label = ReadRow(dataIndex)?.SelectionLabel;
+        if (controller == null || dataIndex < 0 || dataIndex >= RowCount()
+            || vl.SelectionMode is not (SI.UI.VirtualisedList.SelectionModes.One or SI.UI.VirtualisedList.SelectionModes.ExactlyOne)
+            || !vl.IsItemSelectable(dataIndex)) return false;
+        try { controller.UpdateSelection(false, false, dataIndex); }
+        catch (System.Exception ex)
+        {
+            Speech.Degrade.Note($"table disclosure interrupted ({ex.GetType().Name})");
+        }
         return true;
     }
 
