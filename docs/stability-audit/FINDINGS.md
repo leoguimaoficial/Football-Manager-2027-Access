@@ -939,3 +939,7 @@ P2, ShotOneShot, DefenceOneShot and PutInPlayOneShot. Subtracting two signed sli
 ## EXP-036 — Partial commentary windows skip late match events
 
 P1, MatchBallLocation. Five scans reported the playback index even when the event list stopped earlier. In the controlled model, a late goal, restart, defence, shot and turnover were all lost. Candidate 1cf5502 on codex/stability-event-window. Native list timing and live event delivery require qualification.
+
+## RACE-098 — An older viewer can reverse the latest possession claim
+
+P1, TurnoverClaim.Observe. A scan captured before the latest possession could arrive late and move the shared bookmark backwards or repeat a claim. Reject a live scan that does not advance the index, retaining the explicit reset on a break. Fixed in 6d711cd.
