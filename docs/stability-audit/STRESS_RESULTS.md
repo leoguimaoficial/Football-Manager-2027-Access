@@ -1469,3 +1469,9 @@ The five screen families ran 103, 104, 104, 109, 96 times in message, form, Cale
 - {"seed":4377,"count":10000,"totals":[1234,1213,1321,1195,1221,1250,1306,1260],"reads":13839,"updates":18816,"maxRetained":2}
 - elapsedMs=5012 rounds=205 executed=1360 expected=1360 expired=128 rejected=152 thrown=22 peak=8 pending=0 p95ms=35.767 handles=264 privateBytes=10522624 cpuMs=406 gc2=0
 - {"seed":4379,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## Mixed paced navigation — 4293
+
+Started 2026-12-30T17:16:56.646Z on Chromium 149.0.7827.55. `node tests/stability/journey-browser.cjs 4293 100000 1800` passed in 1800.016 s. Client 1c59618 SHA256 431ff6aaea0d2b981861982a3f285478e6c15534b793c7a789e2cc145b76207b. Harness SHA256 131346b86d0770745d31b1210d7aa109fce0f12461400dbb35c61487f6d0891f, generated Calendar fixture SHA256 949ae865da7f7b67b94ff92f99c31353791383d2763e856acb6db9075db78bbf and morph SHA256 1acff8c8dd54939e4d3d4452014bbffe1fdd0be0cfb9a890b07318a58047b4b9. See artifacts/stability-journey-paced30.log.
+
+The five screen families ran 643, 619, 638, 604, 657 times in message, form, Calendar, pitch and reconnect order. All 25 ordered pairs were covered. 2193/2193 activations, 619 field writes, 172 message closes, 7268 body reads, 2776 speech requests and 326 diagnostic requests. The final frame had no pending actions. 263 intentional idle intervals totaled 1109.966 s. Median 1.70 ms, p95 3.50 ms excluding the pacing delays. 56 samples, runner RSS 104488960–109568000 bytes, JS heap 2521716–3519280 bytes, nodes 33–6622 and listeners 49–215. Builds and independent fixtures overlapped, so latency is descriptive.
