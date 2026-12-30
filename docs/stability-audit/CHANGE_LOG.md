@@ -1337,3 +1337,11 @@
 ## BUG-017 — Restrict playback to decoded buffers
 
 - P2, origin 7a7806a. A controlled audio graph rejected the unexpected source creation (artifacts/stability-bad-cues-model-before.log). After, unknown cues and replay markers create no sources. All 17 audio cases passed. All 20 targeted commands passed including 1747 mod, seven scripts, 232 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3144 and 10,000 value transitions at seed 3145. Release passed. No real device or game audio was used. Rollback with git revert 3e8711e.
+
+## BUG-018 — Keep the last finite match audio observation
+
+- P2. Run `node --test tests/companion/audio-startup.test.cjs`. The delayed model replaced [0.8, 0.9] with [Infinity, -Infinity] (artifacts/stability-cue-range-before.log). After, the previous levels survive decoding and invalid observations leave the active pan, distance, height and pressure unchanged. Rollback with git revert 6dcacb4.
+
+## BUG-019 — Respect the touchline gain ceiling
+
+- P2. The controlled graph set gain 1.786734 instead of 0.446684 (artifacts/stability-cue-range-before.log). After, either side tops out at the same gain as the valid edge. All 19 audio cases pass, including opt-in, late decoding and reconnect cases. Controlled graph only. Rollback with git revert 6dcacb4.

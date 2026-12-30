@@ -923,3 +923,11 @@ P2, FM.metronome.set. A property inherited from the object prototype could start
 ## BUG-017 — An inherited name reaches the sound source
 
 P2, FM.audio.play and playDirect. A prototype property could be passed as a decoded buffer. Store decoded buffers in a dictionary without inherited keys. Fixed in 3e8711e.
+
+## BUG-018 — A nonfinite match reading replaces a pending position
+
+P2, Companion audio channels. Infinite values could replace delayed readings and produce invalid gain targets. Require finite inputs before changing position, cadence, level or stage. Fixed in 6dcacb4.
+
+## BUG-019 — An out-of-range position amplifies the touchline bed
+
+P2, FM.drone.set. A value four times the normalized position yielded four times the intended amplitude. Clamp the signed reading before storing or applying it. Fixed in 6dcacb4.
