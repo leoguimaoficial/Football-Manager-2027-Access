@@ -135,3 +135,7 @@ P1, AccessibilityServer.HandleRequest. A completed action could lose its structu
 ## A11Y-013 — Missing wing and pressure signals during startup
 
 P1, FM.drone and FM.pressure. The first level could arrive before audio buffers or player preferences and be lost until the server sent a different value. Corrected in 5c6b633. Simulated audio only.
+
+## RACE-018 — Previous visit delivered after returning to the same screen
+
+P1, FM.core.refresh. A response from the original visit could change markup before the queued re-read on an A → B → A transition. Corrected in a58aab5. The browser fixture verifies the intermediate DOM as well as final convergence.

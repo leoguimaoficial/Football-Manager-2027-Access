@@ -262,3 +262,9 @@
 - P1, origin af7dc7b, candidate 5c6b633. Run `node --test tests/companion/audio-startup.test.cjs`. Send wing and pressure values before decoding completes, then finish decoding without another event. The first run started zero of five sources. A delayed settings read showed the same symptom. An intermediate candidate started all five after the previous stream had ended.
 - Cause — the client discarded current levels during initialization, while the server sends only changes. Hold one pending reading per bed and consume it when settings and buffers are ready. Clear on explicit disable and stream replacement. Preserve silence by default, the existing pressure thresholds and common stem start.
 - Verification — 12 focused checks passed including both loading orders, disabled settings, reconnect, no duplicate sources and synchronized starts. Eighth cumulative gate passed. Synthetic audio graph only. No live game or NVDA. Rollback with git revert 5c6b633.
+
+## RACE-018 — Guard an older visit to a reused screen
+
+- P1, origin 28530ad, candidate a58aab5. Run `node tests/stability/navigation-browser.cjs 2731 32`. At iteration 23, read Page9, observe Report2 then Page9, and deliver the previous Page9 body. The superseded response changed the DOM before recovery. Expected no intermediate change.
+- Cause — the current token matched the earlier visit. When an arrival overtakes the read, also check the complete body's observation time against the most recent screen event. Keep provisional reads, hard refreshes, name updates and newer responses intact.
+- Verification — same seed passed. Seed 2733 passed 10,000 transitions. 64 focused, 205 JS, nine distribution, 1719 mod, seven script suites and the full Companion fixture passed. Release clean. No native gameplay or NVDA. Rollback with git revert a58aab5.
