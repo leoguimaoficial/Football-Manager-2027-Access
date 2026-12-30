@@ -317,6 +317,48 @@ test('a player role selection still refreshes the open card', async () => {
   assert.equal(s.calls[1].url, '/player/panel?id=card');
   assert.equal(s.refreshes.length, 0);
   s.calls[1].reply('<p>Role</p>');
+  await new Promise(setImmediate);
+  assert.equal(s.panel.innerHTML, '<p>Role</p>');
+  assert.equal(s.document.activeElement, s.button);
+  assert.equal(s.core.dd, 'card');
+});
+
+test('an old role response cannot reopen a reused card or steal focus after navigation', async () => {
+  const s = setup({ change: false });
+  s.dropdown.resolve(s.field);
+  const commit = s.dropdown.committing.promise;
+  s.calls[0].reply('Role selected');
+  await commit;
+  s.context.FMTOKEN = '43';
+  s.core.abandonInteractionForScreenChange();
+  const nextPanel = { innerHTML: '' };
+  const nextButton = { ...s.button };
+  s.document.getElementById = id => id === 'card' ? nextButton : nextPanel;
+  const focus = s.document.activeElement = { id: 'new-screen' };
+  s.calls[1].reply('<p>Old role</p>');
+  await new Promise(setImmediate);
+  assert.equal(nextPanel.innerHTML, '');
+  assert.equal(s.document.activeElement, focus);
+  assert.equal(s.core.dd, null);
+  assert.equal(s.core.player, null);
+  assert.equal(s.calls.length, 2);
+});
+
+test('a late role response cannot undo a completed Escape', async () => {
+  const s = setup({ change: false });
+  s.dropdown.resolve(s.field);
+  const commit = s.dropdown.committing.promise;
+  s.calls[0].reply('Role selected');
+  await commit;
+  s.player.collapse('card');
+  s.calls[2].reply('');
+  await new Promise(setImmediate);
+  s.calls[1].reply('<p>Old role</p>');
+  await new Promise(setImmediate);
+  assert.equal(s.panel.innerHTML, '');
+  assert.equal(s.core.player, null);
+  assert.equal(s.core.dd, null);
+  assert.equal(s.calls.length, 3);
 });
 
 test('the player menu holds off refreshes and ignores duplicate opens', async () => {

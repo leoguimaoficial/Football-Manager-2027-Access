@@ -2083,16 +2083,28 @@ FM.player = {
   // Re-read the open panel in place after a commit: fresh values, card stays expanded, focus
   // returns to the card button.
   panelRefresh: function (id) {
+    // A role commit can outlive Escape, a new menu or a screen change.
+    // A recycled card id alone cannot identify the original interaction.
+    var button = document.getElementById(id);
+    var screen = FM.core.screenIdentity(FMTOKEN);
+    var generation = ++FM.dropdown.gen;
+    function current() {
+      return FM.core.player === id && generation === FM.dropdown.gen
+        && screen === FM.core.screenIdentity(FMTOKEN)
+        && button && button.isConnected && document.getElementById(id) === button;
+    }
     FM.core.requestText('/player/panel?id=' + encodeURIComponent(id)).then(function (h) {
+      if (!current()) { return; }
       var panel = document.getElementById(id + '-panel');
       if (!panel) { FM.core.player = null; FM.core.dd = null; return; }
       if (h.charAt(0) !== '<') { panel.innerHTML = ''; FM.core.player = null; FM.core.dd = null; FM.core.say(h); return; }
       panel.innerHTML = h;
       FM.core.player = id;
       FM.core.dd = id;
-      var b = document.getElementById(id);
-      if (b) { b.focus(); }
-    }).catch(function (err) { FM.dropdown.failed(encodeURIComponent(id), 'The player menu', err); });
+      button.focus();
+    }).catch(function (err) {
+      if (current()) { FM.dropdown.failed(encodeURIComponent(id), 'The player menu', err); }
+    });
   },
 
   collapse: function (id) {

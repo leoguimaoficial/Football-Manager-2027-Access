@@ -9,6 +9,7 @@ Version 0.1.0 is the first public release.
 ## [Unreleased]
 
 - Release expired requests immediately when the game stops processing frames, so old screen references and cancelled actions do not accumulate in the Companion queue.
+- Keep the current screen and keyboard focus when a delayed player role response arrives after navigation or Escape.
 
 ## [0.10.0] - 2026-12-29
 
