@@ -1035,3 +1035,19 @@ Two Enter keydowns before the February response left focus on the opener instead
 ## A11Y-079 — Held Enter closes a player card after the response
 
 On the completed response a repeated keydown cleared the current player before a genuine selection. The same gesture now keeps the card open, and a separate Profile press emits exactly one selection with focus back on the card. Fixed in af46f78.
+
+## A11Y-080 — A held inbox key interrupts return focus
+
+P1, FM.msgview.open. A repeat after the command reply left a second pending intent, interrupting unread-row focus on return. A held Enter now leaves the original open and return intact. Fixed in 3228c19.
+
+## RACE-104 — A second inbox choice reports a false error over a completed modal
+
+P1, FM.msgview.open. A genuine second press after acknowledgement but before the body had arrived prompted a false missing-message notice and an extra read. A confirmed modal now supersedes the older list intent. Fixed in 3228c19.
+
+## RACE-105 — An undispatched message crosses a return to the same inbox
+
+P1, FM.msgview.open. The original command reached a new DOM row in another visit with the same inbox id. An intervening body or screen event now revokes the selection. Fixed in 3228c19.
+
+## RACE-106 — A stale failure interrupts a later inbox visit
+
+P1, FM.msgview.open. A failed read after a return to the same inbox triggered a warning and reread there. The old visit now releases its own pending intent without interrupting the reader. Fixed in 3228c19.

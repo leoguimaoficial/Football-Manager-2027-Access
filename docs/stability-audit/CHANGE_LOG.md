@@ -1466,3 +1466,23 @@
 - P1, Companion FM.player.toggle. Origin 1277f5c, candidate af46f78. Run `node tests/stability/companion-browser.cjs`. Keep Enter held on the card until the panel response arrives, then repeat. The pending guard has ended and a second click closes the card (artifacts/stability-held-player-state-before.log). Expected card, observed null. Attempting to select Profile emitted no command (stability-held-leaf-before.log).
 - Extend the existing repeat guard to player openers. After, the same gesture retains the expanded state and session. A separate Profile press emits exactly one selection and preserves focus and return behavior. Keep explicit open, close, Escape and submenu interactions.
 - All three keyboard fixes passed the shared cumulative gate. Controlled Chromium only. Native FM27, WebView2 and manual NVDA remain untested in the absence of a disposable live session. The timing checks cover the existing synthetic navigation workload. Recheck held activation on inbox rows after the transport response. Rollback with git revert af46f78.
+
+## A11Y-080 — Keep one message intent across the opening response
+
+- P1, Companion keyboard handler, origin af46f78. Run `node tests/stability/inbox-browser.cjs`. Hold Enter across the command response, then deliver the message body. Before, a new pendingOpen survived after the first response (artifacts/stability-inbox-held-pending-before.log) and focus did not return to the next unread message (stability-inbox-held-before.log).
+- Suppress repeat for the table Subject button in app.js. One native request, no additional intent, focus on the reading pane and return to the correct moved unread row. The same test retains a separate double press while the command is in flight. The controlled browser fixture passed with the existing accessibility audits. Rollback with git revert 3228c19.
+
+## RACE-104 — Respect the confirmed reading pane
+
+- P1, Companion message coordination, origin af46f78. In the inbox fixture, send a fresh second press after the first reply and before the modal body. The return-screen comparison stripped the modal suffix and treated the old list as current. The reading pane appeared with a false warning and extra read (artifacts/stability-inbox-ack-before.log).
+- Capture the exact visit while waiting for the body. The confirmed modal retains its focus and identity without a spurious request. The original in-list message rebind remains available. Rollback with git revert 3228c19.
+
+## RACE-105 — Bind delayed selection to the originating visit
+
+- P1, origin af46f78. Run `node --test tests/companion/message-return-focus.test.cjs` using the production client. Queue a message while the list is refreshing. Model a departure and return by either revision counter. The old owner comparison allowed a request to new-origin. Expected zero requests, observed one (artifacts/stability-inbox-visit-original.log).
+- Check FM.core.captureVisit before resolving the actual record. Both counter paths pass. The normal case still resolves the same message under its new id when the visit is continuous. Rollback with git revert 3228c19.
+
+## RACE-106 — Bound failed-body feedback to the original inbox
+
+- P1, origin af46f78. In the same unit fixture fail a queued read after the body visit changes. The original rejection handler used only the stripped owner and generated a missing-message warning. In the isolated original run 51 passed and two failed. After guarding the failure with the same visit, all 53 passed. Current-visit failure still reports and refreshes.
+- All four cases passed the 30-command gate and Release. Controlled Chromium, unit models and seeded navigation only. Native FM27, WebView2 and manual NVDA require a separate environment. Keep ordinary new selections, modal return and unread filtering. Follow with a provisional body round trip during a history shortcut. Rollback with git revert 3228c19.
