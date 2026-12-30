@@ -14,6 +14,7 @@ Version 0.1.0 is the first public release.
 - Cancel a pending popup request when navigation invalidates it during a screen refresh.
 - Resume screen updates when a dropdown fails to open or is cancelled before its options arrive.
 - Preserve a full screen refresh deferred by a popup so the next read updates the focused control correctly.
+- Send a tactical instruction only once while its confirmation is pending and keep late replies from changing another screen's focus.
 
 ## [0.10.0] - 2026-12-29
 

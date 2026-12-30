@@ -528,6 +528,13 @@ FM.core = {
       FM.dropdown.gen++;
     }
     if (FM.dropdown) { FM.dropdown.committing = null; }
+    if (FM.ti) {
+      FM.ti.committing = null;
+      if (FM.ti.pending) {
+        clearTimeout(FM.ti.pending.timer);
+        FM.ti.pending = null;
+      }
+    }
     FM.core.dd = null;
     FM.core.ddpend = false;
     FM.core.player = null;
@@ -3994,20 +4001,24 @@ FM.ti = {
     } finally { FM.ti.restoring = false; }
   },
 
-  // Id of the select whose commit is in flight, so the focusout revert stands down for it (the
+  // The select's own commit is in flight, so the focusout revert stands down for it (the
   // commit's own resolution rebuilds the DOM); the deferred-refresh flag stays on FM.core.dd.
   committing: null,
 
   commit: function (s) {
+    if (FM.ti.committing) { return; }
     if (FM.core.dd && FM.core.dd !== s.id) { return; }   // another popup session owns the screen
     var idx = s.selectedIndex;
     var short = FM.ti.names(s)[idx];
     if (short === undefined) { return; }
-    FM.ti.committing = s.id;
+    var selection = { id: s.id, owner: FM.core.screenIdentity(FMTOKEN) };
+    FM.ti.committing = selection;
     var route = s.getAttribute('data-ti-set')
       || (s.hasAttribute('data-ti-remote') ? '/teaminstructions/remoteset' : '/teaminstructions/set');
     FM.core.command(route + '?id=' + encodeURIComponent(s.id) + '&opt=' + idx + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
+        if (FM.ti.committing !== selection) { return; }
         FM.ti.committing = null;
+        if (selection.owner !== FM.core.screenIdentity(FMTOKEN) || FM.core.dd !== s.id) { return; }
         FM.core.dd = null;
         var live = document.getElementById(s.id);
         if (t === 'ok') {
@@ -4023,8 +4034,9 @@ FM.ti = {
           FM.core.refresh();
         }
       }, function () {
-        if(FM.ti.committing===s.id)FM.ti.committing = null;
-        if(FM.core.dd===s.id)FM.core.dd = null;
+        if (FM.ti.committing !== selection) { return; }
+        FM.ti.committing = null;
+        if (FM.core.dd === s.id) FM.core.dd = null;
       });
   },
 
@@ -4047,6 +4059,10 @@ FM.ti = {
         return true;
       }
       return false;
+    }
+    if (FM.ti.committing && /^(Enter|Space|Escape|Home|End|Arrow(Up|Down|Left|Right))$/.test(e.code)) {
+      e.preventDefault();
+      return true;
     }
     if (e.code === 'Enter') { e.preventDefault(); FM.ti.commit(s); return true; }
     if (e.code === 'Escape') { e.preventDefault(); FM.ti.restore(s, true); return true; }
@@ -4317,7 +4333,7 @@ document.addEventListener('focusout', function (e) {
 // select's own commit is in flight (its resolution handles the DOM).
 document.addEventListener('focusout', function (e) {
   var s = e.target;
-  if (!FM.ti.is(s) || FM.ti.committing === s.id) { return; }
+  if (!FM.ti.is(s) || FM.ti.committing?.id === s.id) { return; }
   if (s.getAttribute('data-loaded')) { FM.ti.restore(s); }
 });
 
