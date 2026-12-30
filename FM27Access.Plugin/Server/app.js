@@ -1492,6 +1492,13 @@ FM.dropdown = {
     if (s.hasAttribute('data-fm-value-at')) { fresh.setAttribute('data-fm-value-at', s.getAttribute('data-fm-value-at')); }
     if (s.hasAttribute('data-card-options')) { fresh.setAttribute('data-card-options', '1'); }
     if (s.hasAttribute('data-fm-player-change')) { fresh.setAttribute('data-fm-player-change', '1'); }
+    // Switching between card submenus rebuilds the previous select. Its
+    // parent card and root index are required to open that submenu again.
+    if (s.hasAttribute('data-player-sub')) {
+      fresh.setAttribute('data-player-sub', '1');
+      fresh.setAttribute('data-card', s.getAttribute('data-card'));
+      fresh.setAttribute('data-index', s.getAttribute('data-index'));
+    }
     var al = s.getAttribute('aria-label');
     if (al !== null) { fresh.setAttribute('aria-label', al); }
     var op = document.createElement('option');
