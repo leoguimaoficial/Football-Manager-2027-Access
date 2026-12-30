@@ -1864,3 +1864,11 @@ Origin 179ef09. Run `./.tools/dotnet/dotnet.exe test installer/FM27Access.Instal
 ## BUG-059 — Give each guide request a unique staging path
 
 Origin 179ef09. Run `./.tools/dotnet/dotnet.exe test installer/FM27Access.Installer.Tests -c Release --filter "FullyQualifiedName~GuideRefreshDoesNotTouch|FullyQualifiedName~InvalidGuideLeaves"`. The original online and offline fixtures both lost the earlier guide staging file. The corrected cases preserved the earlier file and removed their own temporary files. An invalid document left the old guide intact. All six download and guide checks passed using only a local handler. See artifacts/stability-download-before.log and stability-download-final.log. Rollback with git revert 645e692.
+
+## RACE-148 — Preserve the attempted move for readback after dispatch
+
+Origin 645e692. Run `pwsh -NoProfile -File tests/stability/move-readback.ps1`. A synthetic swap changed both positions before the callback failed. The production path returned The move couldn’t be completed. See artifacts/stability-move-repro.log. The corrected code verified immediate and delayed swaps, preserved the refusal before dispatch and left detached and unconfirmed cases uncertain. The in-game handler model checked immediate, unknown and invalid cases. Exactly one drop per attempted move. See artifacts/stability-move-after-final.log. The model does not identify the native cause of REPORT-002. Rollback with git revert 093fc2a.
+
+## RACE-149 — Require the requested chip at the destination after dispatch
+
+Origin 645e692. The same fixture reproduced the false failure after an applied drop. The corrected eight scenarios verified immediate and delayed arrival and rejected unrelated changes, detachment, preflight errors and native refusals. See artifacts/stability-move-repro.log and stability-move-after-final.log. Native category binding pending. Rollback with git revert 093fc2a.

@@ -1116,3 +1116,14 @@ Interval p95 31.599–36.541 ms with injected frame withholding. Process handles
 - {"seed":3927,"count":10000,"totals":[1240,1256,1310,1220,1215,1272,1247,1240],"reads":13715,"updates":18747,"maxRetained":2}
 - elapsedMs=5023 rounds=203 executed=1344 expected=1344 expired=136 rejected=144 thrown=24 peak=8 pending=0 p95ms=33.471 handles=265 privateBytes=10559488 cpuMs=188 gc2=0
 - {"seed":3929,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate moveReadback — 093fc2a
+
+80 commands and Release passed. 1760 mod, seven script suites, 90 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The production move paths passed 19 controlled cases. No attempted drop was dispatched twice. Native substitution qualification remains pending. Staged tree b6038deb197b3b716a4cbc1d65f650fa2ad0430b. Logs artifacts/stability-gatemoveReadback-*.log and stability-moveReadback-build.log.
+
+- seed=3941 frames=50000 valid=20030 rejected=29970 elapsedMs=412
+- seed=3943 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4562 handles=275
+- {"seed":3944,"count":2000,"totals":[243,264,269,235,241,220,249,279],"pauses":0,"idleMs":0,"reads":3731,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3019.1899000000003}
+- {"seed":3945,"count":10000,"totals":[1264,1302,1233,1244,1213,1216,1307,1221],"reads":13833,"updates":18658,"maxRetained":2}
+- elapsedMs=5017 rounds=223 executed=1368 expected=1368 expired=208 rejected=208 thrown=16 peak=8 pending=0 p95ms=33.496 handles=273 privateBytes=10850304 cpuMs=344 gc2=0
+- {"seed":3947,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

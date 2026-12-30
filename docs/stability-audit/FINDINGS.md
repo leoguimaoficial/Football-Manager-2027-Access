@@ -1419,3 +1419,11 @@ P1 isolated installer, DownloadService.DownloadAsync. A failure before opening t
 ## BUG-059 — Guide refresh removed an earlier staged document
 
 P1 isolated installer, DocumentationService.GetAsync. Guide refresh used one fixed staging path and cleaned it even after an offline response. Use a private name for each fetch, keeping the last guide until validation succeeds. Fixed in 645e692.
+
+## RACE-148 — A completed pitch move could report failure after a late exception
+
+P1 modeled match control, PitchMoveEngine.TryMove and MoveAndSettle. An exception raised inside the drop call discarded an already applied move. Keep the intended result, check the original formation for the direct keyboard handler and allow the server to verify the complete move on later frames. Fixed in 093fc2a.
+
+## RACE-149 — Set-piece moves could report failure even after the requested chip arrived
+
+P1 modeled set-piece control, SetPieceInstructions.TryMove and SetPieceMoveHandle.Activate. An exception after dispatch prevented readback. An unrelated header change alone could also be insufficient evidence. Check both the changed header and the requested slot under the original destination. Fixed in 093fc2a.
