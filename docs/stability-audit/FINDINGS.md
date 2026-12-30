@@ -495,3 +495,7 @@ P1, FM.navigator.focusMenuTree and focusBox. The browser treated a filtered titl
 ## A11Y-058 — Down Arrow selects a hidden tree item
 
 P1, FM.navigator.key and setExpanded. A result hidden by a manual collapse received the only tab stop while focus remained in the input. Fixed in cbc9ecd.
+
+## A11Y-059 — Previous descriptions and status readings interrupt a reopened screen
+
+P1, FM.describe and FM.continuebtn. Returning to the same screen and command made an obsolete description and status audible. Fixed in 5f5da47.

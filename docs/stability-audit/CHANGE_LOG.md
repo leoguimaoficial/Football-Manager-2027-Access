@@ -789,3 +789,9 @@
 - P1, origin 743af9f, candidate cbc9ecd. Run `node tests/stability/navigator-browser.cjs`. Filter for Training, collapse Team, Shift+Tab to the input and press Down. Exit 1, fmnavq instead of fmnav-t2 (artifacts/stability-branchbefore.log).
 - The stored result survived the collapse. Reveal only its ancestors for the explicit focus move without persisting the temporary expansion.
 - After, the first result was visible and focused with one tab stop. Escape and browse expansions passed. 71 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Navigator, browser, dropdown, seed 2903 and Release passed. Native menu and manual NVDA pending. Rollback with git revert cbc9ecd.
+
+## A11Y-059 — Keep shortcut readings within their issuing visit
+
+- P1, origin cbc9ecd, candidate 5f5da47. Run `node tests/stability/companion-browser.cjs`. Request Alt+I and Alt+Backslash. Leave and return to the same control, then deliver both old responses. Exit 1, 48 speech calls instead of 46 (artifacts/stability-statusbefore.log).
+- The unchanged node, command context and screen identity passed the old checks. Capture the screen event revision for each read. Use the same guard for success and failure.
+- After, both old responses were quiet and the next explicit status request was spoken. Gate 37 passed. Native status and manual NVDA pending. Rollback with git revert 5f5da47.
