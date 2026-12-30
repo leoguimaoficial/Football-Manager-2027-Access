@@ -33,7 +33,7 @@ internal static class ReadingView
             // This diagnostic observes the existing page. BeginBody would close
             // its native dropdown, clear its command/value registrations and
             // reset editable-pitch state without replacing the companion DOM.
-            var active = NavigationManager.GetActivePanel();
+            using var restore = new AccessibilityServer.RestoreSpeechProfile();
 
             var built = new List<(object Panel, string Title, List<ScreenWalker.RenderItem> Items)>();
             foreach (var pv in panels)
@@ -43,7 +43,6 @@ internal static class ReadingView
                 AccessibilityServer.ActivateProfileFor(pv.Panel);
                 built.Add((pv.Panel, pv.Title, HtmlRenderer.WalkPanel(pv.Panel)));
             }
-            AccessibilityServer.ActivateProfileFor(active);
             return built;
         }, 10000);
 
@@ -94,7 +93,7 @@ internal static class ReadingView
     // restore the speech panel's profile.
     private static string RenderSections(List<(object Panel, string Title, List<ScreenWalker.RenderItem> Items)> sections)
     {
-        var active = NavigationManager.GetActivePanel();
+        using var restore = new AccessibilityServer.RestoreSpeechProfile();
         var sb = new StringBuilder();
         if (sections.Count == 0)
         {
@@ -111,7 +110,6 @@ internal static class ReadingView
             else
                 RenderItems(sb, items);
         }
-        AccessibilityServer.ActivateProfileFor(active);
         return sb.ToString();
     }
 

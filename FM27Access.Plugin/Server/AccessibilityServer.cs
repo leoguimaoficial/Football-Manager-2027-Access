@@ -80,6 +80,14 @@ internal static class AccessibilityServer
         NavigationManager.RaiseActivePanelChanged(name ?? "");
     }
 
+    // A partial walk or render can leave a foreign profile active when its
+    // caller times out or a native adapter throws. Restore the speech owner
+    // on the same dispatch, including when the active panel changed.
+    internal readonly struct RestoreSpeechProfile : IDisposable
+    {
+        public void Dispose() => ActivateProfileFor(NavigationManager.GetActivePanel());
+    }
+
     public static void Start()
     {
         if (_running) return;
@@ -946,7 +954,6 @@ internal static class AccessibilityServer
             var panels = InteractivePanels.Current();
             if (NavigatorIndex.ReportOpening(panels)) throw new ForegroundOpeningException();
             using var nameRead = new PlayerNameRequests.PanelRead(panels);
-            var active = NavigationManager.GetActivePanel();
 
             string tok = ServerText.ScreenToken(panels);
             // Order this observation before the walk, including the streamed
@@ -968,6 +975,7 @@ internal static class AccessibilityServer
                 deferredTitle = panels[0];
                 panels = panels.GetRange(1, 1);
             }
+            using (new RestoreSpeechProfile())
             foreach (var pv in panels)
             {
                 // Nobody is waiting for this compose any more (its caller timed out and already
@@ -987,7 +995,6 @@ internal static class AccessibilityServer
                     : new List<ScreenWalker.RenderItem> { playerSearch };
                 built.Add((pv.Panel, pv.Title, pv.IsTitleBar, pv.IsOverlay, items));
             }
-            ActivateProfileFor(active);
             MoveMatchControllerToggleToPageEnd(built);
 
             // The browser tab title is the foremost (highest-layer) panel's name; no page <h1>.
@@ -1077,6 +1084,7 @@ internal static class AccessibilityServer
                     StreamedTableLoader.Load(t);
             MainThreadDispatcher.Invoke(() =>
             {
+                using var restore = new RestoreSpeechProfile();
                 ActivateProfileFor(panel);
                 Features.SingleAttributeChart.RereadCharts(items);
                 return true;
@@ -1120,9 +1128,9 @@ internal static class AccessibilityServer
                         token = currentToken;
                         readAt = NativeValueRevision.Next();
                     }
+                    using var restore = new RestoreSpeechProfile();
                     ActivateProfileFor(foreground[1].Panel);
                     var items = HtmlRenderer.WalkPanel(foreground[1].Panel);
-                    ActivateProfileFor(NavigationManager.GetActivePanel());
                     if (!AttachPlayerSearchRows(items, playerSearch))
                         throw new ForegroundOpeningException();
                     sections[0].Items.Clear();
@@ -1274,9 +1282,9 @@ internal static class AccessibilityServer
         List<(object Panel, string Title, bool IsTitleBar, bool IsOverlay, List<ScreenWalker.RenderItem> Items)> sections,
         InteractivePanels.PanelView title)
     {
+        using var restore = new RestoreSpeechProfile();
         ActivateProfileFor(title.Panel);
         var items = HtmlRenderer.WalkPanel(title.Panel);
-        ActivateProfileFor(NavigationManager.GetActivePanel());
         sections.Insert(0, (title.Panel, title.Title, title.IsTitleBar, title.IsOverlay, items));
     }
 
@@ -1330,7 +1338,7 @@ internal static class AccessibilityServer
                 if (item is ScreenWalker.PitchGridItem pitch && pitch.Editable?.Count > 0)
                     hasEditablePitch = true;
         HtmlRenderer.BeginBody(preservePageHandles, hasEditablePitch);
-        var active = NavigationManager.GetActivePanel();
+        using var restore = new RestoreSpeechProfile();
         var sb = new StringBuilder();
         bool nativeDialogOnly = sections.Count == 1 && sections[0].Panel is SI.Bindable.Panel soleDialog
             && (soleDialog.PanelID?.name == "GenericModalDialog" || ServerText.HasNativeDialogActions(soleDialog));
@@ -1459,7 +1467,6 @@ internal static class AccessibilityServer
             if (nativeDialogOnly || covering) sb.Append(friendlyForm ? "</main>" : "</div>");
             index++;
         }
-        ActivateProfileFor(active);
         return sb.ToString();
     }
 

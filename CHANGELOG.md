@@ -39,6 +39,7 @@ Version 0.1.0 is the first public release.
 - Preserve the current control when player names arrive while a filter or menu is open.
 - Keep delayed name updates tied to the current screen and share verified names across its cards.
 - Keep player menu actions tied to the current card and wait for its selection to finish before activating the next control.
+- Restore the active panel’s speech settings after an interrupted screen read.
 - Discard queued shortcut keys when leaving and reopening the key assignment screen.
 - Keep delayed Continue, holiday and bookmark feedback from interrupting a later visit.
 - Keep descriptions, Continue status and match shortcuts tied to the current visit when a screen changes between live updates.
