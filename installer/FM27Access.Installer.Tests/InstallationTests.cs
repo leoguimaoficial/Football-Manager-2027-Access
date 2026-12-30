@@ -616,6 +616,57 @@ public sealed class OnlineTests
         Assert.Empty(Directory.EnumerateFiles(f.Root, "*.download-*"));
     }
 
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("[null]")]
+    [InlineData("[{}]")]
+    [InlineData("[{\"draft\":false,\"tag_name\":\"v0.10.0\",\"assets\":{}}]")]
+    public async Task BrokenCatalogResponseKeepsTheLastGoodCatalog(string response)
+    {
+        using var f = new Fixture();
+        var file = Path.Combine(f.Root, "releases.json");
+        var version = "0.10.0";
+        var url = "https://github.com/" + Distribution.Repository + "/releases/download/v" + version + "/";
+        var manifest = new ReleaseAsset("FM27Access-Manifest.json", new Uri(url + "FM27Access-Manifest.json"), 100, null);
+        var package = new ReleaseAsset("FM27Access-v0.10.0.zip", new Uri(url + "FM27Access-v0.10.0.zip"), 200, null);
+        var cached = new ReleaseCatalog([new(version, "v" + version, DateTimeOffset.UnixEpoch, "notes", false, manifest, package)],
+            true, DateTimeOffset.UnixEpoch);
+        Distribution.Save(file, cached);
+        var before = File.ReadAllBytes(file);
+        using var download = new DownloadService(new Handler(_ => new(HttpStatusCode.OK) { Content = new StringContent(response) }));
+        var result = await new GitHubReleaseService(download, f.Root).GetAsync(default);
+        Assert.False(result.Online);
+        Assert.Equal(cached.Checked, result.Checked);
+        Assert.Equal(cached.Releases.Single(), result.Releases.Single());
+        Assert.Equal(before, File.ReadAllBytes(file));
+        Assert.Equal([file], Directory.GetFiles(f.Root, "*.json"));
+    }
+
+    [Fact]
+    public async Task BrokenCatalogWithoutCacheReportsInvalidData()
+    {
+        using var f = new Fixture();
+        using var download = new DownloadService(new Handler(_ => new(HttpStatusCode.OK) { Content = new StringContent("[{}]") }));
+        await Assert.ThrowsAsync<InvalidDataException>(() => new GitHubReleaseService(download, f.Root).GetAsync(default));
+        Assert.Empty(Directory.GetFiles(f.Root, "*.json"));
+    }
+
+    [Fact]
+    public async Task CancelledCatalogRequestDoesNotReturnTheCache()
+    {
+        using var f = new Fixture();
+        Distribution.Save(Path.Combine(f.Root, "releases.json"), new ReleaseCatalog([], true, DateTimeOffset.UnixEpoch));
+        using var cancel = new CancellationTokenSource();
+        using var download = new DownloadService(new Handler(_ =>
+        {
+            cancel.Cancel();
+            throw new OperationCanceledException(cancel.Token);
+        }));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new GitHubReleaseService(download, f.Root).GetAsync(cancel.Token));
+    }
+
     [Fact] public async Task EmptyOfficialCatalogAndOfflineCacheAreDistinct()
     {
         using var f = new Fixture(); using var d = new DownloadService(new Handler(_ => new(HttpStatusCode.OK) { Content = new StringContent("[]") }));

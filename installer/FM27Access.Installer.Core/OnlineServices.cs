@@ -88,6 +88,30 @@ public sealed class DownloadService : IDisposable
 
 public sealed class GitHubReleaseService(DownloadService download, string cacheRoot)
 {
+    private static ModRelease? ReadRelease(JsonElement entry)
+    {
+        try
+        {
+            if (entry.GetProperty("draft").GetBoolean()) return null;
+            string tag = entry.GetProperty("tag_name").GetString()!;
+            SemVersion version;
+            try { version = SemVersion.Parse(tag); } catch (InvalidDataException) { return null; }
+            var assets = entry.GetProperty("assets").EnumerateArray().Select(a => new ReleaseAsset(a.GetProperty("name").GetString()!,
+                new(a.GetProperty("browser_download_url").GetString()!), a.GetProperty("size").GetInt64(),
+                a.TryGetProperty("digest", out var digest) ? digest.GetString() : null)).ToArray();
+            var manifest = assets.SingleOrDefault(a => a.Name == "FM27Access-Manifest.json");
+            string value = tag.TrimStart('v');
+            var package = assets.SingleOrDefault(a => a.Name == $"FM27Access-v{value}.zip");
+            if (manifest is null || package is null) return null;
+            DownloadService.ValidateOrigin(manifest.Url);
+            DownloadService.ValidateOrigin(package.Url);
+            return new(value, tag, entry.GetProperty("published_at").GetDateTimeOffset(), entry.GetProperty("body").GetString() ?? "",
+                entry.GetProperty("prerelease").GetBoolean() || version.Pre.Length > 0, manifest, package);
+        }
+        catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or FormatException or ArgumentException)
+        { throw new InvalidDataException("Malformed release catalog entry.", ex); }
+    }
+
     public async Task<ReleaseCatalog> GetAsync(CancellationToken ct)
     {
         string cache = Path.Combine(cacheRoot, "releases.json"), temp = Path.Combine(cacheRoot, Guid.NewGuid() + ".json");
@@ -99,20 +123,8 @@ public sealed class GitHubReleaseService(DownloadService download, string cacheR
                 var entries = await download.JsonAsync<JsonElement[]>(new($"https://api.github.com/repos/{Distribution.Repository}/releases?per_page=100&page={page}"), temp, ct);
                 foreach (var e in entries)
                 {
-                    if (e.GetProperty("draft").GetBoolean()) continue;
-                    string tag = e.GetProperty("tag_name").GetString()!;
-                    SemVersion version;
-                    try { version = SemVersion.Parse(tag); } catch (Exception ex) when (ex is InvalidDataException or OverflowException) { continue; }
-                    var assets = e.GetProperty("assets").EnumerateArray().Select(a => new ReleaseAsset(a.GetProperty("name").GetString()!,
-                        new(a.GetProperty("browser_download_url").GetString()!), a.GetProperty("size").GetInt64(),
-                        a.TryGetProperty("digest", out var digest) ? digest.GetString() : null)).ToArray();
-                    var manifest = assets.SingleOrDefault(a => a.Name == "FM27Access-Manifest.json");
-                    string value = tag.TrimStart('v');
-                    var package = assets.SingleOrDefault(a => a.Name == $"FM27Access-v{value}.zip");
-                    if (manifest is null || package is null) continue;
-                    DownloadService.ValidateOrigin(manifest.Url); DownloadService.ValidateOrigin(package.Url);
-                    list.Add(new(value, tag, e.GetProperty("published_at").GetDateTimeOffset(), e.GetProperty("body").GetString() ?? "",
-                        e.GetProperty("prerelease").GetBoolean() || version.Pre.Length > 0, manifest, package));
+                    var release = ReadRelease(e);
+                    if (release is not null) list.Add(release);
                 }
                 if (entries.Length < 100) break;
                 if (page == 100) throw new InvalidDataException("Release catalog pagination limit reached.");
@@ -120,7 +132,8 @@ public sealed class GitHubReleaseService(DownloadService download, string cacheR
             var result = new ReleaseCatalog(list.OrderByDescending(r => SemVersion.Parse(r.Version)).ToArray(), true, DateTimeOffset.UtcNow);
             Distribution.Save(cache, result); return result;
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException && !ct.IsCancellationRequested)
+        catch (Exception ex) when (!ct.IsCancellationRequested &&
+            ex is HttpRequestException or IOException or TaskCanceledException or JsonException or InvalidDataException)
         {
             if (!File.Exists(cache)) throw;
             return Distribution.Read<ReleaseCatalog>(cache) with { Online = false };
