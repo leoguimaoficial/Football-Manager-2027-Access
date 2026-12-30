@@ -427,3 +427,7 @@ P1, FM.dropdown.resolve. Keyboard return to the same role selector before the de
 ## RACE-049 — A role commit leaves live controls with no session owner
 
 P1, FM.player.panelRefresh and FM.dropdown. A second Enter and sibling submenu interaction both sent requests with a blank owner while the card was reopening. Fixed in 442853d.
+
+## RACE-050 — A draft from an earlier condition is submitted under the new context
+
+P1, FM.core.refresh and settext. A rule replacement retained the old age draft and sent it under the new context when the user pressed Tab. Fixed in 5905bfa.

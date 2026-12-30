@@ -693,3 +693,9 @@
 - P1, origin 1b459fc, candidate 442853d. Run `node tests/stability/companion-browser.cjs`. Select Defender and hold the panel reply. Press Enter again and move to Duty and press Enter. Exit 1 with two ownerless requests, select and expand (artifacts/stability-playerbefore.log).
 - The commit ended the native session while the old controls remained actionable. Use the pending-open lifecycle for the panel, reject ownerless selection, expansion and back, and route Escape to the card. This also parks a simultaneous body refresh.
 - After, no extra command or body read. Fresh Duty works, Escape clears pending and releases one deferred read. Six panel variants, dropdown, full browser and seed 2870 passed. 115 focused, 226 JS, nine distribution, 1720 mod and seven script suites passed. Release clean. Native player cards and manual NVDA pending. Rollback with git revert 442853d.
+
+## RACE-050 — Respect condition command context during editing
+
+- P1, origin 442853d, candidate 5905bfa. Run `node tests/stability/companion-browser.cjs`. Edit age 18 to 22. Replace the rule with age 30 and a new command context. Exit 1, displayed 22 and sent /settext?id=age&screen=rules&value=22&context=new on Tab. See artifacts/stability-conditionbefore.log and stability-conditionblur.log.
+- The active edit survived the native context change. The first candidate restored the value but blur still posted 30 (stability-conditionafter.log). Restore the incoming default and value on context changes and skip an unchanged contextual text submission.
+- After, focus and same-context editing survived. The updated field displayed 30 and blur sent nothing. The next explicit edit sent 25 once under the new context. Gate 32 passed. Actual conditions and NVDA pending. Rollback with git revert 5905bfa.
