@@ -55,3 +55,12 @@
 - Reproduce with `node --test tests/companion/match-player-change.test.cjs`. Invoke actual core.refresh during the opening, then refuse, reject or press Escape before the reply. All three left ddpend true. Exit 1, 33 passed and three failed. See artifacts/stability-pending-red2.log.
 - Fix — resume the deferred read on refusal or after the owned close completes, only if no newer menu or opening is active. The successful case keeps the refresh deferred during browsing.
 - Verification — 37 focused, 162 JS, 9 distribution, 1711 mod, seven script suites and 73 installer cases passed. Release build matched the Steam pin with no warnings or errors. Four browser cases and 10,000 seeded responses passed. Game and NVDA pending. Rollback with git revert 2e8692c. Next investigate stale pending refresh state and keyboard cancellation.
+
+## A11Y-004 — Preserve the requested full replace
+
+- P1, core.refresh. Origin 2e8692c, candidate 46118d4. A morph can leave the focused reader's text stale where a fresh node is required.
+- Reproduction — `node --test tests/companion/core-history.test.cjs`. Start an ordinary body read, queue a hard one, open a popup before the response, then resume. Expected replacement, observed morph. Exit 1 with 58 passing and one failing. See artifacts/stability-hard-red.log.
+- Cause — discarding a body left the pending hard flag behind while clearing the pending marker. The first actual read ignored the hard flag.
+- Change — preserve the hard requirement for a queued or interrupted full read, consume once when the next actual read begins, and clear stale pending metadata. Soft refreshes still morph. No changes to native commands.
+- Verification — 61 focused cases, 165 JS, 9 distribution, 1711 mod and seven script suites passed. Release build zero warnings and errors. Chromium panel fixture and seeded 2709 run passed. The new regression checks the next ordinary read and the soft-only case. Native and NVDA checks pending.
+- Rollback with git revert 46118d4. Next investigate speech and duplicate actions during an interrupted screen refresh.

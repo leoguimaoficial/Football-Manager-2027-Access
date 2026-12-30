@@ -23,3 +23,7 @@ P1 potential, server. The original player panel requests omit the originating to
 ## A11Y-003 — Deferred screen update stranded
 
 P1, Companion dropdown.load. Confirmed on de06e7e. A screen update parked during an opening remains pending after refusal, lost response or Escape. Corrected in 2e8692c. Native qualification pending.
+
+## A11Y-004 — Full refresh lost when a popup opens
+
+P1, Companion core.refresh. Reproduced on 2e8692c. A required full DOM replacement became a morph after a pending popup interrupted the body read. Fixed in 46118d4. Native qualification pending.
