@@ -2076,3 +2076,11 @@ Origin cc3bdb8. Run `./.tools/dotnet/dotnet.exe test installer/FM27Access.Instal
 ## BUG-085 — Validate recovery targets before applying any entries
 
 The same test retained journal and target bytes across three malformed journals. The original duplicate changed the file, the empty journal removed the backup and the wrong index triggered a file error. The normal 82-boundary transaction matrix still passed. See artifacts/stability-gatestate-93.log and stability-state-installer.log. Rollback with git revert c0ad73e.
+
+## RACE-170 — Check the original field after a single write
+
+Origin c0ad73e. Run `pwsh -NoProfile -File tests/stability/protected-entry.ps1`. A callback error after the write now confirms the stored value. A refusal, failed read, replacement screen or changed privacy state cannot echo the input. A disabled field receives zero writes. See artifacts/stability-text-before.log and stability-text-final.log. Rollback with git revert 084db62.
+
+## RACE-171 — Verify the edited slot and the rest of its rule
+
+The shared fixture passed all 32 checks. A replacement rule, inconsistent slot, disabled control and password field produced no public acknowledgement. The original fixture reproduced twelve failures across both routes. Native text validation and manual speech remain pending. Rollback with git revert 084db62.

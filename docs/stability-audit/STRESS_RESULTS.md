@@ -1458,3 +1458,14 @@ The five screen families ran 103, 104, 104, 109, 96 times in message, form, Cale
 - {"seed":4361,"count":10000,"totals":[1198,1249,1313,1284,1218,1269,1198,1271],"reads":13620,"updates":18827,"maxRetained":2}
 - elapsedMs=5035 rounds=212 executed=1352 expected=1352 expired=128 rejected=216 thrown=28 peak=8 pending=0 p95ms=33.589 handles=266 privateBytes=10993664 cpuMs=188 gc2=0
 - {"seed":4363,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate text-result — 084db62
+
+93 commands and Release passed. 1765 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The shared text fixture exercised 32 protected, ordinary and conditional input cases. Staged tree d58df8afe8032cfc6b2fb36e42ff40a022d64975. Logs artifacts/stability-gatetext-result-*.log and stability-text-result-build.log.
+
+- seed=4373 frames=50000 valid=20053 rejected=29947 elapsedMs=419
+- seed=4375 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4579 handles=275
+- {"seed":4376,"count":2000,"totals":[251,236,231,239,256,296,231,260],"pauses":0,"idleMs":0,"reads":3769,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3058.2458}
+- {"seed":4377,"count":10000,"totals":[1234,1213,1321,1195,1221,1250,1306,1260],"reads":13839,"updates":18816,"maxRetained":2}
+- elapsedMs=5012 rounds=205 executed=1360 expected=1360 expired=128 rejected=152 thrown=22 peak=8 pending=0 p95ms=35.767 handles=264 privateBytes=10522624 cpuMs=406 gc2=0
+- {"seed":4379,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}

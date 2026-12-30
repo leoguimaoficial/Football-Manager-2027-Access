@@ -1631,3 +1631,11 @@ P1 isolated installer. A missing original configuration, contradictory existence
 ## BUG-085 — An inconsistent journal could discard the only available recovery backup
 
 P1 isolated installer. A duplicate target or an empty journal with backups allowed recovery to alter files and remove the journal. Check unique paths, sequential backup identity and the presence of entries before recovery. Fixed in c0ad73e.
+
+## RACE-170 — A text edit could fail after the game accepted it or confirm a refused value
+
+P1 model. StopHandle.SetText announced the proposed text without reading the actual value. A callback could throw after storing it. Use the active owner, current field and exact value. Preserve the dedicated protected and shortcut routes. Fixed in 084db62.
+
+## RACE-171 — A changed search condition could receive a false edit confirmation
+
+P1 model. ConditionRowHandle.SetText returned the requested value even if a different rule replaced it during the callback. Read the actual slot and compare the rule context without the intentionally edited value. Fixed in 084db62.
