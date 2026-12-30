@@ -783,3 +783,9 @@
 - P1, origin af1e3b3, candidate 743af9f. Run `node tests/stability/navigator-browser.cjs`. Filter for xyz, Tab beyond the tree and press Alt+M. Exit 1, next instead of fmnavq (artifacts/stability-filteredbefore.log).
 - The shortcut tested visible entries instead of widget presence. Focus the existing input when all entries are hidden. Apply the same fallback on a modal that restores a zero-result filter.
 - After, the query remained editable, no unnecessary modal opened, Escape cleared the filter and Down reached the tree. 71 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Browser, navigator, dropdown, seed 2902 and Release passed. Native menu and manual NVDA pending. Rollback with git revert 743af9f.
+
+## A11Y-058 — Reveal a collapsed search result before moving focus
+
+- P1, origin 743af9f, candidate cbc9ecd. Run `node tests/stability/navigator-browser.cjs`. Filter for Training, collapse Team, Shift+Tab to the input and press Down. Exit 1, fmnavq instead of fmnav-t2 (artifacts/stability-branchbefore.log).
+- The stored result survived the collapse. Reveal only its ancestors for the explicit focus move without persisting the temporary expansion.
+- After, the first result was visible and focused with one tab stop. Escape and browse expansions passed. 71 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Navigator, browser, dropdown, seed 2903 and Release passed. Native menu and manual NVDA pending. Rollback with git revert cbc9ecd.

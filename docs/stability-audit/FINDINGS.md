@@ -491,3 +491,7 @@ P1, FM.navigator. The command guard ended at the reply, permitting another Enter
 ## A11Y-057 — A zero-result filter leaves Alt+M without a keyboard target
 
 P1, FM.navigator.focusMenuTree and focusBox. The browser treated a filtered title-bar tree as absent and tried to open a modal. Fixed in 743af9f.
+
+## A11Y-058 — Down Arrow selects a hidden tree item
+
+P1, FM.navigator.key and setExpanded. A result hidden by a manual collapse received the only tab stop while focus remained in the input. Fixed in cbc9ecd.
