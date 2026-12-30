@@ -126,15 +126,20 @@ internal static class OnlineLobbySurface
 
     internal static SearchState? ReadSearchState(IReadOnlyList<InteractivePanels.PanelView> panels)
     {
+        VisualElement servers = null;
         foreach (var entry in panels)
         {
             if (entry.Panel is not Panel panel || panel.name != "OnlineLobbyBrowser") continue;
-            var servers = NativeTreeQuery.All<VisualElement>(panel, "servers").FirstOrDefault();
-            if (servers == null || ServerSearchStatus(servers) is not { } display) return null;
-            var table = new TableContext(servers.hierarchy[1], cache: null);
-            return new SearchState(display.Pointer, ElementBridge.IsVisibleInHierarchy(display.hierarchy[0]), table.RowCount());
+            foreach (var group in NativeTreeQuery.All<VisualElement>(panel, "servers"))
+            {
+                if (!ElementBridge.IsVisibleInHierarchy(group)) continue;
+                if (servers != null) return null;
+                servers = group;
+            }
         }
-        return null;
+        if (servers == null || ServerSearchStatus(servers) is not { } display) return null;
+        var table = new TableContext(servers.hierarchy[1], cache: null);
+        return new SearchState(display.Pointer, ElementBridge.IsVisibleInHierarchy(display.hierarchy[0]), table.RowCount());
     }
 
     // Keep one live source while the native switch hides/reveals its labels.
@@ -244,11 +249,17 @@ internal static class OnlineLobbySurface
     internal static VisualElement InviteTitleElement(VisualElement panel)
     {
         if (panel?.name != "InviteFriendsDialog") return null;
-        var template = NativeTreeQuery.All<VisualElement>(panel, "notifications-modal-dialog-default-default")
-            .FirstOrDefault();
-        if (template == null || template.hierarchy.childCount == 0) return null;
-        var title = template.hierarchy[0];
-        return title.name == "text" && title.TryCast<SI.Bindable.SIText>() != null ? title : null;
+        VisualElement title = null;
+        foreach (var template in NativeTreeQuery.All<VisualElement>(panel, "notifications-modal-dialog-default-default"))
+        {
+            if (template.hierarchy.childCount == 0) continue;
+            var candidate = template.hierarchy[0];
+            if (candidate.name != "text" || candidate.TryCast<SIText>() == null
+                || !ElementBridge.IsVisibleInHierarchy(candidate)) continue;
+            if (title != null) return null;
+            title = candidate;
+        }
+        return title;
     }
 
     internal static string InviteButtonLabel(VisualElement button)
@@ -259,8 +270,12 @@ internal static class OnlineLobbySurface
         var row = button.parent?.parent?.parent?.parent?.parent;
         if (row?.name != "TextRowMapper" || row.hierarchy.childCount == 0 || button.hierarchy.childCount == 0)
             return null;
-        var name = row.hierarchy[0].TryCast<SI.Bindable.SIText>()?.text;
-        var action = button.hierarchy[button.hierarchy.childCount - 1].TryCast<SI.Bindable.SIText>()?.text;
+        var account = row.hierarchy[0].TryCast<SIText>();
+        var caption = button.hierarchy[button.hierarchy.childCount - 1].TryCast<SIText>();
+        if (account == null || caption == null || !ElementBridge.IsVisibleInHierarchy(account)
+            || !ElementBridge.IsVisibleInHierarchy(caption)) return null;
+        var name = account.text;
+        var action = caption.text;
         return string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(action)
             ? null : ServerText.Clean(action) + ", " + ServerText.Clean(name);
     }
