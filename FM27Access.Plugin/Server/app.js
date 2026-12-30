@@ -4468,6 +4468,7 @@ FM.date = {
   },
 
   key: function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) { return false; }
     // Escape closes an open calendar when focus is inside its panel.
     if (e.code === 'Escape') {
       if (FM.date.waiting && e.target.id === FM.date.waiting.id) {

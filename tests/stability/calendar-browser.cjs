@@ -196,6 +196,19 @@ async function run() {
     assert.equal(await focused(), '29');
     assert.equal(await page.evaluate(() => FM.core.dd), 'when');
     await page.keyboard.press('Escape');
+    await page.locator('#when').press('Enter');
+    await reply('/date/cal', feb);
+    assert.equal(await focused(), '29');
+    const beforeGlobal = (await urls()).length;
+    for (const chord of ['Alt+ArrowLeft', 'Alt+ArrowRight', 'Control+Enter', 'Meta+Enter']) {
+      await page.keyboard.press(chord);
+      assert.equal(await focused(), '29');
+    }
+    await page.keyboard.press('Alt+Enter');
+    assert.deepEqual((await urls()).slice(beforeGlobal), ['/continue/press']);
+    await reply('/continue/press', '');
+    await reply('/body', withSearch);
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
   } finally {
