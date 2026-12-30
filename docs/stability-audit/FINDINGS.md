@@ -1675,3 +1675,11 @@ P0 model. TableContext.SelectRowRange extended the previous native selection aft
 ## RACE-179 — A completed bulk selection or clear could return a generic action failure
 
 P1 model. Exceptions escaped before the count readback. Preserve the native count and report partial results without repeating any uncertain operation. Fixed in ab1d507.
+
+## RACE-180 — Single-choice tables could announce a refused or unavailable row
+
+P1 model. TableContext.SelectRow treated controller dispatch as proof of selection. Check bounds, selection mode and availability, then confirm the selected index. Keep the separate frame-based history observation intact. Fixed in 3b47eec.
+
+## RACE-181 — A completed row selection could fail on a callback or optional label read
+
+P1 model. Controller and label exceptions escaped even after the correct index was selected. Check the native index after the callback and keep optional label failure separate from selection. Fixed in 3b47eec.

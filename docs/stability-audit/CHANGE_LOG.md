@@ -2120,3 +2120,11 @@ Origin a7c99ec. Run `pwsh -NoProfile -File tests/stability/bulk-selection.ps1`. 
 ## RACE-179 — Report the actual selected count after an interrupted callback
 
 The same fixture passed all fifteen cases. A failure before range extension retained one selected row. An exception after application confirmed 103 rows, a capped result reported five, and an interrupted clear reported the actual remaining count. Native range and selection-mode qualification remain open. Rollback with git revert ab1d507.
+
+## RACE-180 — Require a selectable row and the matching native index
+
+Origin ab1d507. Run `pwsh -NoProfile -File tests/stability/many-selection.ps1`. Disabled, out-of-range and changed-mode rows dispatched zero calls. Refusal and detachment no longer confirm a selection. The fixture initially needed renamed model fields and corrected extraction markers. See artifacts/stability-disclose-before.log, stability-disclose-repro.log, stability-disclose-baseline.log and stability-disclose-final.log. Rollback with git revert 3b47eec.
+
+## RACE-181 — Preserve confirmed disclosure results without replaying selection
+
+The same fixture reproduced eight failures among ten disclosure scenarios. Both interrupted commits and unavailable labels now produce the correct result. A pre-commit exception cannot confirm the wrong row. The history path still issues one command and permits a pending selection. Real disclosure behavior remains pending. Rollback with git revert 3b47eec.

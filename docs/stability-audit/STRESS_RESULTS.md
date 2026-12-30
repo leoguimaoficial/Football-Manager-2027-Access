@@ -1541,3 +1541,14 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4467,"count":10000,"totals":[1211,1269,1277,1276,1271,1276,1191,1229],"reads":13659,"updates":18752,"maxRetained":2}
 - elapsedMs=5029 rounds=243 executed=1520 expected=1520 expired=224 rejected=200 thrown=29 peak=8 pending=0 p95ms=33.272 handles=297 privateBytes=10977280 cpuMs=234 gc2=0
 - {"seed":4469,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate disclosure-readback — 3b47eec
+
+95 commands and Release passed. 1767 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The table fixture passed seven multi-select checks, ten disclosure checks and a pending history dispatch. Staged tree f9d46cf38b2d1c8c8214fd5a79826ef787933ed6. Logs artifacts/stability-gatedisclosure-readback-*.log and stability-disclosure-readback-build.log.
+
+- seed=4477 frames=50000 valid=20115 rejected=29885 elapsedMs=409
+- seed=4479 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4576 handles=275
+- {"seed":4480,"count":2000,"totals":[257,234,287,256,243,256,230,237],"pauses":0,"idleMs":0,"reads":3713,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3216.1049}
+- {"seed":4481,"count":10000,"totals":[1306,1238,1219,1253,1259,1207,1279,1239],"reads":13823,"updates":18698,"maxRetained":2}
+- elapsedMs=5022 rounds=222 executed=1416 expected=1416 expired=168 rejected=192 thrown=21 peak=8 pending=0 p95ms=33.456 handles=284 privateBytes=10850304 cpuMs=406 gc2=0
+- {"seed":4483,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
