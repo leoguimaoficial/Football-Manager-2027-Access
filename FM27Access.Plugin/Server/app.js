@@ -46,10 +46,10 @@ FM.core = {
       || (FM.core.sliderDrag && FM.core.sliderDrag.field === field
         && FM.core.screenIdentity(token || FMTOKEN) === FM.core.screenIdentity(FMTOKEN));
   },
-  beginValueEdit: function (id, owner) {
+  beginValueEdit: function (id, owner, context) {
     var guard = FM.core.toggles[id];
-    if (!guard || guard.owner !== owner) {
-      guard = FM.core.toggles[id] = { pending: 0, seq: 0, owner: owner };
+    if (!guard || guard.owner !== owner || guard.context !== context) {
+      guard = FM.core.toggles[id] = { pending: 0, seq: 0, owner: owner, context: context };
     }
     guard.pending++;
     return { id: id, guard: guard };
@@ -69,7 +69,9 @@ FM.core = {
   retireToggles: function (seq) {
     Object.keys(FM.core.toggles).forEach(function (id) {
       var guard = FM.core.toggles[id];
-      if (guard.owner !== FM.core.screenIdentity(FMTOKEN) || guard.pending === 0 && seq > guard.seq) {
+      var field = guard.context && document.getElementById(id);
+      if (guard.owner !== FM.core.screenIdentity(FMTOKEN) || guard.pending === 0 && seq > guard.seq
+          || guard.context && (!field || field.getAttribute('data-fm-command-context') !== guard.context)) {
         delete FM.core.toggles[id];
       }
     });
@@ -341,6 +343,9 @@ FM.core = {
         || (previous.type !== 'checkbox' && previous.type !== 'radio') || previous.type !== next.type) { return; }
     // Value revisions only describe controls on the same native screen.
     if (FM.core.screenIdentity(token || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)) { return; }
+    // A condition row may keep its id after its rule has changed. Its new
+    // native state takes precedence over a pending tick on the former rule.
+    if (previous.getAttribute('data-fm-command-context') !== next.getAttribute('data-fm-command-context')) return;
     if (!select && previous.type === 'checkbox' && seq != null && FM.core.toggleGuarded(previous.id, seq, token)) {
       next.checked = previous.checked;
       next.toggleAttribute('checked', previous.checked);
@@ -1286,7 +1291,8 @@ FM.core = {
       var revision = FM.core.screenEventRevision;
       var buttonAction = FM.core.beginButtonAction(history, owner);
       FM.core.rememberNativeAction(id);
-      var edit = history && history.type === 'checkbox' && FM.core.beginValueEdit(id, owner);
+      var edit = history && history.type === 'checkbox'
+        && FM.core.beginValueEdit(id, owner, history.getAttribute('data-fm-command-context'));
       return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
         if (buttonAction) { buttonAction.replySeq = FM.core.fetchSeq; }
         if (edit) { FM.core.answerToggle(id, edit.guard); }

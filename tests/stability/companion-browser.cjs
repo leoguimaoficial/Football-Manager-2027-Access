@@ -1149,6 +1149,24 @@ async function run() {
     await reply('/settext?id=age&screen=rules&value=25&context=new', 'Set to 25');
     await reply('/speak?text=Set%20to%2025', '');
     await body(condition('after', '25'), 'rules');
+    const enabled = (context, checked) => `<main><h1>Player search</h1><input type="checkbox"
+      id="enabled" aria-label="Age enabled" data-fm-command-context="${context}"
+      onclick="act('enabled')" ${checked ? 'checked' : ''}></main>`;
+    await page.evaluate(() => FM.core.refresh());
+    await body(enabled('old', false), 'rules');
+    const enabledBox = page.locator('#enabled');
+    await enabledBox.press('Space');
+    await page.evaluate(() => FM.core.refresh());
+    await body(enabled('new', false), 'rules');
+    assert.equal(await enabledBox.isChecked(), false);
+    assert.equal(await focus(), 'enabled');
+    await enabledBox.press('Space');
+    await reply('/activate?id=enabled&screen=rules&context=old', 'Activated Age enabled');
+    await body(enabled('new', false), 'rules');
+    assert.equal(await enabledBox.isChecked(), true);
+    await reply('/activate?id=enabled&screen=rules&context=new', 'Activated Age enabled');
+    await body(enabled('done', true), 'rules');
+    assert.equal(await enabledBox.isChecked(), true);
     const slider = (value, label) => '<main><h1>Speed</h1><label>Playback <input type="range" id="speed" ' +
       'min="1" max="4" step="1" value="' + value + '" aria-valuetext="' + label +
       '" onchange="setvalue(\'speed\',this.value)"></label></main>';

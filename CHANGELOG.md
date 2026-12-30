@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep a replaced search rule’s enabled state accurate while an earlier checkbox action is still pending.
 - Show the current player search condition when the game replaces a rule during an edit. Leaving that field no longer submits the previous rule's value.
 - Prevent a second role choice from reaching the wrong menu while a player card is reopening after a selection.
 - Keep keyboard focus on a squad role selector when the game finishes updating the player row in the background.
