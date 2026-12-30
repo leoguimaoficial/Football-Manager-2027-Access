@@ -464,6 +464,12 @@ FM.core = {
     var fragment = document.createElement('template');
     fragment.innerHTML = html;
     var active = document.activeElement;
+    var opening = FM.dropdown && FM.dropdown.waiting;
+    if (opening && opening.el === active) {
+      // The old node blurs during replacement. Only a user leaving the
+      // current field should cancel the pending keyboard interaction.
+      opening.el = fragment.content.getElementById(active.id);
+    }
     if (active && active.id) { FM.core.preserveDisabledButton(active, fragment.content.getElementById(active.id), token); }
     fragment.content.querySelectorAll('input[id],select[data-fm-value-at]').forEach(function (next) {
       var previous = document.getElementById(next.id);
@@ -2004,12 +2010,12 @@ FM.dropdown = {
   // the post-refresh focus restore) must not open game popups. The priming keypress is
   // consumed into the replay buffer; keys pressed during the load buffer too.
   load: function (s, keys) {
-    var selection = FM.search.committing || FM.dropdown.committing;
+    var selection = FM.search.committing || FM.dropdown.committing || (FM.date && FM.date.committing);
     var previous = selection || FM.search.closing;
     if (previous) {
       // The previous interaction still owns the native session and its
       // refresh. Opening now would let its reply clear this new dropdown.
-      var request = { id: s.id, keys: keys, context: s.getAttribute('data-fm-command-context'),
+      var request = { id: s.id, el: s, keys: keys, context: s.getAttribute('data-fm-command-context'),
         revision: FM.core.screenEventRevision, owner: FM.core.screenIdentity(FMTOKEN) };
       FM.dropdown.waiting = request;
       return previous.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
@@ -5206,7 +5212,7 @@ document.addEventListener('mousedown', function (e) {
 // never touches the game.
 document.addEventListener('focusout', function (e) {
   var s = e.target;
-  if (FM.dropdown.waiting && FM.dropdown.waiting.id === s.id) FM.dropdown.waiting = null;
+  if (FM.dropdown.waiting && FM.dropdown.waiting.el === s) FM.dropdown.waiting = null;
   if (!FM.dropdown.is(s) || !FM.core.dd || !s.getAttribute('data-loaded')) { return; }
   // Player sub-selects commit on Enter only: a cancel on every blur would thrash focus and could
   // fire while moving between sibling boxes. Leaving a sub-select just closes it; the next

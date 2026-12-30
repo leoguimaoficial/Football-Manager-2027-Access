@@ -447,6 +447,42 @@ async function run() {
       assert.equal(await page.evaluate(() => FM.search.waiting), null);
       if (mode === 'changed') assert.equal(await city.inputValue(), '');
     }
+    await page.locator('#when').press('Enter');
+    await reply('/date/cal', feb);
+    await page.keyboard.press('Enter');
+    await page.locator('#role').press('Enter');
+    const afterDate = (await urls()).length;
+    await reply('/date/set', 'Unavailable');
+    await reply('/speak?text=Unavailable', '');
+    assert.deepEqual((await urls()).slice(afterDate).filter(url => url.startsWith('/dropdown/')), []);
+    assert.equal(await page.evaluate(() => FM.core.dd), 'when');
+    await page.locator('#when').press('Escape');
+    await page.evaluate(() => FM.core.refresh(true));
+    await reply('/body', withSearch);
+    for (const action of ['open', 'Escape', 'replacement']) {
+      await page.locator('#when').press('Enter');
+      await reply('/date/cal', feb);
+      await page.keyboard.press('Enter');
+      await page.locator('#role').press('Enter');
+      await page.keyboard.press('ArrowDown');
+      if (action === 'Escape') await page.keyboard.press('Escape');
+      const start = (await urls()).length;
+      await reply('/date/set', 'Set to 29/02/2028');
+      await reply('/speak', '');
+      assert.deepEqual((await urls()).slice(start).filter(url => url.startsWith('/dropdown/')), []);
+      await reply('/body', action === 'replacement' ? withSearch.replace('id="role"', 'id="role" data-fm-command-context="updated"') : withSearch);
+      if (action === 'open') {
+        await reply('/dropdown/open', '<option value="0">New</option><option value="1">Next</option>');
+        await reply('/speak?text=Next', '');
+        assert.equal(await page.locator('#role').inputValue(), '1');
+        await page.keyboard.press('Escape');
+        await reply('/dropdown/close', 'Closed.');
+      } else {
+        if (action === 'replacement') await reply('/speak?text=The%20dropdown%20changed', '');
+        assert.deepEqual((await urls()).slice(start).filter(url => url.startsWith('/dropdown/')), []);
+      }
+      assert.equal(await page.evaluate(() => FM.dropdown.waiting), null);
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
   } finally {

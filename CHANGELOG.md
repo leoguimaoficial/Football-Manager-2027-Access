@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Wait for a confirmed date and check the current field before opening a dropdown.
 - Preserve a search query and caret when a date selection rebuilds the page.
 - Keep a search active when a player card or dropdown finishes opening after focus has moved.
 - Keep the previous dropdown choice and the latest search text when typing before a selection finishes.
