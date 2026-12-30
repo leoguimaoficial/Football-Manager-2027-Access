@@ -1362,6 +1362,7 @@ FM.core = {
     var move = FM.core.beginHistory(direction);
     var owner = typeof FMTOKEN === 'undefined' ? null : FM.core.screenIdentity(FMTOKEN);
     var revision = FM.core.screenEventRevision;
+    var bodyVisit = FM.core.bodyVisit;
     move.waiting = true;
     // The native title can precede a confirmed body history index. Both native
     // buttons and inherited chords wait for that observation, then send once.
@@ -1370,7 +1371,8 @@ FM.core = {
       if (FM.core.historyMove !== move) { return; }
       // Waiting for a confirmed index must not transfer the shortcut to
       // another page, including a round trip back to the same screen id.
-      if (revision !== FM.core.screenEventRevision || owner !== null && owner !== FM.core.screenIdentity(FMTOKEN)) {
+      if (revision !== FM.core.screenEventRevision || bodyVisit !== FM.core.bodyVisit
+          || owner !== null && owner !== FM.core.screenIdentity(FMTOKEN)) {
         FM.core.historyMove = null;
         FM.core.say('The current screen changed. Try again.');
         return;

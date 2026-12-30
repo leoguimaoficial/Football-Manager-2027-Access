@@ -2260,6 +2260,24 @@ async function run() {
     await stream('values',JSON.stringify({__fm_value_at:'604',tick:'unchecked',gain:JSON.stringify({min:1,max:4,value:3,step:1,text:'High'})}));
     assert.equal(await page.locator('#tick').isChecked(),false);
     assert.equal(await page.locator('#gain').inputValue(),'3');
+    // Without a screen event a provisional HTTP body can still take the
+    // reader away and back while the shortcut waits for a history index.
+    await stream('screen', 'history');
+    await body(history, 'history');
+    for (const key of ['Alt+BracketLeft', 'Alt+BracketRight', 'Enter']) {
+      await page.locator('#back').focus();
+      await page.evaluate(() => FM.core.refresh());
+      const before = await page.evaluate(() => requests.length);
+      await page.keyboard.press(key);
+      await reply('/body', '<main><h1>Another page</h1></main>', {'X-FM-Token':'away'});
+      await page.waitForFunction(() => !FM.core.refreshing);
+      await page.evaluate(() => FM.core.refresh());
+      await body(history, 'history');
+      const sent = await page.evaluate(start => requests.slice(start).map(r => r.url), before);
+      assert.deepEqual(sent.filter(url => url.startsWith('/history?') || url.startsWith('/activate?')), []);
+      await reply('/speak?text=The%20current%20screen%20changed', '');
+      assert.equal(await page.evaluate(() => FM.core.historyMove), null);
+    }
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
