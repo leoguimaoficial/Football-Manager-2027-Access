@@ -226,3 +226,9 @@
 - P1, origin 2bdcc8a, candidate 411b18e. Run `node tests/stability/companion-browser.cjs` with the in-memory transport. Hold Alt and send three successive S keydowns without releasing. Three POSTs before correction, expected one. Exit 1. The client previously submitted every matching keydown.
 - In app.js, suppress auto-repeat and overlapping requests for this chord only. Release the guard after settlement. Preserve the native availability gate and failure feedback. An uncertain result never triggers a replay.
 - Verification — Chromium passed one request for the held chord and no additional request during the pending operation. A new press after a reply worked. A lost reply prompted recovery and a subsequent explicit press worked. The sixth cumulative gate passed. No real saves, native writes or NVDA. Rollback with git revert 411b18e.
+
+## A11Y-011 — Recover the keyboard after an empty Navigator search
+
+- P1, origin 6358b12, candidate e192456. Run `node tests/stability/companion-browser.cjs` on the two-entry Squad and Inbox tree. The initial probe with x matched Inbox. Typing z produced zero results and focus on the document body. Expected the query field.
+- Cause — applyTreeQuery only focused a replacement tree item. Focus the search box when no destination remains. Keep the first surviving match and Escape behavior.
+- Verification — Chromium passed the empty result announcement, Escape, Down and matching query cases. 200 JS, nine distribution, 1718 mod and seven script suites passed. Release clean. Native menus and NVDA pending. Rollback with git revert e192456.

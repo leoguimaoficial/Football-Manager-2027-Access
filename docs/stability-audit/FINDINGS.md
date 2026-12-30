@@ -111,3 +111,7 @@ P1, Companion FM.soundsettings. A body read or a delayed settings load could rep
 ## RACE-015 — Multiple quick-save requests from a held chord
 
 P1, FM.save. The browser sent three requests for a single held Alt+S. Corrected in 411b18e. Only the client request count is established. The native handler's availability gate and actual save effects remain outside this test.
+
+## A11Y-011 — Navigator empty result focus
+
+P1, FM.navigator. Typing in the tree hid every result and dropped focus to the document body. Corrected in e192456. The search field now receives focus, with Escape and Down available for recovery.
