@@ -46,6 +46,7 @@ Version 0.1.0 is the first public release.
 - Keep a held Back or Forward key from skipping multiple screens or interrupting focus restoration.
 - Open Calendar, the vacation dialog or a bookmark only once per held shortcut.
 - Keep an older menu close from opening a date picker after you change screens or choose another calendar.
+- Keep focus on your new control when a calendar month finishes loading after you move away.
 
 ## [0.10.0] - 2026-12-29
 

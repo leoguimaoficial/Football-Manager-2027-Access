@@ -3749,10 +3749,12 @@ FM.date = {
       if (h.charAt(0) !== '<') { FM.date.close(id); FM.core.say(h); return; }
       var panel = document.getElementById(id + '-panel');
       if (!panel) { FM.date.teardown(); return; }
+      var active = document.activeElement;
+      var ownsFocus = active === document.body || active === document.getElementById(id) || panel.contains(active);
       panel.innerHTML = h;
       var grid = panel.querySelector('[data-cal-grid]'), label = panel.querySelector('[data-cal-label]');
       if (grid && label) { label.id = id + '-cal-label'; grid.setAttribute('aria-labelledby', label.id); }
-      onLoaded(panel);
+      onLoaded(panel, ownsFocus);
     }, function (err, owningScreen) {
       if (owningScreen && generation === FM.date.generation) { FM.date.close(id, true); }
     });
@@ -3769,9 +3771,10 @@ FM.date = {
       return;
     }
     FM.dropdown.gen++;
-    FM.date.fetchMonth(id, y, m, function (panel) {
+    FM.date.fetchMonth(id, y, m, function (panel, ownsFocus) {
       var btn = document.getElementById(id);
       if (btn) { btn.setAttribute('aria-expanded', 'true'); }
+      if (!ownsFocus) { return; }
       // Land on the roving cell (the selected day, else day 1), else the month label.
       var f = panel.querySelector('[data-cal-grid] [tabindex="0"]') || panel.querySelector('[data-cal-label]');
       if (f) { f.focus(); }
@@ -3796,7 +3799,8 @@ FM.date = {
     var suffix = dy < 0 ? 'py' : dy > 0 ? 'ny' : dm < 0 ? 'pm' : 'nm';
     var target = FM.date.target(panel, suffix); if (!target) { return; }
     var ny = target[0], nm = target[1], focusId = id + '-' + suffix;
-    FM.date.fetchMonth(id, ny, nm, function (p) {
+    FM.date.fetchMonth(id, ny, nm, function (p, ownsFocus) {
+      if (!ownsFocus) { return; }
       var lbl = p.querySelector('[data-cal-label]');
       var text = lbl ? lbl.textContent : (nm + ' ' + ny);
       var parts = text.split(' ');
@@ -3823,7 +3827,8 @@ FM.date = {
   // Arrow past a month edge: load the adjacent month and focus the wrapped day (so navigation is
   // continuous, like a wall calendar).
   flip: function (id, y, m, focusDay) {
-    FM.date.fetchMonth(id, y, m, function (panel) {
+    FM.date.fetchMonth(id, y, m, function (panel, ownsFocus) {
+      if (!ownsFocus) { return; }
       var grid = panel.querySelector('[data-cal-grid]');
       if (grid) { FM.date.moveTo(grid, focusDay); }
     });
@@ -3883,9 +3888,11 @@ FM.date = {
 
   close: function (id, noRefresh) {
     if (FM.date.picking && !noRefresh) { return; }
-    FM.date.teardown();
     var btn = document.getElementById(id);
-    if (btn) { btn.focus(); }
+    var panel = document.getElementById(id + '-panel');
+    var restoreFocus = panel && panel.contains(document.activeElement);
+    FM.date.teardown();
+    if (btn && restoreFocus) { btn.focus(); }
     if (!noRefresh && FM.core.ddpend) { FM.core.ddpend = false; FM.core.refresh(); }
   },
 

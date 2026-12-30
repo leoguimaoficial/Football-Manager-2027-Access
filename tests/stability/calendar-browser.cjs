@@ -1,0 +1,115 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {execFileSync} = require('node:child_process');
+const {chromium} = require('../companion/node_modules/playwright');
+const {default: AxeBuilder} = require('../companion/node_modules/@axe-core/playwright');
+
+const root = path.resolve(__dirname, '../..');
+const read = name => fs.readFileSync(path.join(root, 'FM27Access.Plugin/Server', name), 'utf8');
+const client = read('app.js');
+const style = read('HtmlRenderer.cs').match(/button,select\{[^}]+\}/)[0];
+// Render the actual game-independent grid against a disposable availability set.
+const grids = JSON.parse(execFileSync('pwsh', ['-NoProfile', '-Command', [
+  "$ErrorActionPreference = 'Stop'",
+  "Add-Type -Path (Resolve-Path 'FM27Access.Navigation/bin/Release/net6.0/FM27Access.Navigation.dll')",
+  '$enabled = [bool[]]::new(32)',
+  'foreach ($day in 1..31) { $enabled[$day] = $true }',
+  '$enabled[28] = $false',
+  '$feb = [FM27Access.Navigation.CalendarGrid]::BuildPanel("when",2028,2,$enabled,29,$true,$true,$true,$true)',
+  '$mar = [FM27Access.Navigation.CalendarGrid]::BuildPanel("when",2028,3,$enabled,0,$true,$true,$true,$true)',
+  '@($feb,$mar) | ConvertTo-Json -Compress'
+].join('\n')], {cwd:root, encoding:'utf8', timeout:15000}));
+const feb = '<div data-cal-nav data-pm="2028/1" data-nm="2028/3">' + grids[0] + '</div>';
+const mar = '<div data-cal-nav data-pm="2028/2" data-nm="2028/4">' + grids[1] + '</div>';
+
+async function run() {
+  const browser = await chromium.launch({headless:true});
+  try {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/*', route => route.abort());
+    await page.setContent('<!doctype html><html lang="en"><title>Calendar</title><style>' + style + '</style>' +
+      '<main id="fmroot"><h1>Calendar</h1><button id="when" type="button" aria-expanded="false" ' +
+      'onclick="fmdate(\'when\')" data-fm-command-context="window">29/02/2028</button>' +
+      '<div id="when-panel" class="fm-date-panel"></div><button id="next" type="button">Next</button></main></html>');
+    await page.evaluate(() => {
+      window.FMTOKEN = 'calendar';
+      window.FM_CAPABILITIES = {matchAudio:false};
+      window.EventSource = class extends EventTarget {};
+      window.requests = [];
+      window.fetch = url => new Promise((resolve, reject) => requests.push({
+        url, reject, reply: text => resolve({ok:true, headers:new Headers(), text:async () => text})
+      }));
+    });
+    await page.addScriptTag({content:read('idiomorph.min.js')});
+    await page.addScriptTag({content:client});
+    const reply = async (path, text) => {
+      await page.waitForFunction(path => requests.some(r => r.url.startsWith(path) && !r.done), path, {timeout:2000});
+      await page.evaluate(({path,text}) => {
+        const r = requests.find(item => item.url.startsWith(path) && !item.done);
+        r.done = true;
+        r.reply(text);
+      }, {path,text});
+    };
+    const focused = () => page.evaluate(() => document.activeElement.getAttribute('data-day') || document.activeElement.id);
+    const urls = () => page.evaluate(() => requests.map(r => r.url));
+    await page.locator('#when').press('Enter');
+    await reply('/date/cal', feb);
+    assert.equal(await focused(), '29');
+    assert.equal(await page.getByRole('gridcell', {name:'Tuesday February 29 2028'}).count(), 1);
+    assert.equal(await page.getByRole('grid', {name:'February 2028'}).count(), 1);
+    const audit = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+    assert.deepEqual(audit.violations.map(v => v.id), []);
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await focused(), '28');
+    await page.keyboard.press('Enter');
+    await reply('/speak', '');
+    assert.equal((await urls()).filter(url => url.startsWith('/date/set')).length, 0);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await reply('/date/cal', mar);
+    assert.equal(await focused(), '1');
+    await page.keyboard.press('ArrowLeft');
+    await reply('/date/cal', feb);
+    assert.equal(await focused(), '29');
+    await page.keyboard.press('ArrowRight');
+    await page.locator('#next').focus();
+    await reply('/date/cal', mar);
+    assert.equal(await focused(), 'next');
+    assert.equal(await page.getByRole('grid', {name:'March 2028'}).count(), 1);
+    await page.locator('[data-day="1"]').press('Escape');
+    assert.equal(await focused(), 'when');
+    assert.equal(await page.locator('#when').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.getByRole('grid').count(), 0);
+    await page.keyboard.press('Enter');
+    await page.locator('#next').focus();
+    await reply('/date/cal', feb);
+    assert.equal(await focused(), 'next');
+    assert.equal(await page.locator('#when').getAttribute('aria-expanded'), 'true');
+    await page.locator('#when-nm').press('Enter');
+    await page.locator('#next').focus();
+    await reply('/date/cal', mar);
+    assert.equal(await focused(), 'next');
+    assert.equal(await page.getByRole('grid', {name:'March 2028'}).count(), 1);
+    await page.locator('#when-pm').press('Enter');
+    await page.locator('#next').focus();
+    await reply('/date/cal', 'Calendar unavailable.');
+    assert.equal(await focused(), 'next');
+    assert.equal(await page.locator('#when').getAttribute('aria-expanded'), 'false');
+    await reply('/speak', '');
+    await page.locator('#when').press('Enter');
+    await page.keyboard.press('Escape');
+    await reply('/date/cal', feb);
+    assert.equal(await page.getByRole('grid').count(), 0);
+    assert.equal(await focused(), 'when');
+    assert.ok((await urls()).filter(url => url.startsWith('/date/cal')).every(url => url.includes('context=window')));
+    assert.deepEqual(errors, []);
+    console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
+  } finally {
+    await browser.close();
+  }
+}
+run().catch(error => { console.error(error); process.exitCode = 1; });
