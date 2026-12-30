@@ -246,9 +246,12 @@ internal static class MessageViewSurface
                 var row = (h as ServerHandles.StopHandle)?.El as Adapters.MessageButtonAdapter;
                 if (row == null) return "Not a message row.";
                 if (!row.CanActivate) return "This message preview is read-only.";
+                if (ServerText.IsDisabled(row)) return "This message is unavailable.";
                 var subject = row.GetSubject();
                 expected = MessageVerificationKey.Create(row.MessageId,
                     subject != null ? TextFilters.CleanForDisplay(subject).Trim() : "");
+                if (string.IsNullOrEmpty(expected))
+                    return "The message could not be identified. Refresh the inbox before opening it.";
                 // Capture the origin and activate the validated native row in
                 // one Unity dispatch. A separate origin read gave a filter one
                 // extra frame to retire that command before activation.
@@ -260,8 +263,8 @@ internal static class MessageViewSurface
 #if FM27_DEVELOPER_TOOLS
                 Log.Debug($"[MessageTiming] captured={openTiming.ElapsedMilliseconds}ms");
 #endif
-                row.Activate();
                 activationFrame = UnityEngine.Time.frameCount;
+                ActivateRow(row);
 #if FM27_DEVELOPER_TOOLS
                 Log.Debug($"[MessageTiming] nativeActivated={openTiming.ElapsedMilliseconds}ms");
 #endif
@@ -272,12 +275,8 @@ internal static class MessageViewSurface
             dispatchTiming = openTiming.ElapsedMilliseconds;
 #endif
 
-            if (string.IsNullOrEmpty(expected))
-            {
-                return "The message could not be identified. Refresh the inbox before opening it.";
-            }
-
             long start = Environment.TickCount64;
+            bool interrupted = false;
             while (true)
             {
 #if FM27_DEVELOPER_TOOLS
@@ -291,7 +290,7 @@ internal static class MessageViewSurface
                     var panel = FindMessagesPanel();
                     if (panel != null)
                     {
-                        var pane = ReadPane(panel);
+                        var pane = ObservePane(panel, ref interrupted);
                         if (pane != null && MessageVerificationKey.Matches(expected, pane.Value.Id, pane.Value.Subject)
                             && OpenNow(panel, pane.Value.Id, pane.Value.Subject))
                         {
@@ -386,20 +385,30 @@ internal static class MessageViewSurface
     // out of the window, or is gone) retires the entry and reports the gap instead of guessing.
     private static string RestoreByRow(int index, string expectedSubject, long deadline, Func<bool> superseded)
     {
+        bool ownerChanged = false;
         while (true)
         {
             bool activated = MainThreadDispatcher.Invoke(() =>
             {
-                var panel = FindMessagesPanel();
-                var row = panel == null ? null : ScreenWalker.FindMessageRowBySubject(panel,
+                if (superseded() || Environment.TickCount64 >= deadline) return false;
+                var panel = TopPanel();
+                if (panel == null || panel.name != PanelName)
+                {
+                    ownerChanged = true;
+                    return false;
+                }
+                var row = ScreenWalker.FindMessageRowBySubject(panel,
                     MessageVerificationKey.Subject(expectedSubject), MessageVerificationKey.Id(expectedSubject));
-                if (row == null) return false;
-                row.Activate();
+                ownerChanged = TopPanel()?.Pointer != panel.Pointer;
+                if (row == null || !row.CanActivate || ServerText.IsDisabled(row)
+                    || ownerChanged
+                    || superseded() || Environment.TickCount64 >= deadline) return false;
+                ActivateRow(row);
                 return true;
             });
             if (activated) break;
 
-            if (superseded()) return "";
+            if (ownerChanged || superseded()) return "";
             if (Environment.TickCount64 >= deadline)
             {
                 Degrade.Note($"message view: no realised inbox row carries \"{expectedSubject}\", restore abandoned");
@@ -439,13 +448,14 @@ internal static class MessageViewSurface
     // which this path cannot do — the panel is already the one the entry belongs to.
     private static bool WaitForPaneSubject(string expected, long deadline, Func<bool> superseded)
     {
+        bool interrupted = false;
         while (true)
         {
             bool opened = MainThreadDispatcher.Invoke(() =>
             {
                 var panel = FindMessagesPanel();
                 if (panel == null) return false;
-                var pane = ReadPane(panel);
+                var pane = ObservePane(panel, ref interrupted);
                 if (pane == null || superseded()) return false;
                 if (!MessageVerificationKey.Id(expected).HasValue
                     && ScreenWalker.FindMessageRowBySubject(panel, expected) == null) return false;
@@ -459,6 +469,28 @@ internal static class MessageViewSurface
     }
 
     private static long Min(long a, long b) => a < b ? a : b;
+
+    // A native click may schedule the flip before its callback throws. Never
+    // replay it. The original pane identity still has to match after the click.
+    private static void ActivateRow(Adapters.MessageButtonAdapter row)
+    {
+        try { row.Activate(); }
+        catch (Exception ex) { Degrade.Note("message activation interrupted: " + ex.GetType().Name); }
+    }
+
+    // A flip can briefly invalidate its title while both pages are mounted.
+    // Treat an interrupted observation as pending within the existing budget.
+    private static (VisualElement Root, VisualElement Title, int? Id, string Subject)? ObservePane(
+        VisualElement panel, ref bool interrupted)
+    {
+        try { return ReadPane(panel); }
+        catch (Exception ex)
+        {
+            if (!interrupted) Degrade.Note("message pane read interrupted: " + ex.GetType().Name);
+            interrupted = true;
+            return null;
+        }
+    }
 
     // Flip open, anchored to the current top panel, and record the view's history entry so a later
     // Back can bring the player back to this message. Main thread.

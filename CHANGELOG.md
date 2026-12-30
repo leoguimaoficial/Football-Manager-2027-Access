@@ -22,6 +22,7 @@ Version 0.1.0 is the first public release.
 - Check whether playback and match settings are available before activating them. Recover the play or pause direction when a callback reports an error after the button changes.
 - Keep player menus, dropdowns, searches and date pickers on their original screen when another popup closes.
 - Keep Alt+Enter tied to the original Continue action when closing a menu changes the available action or starts processing.
+- Verify the message in the reading pane after interrupted clicks and temporary read errors. Skip unavailable rows and cancel outdated history restores when another screen takes focus.
 - Keep focus on the loading screen when using panel navigation or Shift+Tab, and restore the waiting screen when loading finishes.
 - Recover the updated value after a temporary read error in a stepper or search condition.
 - Confirm a pitch or set-piece move after a temporary read error, with a single drop and a check of the updated position or category.
