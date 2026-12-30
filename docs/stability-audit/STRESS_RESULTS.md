@@ -1828,3 +1828,11 @@ The proposed patch is in artifacts/stability-player-loss-pending.txt, SHA256 6C5
 - {"seed":4697,"count":10000,"totals":[1222,1281,1254,1312,1220,1233,1273,1205],"reads":13772,"updates":18705,"maxRetained":2}
 - elapsedMs=5013 rounds=214 executed=1344 expected=1344 expired=176 rejected=192 thrown=24 peak=8 pending=0 p95ms=34.627 handles=266 privateBytes=10895360 cpuMs=250 gc2=0
 - {"seed":4699,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## Retention control during the long workload — 8188e25
+
+An independent Chromium session used `node --expose-gc artifacts/stability-gc-control.cjs 4704 6000 diagnose` on the same 50-row workload with a fixed set of screen tokens. The diagnostic driver ran without pacing and requested collection from the test runner and the renderer after every 1,000 transitions. Its SHA256 is 29EB92FE10E67392867AAA118C0368FBF1EF2B62FE199050FC239A5D9D68C77D. The six-hour workload ran concurrently and retained its original sampling behavior.
+
+All 6000 transitions passed in 11.930 s, with 750 expected and observed actions, 802 injected failures, 11266 reads and zero queued at every sample. After collection the runner used 51586912–51722400 heap bytes and 215174–215179 buffer bytes. The renderer used 2124824–2238928 heap bytes with 278–333 DOM nodes and 50–50 listeners. Positions held at 14 and history at 33. The runner retained a latency sample for each transition. Log artifacts/stability-gc-control.log.
+
+The comparison separates normal allocation between collections from retained objects in this control. The paced run uses natural collection. Its memory measurements include test runner overhead. Do not infer a native leak or force collection in the game.
