@@ -75,6 +75,7 @@ Version 0.1.0 is the first public release.
 - Reopen the original player submenu after browsing another submenu on the same card.
 - Keep your place in a player profile when the command that opened it replies after navigation.
 - Send one pitch move while confirmation is pending. Keep the focus you chose if you move away before the result arrives.
+- Keep the selected pitch position during a background update while the same player remains available.
 
 ## [0.10.0] - 2026-12-29
 

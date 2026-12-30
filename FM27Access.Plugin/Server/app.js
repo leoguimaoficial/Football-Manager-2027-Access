@@ -916,6 +916,9 @@ FM.core = {
       var fa = FM.core.focusAfter;
       FM.core.focusAfter = null;
       var restoredPitch = !menuHandoff && !changedOwner && fa && (!f || f === fa) && FM.pitch.focusCell(fa);
+      if (FM.pitch && FM.pitch.src) {
+        restoredPitch = FM.pitch.restoreMove(f, changedOwner) || restoredPitch;
+      }
       // A routine same-screen refresh with nothing focused leaves the reader
       // where they are, even when a control was activated through browse mode.
       // Completing an explicit pending Back/Forward handoff is still a restore:
@@ -3739,7 +3742,7 @@ FM.pitch = {
     if (id) { FM.core.act(id); } // opens the game's role dropdown / instructions; the screen takes over
   },
 
-  openMove: function (slot) {
+  openMove: function (slot, restoring) {
     var move = FM.pitch.part('table[data-pitch="move"]');
     var browse = FM.pitch.part('table[data-pitch="browse"]');
     if (!move) { return; }
@@ -3760,8 +3763,34 @@ FM.pitch = {
       else if (c.getAttribute('data-occ')) { c.setAttribute('aria-label', pos + ', swap ' + srcName + ' with ' + c.getAttribute('data-name')); }
       else { c.setAttribute('aria-label', pos + ', move ' + srcName + ' here'); }
     }
+    if (restoring) { return; }
     FM.core.say('Choose a new position. Arrow keys to move, Enter to place, Escape to cancel.');
     if (srcCell) { FM.pitch.focusCell(srcCell.id); }
+  },
+
+  // The server always renders the browse grid first. Rebuild the local
+  // choice only if the same native move handle still owns the source.
+  restoreMove: function (focused, changedOwner) {
+    var source = FM.pitch.cell('browse', FM.pitch.src);
+    var grid = FM.pitch.part('table[data-pitch="move"]');
+    var cell = focused && document.getElementById(focused);
+    var inGrid = grid && cell && grid.contains(cell);
+    if (changedOwner || !grid || !source || !FM.pitch.moveId
+        || source.getAttribute('data-move') !== FM.pitch.moveId) {
+      FM.pitch.src = null;
+      if (inGrid && !changedOwner) {
+        if (source) { return FM.pitch.focusCell(source.id); }
+        var browse = FM.pitch.part('table[data-pitch="browse"]');
+        if (browse) {
+          browse.tabIndex = -1;
+          browse.focus();
+          return true;
+        }
+      }
+      return false;
+    }
+    FM.pitch.openMove(FM.pitch.src, true);
+    return !!inGrid && FM.pitch.focusCell(focused);
   },
 
   // focusSlot: where focus should land in the browse grid — the source by default (Escape/cancel),

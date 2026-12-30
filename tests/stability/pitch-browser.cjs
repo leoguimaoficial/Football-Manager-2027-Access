@@ -126,6 +126,37 @@ async function run() {
     assert.equal(await focus(), 'bc-MCR');
     assert.equal(await page.evaluate(() => FM.pitch.pending), null);
     assert.equal((await urls()).filter(url => url.startsWith('/tactics/move')).length, 6);
+    await move(26,'MCR');
+    await page.keyboard.press('ArrowLeft');
+    await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('restructure')));
+    await reply(27, pitch('Bia','Ana'));
+    assert.equal(await page.locator('#fm-pitch-move').isVisible(), true);
+    assert.equal(await page.locator('#fm-pitch-browse').isVisible(), false);
+    assert.equal(await focus(), 'mc-MC');
+    assert.equal(await page.locator('#mc-MC').getAttribute('aria-label'), 'Midfield centre, swap Ana with Bia');
+    assert.equal(await page.locator('#mc-MC').getAttribute('tabindex'), '0');
+    await page.evaluate(() => FM.core.refresh(true));
+    await reply(28, pitch('Bia','Ana'));
+    assert.equal(await focus(), 'mc-MC');
+    assert.equal(await page.locator('#mc-MCR').getAttribute('tabindex'), '-1');
+    await page.keyboard.press('Escape');
+    assert.equal(await focus(), 'bc-MCR');
+    await move(29,'MCR');
+    await page.keyboard.press('ArrowLeft');
+    await page.evaluate(() => FM.core.refresh());
+    await reply(30, pitch('Bia','Cara').replace('data-move="second"', 'data-move="replacement"'));
+    assert.equal(await focus(), 'bc-MCR');
+    assert.equal(await page.locator('#fm-pitch-move').isVisible(), false);
+    assert.equal(await page.evaluate(() => FM.pitch.src), null);
+    assert.equal((await urls()).filter(url => url.startsWith('/tactics/move')).length, 6);
+    await move(31,'MC');
+    await page.evaluate(() => FM.core.refresh());
+    await reply(32, pitch('Bia','Cara').replace(/<td role="gridcell" id="bc-MC"[^>]*>.*?<\/td>/, '')
+      .replace('data-slot="MCR" tabindex="-1"', 'data-slot="MCR" tabindex="0"'));
+    assert.equal(await focus(), 'fm-pitch-browse');
+    assert.equal(await page.evaluate(() => FM.pitch.src), null);
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'bc-MCR');
     assert.deepEqual(errors, []);
     console.log('PASS: pitch keyboard move, single command, destination focus, late replies and axe');
   } finally {
