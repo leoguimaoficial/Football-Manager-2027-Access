@@ -5097,13 +5097,29 @@ FM.audio = {
     // Autoplay: Chromium starts the context suspended until a user gesture. The companion sets
     // --autoplay-policy=no-user-gesture-required so resume() succeeds immediately, but keep the
     // gesture listeners as a fallback for any build without the flag.
-    var resume = function () { if (FM.audio.ctx && FM.audio.ctx.state === 'suspended') { FM.audio.ctx.resume(); } };
-    resume();
-    document.addEventListener('keydown', resume, true);
-    document.addEventListener('pointerdown', resume, true);
+    FM.audio.resume();
+    document.addEventListener('keydown', FM.audio.resume, true);
+    document.addEventListener('pointerdown', FM.audio.resume, true);
     // Saved levels last, once every node they address exists.
     FM.soundsettings.apply();
     FM.soundsettings.load();
+  },
+
+  resuming: false,
+  resumeFailed: false,
+  resume: async function () {
+    var ctx = FM.audio.ctx;
+    if (!ctx || ctx.state !== 'suspended' || FM.audio.resuming) { return; }
+    FM.audio.resuming = true;
+    try {
+      await ctx.resume();
+      FM.audio.resumeFailed = false;
+    } catch (err) {
+      if (!FM.audio.resumeFailed) { FM.core.clog('audio: could not resume: ' + err.message); }
+      FM.audio.resumeFailed = true;
+    } finally {
+      FM.audio.resuming = false;
+    }
   },
 
   // Move the stereo field to the ball. A short slew (~50ms time constant) instead of a hard jump so
@@ -5141,7 +5157,7 @@ FM.audio = {
   playDirect: function (name) {
     var ctx = FM.audio.ctx, buf = FM.audio.buffers[name];
     if (!ctx || !buf) { return; }          // no Web Audio / buffer not loaded -> silent
-    if (ctx.state === 'suspended') { ctx.resume(); }
+    FM.audio.resume();
     var src = ctx.createBufferSource();
     src.buffer = buf;
     src.connect(FM.audio.playbackBus);
@@ -5160,7 +5176,7 @@ FM.audio = {
   play: function (name, tick) {
     var ctx = FM.audio.ctx, buf = FM.audio.buffers[name];
     if (!ctx || !buf) { return; }
-    if (ctx.state === 'suspended') { ctx.resume(); }
+    FM.audio.resume();
     var src = ctx.createBufferSource();
     src.buffer = buf;
     var bus = tick ? FM.audio.tickBus : FM.audio.eventBus;
@@ -5305,7 +5321,7 @@ FM.loop = function (name, looping, dbDown) {
       if (l.src) { return; }                 // already active
       var ctx = FM.audio.ctx, buf = FM.audio.buffers[name];
       if (!ctx || !buf) { return; }          // no Web Audio / buffer not loaded -> silent
-      if (ctx.state === 'suspended') { ctx.resume(); }
+      FM.audio.resume();
       var s = ctx.createBufferSource();
       s.buffer = buf;
       s.loop = looping;
@@ -5405,7 +5421,7 @@ FM.drone = {
     if (!FM.drone.started) { return; }
     if (typeof v !== 'number' || isNaN(v)) { return; }   // no reading: hold the current level
     var ctx = FM.audio.ctx;
-    if (ctx.state === 'suspended') { ctx.resume(); }
+    FM.audio.resume();
     var ceiling = Math.pow(10, -FM.drone.MAXDB / 20);
     var t = ctx.currentTime;
     FM.drone.near.gain.setTargetAtTime(Math.max(0, -v) * ceiling, t, FM.drone.GLIDE);
@@ -5502,7 +5518,7 @@ FM.pressure = {
     if (!FM.pressure.started) { return; }
     if (typeof v !== 'number' || isNaN(v)) { return; }   // no reading: hold the current level
     var ctx = FM.audio.ctx;
-    if (ctx.state === 'suspended') { ctx.resume(); }
+    FM.audio.resume();
     v = Math.max(0, Math.min(1, v));
 
     var n = FM.pressure.STEMS.length;
@@ -5594,7 +5610,7 @@ FM.ff = {
     if (FM.ff.src) { FM.ff.src.loop = true; return; }
     var ctx = FM.audio.ctx, buf = FM.audio.buffers['fastforwarding'];
     if (!ctx || !buf) { return; }          // no Web Audio / buffer not loaded -> silent
-    if (ctx.state === 'suspended') { ctx.resume(); }
+    FM.audio.resume();
     var s = ctx.createBufferSource();
     s.buffer = buf;
     s.loop = true;
@@ -5630,7 +5646,7 @@ FM.soundcues = {
   play: function (name, dbDown) {
     var ctx = FM.audio.ctx, buf = FM.audio.buffers[name];
     if (!ctx || !buf) { return; }          // no Web Audio / buffer not loaded -> silent
-    if (ctx.state === 'suspended') { ctx.resume(); }
+    FM.audio.resume();
     if (FM.soundcues.cur) {
       try { FM.soundcues.cur.stop(0); } catch (e) {}
       try { FM.soundcues.cur.disconnect(); } catch (e) {}

@@ -9,7 +9,7 @@ function start(AudioContext, matchAudio = true) {
   const context = vm.createContext({
     window: {AudioContext}, FM_CAPABILITIES: {matchAudio},
     FM: {msgview: {}, core: {clog: text => logs.push(text), requestText: async () => '{}'}},
-    document: {addEventListener: name => listeners.push(name)},
+    document: {addEventListener: (name, callback) => { listeners.push(name); events.set(name, callback); }},
     EventSource: class {
       constructor(url) { streams.push(url); }
       addEventListener(name, callback) { events.set(name, callback); }
@@ -72,6 +72,30 @@ test('an available device retains cue routing and gesture listeners', async () =
   assert.ok(result.audio.buffers.goalfor);
   assert.ok(result.audio.buffers.goalagainst);
   assert.ok(result.audio.buffers.replaystart);
+});
+
+test('rejected resume reports the failure once and a subsequent gesture can resume', async () => {
+  let resumeCount = 0;
+  const result = start(class {
+    state = 'suspended';
+    createGain() { return {connect() {}, gain: {setTargetAtTime() {}}}; }
+    async decodeAudioData() { return {}; }
+    async resume() {
+      resumeCount++;
+      if (resumeCount === 1) throw new Error('Output unavailable');
+      this.state = 'running';
+    }
+  });
+  result.events.get('keydown')();
+  result.events.get('pointerdown')();
+  await new Promise(setImmediate);
+  assert.equal(resumeCount, 1);
+  assert.equal(result.logs.filter(text => text.includes('Output unavailable')).length, 1);
+  result.events.get('keydown')();
+  await new Promise(setImmediate);
+  assert.equal(result.audio.ctx.state, 'running');
+  assert.equal(resumeCount, 2);
+  assert.deepEqual(result.streams, ['/events']);
 });
 
 test('reconnecting after a missed stop clears sustained cues without replaying them', async () => {
