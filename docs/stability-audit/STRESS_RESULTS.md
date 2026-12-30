@@ -359,3 +359,14 @@ EXP-006 through EXP-008 from codex/stability-dropdown-owner at cffd91c integrate
 - {"seed":3297,"count":10000,"totals":[1268,1245,1292,1233,1266,1251,1231,1214],"reads":13729,"updates":18701,"maxRetained":2}
 - elapsedMs=5025 rounds=203 executed=1288 expected=1288 expired=176 rejected=160 thrown=22 peak=8 pending=0 p95ms=39.585 handles=340 privateBytes=10309632 cpuMs=328 gc2=0
 - {"seed":3299,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Integration 06 — 8034805
+
+EXP-009 from codex/stability-name-observation at e46174c integrated at 8034805. 40 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 326f4402ef5845b9e9f30a287b5353bc523c2eb2. Logs artifacts/stability-gatemerge06-*.log and stability-merge06-build.log. All eight controlled name observation cases passed. A trailing filter or Navigator preserves the name answer time. A changed owner, changed filter, older revision or misleading numeric prefix uses the current sample time.
+
+- seed=3300 frames=50000 valid=19920 rejected=30080 elapsedMs=781
+- seed=3302 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4678 handles=275
+- {"seed":3303,"count":2000,"totals":[246,261,252,265,225,225,261,265],"pauses":0,"idleMs":0,"reads":3748,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3016.2523}
+- {"seed":3304,"count":10000,"totals":[1289,1202,1268,1262,1230,1240,1279,1230],"reads":13789,"updates":18739,"maxRetained":2}
+- elapsedMs=5040 rounds=165 executed=1048 expected=1048 expired=120 rejected=152 thrown=20 peak=8 pending=0 p95ms=47.481 handles=344 privateBytes=9887744 cpuMs=344 gc2=0
+- {"seed":3306,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
