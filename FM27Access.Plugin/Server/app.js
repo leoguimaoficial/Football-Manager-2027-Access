@@ -3347,8 +3347,12 @@ FM.msgview = {
         var index = Math.min(Math.max(wantedIndex, 0), currentRows.length - 1);
         var original = FM.msgview.messageRow(currentRows, FM.msgview.returnMessageId);
         var target = original || currentRows[index];
+        // The next unread row can itself move during the final settle.
+        // Remember the record we actually landed on, even after removal.
+        var row = target.closest('tr[data-fm-message-id]');
+        var messageId = row && row.getAttribute('data-fm-message-id');
         target.focus();
-        FM.msgview.returnFocus = { token: token, id: target.id, messageId: original ? FM.msgview.returnMessageId : null };
+        FM.msgview.returnFocus = { token: token, id: target.id, messageId: messageId };
       }
     }
     FM.msgview.unreadRowIndex = -1;

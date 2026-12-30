@@ -23,6 +23,24 @@ function create({same=false,unread=false}={}){
 test('Portal to Messages restores the same native message despite changed DOM ids',()=>{const s=create();s.open();s.land([['new-first','11'],['new-origin','22'],['new-last','33']]);assert.equal(s.focus(),'new-origin');});
 test('a retained message follows its native identity after a same-inbox reorder',()=>{const s=create({same:true});s.open();s.land([['new-first','11'],['new-last','33'],['new-origin','22']]);assert.equal(s.focus(),'new-origin');});
 test('Unread removal preserves the inherited next-row position',()=>{const s=create({same:true,unread:true});s.open();s.land([['new-first','11'],['next-unread','33']]);assert.equal(s.focus(),'next-unread');});
+test('a late unread reorder follows the actual next message instead of the recycled row id',()=>{
+ const s=create({same:true,unread:true});
+ s.open();
+ s.land([['first','11'],['next-unread','33']]);
+ s.setRows([['next-unread','44'],['moved','33']]);
+ s.document.activeElement=s.document.body;
+ s.view.restoreUnreadFocus();
+ assert.equal(s.focus(),'moved');
+});
+test('a departed next unread message cannot steal focus through a reused id',()=>{
+ const s=create({same:true,unread:true});
+ s.open();
+ s.land([['first','11'],['next-unread','33']]);
+ s.setRows([['next-unread','44']]);
+ s.document.activeElement=s.document.body;
+ s.view.restoreUnreadFocus();
+ assert.equal(s.focus(),'body');
+});
 test('the final unread message returns to the selected empty native filter',()=>{const s=create({same:true,unread:true});s.open();s.land([]);assert.equal(s.focus(),'unread-filter');});
 test('an ambiguous native identity never arbitrarily chooses one duplicate',()=>{const s=create();s.open();s.land([['first','11'],['duplicate-one','22'],['duplicate-two','22']]);assert.equal(s.focus(),'first');});
 test('late lost focus revalidates the native record instead of a recycled DOM id',()=>{const s=create({same:true});s.open();s.land([['new-first','11'],['returned','22']]);s.setRows([['returned','44'],['actual-message','22']]);s.document.activeElement=s.document.body;s.view.restoreUnreadFocus();assert.equal(s.focus(),'actual-message');});
