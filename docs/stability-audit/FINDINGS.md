@@ -1787,3 +1787,7 @@ P1 model. TouchSampler cleared its own replay flag on exit and shutdown while To
 ## RACE-202 — The same controller can serve a different match while delayed evidence remains pending
 
 P1 model. A still-present controller with MatchID.None or a different match id bypassed the old disappearance check. Reset the sample boundaries, merge clocks, replay and player history on an actual match change. Fixed in 4def78a.
+
+## RACE-203 — A transient read could permanently stop a visible control from updating
+
+P1 model. LiveValues.Snapshot removed an attached source after its first exception. A new value on the following tick never reached the diff. Keep it for one additional observation, reset the retry after success and retain the existing immediate drop for detached sources. Fixed in 25a7b15.

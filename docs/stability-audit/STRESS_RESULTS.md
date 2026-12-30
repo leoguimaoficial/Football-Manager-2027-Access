@@ -1858,3 +1858,14 @@ The comparison separates normal allocation between collections from retained obj
 - {"seed":4726,"count":10000,"totals":[1207,1220,1326,1217,1290,1226,1253,1261],"reads":13802,"updates":18837,"maxRetained":2}
 - elapsedMs=5038 rounds=215 executed=1344 expected=1344 expired=192 rejected=184 thrown=13 peak=8 pending=0 p95ms=35.900 handles=269 privateBytes=10678272 cpuMs=312 gc2=0
 - {"seed":4728,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate live-recovery — 25a7b15
+
+97 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The seven live source cases and the 3,200 per-reader observations passed. The original browser client stayed frozen. Staged tree b0f345769a383ed8d3250c7aa3a33a3fb6b7d80b. Logs artifacts/stability-gatelive-recovery-*.log and stability-live-recovery-build.log.
+
+- seed=4733 frames=50000 valid=19947 rejected=30053 elapsedMs=402
+- seed=4735 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4568 handles=275
+- {"seed":4736,"count":2000,"totals":[243,249,254,224,245,254,267,264],"pauses":0,"idleMs":0,"reads":3746,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3022.5339}
+- {"seed":4737,"count":10000,"totals":[1273,1241,1268,1259,1207,1232,1268,1252],"reads":13749,"updates":18741,"maxRetained":2}
+- elapsedMs=5038 rounds=222 executed=1376 expected=1376 expired=168 rejected=232 thrown=16 peak=8 pending=0 p95ms=33.972 handles=268 privateBytes=10674176 cpuMs=219 gc2=0
+- {"seed":4739,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

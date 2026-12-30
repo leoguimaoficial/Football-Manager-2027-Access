@@ -2232,3 +2232,7 @@ Origin 2753f06. Run `pwsh -NoProfile -File tests/stability/possession-stream.ps1
 ## RACE-202 — Recognize a missing or changed native match identity
 
 The original failed four checks across the two issues. All 34 passed with the updated fixture. A delayed read from the previous match was rejected after both an empty id and a direct replacement. The same controller and live id retain the normal pass. Live playback and game audio remain pending. Rollback with git revert 4def78a.
+
+## RACE-203 — Allow one more snapshot for an attached source
+
+Origin 4def78a. Run `pwsh -NoProfile -File tests/stability/stale-source.ps1`. Four new cases failed before the change. The recovered value reached the diff after two reads. A persistent failure stopped at two reads over 100 snapshots. A later detachment produced the structural invalidation, and another transient error after recovery healed again. The 32-reader sequence covered 2,378 refreshes and 822 already covered observations with no duplicates. See artifacts/stability-live-recovery-red.log and stability-live-recovery-green.log. Native attachment lifetime and reader feedback remain pending. Rollback with git revert 25a7b15.
