@@ -519,6 +519,11 @@ FM.core = {
     FM.core.actionRow = null;
     FM.core.revealedInput = null;
     FM.tablepager.pending = null;
+    if (FM.pitch) {
+      FM.pitch.pending = null;
+      FM.pitch.src = null;
+      FM.core.focusAfter = null;
+    }
     if (FM.date) { FM.date.teardown(); }
     if (FM.search) { FM.search.abandon(); }
     if (FM.messages) { FM.messages.cancelRead(); }
@@ -910,7 +915,7 @@ FM.core = {
       }
       var fa = FM.core.focusAfter;
       FM.core.focusAfter = null;
-      var restoredPitch = !menuHandoff && fa && FM.pitch.focusCell(fa);
+      var restoredPitch = !menuHandoff && !changedOwner && fa && (!f || f === fa) && FM.pitch.focusCell(fa);
       // A routine same-screen refresh with nothing focused leaves the reader
       // where they are, even when a control was activated through browse mode.
       // Completing an explicit pending Back/Forward handoff is still a restore:
@@ -3651,6 +3656,7 @@ FM.msgview = {
 // the player (a game-validated swap or move) and Escape cancels. Mirrors FM.date's day-grid pattern.
 FM.pitch = {
   src: null, // slot being relocated while the move grid is open
+  pending: null,
   areaId: null,
   moveId: null,
 
@@ -3760,7 +3766,7 @@ FM.pitch = {
 
   // focusSlot: where focus should land in the browse grid — the source by default (Escape/cancel),
   // the destination after a completed move (that's where the player, and the user's attention, is).
-  closeMove: function (focusSlot) {
+  closeMove: function (focusSlot, restoreFocus) {
     var move = FM.pitch.part('table[data-pitch="move"]');
     var browse = FM.pitch.part('table[data-pitch="browse"]');
     var src = FM.pitch.src;
@@ -3771,10 +3777,15 @@ FM.pitch = {
       var labelled = move.querySelectorAll('td[aria-label]');
       for (var i = 0; i < labelled.length; i++) { labelled[i].removeAttribute('aria-label'); }
     }
-    if (browse) { browse.hidden = false; var bc = FM.pitch.cell('browse', focusSlot || src); if (bc) { FM.pitch.focusCell(bc.id); } }
+    if (browse) {
+      browse.hidden = false;
+      var bc = FM.pitch.cell('browse', focusSlot || src);
+      if (bc && restoreFocus !== false) { FM.pitch.focusCell(bc.id); }
+    }
   },
 
   doMove: function (cell) {
+    if (FM.pitch.pending || !FM.pitch.src) { return; }
     var dest = cell.getAttribute('data-slot');
     var src = FM.pitch.src;
     var areaId = FM.pitch.areaId, sourceCell = FM.pitch.cell('browse', src);
@@ -3786,7 +3797,22 @@ FM.pitch = {
       FM.pitch.closeMove(src);
       return;
     }
+    var request = { owner: FM.core.screenIdentity(FMTOKEN) };
+    FM.pitch.pending = request;
+    function finish(target) {
+      if (FM.pitch.pending !== request) { return false; }
+      FM.pitch.pending = null;
+      if (request.owner !== FM.core.screenIdentity(FMTOKEN)) { return false; }
+      if (FM.pitch.areaId === areaId && FM.pitch.src === src) {
+        var restore = document.activeElement === cell;
+        FM.pitch.closeMove(target, restore);
+        if (restore) { FM.core.focusAfter = prefix + target; }
+      }
+      return true;
+    }
     FM.core.command('/tactics/move?source=' + encodeURIComponent(src) + '&dest=' + encodeURIComponent(dest) + '&id=' + encodeURIComponent(FM.pitch.moveId || '') + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
+        var confirmed = /^(Moved |Swapped )/.test(t);
+        if (!finish(confirmed ? dest : src)) { return; }
         FM.core.say(t);
         // The server holds the reply until the move is visible in the pitch occupants, so refresh
         // right away; the settle window still corrects anything slower. Focus follows the PLAYER:
@@ -3796,12 +3822,10 @@ FM.pitch = {
         // there has been observed to leave the reader's view of the grid stale (only a full
         // replace - the player's F5 - cleared it). The replace plus focusAfter re-announces the
         // destination cell fresh.
-        var confirmed = /^(Moved |Swapped )/.test(t), target = confirmed ? dest : src;
-        if (FM.pitch.areaId === areaId) { FM.pitch.closeMove(target); }
-        FM.core.focusAfter = prefix + target;
         FM.core.refresh(true);
-      }, function (err, owningScreen) {
-        if(owningScreen&&FM.pitch.src===src&&FM.pitch.areaId===areaId){FM.pitch.closeMove(src);FM.core.focusAfter=prefix+src;}
+      }, function () {
+        if (!finish(src)) { return false; }
+        FM.core.pendingHard = true;
       });
   },
 
@@ -3826,6 +3850,9 @@ FM.pitch = {
     if (t.getAttribute('role') === 'gridcell' && t.closest && t.closest('.fm-pitch')) {
       var grid = t.closest('table[role="grid"]');
       var mode = grid ? grid.getAttribute('data-pitch') : null;
+      if (FM.pitch.pending && /^(Enter|Space|Escape|Arrow(Up|Down|Left|Right))$/.test(e.code)) {
+        e.preventDefault(); return true;
+      }
       if (e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
         return FM.pitch.gridArrow(e, t);
       }

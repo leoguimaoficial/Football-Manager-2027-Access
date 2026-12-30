@@ -1,0 +1,136 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {chromium} = require('../companion/node_modules/playwright');
+const {default: AxeBuilder} = require('../companion/node_modules/@axe-core/playwright');
+
+const read = name => fs.readFileSync(require.resolve('../../FM27Access.Plugin/Server/' + name), 'utf8');
+const style = read('HtmlRenderer.cs').match(/button,select\{[^}]+\}/)[0];
+const pitch = (left = 'Ana', right = 'Bia') => `<main><h1>Formation</h1>
+  <div id="fm-pitch-widget" class="fm-pitch">
+    <table role="grid" id="fm-pitch-browse" data-pitch="browse" aria-label="Formation"><tbody><tr role="row">
+      <td role="gridcell" id="bc-MC" data-slot="MC" tabindex="0" data-right="bc-MCR" data-move="first">${left}</td>
+      <td role="gridcell" id="bc-MCR" data-slot="MCR" tabindex="-1" data-left="bc-MC" data-move="second">${right}</td>
+    </tr></tbody></table>
+    <div role="menu" id="fm-pitch-actions" hidden>
+      <button type="button" role="menuitem" tabindex="-1" data-act="role">Change player role</button>
+      <button type="button" role="menuitem" tabindex="-1" data-act="pi">Edit player instructions</button>
+      <button type="button" role="menuitem" tabindex="-1" data-act="move">Change pitch position</button>
+    </div>
+    <table role="grid" id="fm-pitch-move" data-pitch="move" aria-label="Choose position" hidden><tbody><tr role="row">
+      <td role="gridcell" id="mc-MC" data-slot="MC" tabindex="-1" data-pos="Midfield centre" data-occ="1"
+        data-name="${left}" data-right="mc-MCR">${left}</td>
+      <td role="gridcell" id="mc-MCR" data-slot="MCR" tabindex="-1" data-pos="Midfield centre right" data-occ="1"
+        data-name="${right}" data-left="mc-MC">${right}</td>
+    </tr></tbody></table>
+  </div><button id="next" type="button">Next</button></main>`;
+
+async function run() {
+  const browser = await chromium.launch({headless:true});
+  try {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/*', route => route.abort());
+    await page.setContent('<!doctype html><html lang="en"><title>Formation</title><style>' + style +
+      '</style><div id="fmroot">' + pitch() + '</div></html>');
+    await page.evaluate(() => {
+      window.FMTOKEN = 'tactics';
+      window.FM_CAPABILITIES = {matchAudio:false};
+      window.EventSource = class extends EventTarget {};
+      window.requests = [];
+      window.fetch = url => new Promise((resolve, reject) => requests.push({
+        url, reject, reply: (text, token) => resolve({ok:true, headers:new Headers({'X-FM-Token':token}), text:async () => text})
+      }));
+    });
+    await page.addScriptTag({content:read('idiomorph.min.js')});
+    await page.addScriptTag({content:read('app.js')});
+    const focus = () => page.evaluate(() => document.activeElement.id);
+    const urls = () => page.evaluate(() => requests.map(r => r.url));
+    const reply = async (index, text, token = 'tactics') => {
+      await page.waitForFunction(i => requests.length > i, index, {timeout:2000});
+      await page.evaluate(({index,text,token}) => requests[index].reply(text,token), {index,text,token});
+    };
+    async function move(index, slot = 'MC') {
+      await page.locator('#bc-' + slot).press('Enter');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await reply(index, '');
+      assert.equal(await focus(), 'mc-' + slot);
+    }
+    await move(0);
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.locator('#mc-MCR').getAttribute('aria-label'), 'Midfield centre right, swap Ana with Bia');
+    await page.keyboard.press('Escape');
+    assert.equal(await focus(), 'bc-MC');
+    await move(1);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await page.keyboard.press('Enter');
+    assert.deepEqual((await urls()).slice(2), ['/tactics/move?source=MC&dest=MCR&id=first&screen=tactics']);
+    await reply(2, 'Swapped Ana and Bia.');
+    await reply(3, '');
+    await reply(4, pitch('Bia','Ana'));
+    assert.equal(await focus(), 'bc-MCR');
+    assert.equal(await page.locator('#bc-MCR').innerText(), 'Ana');
+    assert.equal(await page.locator('#bc-MC').getAttribute('tabindex'), '-1');
+    const audit = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+    assert.deepEqual(audit.violations.map(item => item.id), []);
+    await move(5,'MCR');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'next');
+    await reply(6, 'Swapped Ana and Bia.');
+    await reply(7, '');
+    await reply(8, pitch());
+    assert.equal(await focus(), 'next');
+    await move(9);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('screen', {data:'report'})));
+    await reply(11, '<main><h1>Report</h1><button id="read">Read</button></main>', 'report');
+    await page.locator('#read').focus();
+    await reply(10, 'Swapped Ana and Bia.');
+    assert.deepEqual((await urls()).slice(12), []);
+    assert.equal(await focus(), 'read');
+    assert.equal(await page.evaluate(() => FM.core.focusAfter), null);
+    await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('screen', {data:'tactics'})));
+    await reply(12, pitch());
+    await move(13);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await reply(14, 'Swapped Ana and Bia.');
+    await reply(15, '');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'next');
+    await reply(16, pitch('Bia','Ana'));
+    assert.equal(await focus(), 'next');
+    await move(17,'MCR');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Enter');
+    await reply(18, 'Move refused.');
+    await reply(19, '');
+    await reply(20, pitch('Bia','Ana'));
+    assert.equal(await focus(), 'bc-MCR');
+    await move(21,'MCR');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Enter');
+    await page.evaluate(() => requests[22].reject(new Error('Lost move reply')));
+    await reply(23, '');
+    await reply(24, '');
+    await reply(25, pitch('Bia','Ana'));
+    assert.equal(await focus(), 'bc-MCR');
+    assert.equal(await page.evaluate(() => FM.pitch.pending), null);
+    assert.equal((await urls()).filter(url => url.startsWith('/tactics/move')).length, 6);
+    assert.deepEqual(errors, []);
+    console.log('PASS: pitch keyboard move, single command, destination focus, late replies and axe');
+  } finally {
+    await browser.close();
+  }
+}
+
+run().catch(error => { console.error(error); process.exitCode=1; });
