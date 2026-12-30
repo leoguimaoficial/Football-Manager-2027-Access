@@ -316,3 +316,9 @@
 - P1, origin 992e206, candidate e8f374f. Run `node tests/stability/tactics-browser.cjs`. Open an instruction, queue a structure update, then press Escape. The session cleared but the pending flag remained true with zero reads. Expected one read.
 - Cause — restore cleared the owner without releasing its deferred work. Drain once after the replacement and its focusout guard finish, only for the owning select. Preserve a later focus choice and avoid an extra read on a commit.
 - Verification — Chromium passed Escape and focus loss with exactly one refresh each, plus all six previous action cases and axe. Eleventh cumulative gate passed. Native play and NVDA pending. Rollback with git revert e8f374f.
+
+## A11Y-017 — Refresh the confirmed instruction and preserve later focus
+
+- P1, origin 3672330, candidate 4f0c3cc. Run `node tests/stability/companion-browser.cjs` and `node tests/stability/tactics-browser.cjs`. Select Press, return a body with only Press, and inspect the options. The two long descriptions remained. Moving to Next before the reply restored the old field, and moving before the body arrived left focus on the document.
+- Cause — active edit protection preserved a closed native select. The reply restored focus unconditionally and a global blur flag targeted whichever field was active at refresh. Update the closed instruction from the game, restore only the owning focus, and retain the intended control ID for the shared browse-mode exit.
+- Verification — Chromium passed the short value, ordinary browse-mode return, moved focus before the response and before the body, refusal and search checks. Seed 2749 passed 2000 transitions. 117 focused, 214 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. Native and NVDA pending. Rollback with git revert 4f0c3cc.

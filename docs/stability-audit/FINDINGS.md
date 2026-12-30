@@ -171,3 +171,7 @@ P1, FM.ti and FM.dropdown. A key repeat could submit the option that was just op
 ## A11Y-016 — Tactical cancellation strands a screen update
 
 P1, FM.ti.restore. Escape or focus loss collapsed a tactical instruction but left an already requested refresh pending. Corrected in e8f374f.
+
+## A11Y-017 — Tactical selection and return to browse mode
+
+P1, FM.core.refresh and FM.ti.commit. The checked instruction could retain the entire option list after confirmation. Late confirmation and the ensuing body could also take focus from a different control. Corrected in 4f0c3cc.
