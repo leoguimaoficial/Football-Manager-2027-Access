@@ -119,3 +119,35 @@ test('a missing handle goes to the log while game-action feedback still reaches 
  say('Continue is unavailable.');
  assert.deepEqual(spoken, ['Continue is unavailable.']);
 });
+
+test('an ordinary action waits for the submitted number and its resulting body', async () => {
+ const field = {id:'days', type:'number', value:'12', getAttribute:()=>null};
+ const button = {id:'confirm', type:'button', tagName:'BUTTON', textContent:'Confirm', matches:()=>true,
+  getAttribute:()=>null, isConnected:true};
+ const requests = [];
+ const context = {
+  FM:{}, FMTOKEN:'holiday', AbortController, setTimeout, clearTimeout,
+  document:{getElementById:id=>id==='days' ? field : button, activeElement:button},
+  fetch:async url=>{requests.push(url);return {ok:true, text:async()=>'Activated Confirm'};}
+ };
+ const start = source.indexOf('FM.core = {');
+ vm.runInNewContext(source.slice(start, source.indexOf('\n};', start)+3), context);
+ const {core} = context.FM;
+ let confirmWrite, confirmBody;
+ core.sayPost = url => {
+  requests.push(url);
+  return new Promise(resolve => {confirmWrite = resolve;});
+ };
+ core.bodyRequest = new Promise(resolve => {confirmBody = resolve;});
+ const edit = core.setvalue('days', '12');
+ const action = core.requestText('/activate?id=confirm&screen=holiday');
+ const first = requests.slice();
+ confirmWrite('Set to 12');
+ await new Promise(setImmediate);
+ const second = requests.slice();
+ confirmBody();
+ assert.equal(await action, 'Activated Confirm');
+ await edit;
+ const submit = '/setvalue?id=days&value=12&screen=holiday';
+ assert.deepEqual([first,second,requests], [[submit],[submit],[submit,'/activate?id=confirm&screen=holiday']]);
+});

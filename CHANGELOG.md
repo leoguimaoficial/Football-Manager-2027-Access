@@ -46,6 +46,7 @@ Version 0.1.0 is the first public release.
 - Refresh every connected Companion when a native control is replaced, including when only one connection detects the change.
 - Recover the current page after a temporary panel read failure, even when the game stays on the same screen.
 - Preserve possession and replay cues across missed samples and ignore older match readings from another connection.
+- Wait for a numeric field to save and the form to refresh before confirming with Tab and Enter.
 - Discard queued shortcut keys when leaving and reopening the key assignment screen.
 - Keep delayed Continue, holiday and bookmark feedback from interrupting a later visit.
 - Keep descriptions, Continue status and match shortcuts tied to the current visit when a screen changes between live updates.

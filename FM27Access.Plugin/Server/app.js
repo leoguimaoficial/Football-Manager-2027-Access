@@ -1307,7 +1307,7 @@ FM.core = {
     var playback = selection && selection.playerChange && /^\/matchchord\?digit=p(?:&|$)/.test(u);
     var activation = /^\/activate(\?|$)/.test(u);
     if (activation && FM.core.textActions?.size && FM.core.isOrdinaryButton(control)) {
-      // Tab or a mouse click can submit the text field before the player
+      // Tab or a mouse click can submit a form field before the player
       // activates the next button. Do not let the button overtake that write.
       var textVisit = FM.core.captureVisit();
       var textTarget = FM.core.captureActionTarget(control);
@@ -1661,8 +1661,11 @@ FM.core = {
     var edit = field && (field.type === 'range' || field.type === 'number')
       && FM.core.beginValueEdit(id, FM.core.screenIdentity(FMTOKEN));
     if (edit && field.type === 'number') edit.guard.submittedValue = field.value;
-    return FM.core.sayPost('/setvalue?id=' + encodeURIComponent(id) + '&value=' + encodeURIComponent(v)
+    var action = FM.core.sayPost('/setvalue?id=' + encodeURIComponent(id) + '&value=' + encodeURIComponent(v)
       + '&screen=' + encodeURIComponent(FMTOKEN), null, edit);
+    // A spin box submits on blur. Its next button needs the same confirmed
+    // write and current form as a text field before dispatching.
+    return edit && field.type === 'number' ? FM.core.trackTextAction(action) : action;
   },
   step: function (id, d) {
     var active = document.activeElement;

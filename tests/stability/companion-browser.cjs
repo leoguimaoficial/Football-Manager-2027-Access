@@ -1353,6 +1353,35 @@ async function run() {
     await reply('/speak?text=That%20field', '');
     await body(days(15), 'holiday');
     assert.equal(await duration.inputValue(), '15');
+    const holidayForm = value => days(value).replace('</main>',
+      '<button type="button" id="confirmDays" onclick="act(\'confirmDays\')">Confirm</button></main>');
+    await page.evaluate(() => FM.core.refresh());
+    await body(holidayForm(15), 'holiday');
+    for (const [value, outcome] of [[12, 'ok'], [13, 'refused'], [14, 'changed']]) {
+      await duration.fill(String(value));
+      const start = await page.evaluate(() => requests.length);
+      await page.keyboard.press('Tab');
+      assert.equal(await focus(), 'confirmDays');
+      await page.keyboard.press('Enter');
+      assert.deepEqual(await page.evaluate(i => requests.slice(i).map(r => r.url), start),
+        ['/setvalue?id=days&value=' + value + '&screen=holiday']);
+      await reply('/setvalue?id=days', outcome === 'refused' ? 'That field is disabled.' : 'Set to ' + value);
+      await reply('/speak', '');
+      assert.equal(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/activate')).length, start), 0);
+      const next = holidayForm(outcome === 'refused' ? 12 : value);
+      await reply('/body', outcome === 'changed' ? next.replace('>Confirm<', '>Cancel<') : next,
+        {'X-FM-Token':'holiday', 'X-FM-History-Index':'4'});
+      if (outcome === 'ok') {
+        await reply('/activate?id=confirmDays', 'Activated Confirm');
+      } else {
+        await reply('/speak?text=The%20', '');
+      }
+      await body(next, 'holiday');
+      assert.equal(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/activate')).length, start),
+        outcome === 'ok' ? 1 : 0);
+      assert.equal(await page.evaluate(() => FM.core.textActions.size), 0);
+      assert.equal(await focus(), 'confirmDays');
+    }
     const interview = (question, first, second) => `<main><h1>Press conference</h1>
       <p id="question" tabindex="-1" data-fm-conversation-question>${question}</p>
       <button id="first" data-fm-conversation-answer onclick="act('first')">${first}</button>
