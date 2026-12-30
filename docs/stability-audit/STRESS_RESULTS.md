@@ -370,3 +370,14 @@ EXP-009 from codex/stability-name-observation at e46174c integrated at 8034805. 
 - {"seed":3304,"count":10000,"totals":[1289,1202,1268,1262,1230,1240,1279,1230],"reads":13789,"updates":18739,"maxRetained":2}
 - elapsedMs=5040 rounds=165 executed=1048 expected=1048 expired=120 rejected=152 thrown=20 peak=8 pending=0 p95ms=47.481 handles=344 privateBytes=9887744 cpuMs=344 gc2=0
 - {"seed":3306,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Integration 07 — de986e7
+
+EXP-010 from codex/stability-live-source at 8e19bd1 integrated at de986e7. 41 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 4aa9c609284face135112b98251f64f574a07394. Logs artifacts/stability-gatemerge07-*.log and stability-merge07-build.log. The production snapshot and stream decision handled a detached marker and a detached read failure with one refresh each. An attached failure remained a logged warning without a spurious structural refresh. All three cases passed.
+
+- seed=3307 frames=50000 valid=19842 rejected=30158 elapsedMs=627
+- seed=3309 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4639 handles=275
+- {"seed":3310,"count":2000,"totals":[249,255,229,254,255,240,264,254],"pauses":0,"idleMs":0,"reads":3771,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3364.9567}
+- {"seed":3311,"count":10000,"totals":[1248,1286,1185,1244,1208,1276,1284,1269],"reads":13777,"updates":18735,"maxRetained":2}
+- elapsedMs=5026 rounds=196 executed=1264 expected=1264 expired=144 rejected=160 thrown=22 peak=8 pending=0 p95ms=45.884 handles=332 privateBytes=10592256 cpuMs=438 gc2=0
+- {"seed":3313,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
