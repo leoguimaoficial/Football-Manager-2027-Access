@@ -1140,3 +1140,9 @@
 - P1, origin d9e4606, candidate 5bc716b. Run `node tests/stability/pitch-browser.cjs`. Hold Enter in the player grid through menu opening. The repeat sent /activate?id=ana-role&screen=tactics (artifacts/stability-pitch-held-before.log).
 - Consume repeated activation keys in pitch cells and menu items. Keep ordinary arrows and the global modifier shortcuts available.
 - After, held Enter and Space left the menu open. Modified keys did not choose a role. Repeated Enter in the movement grid kept the destination focused without dispatching a move. All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3054 and 10,000 value transitions at seed 3055. Release passed. Controlled Chromium only. Rollback with git revert 5bc716b.
+
+## A11Y-073 — Retire the abandoned pitch selection on focus loss
+
+- P1, origin 6e3769a, candidate 9dced59. Run `node tests/stability/pitch-browser.cjs`. Tab out from the player menu and the movement grid. Both stayed visible (artifacts/stability-pitch-tab-before and stability-pitch-tab-before2).
+- Close the local interaction when focus moves outside its menu or grid, without taking focus from the new destination. A pending move still owns its response, and moves inside one widget preserve its state.
+- After, both cases closed and Shift+Tab returned to the source player. Pending moves and the existing keyboard and focus checks passed. All 19 targeted commands passed including seeds 3056 and 3057. Release and cumulative gate 53 passed. Controlled Chromium only. Rollback with git revert 9dced59.

@@ -743,3 +743,7 @@ P1, FM.pitch.openActions and doAction. A cell with no movement handle exposed Ch
 ## A11Y-072 — A held pitch key selects the first menu action
 
 P1, FM.pitch.key. Holding Enter to open the menu immediately sent the role action on the repeated keydown. A held key could also cross into the destination grid. Fixed in 5bc716b.
+
+## A11Y-073 — Tab leaves the pitch menu or the destination grid open
+
+P1, FM.pitch. Tab reached the next control, but both the local menu and the movement grid remained available to the reader instead of restoring the browse grid. Fixed in 9dced59.
