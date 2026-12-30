@@ -6,11 +6,13 @@ const read = name => fs.readFileSync(require.resolve('../../FM27Access.Plugin/Se
 const seed = Number(process.argv[2] ?? 2731);
 const count = Number(process.argv[3] ?? 128);
 const uniqueReports = process.argv[4] === 'reports';
-assert.ok(Number.isSafeInteger(seed) && Number.isSafeInteger(count) && count >= 1 && count <= 10000);
+const soak = process.argv[4] === 'soak';
+const seconds = soak ? Number(process.argv[5]) : 0;
+assert.ok(Number.isSafeInteger(seed) && Number.isSafeInteger(count) && count >= 1 && count <= (soak ? 1000000 : 10000));
+if (soak) assert.ok(Number.isSafeInteger(seconds) && seconds >= 1 && seconds <= 21600);
 
 async function run() {
   const browser = await chromium.launch({headless:true});
-  const started = performance.now();
   try {
     const page = await browser.newPage();
     const errors = [];
@@ -24,7 +26,12 @@ async function run() {
       window.waiting = [];
       window.reads = 0;
       window.failures = 0;
+      window.activations = 0;
       window.fetch = (url, options) => {
+        if (url === '/activate?id=focus&screen=' + encodeURIComponent(FMTOKEN) && options.method === 'POST') {
+          activations++;
+          return Promise.resolve({ok:true, text:async () => 'Activated report'});
+        }
         if (url === '/clientlog') {
           failures++;
           return Promise.resolve({ok:true, text:async () => ''});
@@ -39,6 +46,12 @@ async function run() {
     const tools = await page.context().newCDPSession(page);
     await tools.send('Performance.enable');
     const samples = [];
+    const started = performance.now();
+    const cpu = process.cpuUsage();
+    let completed = 0;
+    let expectedActions = 0;
+    let lastReport = started;
+    if (soak) console.log(JSON.stringify({seed,seconds,count,started:new Date().toISOString()}));
     let random = seed >>> 0;
     const next = () => { random = (Math.imul(random, 1664525) + 1013904223) >>> 0; return random; };
     const totals = Array(8).fill(0);
@@ -48,8 +61,8 @@ async function run() {
       totals[mode]++;
       const first = 'Report' + (index % 7);
       const last = mode === 0 ? owner : uniqueReports ? '42#binding:' + index : 'Page' + (index % 13);
-      const step = {index, mode, owner, first, last};
-      const result = await page.evaluate(async ({index,mode,owner,first,last}) => {
+      const step = {index, mode, owner, first, last, soak};
+      const result = await page.evaluate(async ({index,mode,owner,first,last,soak}) => {
         const initial = performance.now();
         const clock = index * 10 + 1;
         const screen = (token, at) => FMES.dispatchEvent(new MessageEvent('screen', {data:token,lastEventId:String(at)}));
@@ -62,9 +75,18 @@ async function run() {
             ok:true,
             headers:new Headers({
               'X-FM-Token':encodeURIComponent(token), 'X-FM-Title':encodeURIComponent(token),
-              'X-FM-History-Index':String(index % 20), 'X-FM-Screen-At':String(at), 'X-FM-Language':'pt-BR'
+              // Reuse a bounded history after it fills, without simulating a
+              // Back command every time the test sequence wraps.
+              'X-FM-History-Index':String(soak ? Math.min(index,20) : index % 20),
+              'X-FM-Screen-At':String(at), 'X-FM-Language':'pt-BR'
             }),
-            text:async () => '<main><h1>' + token + '</h1><button type="button" id="focus">Ação ' + index + '</button></main>'
+            text:async () => {
+              const rows = soak ? '<table><thead><tr><th scope="col">Jogador</th><th scope="col">Nota</th></tr></thead><tbody>' +
+                Array.from({length:50}, (_,i) => '<tr><td>Jogador ' + i + '</td><td>' + ((index+i)%20) + '</td></tr>').join('') +
+                '</tbody></table>' : '';
+              return '<main><h1>' + token + '</h1><button type="button" id="focus"' + (soak ? ' onclick="act(\'focus\')"' : '') + '>Ação ' +
+                index + '</button>' + rows + '</main>';
+            }
           });
           await pending;
         };
@@ -73,7 +95,11 @@ async function run() {
         const previousMarkup = document.getElementById('fmroot').innerHTML;
         const previousFocus = document.activeElement;
         if (mode === 5) FMES.dispatchEvent(new Event('open'));
-        if (mode === 0) FM.core.refresh();
+        if (mode === 0 && soak && index) {
+          previousFocus.dispatchEvent(new KeyboardEvent('keydown', {bubbles:true, key:'Enter', code:'Enter'}));
+          await FM.core.act('focus');
+        }
+        else if (mode === 0) FM.core.refresh();
         screen(first, clock);
         if (mode === 3) FM.core.refresh(true);
         if (mode === 4) FMES.dispatchEvent(new MessageEvent('restructure'));
@@ -93,30 +119,55 @@ async function run() {
           throw Error('Unsettled body ' + JSON.stringify({token:FMTOKEN, title:document.title,expected:last,waiting:waiting.length}));
         }
         const focus = document.getElementById('focus');
-        if (index && document.activeElement !== focus) throw Error('Lost focus');
+        if (index && document.activeElement !== focus) throw Error('Lost focus ' + JSON.stringify({
+          active:document.activeElement.id, historyMove:FM.core.historyMove, nativeReturn:FM.core.nativeReturn,
+          history:FM.core.historyIndex, previous:previousFocus.id, actions:activations
+        }));
+        if (soak && (document.querySelectorAll('tbody tr').length !== 50 ||
+            document.querySelector('tbody tr td:last-child').textContent !== String(index%20))) {
+          throw Error('Stale report rows');
+        }
         focus.focus();
-        return {elapsed:performance.now() - initial, reads:reads-before, failures};
+        return {elapsed:performance.now() - initial, reads:reads-before, failures, activations};
       }, step).catch(error => { throw Error(JSON.stringify({seed,...step}) + ' ' + error.message); });
       assert.ok(result.reads >= 1 && result.reads <= 2, JSON.stringify(step));
       assert.equal(result.failures, totals[1], JSON.stringify(step));
+      if (soak && mode === 0 && index) expectedActions++;
+      assert.equal(result.activations, expectedActions, JSON.stringify(step));
       samples.push(result.elapsed);
       owner = last;
-      if (index % 100 === 99 || index === count - 1) {
+      completed++;
+      const now = performance.now();
+      const finished = soak && now - started >= seconds * 1000;
+      if (index % 100 === 99 || index === count - 1 || finished) {
+        if (soak && now - lastReport < 30000 && !finished && index !== count - 1) continue;
+        lastReport = now;
         if (uniqueReports && (index % 1000 === 999 || index === count - 1)) {
           await tools.send('HeapProfiler.collectGarbage');
         }
         const {metrics} = await tools.send('Performance.getMetrics');
         const stats = Object.fromEntries(metrics.filter(m => ['JSHeapUsedSize','Nodes','JSEventListeners','TaskDuration'].includes(m.name))
           .map(m => [m.name, m.value]));
-        const positions = await page.evaluate(() => Object.keys(FM.core.pos).length);
-        console.log(JSON.stringify({seed, index:index+1, ...stats, positions, rss:process.memoryUsage().rss}));
+        const {positions,history,queued} = await page.evaluate(() => ({
+          positions:Object.keys(FM.core.pos).length, history:Object.keys(FM.core.historyPos).length, queued:waiting.length
+        }));
+        const rss = process.memoryUsage().rss;
+        const usage = process.cpuUsage(cpu);
+        assert.ok(rss < 512*1024*1024 && stats.JSHeapUsedSize < 256*1024*1024 && stats.Nodes < 200000);
+        assert.equal(queued, 0);
+        assert.deepEqual(errors, []);
+        console.log(JSON.stringify({seed, index:index+1, ...stats, positions, history, queued, rss,
+          elapsedMs:now-started, cpuMs:(usage.user+usage.system)/1000, activations:result.activations,
+          failures:result.failures, reads:await page.evaluate(() => reads)}));
       }
-      if (performance.now() - started > 90000) throw Error('Run budget exceeded');
+      if (finished) break;
+      if (!soak && performance.now() - started > 90000) throw Error('Run budget exceeded');
     }
+    if (soak) assert.ok(performance.now() - started >= seconds*1000, 'Iteration cap reached before target duration');
     assert.deepEqual(errors, []);
     samples.sort((a,b) => a-b);
     const percentile = n => samples[Math.floor((samples.length-1)*n)];
-    console.log(JSON.stringify({seed,count,totals,reads:await page.evaluate(() => reads),p50ms:percentile(.5),
+    console.log(JSON.stringify({seed,count:completed,totals,reads:await page.evaluate(() => reads),p50ms:percentile(.5),
       p95ms:percentile(.95),elapsedMs:performance.now()-started}));
   } finally {
     await browser.close();
