@@ -3431,6 +3431,14 @@ FM.msgview = {
       FM.msgview.restoreUnreadRow = false;
     }
   },
+  cancelPendingFocus: function () {
+    FM.msgview.returnFocus = null;
+    FM.msgview.pendingOpen = null;
+    // Once the modal is visible, an explicit cursor choice wins even if
+    // its reading pane is still loading. Preserve the eventual close path.
+    if (FM.msgview.viewObserved && FM.msgview.active()) { FM.msgview.wantBody = false; }
+    FM.msgview.cancelSearchReturn();
+  },
   waitingForSearchReturn: function () {
     var origin = FM.msgview.searchReturn;
     if (!origin || !origin.closing) { return false; }
@@ -5318,9 +5326,7 @@ document.addEventListener('keydown', function (e) {
   FM.core.provisionalFocus = null;
   FM.tablepager.pending = null;
   if (!document.querySelector('[data-fm-native-loading]')) { FM.dialog.actionOrigin = null; }
-  FM.msgview.returnFocus = null;
-  FM.msgview.pendingOpen = null;
-  FM.msgview.cancelSearchReturn();
+  FM.msgview.cancelPendingFocus();
   var hs = FM.core.keyHandlers;
   for (var i = 0; i < hs.length; i++) { if (hs[i](e)) { return; } }
 });
@@ -5329,7 +5335,14 @@ document.addEventListener('pointerdown', function (e) {
   var button = e.target.closest?.('button[id]');
   if (button === document.activeElement && FM.core.pendingButtonAction(button)) { return; }
   FM.conversation.waiting = null;
-  FM.core.historyMove = null; FM.core.historyFocus = null; FM.core.nativeReturn = null; FM.core.actionFocus = null; FM.core.provisionalFocus = null; FM.tablepager.pending = null; FM.dialog.actionOrigin = null; FM.msgview.returnFocus = null; FM.msgview.pendingOpen = null; FM.msgview.cancelSearchReturn();
+  FM.core.historyMove = null;
+  FM.core.historyFocus = null;
+  FM.core.nativeReturn = null;
+  FM.core.actionFocus = null;
+  FM.core.provisionalFocus = null;
+  FM.tablepager.pending = null;
+  FM.dialog.actionOrigin = null;
+  FM.msgview.cancelPendingFocus();
 }, true);
 document.addEventListener('focusout', function (e) {
   var button = e.target;
