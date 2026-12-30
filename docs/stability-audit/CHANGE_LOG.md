@@ -322,3 +322,9 @@
 - P1, origin 3672330, candidate 4f0c3cc. Run `node tests/stability/companion-browser.cjs` and `node tests/stability/tactics-browser.cjs`. Select Press, return a body with only Press, and inspect the options. The two long descriptions remained. Moving to Next before the reply restored the old field, and moving before the body arrived left focus on the document.
 - Cause — active edit protection preserved a closed native select. The reply restored focus unconditionally and a global blur flag targeted whichever field was active at refresh. Update the closed instruction from the game, restore only the owning focus, and retain the intended control ID for the shared browse-mode exit.
 - Verification — Chromium passed the short value, ordinary browse-mode return, moved focus before the response and before the body, refusal and search checks. Seed 2749 passed 2000 transitions. 117 focused, 214 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. Native and NVDA pending. Rollback with git revert 4f0c3cc.
+
+## RACE-024 — Separate filtering from confirming a search result
+
+- P1, origin edbe3f3, candidate dadc603. Run `node tests/stability/search-browser.cjs`. Hold Enter while loading Lisbon results, return the list and press the held key again. The seventh request selected the highlighted result. Expected six requests until a fresh press.
+- Cause — the search handler accepted an auto-repeat as a new choice. Skip that repeat and keep normal highlight movement and explicit confirmation.
+- Verification — Chromium preserved the highlighted result until a fresh press selected Lisboa once. The full client passed. 49 focused, 214 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No native play or NVDA. Rollback with git revert dadc603.

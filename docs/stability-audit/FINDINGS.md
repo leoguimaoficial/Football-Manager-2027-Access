@@ -175,3 +175,7 @@ P1, FM.ti.restore. Escape or focus loss collapsed a tactical instruction but lef
 ## A11Y-017 — Tactical selection and return to browse mode
 
 P1, FM.core.refresh and FM.ti.commit. The checked instruction could retain the entire option list after confirmation. Late confirmation and the ensuing body could also take focus from a different control. Corrected in 4f0c3cc.
+
+## RACE-024 — Held Enter selects a search result
+
+P1, FM.search.key. A repeat from the key that loaded a result list could select its first item. Corrected in dadc603.
