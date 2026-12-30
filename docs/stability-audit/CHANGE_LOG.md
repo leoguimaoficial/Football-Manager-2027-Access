@@ -621,3 +621,9 @@
 - P1, origin d3c1b42, candidate 618845f. Run `node tests/stability/companion-browser.cjs` and press Enter twice on Bia’s Up action before delivery. Two requests reached the controlled transport.
 - Cause — taker and panel buttons bypassed the normal pending-action lifetime. Share its guard through the authoritative read, respect the originating visit and retire the handoff on new input.
 - Verification — one command across the response and body boundary, logical player priority and status, removal, panel activation, later cursor movement and late refusal passed. 113 focused, 223 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2839 and tactics fixture passed. Release clean. Native taker commands and manual NVDA pending. Rollback with git revert 618845f.
+
+## A11Y-046 — Match the complete set-piece destination
+
+- P1, origin 3f6ddb8, candidate 0911a07. Run `node tests/stability/tactics-browser.cjs` and `node --test tests/companion/set-piece-move.test.cjs`. Put Box Threats Extra before Box Threats and move an instruction. Focus landed on the similar category. Moving to Next during a pending transfer also lost the user’s chosen focus.
+- Cause — the lookup matched the first prefix and ignored intervening focus. Require a unique complete name with an optional category count and verify the cursor before and after the body read.
+- Verification — five focused cases, nine tactics browser paths and gate 28 passed. Native labels, moves and manual NVDA pending. Rollback with git revert 0911a07.

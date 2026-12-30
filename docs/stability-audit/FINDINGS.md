@@ -379,3 +379,7 @@ P1, FM.ti. A cancelled read still requested speech and an invalid index could di
 ## RACE-042 — Repeated set-piece taker commands during one move
 
 P1, FM.takers. Two presses sent two priority actions. A delayed success could steal focus and an old refusal could interrupt another page. Fixed in 618845f.
+
+## A11Y-046 — A set-piece move focuses a similar category or overrides later input
+
+P1, FM.spmove. A shorter name matched a different category first. A successful move also stole focus after the user left the select. Fixed in 0911a07.
