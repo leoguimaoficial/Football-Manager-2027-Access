@@ -1916,3 +1916,7 @@ Origin 5ec1941. Run the installer tests with FullyQualifiedName~InterruptedExtra
 ## BUG-063 — Honor cancellation after the final archive entry
 
 Origin 5ec1941. Run the same extraction filter. Cancellation from the last progress report originally returned normally. The test now observes OperationCanceledException, retains the unrelated file and successfully retries. All four cases passed before the combined gate. Rollback with git revert 85532ca.
+
+## BUG-064 — Report incompatible native inputs through the regular startup guard
+
+Origin 85532ca. Run the mod tests with FullyQualifiedName~InvalidNativeInputs. The same valid Steam fixture passed first. Changing its identity, PE header, metadata length, API assembly name or loader path produced an unhandled InvalidDataException on the original code. The guard now returns Supported=false with the original diagnostic. See artifacts/stability-native-before.log and stability-native-after.log. Managed fixtures only. Startup speech and the Companion notice require native qualification. Rollback with git revert 73343b1.

@@ -1471,3 +1471,7 @@ P2 offline, InstallationService.ExtractAsync. A canceled copy, late collision or
 ## BUG-063 — Cancellation during the final extraction progress callback returned success
 
 P2 offline, InstallationService.ExtractAsync. Only an incoming entry polled the token. Check cancellation at the completion boundary and unwind the extracted files. Fixed in 85532ca.
+
+## BUG-064 — Malformed native data bypassed the managed startup refusal
+
+P1 offline, NativeBuildGuard.Validate. InstallationInspector, SafeFile and ManagedApiContract.Validate can throw InvalidDataException, which derives from SystemException. The existing IOException filter let these errors escape before HostPlugin could present the unsupported build notice. Include the specific exception in the rejection filter. Fixed in 73343b1.
