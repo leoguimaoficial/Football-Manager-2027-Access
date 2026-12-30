@@ -17,7 +17,7 @@ function start(AudioContext, matchAudio = true) {
     },
     fetch: async () => ({ok: true, arrayBuffer: async () => new ArrayBuffer(0)})
   });
-  for (const name of ['core', 'soundsettings', 'audio', 'sim']) {
+  for (const name of ['core', 'soundsettings', 'audio', 'soundcues', 'sim']) {
     const offset = source.indexOf('FM.' + name + ' = {');
     const end = source.indexOf('\n};', offset);
     assert.ok(offset >= 0 && end > offset);
@@ -322,7 +322,7 @@ test('repeated failed bed setup leaves no sources and reports once per failure e
   FM.pressure.level(0.9);
   assert.equal(active.size, 3);
   assert.equal(FM.pressure.stage, 3);
-  assert.equal(FM.audio.failedBeds.size, 0);
+  assert.equal(FM.audio.failedStarts.size, 0);
 });
 
 test('a fresh event stream discards the previous stream’s pending levels', async () => {
@@ -467,4 +467,124 @@ test('touchline gain stays within the authored ceiling for out-of-range position
   FM.drone.set(-4);
   assert.equal(FM.drone.near.gain.value, ceiling);
   assert.equal(FM.drone.far.gain.value, 0);
+});
+
+test('a failed tick does not stop the possession cadence', async () => {
+  let attempts = 0;
+  const timers = new Map();
+  const result = start(class {
+    state = 'running';
+    createGain() { return {connect() {}, gain: {setTargetAtTime() {}}}; }
+    async decodeAudioData() { return {}; }
+    createBufferSource() {
+      return {
+        connect() {}, disconnect() {},
+        start() { if (++attempts === 1) throw Error('Tick unavailable'); }
+      };
+    }
+  });
+  await new Promise(setImmediate);
+  const { FM } = result.context;
+  result.context.setTimeout = callback => { timers.set(1, callback); return 1; };
+  result.context.clearTimeout = id => timers.delete(id);
+  const failure = capture(() => FM.cue.set('middle'));
+  timers.get(1)?.();
+  FM.cue.set('off');
+  assert.deepEqual({failure, attempts, timers: timers.size}, {failure:null, attempts:2, timers:0});
+});
+
+function capture(action) {
+  try { action(); return null; } catch (error) { return error.message; }
+}
+
+test('a failed fast-forward disconnect cannot prevent a fresh stream from clearing the old cues', async () => {
+  const result = start(class {
+    state = 'running';
+    createGain() { return {connect() {}, gain: {cancelScheduledValues() {}, setTargetAtTime() {}}}; }
+    async decodeAudioData() { return {}; }
+    createBufferSource() {
+      return {connect() {}, start() {}, stop() {}, disconnect() { throw Error('Device removed'); }};
+    }
+  });
+  await new Promise(setImmediate);
+  const { FM } = result.context;
+  FM.ff.set('on');
+  FM.air.set('on');
+  FM.contested.set('on');
+  FM.core.confirmedScreen = 'old';
+  FM.tick.setDist(1);
+  const failure = capture(() => result.events.get('open')());
+  assert.deepEqual([failure, FM.ff.src, FM.air.src, FM.contested.src, FM.core.confirmedScreen, FM.tick.ms()],
+    [null, null, null, null, null, FM.tick.BASE]);
+});
+
+test('a finished flight releases its clip and can only play again on the next flight', async () => {
+  let starts = 0;
+  const result = start(class {
+    state = 'running';
+    createGain() { return {connect() {}, disconnect() {}, gain: {setTargetAtTime() {}}}; }
+    async decodeAudioData() { return {}; }
+    createBufferSource() {
+      return {connect() {}, start() { starts++; }, stop() {}, disconnect() {}};
+    }
+  });
+  await new Promise(setImmediate);
+  const { FM } = result.context;
+  FM.air.set('on');
+  const first = FM.air.src;
+  first.onended?.();
+  const retained = !!FM.air.src || !!FM.air.g;
+  FM.air.set('on');
+  FM.air.set('off');
+  FM.air.set('on');
+  first.onended?.();
+  assert.deepEqual([retained, starts, FM.air.src !== first, !!FM.air.src], [false, 2, true, true]);
+});
+
+test('an ended preview releases its source without clearing a later preview', async () => {
+  const result = start(class {
+    state = 'running';
+    createGain() { return {connect() {}, gain: {setTargetAtTime() {}}}; }
+    async decodeAudioData() { return {duration: 1}; }
+    createBufferSource() { return {connect() {}, start() {}, stop() {}, disconnect() {}}; }
+  });
+  await new Promise(setImmediate);
+  const { FM } = result.context;
+  FM.soundcues.play('air');
+  const old = FM.soundcues.cur;
+  FM.soundcues.play('contested');
+  const current = FM.soundcues.cur;
+  old.onended?.();
+  assert.equal(FM.soundcues.cur, current);
+  current.onended?.();
+  assert.equal(FM.soundcues.cur, null);
+});
+
+test('failed effects leave the tick bus alone and recover without replay or diagnostic floods', async () => {
+  let failing = true, played = 0, ducks = 0;
+  const connected = new Set();
+  const result = start(class {
+    state = 'running';
+    currentTime = 1;
+    createGain() {
+      return {connect() {}, disconnect() {}, gain: {cancelScheduledValues() { ducks++; }, setTargetAtTime() {}}};
+    }
+    async decodeAudioData() { return {}; }
+    createBufferSource() {
+      return {
+        connect() { connected.add(this); },
+        disconnect() { connected.delete(this); },
+        start() { if (failing) throw Error('Effect unavailable'); played++; }
+      };
+    }
+  });
+  await new Promise(setImmediate);
+  const { FM } = result.context;
+  for (let i = 0; i < 1000; i++) FM.audio.play('shotattempt');
+  assert.equal(connected.size, 0);
+  assert.equal(ducks, 0);
+  assert.equal(result.logs.filter(line => line.includes('Effect unavailable')).length, 1);
+  failing = false;
+  FM.audio.play('shotattempt');
+  assert.deepEqual([played, ducks, FM.audio.failedStarts.size], [1, 1, 0]);
 });

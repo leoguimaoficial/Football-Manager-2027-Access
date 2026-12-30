@@ -6353,7 +6353,7 @@ FM.audio = {
   tickBus: null,      // GainNode for the possession metronomes (ducked under event sounds)
   eventBus: null,     // GainNode for one-shots + the contested/air clips
   buffers: Object.create(null), // name -> decoded AudioBuffer
-  failedBeds: new Set(),
+  failedStarts: new Set(),
 
   init: function () {
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -6431,39 +6431,61 @@ FM.audio = {
     FM.audio.pressureBus.connect(FM.audio.cueGate);
   },
 
+  // Isolate a failed clip from the event stream and the next metronome beat.
+  // Only publish a source after it is connected and scheduled.
+  startClip: function (name, bus, looping, level, time) {
+    var ctx = FM.audio.ctx, buf = FM.audio.buffers[name];
+    if (!ctx || !buf) return null;
+    var src, gain;
+    try {
+      src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = looping;
+      if (level == null) {
+        src.connect(bus);
+      } else {
+        gain = ctx.createGain();
+        gain.gain.value = level;
+        src.connect(gain);
+        gain.connect(bus);
+      }
+      src.start(time);
+      FM.audio.failedStarts.delete(name);
+      return {src: src, gain: gain};
+    } catch (err) {
+      if (src) FM.audio.releaseSource(src);
+      if (gain) { try { gain.disconnect(); } catch (_) {} }
+      if (!FM.audio.failedStarts.has(name)) {
+        FM.audio.failedStarts.add(name);
+        FM.core.clog('audio: ' + name + ' startup failed: ' + err.message);
+      }
+      return null;
+    }
+  },
+
+  releaseSource: function (src) {
+    try { src.stop(0); } catch (_) {}
+    try { src.disconnect(); } catch (_) {}
+  },
+
   // Publish a bed only once every source has started. A partial start
   // must not leave a silent loop behind on each subsequent level update.
   startBed: function (names, bus, time) {
     var ctx = FM.audio.ctx;
     if (!ctx || names.some(function (name) { return !FM.audio.buffers[name]; })) return null;
-    var sources = [], gains = [];
-    try {
-      names.forEach(function (name) {
-        var src = ctx.createBufferSource();
-        sources.push(src);
-        src.buffer = FM.audio.buffers[name];
-        src.loop = true;
-        var gain = ctx.createGain();
-        gains.push(gain);
-        gain.gain.value = 0;
-        src.connect(gain);
-        gain.connect(bus);
-        src.start(time);
-      });
-      FM.audio.failedBeds.delete(names[0]);
-      return gains;
-    } catch (err) {
-      sources.forEach(function (src) {
-        try { src.stop(0); } catch (_) {}
-        try { src.disconnect(); } catch (_) {}
-      });
-      gains.forEach(function (gain) { try { gain.disconnect(); } catch (_) {} });
-      if (!FM.audio.failedBeds.has(names[0])) {
-        FM.audio.failedBeds.add(names[0]);
-        FM.core.clog('audio: ' + names[0] + ' startup failed: ' + err.message);
+    var clips = [];
+    for (var name of names) {
+      var clip = FM.audio.startClip(name, bus, true, 0, time);
+      if (!clip) {
+        clips.forEach(function (started) {
+          FM.audio.releaseSource(started.src);
+          try { started.gain.disconnect(); } catch (_) {}
+        });
+        return null;
       }
-      return null;
+      clips.push(clip);
     }
+    return clips.map(function (clip) { return clip.gain; });
   },
 
   loadSounds: function () {
@@ -6567,10 +6589,7 @@ FM.audio = {
     var ctx = FM.audio.ctx, buf = FM.audio.buffers[name];
     if (!ctx || !buf) { return; }          // no Web Audio / buffer not loaded -> silent
     FM.audio.resume();
-    var src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.connect(FM.audio.playbackBus);
-    src.start(0);
+    FM.audio.startClip(name, FM.audio.playbackBus, false, null, 0);
   },
 
   // Per-sound attenuation for the one-shots, in decibels below full volume — the same convention as
@@ -6586,20 +6605,10 @@ FM.audio = {
     var ctx = FM.audio.ctx, buf = FM.audio.buffers[name];
     if (!ctx || !buf) { return; }
     FM.audio.resume();
-    var src = ctx.createBufferSource();
-    src.buffer = buf;
     var bus = tick ? FM.audio.tickBus : FM.audio.eventBus;
     var db = FM.audio.trim[name];
-    if (db) {
-      var g = ctx.createGain();
-      g.gain.value = Math.pow(10, -db / 20);
-      src.connect(g);
-      g.connect(bus);
-    } else {
-      src.connect(bus);
-    }
-    if (!tick) { FM.audio.duck(); }
-    src.start(0);
+    var clip = FM.audio.startClip(name, bus, false, db ? Math.pow(10, -db / 20) : null, 0);
+    if (clip && !tick) { FM.audio.duck(); }
   }
 };
 
@@ -6723,29 +6732,32 @@ FM.metronome = function (map) {
 FM.loop = function (name, looping, dbDown) {
   var l = {
     active: false,
+    finished: false,
     src: null,
     g: null,
     gain: Math.pow(10, -(dbDown || 0) / 20),
     start: function () {
-      if (l.src) { return; }                 // already active
+      if (l.src || l.finished) { return; }   // already active or played through this flight
       var ctx = FM.audio.ctx, buf = FM.audio.buffers[name];
       if (!ctx || !buf) { return; }          // no Web Audio / buffer not loaded -> silent
       FM.audio.resume();
-      var s = ctx.createBufferSource();
-      s.buffer = buf;
-      s.loop = looping;
-      var g = ctx.createGain();
-      g.gain.value = l.gain;
-      s.connect(g);
-      g.connect(FM.audio.sustainBus);
-      s.start(0);
-      l.src = s;
-      l.g = g;
+      var clip = FM.audio.startClip(name, FM.audio.sustainBus, looping, l.gain, 0);
+      if (!clip) return;
+      l.src = clip.src;
+      l.g = clip.gain;
+      if (!looping) {
+        clip.src.onended = function () {
+          if (l.src !== clip.src) return;
+          l.src = null;
+          l.g = null;
+          l.finished = true;
+        };
+      }
     },
     stop: function () {
+      l.finished = false;
       if (!l.src) { return; }
-      try { l.src.stop(0); } catch (e) {}
-      try { l.src.disconnect(); } catch (e) {}
+      FM.audio.releaseSource(l.src);
       l.src = null;
       l.g = null;
     },
@@ -6999,8 +7011,7 @@ FM.ff = {
     FM.ff.set('off');
     if (!FM.ff.src) { return; }
     // The old stream cannot confirm the next highlight. End its loop now.
-    try { FM.ff.src.stop(0); } catch (e) {}
-    FM.ff.src.disconnect();
+    FM.audio.releaseSource(FM.ff.src);
     FM.ff.src = null;
   },
   set: function (on) {
@@ -7015,12 +7026,10 @@ FM.ff = {
     var ctx = FM.audio.ctx, buf = FM.audio.buffers['fastforwarding'];
     if (!ctx || !buf) { return; }          // no Web Audio / buffer not loaded -> silent
     FM.audio.resume();
-    var s = ctx.createBufferSource();
-    s.buffer = buf;
-    s.loop = true;
+    var clip = FM.audio.startClip('fastforwarding', FM.audio.playbackBus, true, null, 0);
+    if (!clip) return;
+    var s = clip.src;
     s.onended = function () { if (FM.ff.src === s) { FM.ff.src = null; } };
-    s.connect(FM.audio.playbackBus);
-    s.start(0);
     FM.ff.src = s;
   }
 };
@@ -7052,19 +7061,15 @@ FM.soundcues = {
     if (!ctx || !buf) { return; }          // no Web Audio / buffer not loaded -> silent
     FM.audio.resume();
     if (FM.soundcues.cur) {
-      try { FM.soundcues.cur.stop(0); } catch (e) {}
-      try { FM.soundcues.cur.disconnect(); } catch (e) {}
+      FM.audio.releaseSource(FM.soundcues.cur);
       FM.soundcues.cur = null;
     }
-    var s = ctx.createBufferSource();
-    s.buffer = buf;
-    var g = ctx.createGain();
     var level = Math.pow(10, -(dbDown || 0) / 20);
-    g.gain.value = level;
-    s.connect(g);
-    g.connect(ctx.destination);
     var t = ctx.currentTime;
-    s.start(t);
+    var clip = FM.audio.startClip(name, ctx.destination, false, level, t);
+    if (!clip) return;
+    var s = clip.src, g = clip.gain;
+    s.onended = function () { if (FM.soundcues.cur === s) FM.soundcues.cur = null; };
     if (buf.duration > FM.soundcues.MAXSECS) {
       var end = t + FM.soundcues.MAXSECS;
       g.gain.setValueAtTime(level, end - FM.soundcues.FADE);
