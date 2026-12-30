@@ -723,3 +723,9 @@
 - P1, origin f6e1378, candidate 68ab064. Run `node --test tests/companion/audio-startup.test.cjs`. Use a one-metre distance, right pan and maximum height. Disconnect and reconnect. Exit 1 with 13 passes and one failure, 111.54 ms rather than the base 700 ms (artifacts/stability-panbeforefull.log).
 - Only sources and pending levels were reset. Restore the default cadence, centre pan and minimum height on the same lifecycle. The fixture now loads production tick, loop and height controls together.
 - After, 14 audio cases passed, including the next fresh position and cadence. 78 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Release, browser, dropdown and seed 2883 passed. Real devices and native cues pending. Rollback with git revert 68ab064.
+
+## A11Y-051 — Clear stale play-by-play on a fresh stream
+
+- P1, origin 68ab064, candidate a8b4012. Run `node tests/stability/companion-browser.cjs`. Report a goal, disconnect, reconnect on the same match and return the current body with no commentary. Exit 1, Goal instead of empty (artifacts/stability-commentarybefore.log).
+- Each server connection starts with no last commentary. Silence has no clear event in that state. Reuse the existing live-region clear on open. The first version placed it outside the core and broke four isolated body tests. Move it into the core and use the production core in the audio fixture.
+- After, the stale line cleared, a new sentence arrived normally and the explicit clear still worked. 78 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Browser, dropdown, seed 2884 and Release passed. Native commentary and manual NVDA pending. Rollback with git revert a8b4012.

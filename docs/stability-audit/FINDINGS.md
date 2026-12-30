@@ -447,3 +447,7 @@ P1, SseStreamer, match score rendering and Companion. A goal reported before the
 ## RACE-054 — A new match stream inherits the previous possession cadence
 
 P1, resetMatchCues. The first cue on a fresh connection could use the old attacking distance, pan and flight level before the first new readings. Fixed in 68ab064.
+
+## A11Y-051 — A quiet reconnect retains the earlier commentary line
+
+P1, Companion FMES.open. A quiet stream after a disconnect left the old goal commentary in the persistent live region. Fixed in a8b4012.
