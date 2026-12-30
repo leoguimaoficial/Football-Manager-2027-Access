@@ -203,3 +203,7 @@ P1, FM.msgview.refreshUnread. The selected Unread button's delayed refresh could
 ## A11Y-018 — Reading pane focus survives a change of owner
 
 P1, FM.messages. A late body could displace a new focus choice. Alt+Left could follow an old button ID reused on a different page. Corrected in 7a8a308.
+
+## RACE-029 — Queued key reaches a replacement shortcut field
+
+P1, FM.keycapture. A delayed second key used the new screen token after navigation. Corrected in ca142af. Only the in-memory client transport was exercised.

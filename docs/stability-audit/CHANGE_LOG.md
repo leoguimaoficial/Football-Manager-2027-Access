@@ -358,3 +358,9 @@
 - P1, origin d523fd5, candidate 7a8a308. Run `node --test tests/companion/message-return-focus.test.cjs`. Open an email, move focus to another action, then deliver the changed body. The body took focus. Reuse the old email ID on another surface and press Alt+Left. The old ID won over the current list. Forty-seven passed and two failed.
 - Cause — the button memory lacked its owner and the read ignored a later focus choice. Retain the originating screen and apply body focus only when the original intent still owns it. Keep the existing list fallback.
 - Verification — 49 focused, 220 JS, nine distribution, 1719 mod and seven script suites passed. The inbox and full client fixtures verified keyboard focus and the current list fallback. Release clean. No native play or NVDA. Rollback with git revert 7a8a308.
+
+## RACE-029 — Bind queued shortcut keys to the originating field
+
+- P1, origin 7319b67, candidate ca142af. Run `node tests/stability/companion-browser.cjs`. Hold Control, queue K, change screens with the same field ID and release the first response. The old K arrived as a new-screen request. Expected only the original Control request.
+- Cause — the queue evaluated the current token at dispatch. Check original screen, arrival revision, DOM field, label and availability before dispatch, and scope response effects. Preserve modifier ordering, Escape and the rendered native capture value.
+- Verification — Chromium rejected the stale key and preserved a new Control+J sequence and Escape. The first positive fixture waited for only one of two body reads and timed out. It now supplies both responses. Seven focused, 220 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No actual binding changes, gameplay or NVDA. Rollback with git revert ca142af.
