@@ -1599,10 +1599,22 @@ internal sealed class TableContext : IContainerContext
         var virtList = GetVirtualisedList();
         if (virtList == null) return Speech.Degrade.Value("table select: list gone");
         var vl = new SI.UI.VirtualisedList(((Il2CppSystem.Object)virtList).Pointer);
+        if (vl.SelectionMode != SI.UI.VirtualisedList.SelectionModes.Many)
+            return "This table no longer supports multiple selection. Refresh.";
         var controller = vl.Controller;
         if (controller == null) return Speech.Degrade.Value("table select: no controller");
-        controller.UpdateSelection(false, false, first);
-        controller.UpdateSelection(false, true, last);
+        try
+        {
+            controller.UpdateSelection(false, false, first);
+            // A refused anchor leaves the previous selection in place. Extending
+            // from that anchor could select rows outside the requested page.
+            if (first != last && vl.SelectionInternal is { Count: 1 } anchor && anchor[0] == first)
+                controller.UpdateSelection(false, true, last);
+        }
+        catch (System.Exception ex)
+        {
+            Speech.Degrade.Note($"table range selection interrupted ({ex.GetType().Name})");
+        }
         int selected = SelectedCount(vl);
         return selected < 0 ? "selected count unavailable, review the checkboxes"
             : $"{selected} selected";
@@ -1614,7 +1626,13 @@ internal sealed class TableContext : IContainerContext
         var virtList = GetVirtualisedList();
         if (virtList == null) return Speech.Degrade.Value("table clear selection: list gone");
         var vl = new SI.UI.VirtualisedList(((Il2CppSystem.Object)virtList).Pointer);
-        vl.ClearSelection();
+        if (vl.SelectionMode != SI.UI.VirtualisedList.SelectionModes.Many)
+            return "This table no longer supports multiple selection. Refresh.";
+        try { vl.ClearSelection(); }
+        catch (System.Exception ex)
+        {
+            Speech.Degrade.Note($"table clear selection interrupted ({ex.GetType().Name})");
+        }
         int selected = SelectedCount(vl);
         if (selected == 0) return "selection cleared";
         return selected < 0 ? "selected count unavailable, review the checkboxes"
