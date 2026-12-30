@@ -669,3 +669,9 @@
 - P1, origin 2e86847, candidate 25fe55c. Run `node tests/stability/dropdown-browser.cjs`. Press Enter, Escape and deliver an unavailable response. There were 30 requests instead of 29. Then reject the cancelled open. Only one native close should follow.
 - Cause — the refusal and failed-response paths ignored the cancelled or departed control. Check current intent before feedback or submenu population. Preserve orphaned native session closure and deferred screen recovery.
 - Verification — both cancelled cases and a player submenu after Tab passed. The first rerun timed out waiting for an extra speech request that had been eliminated. The final fixture verifies the exact remaining calls. 53 focused, 224 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2858 and panel fixture passed. Release clean. Native interactions and manual NVDA pending. Rollback with git revert 25fe55c.
+
+## RACE-047 — Respect the current visit during search recovery
+
+- P1, origin 68de64f, candidate bf3f57b. Run `node tests/stability/search-browser.cjs`. Hold a filter, change visits and return to the same panel with another field under the same id. Reject the old filter. The next request was /searchdropdown/close instead of the new open.
+- Cause — recovery and queued close checked the panel token alone. Carry the screen revision through the original request and check it before adopting a session or sending cleanup.
+- Verification — a new search rendered its own result, and the queued old close was discarded. Same-visit cancellation and recovery passed. 56 focused, 224 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2859, search and dropdown fixtures passed. Release clean. Native search and manual NVDA pending. Rollback with git revert bf3f57b.

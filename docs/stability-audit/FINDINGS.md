@@ -411,3 +411,7 @@ P1, FM.core.act, actradio, sayPost and command. Three previous responses interru
 ## A11Y-049 — Cancelled dropdowns announce old failures
 
 P1, FM.dropdown.load and FM.player.subload. A cancelled opening still interrupted the player with a refusal. A delayed submenu could also announce options after the player had moved to a different field. Fixed in 25fe55c.
+
+## RACE-047 — An earlier search closes the new visit’s popup
+
+P1, FM.search. A failed filter on a previous visit sent a close using the current screen’s recycled search id. Fixed in bf3f57b.
