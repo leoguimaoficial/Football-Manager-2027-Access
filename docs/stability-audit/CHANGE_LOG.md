@@ -1578,7 +1578,7 @@ P1, same origin and command. Duplicate Content and TextBlock cases previously re
 
 ## BUG-030 — Preserve team attribution on duplicate headings
 
-P1, same origin and command. Inspect all visible headings within the existing search depth. A hidden duplicate leaves Porto intact and a missing team retains its blank column. Rollback with git revert -m 1 8588d26.
+P1, same origin. Run `pwsh -NoProfile -File tests/stability/match-stat-reader.ps1`. Inspect all visible headings within the existing search depth. A hidden duplicate leaves Porto intact and a missing team retains its blank column. Rollback with git revert -m 1 8588d26.
 
 ## BUG-031 — Retain the original card when a value exceeds the read depth
 
@@ -1590,15 +1590,15 @@ P1, origin 8588d26 with e65ea4c. Run `pwsh -NoProfile -File tests/stability/play
 
 ## BUG-033 — Require a single form source
 
-P1, same origin and command. A 7.1 list displaced 9.3, and an active empty branch displaced a populated list. Check uniqueness and refuse mutually exclusive readings. Rollback with git revert -m 1 dae2d87.
+P1, same origin. Run `pwsh -NoProfile -File tests/stability/player-form.ps1`. A 7.1 list displaced 9.3, and an active empty branch displaced a populated list. Check uniqueness and refuse mutually exclusive readings. Rollback with git revert -m 1 dae2d87.
 
 ## BUG-034 — Distinguish an unbound list from malformed data
 
-P1, same origin and command. Duplicate indices plus a single realized pip previously returned 8.6. Preserve the fallback only for unavailable bindings. The unbound-realized case still returns 8.6. Rollback with git revert -m 1 dae2d87.
+P1, same origin. Run `pwsh -NoProfile -File tests/stability/player-form.ps1`. Duplicate indices plus a single realized pip previously returned 8.6. Preserve the fallback only for unavailable bindings. The unbound-realized case still returns 8.6. Rollback with git revert -m 1 dae2d87.
 
 ## BUG-035 — Preserve a gap for competing ratings
 
-P1, same origin and command. The competing 7.1 and 8.3 leaves originally returned 7.1. The mixed direct and nested case retains the preceding 7.3 and an unavailable slot. Rollback with git revert -m 1 dae2d87.
+P1, same origin. Run `pwsh -NoProfile -File tests/stability/player-form.ps1`. The competing 7.1 and 8.3 leaves originally returned 7.1. The mixed direct and nested case retains the preceding 7.3 and an unavailable slot. Rollback with git revert -m 1 dae2d87.
 
 ## BUG-036 — Reject incomplete realized form walks
 
@@ -1610,7 +1610,7 @@ P1, origin dae2d87 with 95a8d8f. Run `pwsh -NoProfile -File tests/stability/stat
 
 ## BUG-038 — Reject duplicate primary records and binding roots
 
-P1, same origin and command. Require one visible binding root and one matching record. A hidden sibling preserves the correct primary, while a duplicate without overflow also signals a gap. Rollback with git revert -m 1 9a0b4c6.
+P1, same origin. Run `pwsh -NoProfile -File tests/stability/status-flags.ps1`. Require one visible binding root and one matching record. A hidden sibling preserves the correct primary, while a duplicate without overflow also signals a gap. Rollback with git revert -m 1 9a0b4c6.
 
 ## BUG-039 — Ignore hidden status text
 
@@ -1638,7 +1638,7 @@ P1, origin 6142740 with 8cdad0f. Run `pwsh -NoProfile -File tests/stability/leag
 
 ## BUG-045 — Require a unique visible control and nation
 
-P0 model, same origin and command. Two visible nation sections previously produced an actionable row. Competing remove or rule controls also selected the first target. A hidden alternative leaves the current control available. The model asserted zero foreign removals. Rollback with git revert -m 1 b172b43.
+P0 model, same origin. Run `pwsh -NoProfile -File tests/stability/league-owner.ps1`. Two visible nation sections previously produced an actionable row. Competing remove or rule controls also selected the first target. A hidden alternative leaves the current control available. The model asserted zero foreign removals. Rollback with git revert -m 1 b172b43.
 
 ## BUG-046 — Exclude repeated indices from direct and batch reads
 
@@ -1650,7 +1650,7 @@ P1, origin b172b43 with 92e8e54. Run `pwsh -NoProfile -File tests/stability/defe
 
 ## RACE-117 — Revalidate the responsibility owner on the main thread
 
-P0 model, same origin and command. Replace the screen between resolution and realization. The previous duty path invoked the activation once. Recheck the owner and the list before each attempt. The valid duty still activates exactly once. Rollback with git revert -m 1 ba913c2.
+P0 model, same origin. Run `pwsh -NoProfile -File tests/stability/deferred-owner.ps1`. Replace the screen between resolution and realization. The previous duty path invoked the activation once. Recheck the owner and the list before each attempt. The valid duty still activates exactly once. Rollback with git revert -m 1 ba913c2.
 
 ## RACE-118 — Preserve history generation on a stale button
 
@@ -2091,7 +2091,7 @@ Origin 084db62. Run `pwsh -NoProfile -File tests/stability/numeric-results.ps1`.
 
 ## BUG-086 — Reject invalid values before changing a slider
 
-The same harness observed eight invalid writes before correction. NaN, both infinities and overflow each produced zero writes on both controls after correction. Rollback with git revert e588151.
+Run `pwsh -NoProfile -File tests/stability/numeric-results.ps1`. The same harness observed eight invalid writes before correction. NaN, both infinities and overflow each produced zero writes on both controls after correction. Rollback with git revert e588151.
 
 ## RACE-173 — Capture the pre-action shape for tactical changes
 
@@ -2167,7 +2167,7 @@ Origin 2d9e647. Run `pwsh -NoProfile -File tests/stability/installer-refresh.ps1
 
 ## BUG-090 — Keep the release list when the optional updater times out
 
-All ten startup scenarios passed with a controlled HTTP handler. The second timeout preserved the release state and logged one failed check. No external HTTP or real installer launch was involved. Rollback with git revert 7e995bd.
+Run `pwsh -NoProfile -File tests/stability/installer-refresh.ps1`. All ten startup scenarios passed with a controlled HTTP handler. The second timeout preserved the release state and logged one failed check. No external HTTP or real installer launch was involved. Rollback with git revert 7e995bd.
 
 ## RACE-187 — Keep observing the date on the original field
 
@@ -2307,4 +2307,4 @@ Origin a987751. Run `pwsh -NoProfile -File tests/stability/playback-confirmation
 
 ## RACE-221 — Confirm an interrupted play or pause from the same button
 
-Twenty-one of 36 expectations failed on the original code. The corrected model passed both directions with one dispatch. Detachment, replacement, a hidden control and unknown state withheld confirmation. Sound settings retained the observed pause and resume behavior after an interruption. Native playback and manual reader feedback are pending. Rollback with git revert 3b766b3.
+Run `pwsh -NoProfile -File tests/stability/playback-confirmation.ps1`. Twenty-one of 36 expectations failed on the original code. The corrected model passed both directions with one dispatch. Detachment, replacement, a hidden control and unknown state withheld confirmation. Sound settings retained the observed pause and resume behavior after an interruption. Native playback and manual reader feedback are pending. Rollback with git revert 3b766b3.
