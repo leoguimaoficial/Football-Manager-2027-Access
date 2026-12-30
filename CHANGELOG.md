@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Allow a dropdown to reopen right after a confirmed choice, even while its screen refresh is still in progress.
 - Discard popup requests from an earlier visit even when the game returns to the same screen.
 - Keep focus and results when starting another search before the previous selection finishes refreshing.
 - Keep the newest slider position, range and spoken value when a delayed screen refresh arrives.

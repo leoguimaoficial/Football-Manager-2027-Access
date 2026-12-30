@@ -1926,10 +1926,15 @@ FM.dropdown = {
         // position.
         FM.dropdown.teardown();
         if (ownsFocus) { FM.core.pos[FM.core.screenIdentity(FMTOKEN)] = id; FM.core.blur = id; }
-      } else if (rb && ownsFocus) {
-        // The morph reads the closed value from Unity. Keep the inherited
-        // browse-mode blur only if the player is still at this field.
-        FM.core.blur = id;
+      } else if (rb) {
+        // The native list is already closed. Make the field usable again
+        // before the body arrives, retaining only the acknowledged choice.
+        if (t.endsWith(' selected')) rb.setAttribute('data-orig', t.slice(0, -9));
+        var closed = FM.dropdown.restore(rb);
+        if (ownsFocus) {
+          closed.focus();
+          FM.core.blur = id;
+        }
       }
       // The queued Confirm or Play owns the next refresh. Reading the old
       // table here could recycle its handles before that command runs.
@@ -2039,6 +2044,7 @@ FM.dropdown = {
   // standalone dropdown that opens its own session. While a load is already in flight for
   // this select, further presses buffer instead of re-firing the open.
   prime: function (s, code) {
+    if (FM.core.blur === s.id) FM.core.blur = null;
     var p = FM.dropdown.pending;
     if (s.hasAttribute('data-player-sub') && !FM.core.dd) { return; }
     if (p && (p.el === s || (p.id && p.id === s.id))) { FM.dropdown.buffer(code); return; }
