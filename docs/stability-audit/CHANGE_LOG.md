@@ -1011,3 +1011,9 @@
 - P1, origin a9db365, candidate 8d99f5c. Run `node tests/stability/calendar-browser.cjs`. Confirm a calendar date, focus City and type Lond before the reply. The filter never arrived (timeout at line 419, artifacts/stability-race72-before.log).
 - Wait for date acceptance and the replacement body before opening the search. During a full rebuild, transfer the pending value and caret only to the same live field on the same visit and with matching command context.
 - After, the new field received Lond with the caret at offset 3 and one matching filter. Refusal, Escape and a replacement context suppressed the search. All 16 targeted commands passed including 1742 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response and seed 2985. Release passed. Controlled Chromium only. Rollback with git revert 8d99f5c.
+
+## RACE-073 — Wait for date acceptance before opening a dropdown
+
+- P1, origin 885a9c7, candidate 559917e. Run `node tests/stability/calendar-browser.cjs`. Press Enter on a date and then Role. The refusal still sent /dropdown/open?id=role&screen=calendar (artifacts/stability-race73-before.log).
+- Use the existing selection and body handoff. The first correction exposed a second failure on hard replacement, where blur cancelled the queued keyboard action (artifacts/stability-race73-after, after2 and debug logs). Rebind the pending field to its replacement before the old node leaves and check live context before the open.
+- After, refusal, Escape and a changed command context suppressed opening. A successful date restored focus, opened one menu and replayed Down. All 16 targeted commands passed including 1742 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response and seed 2986. Release passed. Controlled Chromium only. Rollback with git revert 559917e.

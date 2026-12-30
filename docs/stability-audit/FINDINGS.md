@@ -647,3 +647,7 @@ P1, SearchDropdownSession.Filter. The legacy search returned a selectable Porto 
 ## RACE-072 — A search typed during date confirmation is lost
 
 P1, FM.search.waitForDropdown and FM.core.replaceBody. A new search took ownership before the accepted date could trigger its hard refresh. The next filter was never delivered. Fixed in 8d99f5c.
+
+## RACE-073 — A rejected date still opens the next dropdown
+
+P1, FM.dropdown.load. Enter on Role during a date change sent an open request after the date was refused. A successful hard refresh could also cancel the pending intent during DOM replacement. Fixed in 559917e.
