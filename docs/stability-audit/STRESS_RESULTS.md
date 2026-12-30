@@ -524,3 +524,14 @@ EXP-030 and EXP-031 from codex/stability-match-stat-reader at bd0703d integrated
 - {"seed":3402,"count":10000,"totals":[1299,1230,1283,1225,1241,1251,1252,1219],"reads":13746,"updates":18690,"maxRetained":2}
 - elapsedMs=5038 rounds=208 executed=1376 expected=1376 expired=152 rejected=136 thrown=15 peak=8 pending=0 p95ms=33.541 handles=266 privateBytes=10854400 cpuMs=406 gc2=0
 - {"seed":3404,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Integration 20 — dae2d87
+
+EXP-032 and EXP-033 from codex/stability-player-form at e65ea4c integrated at dae2d87. 54 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree e2d8264bf11fd2786a38e370a6f1b898e00f2fcd. Logs artifacts/stability-gatemerge20-*.log and stability-merge20-build.log. All 29 form cases passed. Eight new failures involved hidden switches, competing sources, invalid chronology falling back to a partial window, competing rating values and truncated reads. Unbound lists still use realized pips. A 30-point series preserved all positions.
+
+- seed=3405 frames=50000 valid=20245 rejected=29755 elapsedMs=426
+- seed=3407 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4565 handles=275
+- {"seed":3408,"count":2000,"totals":[254,239,242,260,232,246,290,237],"pauses":0,"idleMs":0,"reads":3758,"p50ms":0.30000001192092896,"p95ms":0.6000000238418579,"elapsedMs":2995.2135}
+- {"seed":3409,"count":10000,"totals":[1229,1266,1257,1281,1260,1299,1141,1267],"reads":13543,"updates":18772,"maxRetained":2}
+- elapsedMs=5024 rounds=211 executed=1320 expected=1320 expired=200 rejected=168 thrown=20 peak=8 pending=0 p95ms=34.342 handles=267 privateBytes=11169792 cpuMs=312 gc2=0
+- {"seed":3411,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
