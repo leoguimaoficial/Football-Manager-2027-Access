@@ -22,3 +22,7 @@ The two reports have controlled reproductions and fixes. They are tracked separa
 - **REPORT-002 — Incorrect substitution failure announcement.** A completed substitution was announced as unsuccessful. Prioritize the actual team change and the timing of confirmation, including delayed native updates and lost replies. Check every substitution route and all shared action-confirmation paths across the game for the same false failure. Verify accepted, rejected and still-unconfirmed actions separately. Preserve accurate refusals, prevent duplicate dispatch and avoid replaying uncertain commands.
 
 REPORT-001 passed 15 browser cases and 10,000 repeated advances on 4f72d7e. REPORT-002 passed 19 modeled move cases on 093fc2a and 23 player-selection and ordinary-control cases on 514ac42. See the regression matrix for the remaining checks.
+
+## REPORT-003 — Upcoming matches after Calendar, Matches and H
+
+A player reports seeing only completed matches after opening Calendar, selecting Matches and pressing H. They ask whether an unset kick-off time could explain the missing upcoming matches. This is an open investigation. Compare the current team's native competition and venue filters, the active page, the row count, the result binding and the rendered headings. Test empty and known kick-off times, partial bindings, a season that crosses a page boundary, filter reversal and the plain H gesture separately from Alt+H. Preserve the exact native schedule and selection. Verify the actual navigation sequence with a disposable career and manual NVDA when available.
