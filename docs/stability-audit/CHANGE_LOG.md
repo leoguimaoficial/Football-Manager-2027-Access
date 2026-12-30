@@ -2308,3 +2308,11 @@ Origin a987751. Run `pwsh -NoProfile -File tests/stability/playback-confirmation
 ## RACE-221 — Confirm an interrupted play or pause from the same button
 
 Run `pwsh -NoProfile -File tests/stability/playback-confirmation.ps1`. Twenty-one of 36 expectations failed on the original code. The corrected model passed both directions with one dispatch. Detachment, replacement, a hidden control and unknown state withheld confirmation. Sound settings retained the observed pause and resume behavior after an interruption. Native playback and manual reader feedback are pending. Rollback with git revert 3b766b3.
+
+## RACE-222 — Verify the original screen around popup teardown
+
+Origin 41566d9. Run `pwsh -NoProfile -File tests/stability/player-owner.ps1` and `pwsh -NoProfile -File tests/stability/search-session.ps1`. Four card and dropdown cases and one search case opened a popup after an owner change. The new guard allowed unchanged owners and names-only changes. The five stale cases opened zero popups. See artifacts/stability-open-owner-before.log, stability-open-owner-green.log, stability-open-search-red.log and stability-open-search-green.log. Rollback with git revert b0e1cb2.
+
+## RACE-223 — Revalidate the date field and search condition after popup closure
+
+Run `pwsh -NoProfile -File tests/stability/date-owner.ps1`. The three stale openings now produce zero popup calls, picks and confirmations. The existing normal, interrupted and unreadable date checks passed. See artifacts/stability-open-date-red.log and stability-open-date-green.log. Native popup timing and manual NVDA remain pending. Rollback with git revert b0e1cb2.

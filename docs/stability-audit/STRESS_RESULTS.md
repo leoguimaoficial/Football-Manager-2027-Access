@@ -2004,3 +2004,14 @@ The four proposed changes passed together with the frozen client and the separat
 `pwsh -NoProfile -File artifacts/stability-package.ps1` verified the local 32-file payload, production profile, absence of developer tools and debug symbols, and native reference checks on Steam 27314995 with 471 types and 5,341 members. Manifest SHA256 D935C7D8DC27B6B3BB7C99FF25A0CF3C5864982729E983050F05F6936123CBAE. Logs artifacts/stability-package-playback.log and stability-roundtrip-playback.log.
 
 `pwsh -NoProfile -File artifacts/stability-roundtrip-playback.ps1` used those exact 32 files in a disposable 37-file archive with a synthetic loader. Clean install and upgrade from a synthetic 0.9.0 both passed with 36 receipt files, exact payload bytes, simulated damage, repair and removal. The original configuration, synthetic save and unrelated mod survived. The game installation was read only for the compatibility check. No game launch, deployment or remote release occurred.
+
+## Combined gate popup-open-owner — b0e1cb2
+
+99 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 17 card and dropdown checks, search-session and date-owner models passed. The eight stale popup openings were prevented. Staged tree f1519e30d49407781a85dd49014de8cca52ea043. Logs artifacts/stability-gatepopup-open-owner-*.log and stability-popup-open-owner-build.log.
+
+- seed=4805 frames=50000 valid=20052 rejected=29948 elapsedMs=390
+- seed=4807 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4536 handles=275
+- {"seed":4808,"count":2000,"totals":[254,249,242,257,242,263,236,257],"pauses":0,"idleMs":0,"reads":3758,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3024.0031}
+- {"seed":4809,"count":10000,"totals":[1224,1249,1256,1301,1231,1260,1221,1258],"reads":13679,"updates":18788,"maxRetained":2}
+- elapsedMs=5034 rounds=214 executed=1408 expected=1408 expired=176 rejected=128 thrown=15 peak=8 pending=0 p95ms=33.505 handles=270 privateBytes=11182080 cpuMs=391 gc2=0
+- {"seed":4811,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}

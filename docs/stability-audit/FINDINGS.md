@@ -1863,3 +1863,11 @@ P0 model. The shared native click path could send play, pause or settings to an 
 ## RACE-221 — A playback callback could fail after the game changed state
 
 P1 model. The playback callback could change the native sprite before throwing. Observe the same button once and require the opposite state before confirming the direction. Missing proof leaves the action unconfirmed. Fixed in 3b766b3.
+
+## RACE-222 — A closing menu could replace the screen before the next popup opened
+
+P0 model. A dropdown, card or search request checked its screen only before the old popup closed. A native hide callback could switch to another binding or menu. Validate the request again before resolving the new control. Retain the existing presentation-only name changes. Fixed in b0e1cb2.
+
+## RACE-223 — An old date control could open after its owner changed
+
+P0 model. DateSelectorSession.Apply resolved the field before closing another popup. A changed screen, replacement field or changed search condition could open the stale picker before the next check. Revalidate the original field or rule immediately after the close. Fixed in b0e1cb2.
