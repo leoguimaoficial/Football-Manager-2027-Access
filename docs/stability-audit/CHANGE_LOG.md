@@ -214,3 +214,9 @@
 - Reproduce with `node --test tests/companion/checkbox-activation.test.cjs` and `node tests/stability/companion-browser.cjs`. Switch owners with the same IDs and outgoing revision 12, incoming 11. Nine passed and two failed before the change. Chromium also observed a checked row instead of an unchecked one.
 - Cause — revision comparison ignored the native owner. Guard both handlers in app.js with screenIdentity and pass the incoming token through both rendering paths. Preserve same-owner optimistic changes and revisions across name-only updates.
 - Verification — 11 focused, 200 JS, nine distribution, 1718 mod and seven script suites passed. Release clean. Controlled Chromium passed both rendering paths. No native play, NVDA or timing claim. Rollback with git revert a822972.
+
+## A11Y-010 — Sound settings during delayed writes
+
+- P1, origin 077a6ef, candidate e931ed2. Run `node tests/stability/companion-browser.cjs` with controlled fetch. Press Left on Master and Space on Pressure. Hold the first write, deliver an older body and load the earlier settings. Before correction the slider reverted from 95 to 100 and the switch reverted to off. A failed write followed by closing and reopening also lost the switch state.
+- Cause — the client protected only edits begun after load, and the renderer applied old server values to edited controls. Restore the edited controls after both rendering paths, including freshly inserted nodes. Respect local changes during audio startup. Preserve unedited groups, save ordering, live gain and failure feedback.
+- Verification — the first candidate failed four core-only tests when the sound module was absent. Added a module guard. Seven focused, 200 JS, nine distribution, 1718 mod and seven script suites then passed. Release clean. Chromium passed the stale read, both refresh modes, failure notice, reopening and exactly two writes. Native match audio and NVDA pending. Rollback with git revert e931ed2.

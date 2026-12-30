@@ -103,3 +103,7 @@ P1, FM.describe. An obsolete failure interrupted the latest description of the s
 ## A11Y-009 — Live revisions across screen changes
 
 P1, Companion FM.core. A reused ID could copy an outgoing checked state or disabled Continue command to a new screen. Corrected in a822972. Both full replacement and incremental updates passed controlled Chromium tests.
+
+## A11Y-010 — Stale sound controls
+
+P1, Companion FM.soundsettings. A body read or a delayed settings load could replace a player's local volume and switch changes before confirmation. Reopening could show a disabled cue even though it was active. Corrected in e931ed2 with controlled keyboard and transport checks.
