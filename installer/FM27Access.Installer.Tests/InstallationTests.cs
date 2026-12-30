@@ -422,6 +422,65 @@ public sealed class InstallationTests
     }
 
     [Theory]
+    [InlineData("missing", true)]
+    [InlineData("missing", false)]
+    [InlineData("contradiction", true)]
+    [InlineData("contradiction", false)]
+    [InlineData("hash", true)]
+    [InlineData("hash", false)]
+    public async Task CorruptLoggingStatePreservesConfigAndOwnership(string failure, bool update)
+    {
+        using var f = new Fixture();
+        const string config = "BepInEx/config/BepInEx.cfg";
+        Fixture.Write(f.Game, config, "[Logging.Console]\r\nEnabled = true\r\n");
+        var service = f.Service();
+        await service.InstallAsync(f.Game, f.Staged, f.Manifest, null, default);
+        var path = InstallationStateService.StatePath(f.Game, "logging.json");
+        var log = Distribution.Read<LoggingReceipt>(path);
+        Distribution.Save(path, failure switch
+        {
+            "missing" => log with { Original = null! },
+            "contradiction" => log with { Existed = false },
+            _ => log with { AppliedHash = "invalid" }
+        });
+        var files = Directory.EnumerateFiles(f.Game, "*", SearchOption.AllDirectories).ToDictionary(p => p, File.ReadAllBytes);
+        var error = await Record.ExceptionAsync(() => update
+            ? service.InstallAsync(f.Game, f.Staged, f.Manifest, null, default)
+            : service.UninstallAsync(f.Game, null, default));
+        Assert.Equal(files.Count, Directory.EnumerateFiles(f.Game, "*", SearchOption.AllDirectories).Count());
+        foreach (var file in files) Assert.Equal(file.Value, File.ReadAllBytes(file.Key));
+        Assert.IsType<InvalidDataException>(error);
+    }
+
+    [Theory]
+    [InlineData("duplicate")]
+    [InlineData("empty")]
+    [InlineData("backup")]
+    public async Task InconsistentRecoveryStatePreservesTheJournalAndFiles(string failure)
+    {
+        using var f = new Fixture();
+        string relative = Distribution.PluginRoot + "FM27Access.Plugin.dll";
+        Fixture.Write(f.Game, relative, "partial write");
+        Fixture.Write(f.Game, ".fm27access/transaction/0.bin", "previous");
+        string target = Distribution.Target(f.Game, relative);
+        var item = new JournalEntry(relative, Distribution.Hash(InstallationStateService.StatePath(f.Game, "transaction/0.bin")),
+            Distribution.Hash(target), "transaction/0.bin");
+        JournalEntry[] entries = failure switch
+        {
+            "duplicate" => [item, item],
+            "empty" => [],
+            _ => [item with { Backup = "transaction/1.bin" }]
+        };
+        var path = InstallationStateService.StatePath(f.Game, "journal.json");
+        Distribution.Save(path, new TransactionJournal(1, "applying", null, null, entries));
+        var before = File.ReadAllBytes(path);
+        var error = await Record.ExceptionAsync(() => f.Service().RecoverAsync(f.Game, default));
+        Assert.Equal("partial write", File.ReadAllText(target));
+        Assert.Equal(before, File.ReadAllBytes(path));
+        Assert.IsType<InvalidDataException>(error);
+    }
+
+    [Theory]
     [InlineData("install")]
     [InlineData("remove")]
     [InlineData("recover")]

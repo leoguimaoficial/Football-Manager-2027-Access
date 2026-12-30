@@ -238,7 +238,7 @@ public sealed class InstallationService
         byte[] original = File.Exists(config) ? File.ReadAllBytes(config) : [];
         byte[] production = BepInExService.ProductionLoggingBytes(original);
         string loggingState = InstallationStateService.StatePath(root, "logging.json");
-        var logReceipt = File.Exists(loggingState) ? Distribution.Read<LoggingReceipt>(loggingState)
+        var logReceipt = File.Exists(loggingState) ? ReadLoggingReceipt(loggingState)
             : new LoggingReceipt(File.Exists(config), original, "");
         if (File.Exists(loggingState) && (!File.Exists(config) || !Distribution.Hash(config).Equals(logReceipt.AppliedHash, StringComparison.OrdinalIgnoreCase)))
         {
@@ -279,7 +279,7 @@ public sealed class InstallationService
         using var configStage = new ScratchFile(Path.GetDirectoryName(logging)!);
         if (File.Exists(logging))
         {
-            var log = Distribution.Read<LoggingReceipt>(logging);
+            var log = ReadLoggingReceipt(logging);
             if (File.Exists(config) && Distribution.Hash(config).Equals(log.AppliedHash, StringComparison.OrdinalIgnoreCase))
             {
                 if (log.Existed) configStage.Write(log.Original);
@@ -294,6 +294,15 @@ public sealed class InstallationService
         }, progress, ct);
         // Deliberately retain the shared loader and generated files/configuration, even when installed by us.
     }, ct);
+
+    private static LoggingReceipt ReadLoggingReceipt(string path)
+    {
+        var receipt = Distribution.Read<LoggingReceipt>(path);
+        if (receipt.Original is null || (!receipt.Existed && receipt.Original.Length != 0)
+            || !Distribution.IsHash(receipt.AppliedHash))
+            throw new InvalidDataException("Invalid logging receipt. The existing configuration was preserved.");
+        return receipt;
+    }
 
     private sealed class ScratchFile(string directory) : IDisposable
     {
@@ -412,14 +421,19 @@ public sealed class InstallationService
         if (journal.Schema != 1 || journal.Phase is not ("preparing" or "applying" or "committed") || journal.Entries is null)
             throw new InvalidDataException("Unknown recovery journal.");
         if (journal.Phase is "committed" or "preparing") { CleanupTransaction(root); return; }
+        if (journal.Entries.Length == 0 && Directory.Exists(InstallationStateService.StatePath(root, "transaction")))
+            throw new InvalidDataException("Recovery journal has backups without entries.");
         var changed = new List<JournalEntry>();
+        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in journal.Entries)
         {
             if (entry is null || string.IsNullOrWhiteSpace(entry.Path) || string.IsNullOrWhiteSpace(entry.Backup))
                 throw new InvalidDataException("Invalid recovery entry.");
+            if (!paths.Add(entry.Path) || entry.Backup != "transaction/" + (paths.Count - 1) + ".bin")
+                throw new InvalidDataException("Inconsistent recovery entry.");
             if (entry.Path != "BepInEx/config/BepInEx.cfg" && !Distribution.IsModPath(entry.Path) && !Distribution.IsLoaderPath(entry.Path))
                 throw new InvalidDataException("Unsafe recovery target.");
-            if (!Regex.IsMatch(entry.Backup, @"^transaction/\d+\.bin$") || (entry.BeforeHash is not null && !Distribution.IsHash(entry.BeforeHash))
+            if ((entry.BeforeHash is not null && !Distribution.IsHash(entry.BeforeHash))
                 || (entry.AfterHash is not null && !Distribution.IsHash(entry.AfterHash))) throw new InvalidDataException("Invalid recovery entry.");
             string target = Distribution.Target(root, entry.Path);
             string? current = File.Exists(target) ? Distribution.Hash(target) : null;
