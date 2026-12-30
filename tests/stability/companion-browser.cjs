@@ -362,6 +362,40 @@ async function run() {
     await page.keyboard.press('Escape');
     await reply('/activate?id=close-menu', 'Activated Close');
     await body(instructions('Hold'), 'tactics');
+    const shortcut = label => '<main><h1>Shortcuts</h1><input id="shortcut" type="text" aria-label="' +
+      label + '" data-keycapture="1" data-key-value="" onkeydown="FM.keycapture.press(event,this)"></main>';
+    await stream('screen', 'keys');
+    await body(shortcut('First'), 'keys');
+    await page.locator('#shortcut').focus();
+    await page.keyboard.down('Control');
+    await page.keyboard.press('KeyK');
+    await page.keyboard.up('Control');
+    await page.waitForFunction(() => requests.some(r => r.url.startsWith('/settext?')));
+    await stream('screen', 'other-keys');
+    await body(shortcut('Second'), 'other-keys');
+    await reply('/settext?id=shortcut&screen=keys&value=Control', 'Set to Control');
+    await page.evaluate(() => FM.keycapture.queue);
+    const captureUrls = () => page.evaluate(() => requests.filter(r => r.url.startsWith('/settext?')).map(r => r.url));
+    assert.deepEqual(await captureUrls(), ['/settext?id=shortcut&screen=keys&value=Control']);
+    await page.locator('#shortcut').focus();
+    await page.keyboard.down('Control');
+    await page.keyboard.press('KeyJ');
+    await page.keyboard.up('Control');
+    await reply('/settext?id=shortcut&screen=other-keys&value=Control', 'Set to Control');
+    await reply('/settext?id=shortcut&screen=other-keys&value=KeyJ', 'Set to Control+J');
+    await reply('/body', shortcut('Second'), {'X-FM-Token':'other-keys','X-FM-History-Index':'4'});
+    await body(shortcut('Second'), 'other-keys');
+    assert.deepEqual((await captureUrls()).slice(1), [
+      '/settext?id=shortcut&screen=other-keys&value=Control',
+      '/settext?id=shortcut&screen=other-keys&value=KeyJ'
+    ]);
+    await page.locator('#shortcut').press('Escape');
+    await reply('/settext?id=shortcut&screen=other-keys&value=Escape', 'Shortcut capture cancelled.');
+    await reply('/speak', '');
+    await body(shortcut('Second').replace('data-key-value=""', 'readonly data-key-value="Old shortcut"'), 'other-keys');
+    assert.equal(await page.locator('#shortcut').inputValue(), 'Old shortcut');
+    assert.equal(await page.locator('#shortcut').isEditable(), false);
+    assert.equal((await captureUrls()).length, 4);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

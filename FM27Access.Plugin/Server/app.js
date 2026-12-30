@@ -4469,10 +4469,20 @@ FM.keycapture = {
     // Browser modifier keys are logical controls, matching the game's standard
     // <Keyboard>/ctrl, /shift and /alt bindings across either physical side.
     var id = input.id, code = /^(Control|Shift|Alt)$/.test(event.key) ? event.key : event.code;
+    var owner = FM.core.screenIdentity(FMTOKEN), revision = FM.core.screenEventRevision;
+    var label = input.getAttribute('aria-label');
+    function current() {
+      return owner === FM.core.screenIdentity(FMTOKEN) && revision === FM.core.screenEventRevision
+        && document.getElementById(id) === input && input.hasAttribute('data-keycapture')
+        && input.getAttribute('aria-label') === label;
+    }
     this.queue = this.queue.then(function () {
+      if (!current() || input.readOnly || input.disabled) { return; }
       return FM.core.command('/settext?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN) + '&value=' + encodeURIComponent(code),
-        function (result) { FM.core.actResult(result); FM.core.refresh(); });
-    }).catch(function () { FM.core.refresh(); });
+        function (result) {
+          if (current()) { FM.core.actResult(result); FM.core.refresh(); }
+        }, function () { return current(); });
+    }).catch(function () { if (current()) { FM.core.refresh(); } });
   }
 };
 FM.core.onRefresh(function () {
