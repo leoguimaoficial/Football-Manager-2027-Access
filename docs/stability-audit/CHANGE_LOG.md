@@ -2316,3 +2316,7 @@ Origin 41566d9. Run `pwsh -NoProfile -File tests/stability/player-owner.ps1` and
 ## RACE-223 — Revalidate the date field and search condition after popup closure
 
 Run `pwsh -NoProfile -File tests/stability/date-owner.ps1`. The three stale openings now produce zero popup calls, picks and confirmations. The existing normal, interrupted and unreadable date checks passed. See artifacts/stability-open-date-red.log and stability-open-date-green.log. Native popup timing and manual NVDA remain pending. Rollback with git revert b0e1cb2.
+
+## RACE-224 — Recheck the original Continue action after popup teardown
+
+Origin 4264ecc. Run `pwsh -NoProfile -File tests/stability/ribbon-result.ps1`. Ten of twelve new popup cases dispatched when the original action was no longer valid. Both context forms now suppress the stale action. The two ordinary cases still dispatch once. The 17 earlier ribbon cases also passed. See artifacts/stability-continue-popup-before.log and stability-continue-popup-green.log. Actual native ribbon timing and manual NVDA remain pending. Rollback with git revert 58b5c71.

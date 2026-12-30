@@ -1871,3 +1871,7 @@ P0 model. A dropdown, card or search request checked its screen only before the 
 ## RACE-223 — An old date control could open after its owner changed
 
 P0 model. DateSelectorSession.Apply resolved the field before closing another popup. A changed screen, replacement field or changed search condition could open the stale picker before the next check. Revalidate the original field or rule immediately after the close. Fixed in b0e1cb2.
+
+## RACE-224 — Alt+Enter could advance the wrong action after closing a popup
+
+P0 model. The shortcut located Continue before the native menu closed. If the callback changed or covered the ribbon, disabled its action or already initiated processing, the shortcut still sent the old press. Keep the original ribbon context and recheck the live action before dispatch. Fixed in 58b5c71.

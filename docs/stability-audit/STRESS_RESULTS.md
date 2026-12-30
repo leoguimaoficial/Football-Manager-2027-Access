@@ -2015,3 +2015,14 @@ The four proposed changes passed together with the frozen client and the separat
 - {"seed":4809,"count":10000,"totals":[1224,1249,1256,1301,1231,1260,1221,1258],"reads":13679,"updates":18788,"maxRetained":2}
 - elapsedMs=5034 rounds=214 executed=1408 expected=1408 expired=176 rejected=128 thrown=15 peak=8 pending=0 p95ms=33.505 handles=270 privateBytes=11182080 cpuMs=391 gc2=0
 - {"seed":4811,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## Combined gate continue-popup — 58b5c71
+
+99 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 29 ribbon scenarios passed. The shortcut suppressed duplicate processing and stale controls with and without a supplied context. Staged tree 12e3f528a2266594700681e1c721fd59e91015fb. Logs artifacts/stability-gatecontinue-popup-*.log and stability-continue-popup-build.log.
+
+- seed=4813 frames=50000 valid=19880 rejected=30120 elapsedMs=385
+- seed=4815 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4553 handles=278
+- {"seed":4816,"count":2000,"totals":[242,238,237,268,245,254,244,272],"pauses":0,"idleMs":0,"reads":3763,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3025.6782}
+- {"seed":4817,"count":10000,"totals":[1228,1260,1253,1279,1248,1262,1244,1226],"reads":13742,"updates":18741,"maxRetained":2}
+- elapsedMs=5022 rounds=213 executed=1360 expected=1360 expired=192 rejected=152 thrown=16 peak=8 pending=0 p95ms=38.005 handles=271 privateBytes=10563584 cpuMs=172 gc2=0
+- {"seed":4819,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
