@@ -54,7 +54,9 @@ public static class PanelOpenedObserver
         while (Pending.Count > 0 && Pending.Peek().Frame < frame)
         {
             var pending = Pending.Dequeue();
-            if (pending.Panel.panel != null) AnnounceOpened(pending.Panel);
+            // A panel can be destroyed before this frame. Its first native
+            // read belongs inside AnnounceOpened's per-panel failure guard.
+            AnnounceOpened(pending.Panel);
         }
         Server.MatchTacticalPanelOwnership.DrainPending();
         Server.NativeEditSessionRefresh.DrainPending();
