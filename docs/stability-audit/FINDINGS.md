@@ -511,3 +511,7 @@ P1, StreamedTableReader, StreamedTableLoader and FixtureScheduleLoader. The firs
 ## RACE-058 — A partial search window is accepted after an interrupted observation
 
 P1, SearchFilterProgress and SearchableDropdownAdapter. A missing or inconsistent window could be followed by a matching active count and immediately treated as stable. Fixed in 71a2a5d.
+
+## A11Y-060 — The next search is lost during a pending selection
+
+P1, FM.search. Typing in a different field and pressing Down while the previous choice was pending left the new text with no results. Fixed in 0f2b250.

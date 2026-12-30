@@ -813,3 +813,9 @@
 - P1, origin 3457c59, candidate 71a2a5d. Run `dotnet test FM27Access.Tests -c Release --filter FullyQualifiedName~SearchFilterProgressTests`. Interleave two equal active counts with zero, an impossible count or a changed total. Three passed and three failed (artifacts/stability-windowbefore.log).
 - The tracker remembered only the previous active count and pointer. Compare the full observation and reset on invalid counts, pending queries and missing native windows. Preserve immediate completion for a full list.
 - After, six focused checks passed. Release clean, 1731 mod, seven script suites, 227 JS, nine distribution, browser, navigator, dropdown, search and seed 2914 passed. Native timing and manual NVDA pending. Rollback with git revert 71a2a5d.
+
+## A11Y-060 — Keep the second field's latest query until the first choice settles
+
+- P1, origin 71a2a5d, candidate 0f2b250. Run `node tests/stability/search-browser.cjs`. Choose Coimbra and hold the acknowledgement, type Por in Country and press Down. Exit 1, no country open after confirmation (artifacts/stability-nextquerybefore.log).
+- The pending selection blocked input across both controls. Retain the most recent query for a different field and its explicit result request. Resume only after a confirmed selection, on the same visit and focused field. Discard on Escape or focus loss.
+- After, the first selection remained committed, Portugal received the active descendant and both cancellation paths issued no additional command. Gate 39 passed. Native search and manual NVDA pending. Rollback with git revert 0f2b250.
