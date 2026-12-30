@@ -2026,3 +2026,11 @@ The four proposed changes passed together with the frozen client and the separat
 - {"seed":4817,"count":10000,"totals":[1228,1260,1253,1279,1248,1262,1244,1226],"reads":13742,"updates":18741,"maxRetained":2}
 - elapsedMs=5022 rounds=213 executed=1360 expected=1360 expired=192 rejected=152 thrown=16 peak=8 pending=0 p95ms=38.005 handles=271 privateBytes=10563584 cpuMs=172 gc2=0
 - {"seed":4819,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## REPORT-001 — Continue and a popup left open after a refused or lost reply
+
+A controlled open menu received Alt+Enter while its owner was current. The success path issued one body read. A refusal, a callback interruption, a changed ribbon and a lost response each left the client with the old menu and zero body reads. The candidate uses the original session's close path and then reads the current body once. The native action is never replayed. An intervening menu generation is protected.
+
+The controlled browser runs in artifacts/stability-continue-refusal-before.log, stability-continue-dropdown-final-candidate.log and stability-continue-search-proposed.log covered the ordinary menu and searchable list. The candidate also passed the existing dropdown suite. One temporary launcher reused a test filename and was replaced with a distinct test and launcher. The proposed patch is artifacts/stability-continue-refusal-pending.txt, SHA256 475D78A6D46C65E5A1E7154AD8625A9813B53F3520150215FBD3323510DCB685. Confirm actual popup behavior, refusal speech and reader focus in an isolated native session.
+
+The five pending changes passed together in memory. The resulting client SHA256 is ba53b7901b9aed3b70207ac540f98b96bdb38b1773a7e32d5535f0f0e3ac13c2. The new run covered the 102 player cases, 33 Continue cases, Calendar headings and transitions, dropdown, searchable popup and full Companion checks. The mixed workload at seed 4823 completed 10,000 transitions, 25 ordered pairs, 7,039 of 7,039 actions, 1,980 writes, 504 closes, 22,972 reads and 974 injected faults in 17.233 s. See artifacts/stability-five-0.log through stability-five-6.log. The six-hour worker retains its original client.
