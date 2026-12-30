@@ -1779,3 +1779,11 @@ The controlled outcomes include accepted callbacks followed by exceptions, refus
 - {"seed":4664,"count":10000,"totals":[1245,1246,1266,1224,1290,1208,1235,1286],"reads":13766,"updates":18798,"maxRetained":2}
 - elapsedMs=5036 rounds=208 executed=1312 expected=1312 expired=184 rejected=168 thrown=19 peak=8 pending=0 p95ms=37.482 handles=271 privateBytes=10682368 cpuMs=250 gc2=0
 - {"seed":4666,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## REPORT-001 — Provisional message identity, pending integration
+
+The client at 8188e25 can treat a previously visible row as newly arrived when its native identifier finishes binding after Continue. HtmlRenderer emits the provisional marker for a missing MessageId. NativeMessageIdentity.Read may return null during binding. The controlled probe removed the first row's identifier before pressing Continue and restored it on the next response. With the same three messages, the cursor moved from 33 to 11. When a second response then introduced 44, the old first row had already consumed the handoff.
+
+The 25-case probe `node artifacts/stability-unbound-recycled.cjs` recorded 12 mismatched expectations in artifacts/stability-unbound-final-baseline.log. Its exit status alone reports completion of the probe. The isolated first variant retained the old id but missed three recycled-origin cases. The revised in-memory candidate passed 25 of 25 in `node artifacts/stability-inbox-variant4.cjs`, log artifacts/stability-unbound-variant4.log. It accounts for unresolved prior rows, waits for enough distinct native identities to establish an arrival and still follows the original record when the first row remains ambiguous. The expanded 33-case regression passed with `node artifacts/stability-inbox-variant5.cjs`, log artifacts/stability-unbound-regression.log.
+
+The proposed patch is in artifacts/stability-unbound-pending.txt, SHA256 939BB72099B3E1B00C8F336061209389A14136A42213D6F82BA8E09B3B5F9489. It is pending the frozen client run, a separate local branch, targeted red and green comparisons, a complete regression and Release build. No change to the measured client. Actual message visibility and NVDA qualification remain open.
