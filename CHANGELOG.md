@@ -48,6 +48,7 @@ Version 0.1.0 is the first public release.
 - Keep an older menu close from opening a date picker after you change screens or choose another calendar.
 - Keep focus on your new control when a calendar month finishes loading after you move away.
 - Require a new Enter press to confirm a dropdown or tactical instruction after opening its options.
+- Apply screen updates deferred while browsing tactical instructions when you press Escape or move focus away.
 
 ## [0.10.0] - 2026-12-29
 

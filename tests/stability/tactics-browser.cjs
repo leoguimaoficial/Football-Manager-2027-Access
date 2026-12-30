@@ -56,7 +56,14 @@ async function run() {
     await keyboard.up('Enter');
     assert.equal(await page.evaluate(() => calls.length), 0, 'Holding Enter must not commit the preview');
     assert.equal(await page.locator('#instruction').getAttribute('data-loaded'), '1');
+    await page.evaluate(() => FM.core.refreshOrDefer(true));
     await keyboard.press('Escape');
+    assert.deepEqual(await page.evaluate(() => [FM.core.dd, FM.core.ddpend, FM.core.fetchSeq]), [null, false, 1]);
+    await keyboard.press('Enter');
+    await page.evaluate(() => FM.core.refreshOrDefer(true));
+    await page.locator('#next').focus();
+    assert.deepEqual(await page.evaluate(() => [FM.core.dd, FM.core.ddpend, FM.core.fetchSeq]), [null, false, 2]);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'next');
     for (const kind of ['instruction', 'move']) {
       for (const outcome of ['success', 'refused', 'navigation']) {
         await page.evaluate(screen => {

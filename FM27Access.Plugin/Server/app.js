@@ -4128,6 +4128,7 @@ FM.ti = {
   restore: function (s, focus) {
     if (FM.ti.restoring || !s.parentNode) { return s; }
     FM.ti.restoring = true;
+    var deferred = FM.core.dd === s.id && FM.core.ddpend;
     try {
       if (FM.core.dd === s.id) { FM.core.dd = null; }
       if (!s.getAttribute('data-loaded')) { return s; }   // never opened - nothing to revert
@@ -4146,7 +4147,13 @@ FM.ti = {
       s.parentNode.replaceChild(fresh, s);
       if (focus) { fresh.focus(); }
       return fresh;
-    } finally { FM.ti.restoring = false; }
+    } finally {
+      FM.ti.restoring = false;
+      if (deferred) {
+        FM.core.ddpend = false;
+        FM.core.refresh(false, true);
+      }
+    }
   },
 
   // The select's own commit is in flight, so the focusout revert stands down for it (the
