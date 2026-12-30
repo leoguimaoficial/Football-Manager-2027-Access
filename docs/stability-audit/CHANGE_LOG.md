@@ -855,3 +855,9 @@
 - P1, origin 6a18f7f, candidate 4ea2040. Run `node tests/stability/calendar-browser.cjs`. Leave a search with Tab, activate the date and complete the search close with a body reusing the same field id for a different rule. Exit 1, /date/cal with context=replacement (artifacts/stability-datecontextbefore.log).
 - The deferred action checked screen, visit and focus but looked up the native rule anew. Preserve the original command context and verify it and availability before resuming. Announce the replacement and leave the player in control.
 - After, the replacement received no request until a fresh Enter. Normal openings and cancellation remained covered. Gate 41 passed. Native rule replacement and manual NVDA pending. Rollback with git revert 4ea2040.
+
+## BUG-007 — Clear retired marker counts on each live sample
+
+- P1, origin 4ea2040, candidate 3fd707a. Run `dotnet test FM27Access.Tests -c Release --filter FullyQualifiedName~MarkerHoldTests` with the repository SDK. Feed four marker samples, replace one answer with a different id in a two-control panel, then return the first id. Eight passed and one failed, the provisional marker appeared on its first sample (artifacts/stability-markerbefore.log).
+- The old count threshold concealed a retired id whenever the panel retained other controls. Prune absent keys only while there are held entries. Allocate a retirement list only when needed. Preserve the four-sample bound and ordinary snapshot identity.
+- After, all nine tests passed. A returning answer got four full samples and a persistent marker still surfaced on the fifth. 1732 mod, seven scripts, 115 focused, 227 JS, nine distribution, Companion, calendar, dropdown, search, failed-response fixture, seed 2932 and Release passed. Live interviews and manual NVDA pending. Rollback with git revert 3fd707a.

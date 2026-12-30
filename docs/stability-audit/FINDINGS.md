@@ -539,3 +539,7 @@ P1, FM.date.gridKey. A repeated keydown sent a second date command after the fir
 ## RACE-061 — A pending calendar opens a replacement rule
 
 P1, FM.date.openCal. A search close replaced a rule behind a focused date button. The client's pending request opened the new rule with its new capability. Fixed in 4ea2040.
+
+## BUG-007 — An answer returning to a rebuilt panel loses its label grace
+
+P1, MarkerHold.Apply. Replacing an answer with another while retaining the number of controls kept its old grace counter. A returning answer exposed the unlabeled marker immediately. Fixed in 3fd707a.
