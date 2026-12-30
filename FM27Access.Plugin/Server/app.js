@@ -1312,12 +1312,21 @@ FM.core = {
   // indistinguishable from success, which is the one thing a blind player cannot check.
   historyCommand: function (direction, send) {
     var move = FM.core.beginHistory(direction);
+    var owner = typeof FMTOKEN === 'undefined' ? null : FM.core.screenIdentity(FMTOKEN);
+    var revision = FM.core.screenEventRevision;
     move.waiting = true;
     // The native title can precede a confirmed body history index. Both native
     // buttons and inherited chords wait for that observation, then send once.
     // Later user input cancels a still-undispatched request and its handoff.
     return FM.core.waitForHistoryBody(move.until).then(function () {
       if (FM.core.historyMove !== move) { return; }
+      // Waiting for a confirmed index must not transfer the shortcut to
+      // another page, including a round trip back to the same screen id.
+      if (revision !== FM.core.screenEventRevision || owner !== null && owner !== FM.core.screenIdentity(FMTOKEN)) {
+        FM.core.historyMove = null;
+        FM.core.say('The current screen changed. Try again.');
+        return;
+      }
       if (Date.now() >= move.until) { throw new Error('The current native history position is not ready.'); }
       move.from = FM.core.historyIndex;
       move.fromKey = FM.core.historyKey(FM.core.historyIndex, typeof FMTOKEN === 'undefined' ? '' : FMTOKEN);
