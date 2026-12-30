@@ -61,6 +61,7 @@ Version 0.1.0 is the first public release.
 - Show the new screen's own field values when a form reuses an input ID, while keeping unfinished edits during updates to the same screen.
 - Keep delayed text, slider and stepper confirmations from interrupting the screen you have moved to.
 - Return focus to the dialog title when an update removes the focused control, so Tab continues inside the dialog.
+- Keep earlier button and radio responses from interrupting a new screen or clearing its pending action.
 
 ## [0.10.0] - 2026-12-29
 

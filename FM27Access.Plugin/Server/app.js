@@ -1191,23 +1191,30 @@ FM.core = {
     if (FM.conversation) { FM.conversation.begin(history); }
     if (document.querySelector('table[data-takers]')) { return FM.takers.panelAct(id); }
     var send = function () {
+      var owner = FM.core.screenIdentity(FMTOKEN);
       var buttonAction = null;
       if (FM.core.isOrdinaryButton(history)) {
-        buttonAction = { owner: FM.core.screenIdentity(FMTOKEN), replySeq: null };
+        buttonAction = { owner: owner, replySeq: null };
         FM.core.buttonActions.set(id, buttonAction);
       }
       FM.core.rememberNativeAction(id);
       var checkbox = history && history.type === 'checkbox';
       if (checkbox) {
         var guard = FM.core.toggles[id];
-        if (!guard || guard.owner !== FM.core.screenIdentity(FMTOKEN)) {
-          guard = FM.core.toggles[id] = { pending: 0, seq: 0, owner: FM.core.screenIdentity(FMTOKEN) };
+        if (!guard || guard.owner !== owner) {
+          guard = FM.core.toggles[id] = { pending: 0, seq: 0, owner: owner };
         }
         guard.pending++;
       }
       return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
         if (buttonAction) { buttonAction.replySeq = FM.core.fetchSeq; }
         if (checkbox) { FM.core.answerToggle(id, guard); }
+        // The new screen may already have an action on the same id. Complete
+        // the original bookkeeping without clearing its successor's handoff.
+        if (owner !== FM.core.screenIdentity(FMTOKEN)) {
+          if (menuMove || closingMessage) { FM.core.refresh(); }
+          return t;
+        }
         if (FM.core.actResult(t)) {
           if (menuMove) { FM.contextmenu.cancelMove(menuMove); }
           if (history && history.hasAttribute('data-fm-message-view-id')) { FM.msgview.searchReturn = null; }
@@ -1239,7 +1246,9 @@ FM.core = {
   // screen, the SSE screen event refreshes on its own. Only an error (the element vanished) is
   // surfaced and resynced, so a checked radio the game rejected can never be left showing.
   actradio: function (id, refreshResult) {
+    var owner = FM.core.screenIdentity(FMTOKEN);
     return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
+      if (owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
       if (FM.core.actResult(t)) { FM.core.refresh(); }
       // Competition metrics replace a same-screen ranking. Read it in this
       // document as well as through the server's native settle notifications.
