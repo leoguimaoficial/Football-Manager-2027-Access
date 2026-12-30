@@ -2877,18 +2877,27 @@ internal static class HtmlRenderer
 
         DescribeInjurySummary(t);
         string tablePath = ServerHandles.IdentityPath(t.Table);
+        string tableId = tablePath == null ? null : LiveValues.AllocateId(tablePath + "|pager-table");
         // Above and below: a player who has read to the end of a hundred rows must not have to
         // travel back up to turn the page, and one arriving at the table must not have to travel
         // down to discover it has more than one. Each copy registers its own ids — a DOM id must be
         // unique — so the two are separate controls driving the same page change.
-        sb.Append(BuildPager(t, tablePath, "t"));
+        sb.Append(BuildPager(tablePath, t.Page, t.PageCount, "t", tableId));
         AppendSelectionButtons(sb, t, tablePath);
         var sections = FixtureScheduleSections.Build(t);
         if (sections == null)
-            RenderTableGrid(sb, t, tablePath);
+            RenderTableGrid(sb, t, tablePath, tableId);
         else
+        {
+            // A schedule can split into several tables. Anchor the first
+            // group only, keeping the shared page's DOM id unique.
+            string firstId = tableId;
             foreach (var section in sections)
-                RenderTableGrid(sb, t, tablePath, section);
+            {
+                RenderTableGrid(sb, t, tablePath, firstId, section);
+                firstId = null;
+            }
+        }
 
         // Only a page the loader could not finish reaches here: "there are more rows" is the pager's
         // job, and saying "truncated" about an ordinary next page would report a defect where there
@@ -2896,7 +2905,7 @@ internal static class HtmlRenderer
         if (t.Truncated)
             sb.Append("<p>").Append(ServerText.Escape(Speech.Degrade.Unreadable))
               .Append(" all of this page, showing ").Append(t.Rows.Count).Append(" rows.</p>");
-        sb.Append(BuildPager(t, tablePath, "b"));
+        sb.Append(BuildPager(tablePath, t.Page, t.PageCount, "b", tableId));
     }
 
     // The injury summary has no visible column titles. Its last two cells
@@ -2927,7 +2936,7 @@ internal static class HtmlRenderer
         table.DisplayOrder = new[] { 0, 1 };
     }
 
-    private static void RenderTableGrid(StringBuilder sb, ScreenWalker.TableItem t, string tablePath,
+    private static void RenderTableGrid(StringBuilder sb, ScreenWalker.TableItem t, string tablePath, string tableId,
         FixtureScheduleSections.Section section = null)
     {
         var rows = section?.Rows ?? t.Rows;
@@ -2937,11 +2946,13 @@ internal static class HtmlRenderer
             headerPath += "|" + section.Key;
             var heading = LiveValues.AllocateId(headerPath + "|heading");
             sb.Append("<h3 id=\"").Append(heading).Append("\">").Append(ServerText.EscapeText(section.Title))
-              .Append("</h3><table aria-labelledby=\"").Append(heading).Append("\">");
+              .Append("</h3>");
+            StartTable(sb, tableId);
+            sb.Append(" aria-labelledby=\"").Append(heading).Append("\">");
         }
         else
         {
-            sb.Append("<table");
+            StartTable(sb, tableId);
             if ((t.Caption ?? ShuffleDraftSurface.GroupTableName(t.Table)) is { } groupName)
                 sb.Append(" aria-label=\"").Append(ServerText.Escape(groupName)).Append("\"");
             sb.Append('>');
@@ -3090,16 +3101,19 @@ internal static class HtmlRenderer
           .Append("\" onclick=\"act('").Append(clearId).Append("')\">Clear selection</button></p>");
     }
 
+    private static void StartTable(StringBuilder sb, string tableId)
+    {
+        sb.Append("<table");
+        if (tableId != null) sb.Append(" id=\"").Append(tableId).Append('"');
+    }
+
     // The page controls for a table that has more than one page, or nothing at all. slot ("t"/"b")
     // separates the copy above the table from the copy below in the id pool. The buttons carry a
     // step, not a destination, so pressing one twice in a row moves two pages instead of repeating
     // the first (see TablePageHandle); the load clamps again against the live row count.
-    private static string BuildPager(ScreenWalker.TableItem t, string tablePath, string slot)
-        => BuildPager(tablePath, t.Page, t.PageCount, slot);
-
     // Shared by every paged surface (streamed tables, the consolidated fixtures tables): the page
     // is stored and stepped by path alone, so nothing here needs the item it came from.
-    private static string BuildPager(string tablePath, int page, int pageCount, string slot)
+    private static string BuildPager(string tablePath, int page, int pageCount, string slot, string tableId)
     {
         if (pageCount <= 1 || tablePath == null) return "";
         string prevId = ServerHandles.RegisterKey(
@@ -3108,7 +3122,7 @@ internal static class HtmlRenderer
         string nextId = ServerHandles.RegisterKey(
             new ServerHandles.TablePageHandle { TablePath = tablePath, Delta = 1, PageCount = pageCount },
             tablePath + "|pagenext" + slot);
-        return TablePagerHtml.Build(prevId, nextId, page, pageCount);
+        return TablePagerHtml.Build(prevId, nextId, page, pageCount, tableId);
     }
 
     // The column-summary block as a table transposed from the game's layout: the game draws two
@@ -3713,7 +3727,8 @@ internal static class HtmlRenderer
 
         // A long round (a cup's 290 ties) is paged like the streamed tables, with the controls
         // either side of the table so the player reaches them without crossing the rows.
-        sb.Append(BuildPager(f.Path, f.Page, f.PageCount, "t"));
+        string tableId = f.Path == null ? null : LiveValues.AllocateId(f.Path + "|pager-table");
+        sb.Append(BuildPager(f.Path, f.Page, f.PageCount, "t", tableId));
 
         // Columns that no row in this table populates are dropped whole, so a table variant with
         // less data (a stage bracket: no scorers, no status, no per-match controls) doesn't drag
@@ -3728,7 +3743,8 @@ internal static class HtmlRenderer
             if (!string.IsNullOrEmpty(m.Status)) hasStatus = true;
         }
 
-        sb.Append("<table><thead><tr>")
+        StartTable(sb, tableId);
+        sb.Append("><thead><tr>")
           .Append("<th scope=\"col\">Home</th>")
           .Append("<th scope=\"col\">Score</th>")
           .Append("<th scope=\"col\">Away</th>");
@@ -3763,7 +3779,7 @@ internal static class HtmlRenderer
         }
 
         sb.Append("</tbody></table>");
-        sb.Append(BuildPager(f.Path, f.Page, f.PageCount, "b"));
+        sb.Append(BuildPager(f.Path, f.Page, f.PageCount, "b", tableId));
     }
 
     // The Add/Remove Leagues grid as one semantic table: a fixed column layout (Nation, Mode, the

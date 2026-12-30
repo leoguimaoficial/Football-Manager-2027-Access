@@ -12,14 +12,14 @@ const pagers = JSON.parse(execFileSync('pwsh', ['-NoProfile', '-Command', [
   "$ErrorActionPreference = 'Stop'",
   "Add-Type -Path (Resolve-Path 'FM27Access.Navigation/bin/Release/net6.0/FM27Access.Navigation.dll')",
   '$pages = foreach ($i in 0..2) {',
-  '  $top = [FM27Access.Navigation.TablePagerHtml]::Build("prev","next",$i,3)',
-  '  $bottom = [FM27Access.Navigation.TablePagerHtml]::Build("back","forward",$i,3)',
+  '  $top = [FM27Access.Navigation.TablePagerHtml]::Build("prev","next",$i,3,"results-table")',
+  '  $bottom = [FM27Access.Navigation.TablePagerHtml]::Build("back","forward",$i,3,"results-table")',
   '  [pscustomobject]@{top=$top;bottom=$bottom}',
   '}',
   '$pages | ConvertTo-Json -Compress'
 ].join('\n')], {cwd:root, encoding:'utf8', timeout:15000}));
 const body = (i, label = 'Fixtures') => '<main><h1>' + label + '</h1>' + pagers[i].top +
-  '<table><thead><tr><th scope="col">Team</th></tr></thead><tbody><tr><td>Club ' + (i+1) +
+  '<table id="results-table"><thead><tr><th scope="col">Team</th></tr></thead><tbody><tr><td>Club ' + (i+1) +
   '</td></tr></tbody></table>' + pagers[i].bottom + '</main>';
 
 async function run() {
@@ -98,6 +98,22 @@ async function run() {
     assert.deepEqual((await urls()).slice(20), ['/body?c=1','/clientlog']);
     assert.equal(await focus(), 'next');
     assert.equal(await page.evaluate(() => FM.tablepager.turns.size), 0);
+    const singlePage = '<main><h1>Results</h1><table id="summary"><tbody><tr><td>Summary</td></tr></tbody></table>' +
+      '<table id="results-table"><thead><tr><th scope="col">Team</th>' +
+      '</tr></thead><tbody><tr><td>Club 1</td></tr></tbody></table></main>';
+    await page.locator('#next').press('Enter');
+    await reply(22, 'Page 2 of 3', 'results');
+    await reply(23, '', 'results');
+    await reply(24, singlePage, 'results');
+    assert.equal(await focus(), 'results-table');
+    await page.evaluate(() => FM.core.refresh());
+    await reply(25, body(1,'Results'), 'results');
+    await page.locator('#back').press('Enter');
+    await reply(26, 'Page 1 of 3', 'results');
+    await reply(27, '', 'results');
+    await reply(28, singlePage, 'results');
+    assert.equal(await focus(), 'results-table');
+    assert.equal(await page.locator('#results-table').getAttribute('tabindex'), '-1');
     const audit = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
     assert.deepEqual(audit.violations.map(item => item.id), []);
     assert.deepEqual(errors, []);

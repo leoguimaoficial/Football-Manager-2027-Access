@@ -23,6 +23,11 @@ public static class TablePagerHtml
     /// empty string when the table fits on one page and the controls would be noise.
     /// </summary>
     public static string Build(string prevId, string nextId, int page, int pageCount)
+        => Build(prevId, nextId, page, pageCount, null);
+
+    // A single-page result drops both buttons. Supply the table's own
+    // allocated DOM id so the client can still restore the reading position.
+    public static string Build(string prevId, string nextId, int page, int pageCount, string tableId)
     {
         if (pageCount <= 1) return "";
         var sb = new StringBuilder();
@@ -31,11 +36,11 @@ public static class TablePagerHtml
         // the button led to that page rather than the player already being on it. On its own block
         // it is announced as its own item, between the two buttons that move off it.
         sb.Append("<p>");
-        Button(sb, prevId, nextId, PreviousLabel, page > 0);
+        Button(sb, prevId, nextId, PreviousLabel, page > 0, tableId);
         sb.Append("</p>");
         sb.Append("<p>").Append(TablePaging.Label(page, pageCount)).Append("</p>");
         sb.Append("<p>");
-        Button(sb, nextId, prevId, NextLabel, page < pageCount - 1);
+        Button(sb, nextId, prevId, NextLabel, page < pageCount - 1, tableId);
         sb.Append("</p>");
         return sb.ToString();
     }
@@ -43,12 +48,17 @@ public static class TablePagerHtml
     // otherId is where focus goes when this button is the one that just became disabled (pressing
     // Next onto the last page): without it the browser drops focus to the body and the player
     // loses their place in the table they were paging through.
-    private static void Button(StringBuilder sb, string id, string otherId, string label, bool enabled)
+    private static void Button(StringBuilder sb, string id, string otherId, string label, bool enabled, string tableId)
     {
         sb.Append("<button type=\"button\" id=\"").Append(DropdownHtml.Escape(id)).Append('"');
         if (enabled)
+        {
             sb.Append(" onclick=\"FM.tablepager.go('").Append(DropdownHtml.Escape(id))
-              .Append("','").Append(DropdownHtml.Escape(otherId)).Append("')\"");
+              .Append("','").Append(DropdownHtml.Escape(otherId));
+            if (!string.IsNullOrEmpty(tableId))
+                sb.Append("','").Append(DropdownHtml.Escape(tableId));
+            sb.Append("')\"");
+        }
         else
             sb.Append(" disabled");
         sb.Append('>').Append(label).Append("</button>");

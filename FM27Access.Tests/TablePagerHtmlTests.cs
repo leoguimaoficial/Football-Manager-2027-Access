@@ -39,6 +39,15 @@ public class TablePagerHtmlTests
     }
 
     [Fact]
+    public void BothDirectionsKeepTheExactTableAsTheirFallback()
+    {
+        var html = TablePagerHtml.Build("pid", "nid", 1, 3, "e42");
+        Assert.Contains("FM.tablepager.go('pid','nid','e42')", html);
+        Assert.Contains("FM.tablepager.go('nid','pid','e42')", html);
+        Assert.Equal("", TablePagerHtml.Build("pid", "nid", 0, 1, "e42"));
+    }
+
+    [Fact]
     public void ShowsTheCurrentPositionBetweenTheButtons_AsItsOwnBlock()
     {
         var html = TablePagerHtml.Build("pid", "nid", page: 2, pageCount: 5);
