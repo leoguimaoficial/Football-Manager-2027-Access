@@ -159,3 +159,7 @@ P1, keyboard dispatch. Holding a calendar, vacation or bookmark shortcut sent re
 ## RACE-022 — Calendar opens after the originating interaction ends
 
 P1, FM.date.openCal. An old menu close could open a date picker after navigation or displace a newer calendar. Corrected in cb5a02f. The stale callback no longer sends a calendar read.
+
+## A11Y-015 — Delayed calendar steals focus
+
+P1, FM.date. A month response returned focus to the grid after the player chose a different control. Corrected in fdec5bd with a production calendar grid and controlled browser transport.

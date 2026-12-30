@@ -298,3 +298,9 @@
 - P1, origin ff8e5d9, candidate cb5a02f. Run `node --test tests/companion/match-player-change.test.cjs`. Open a calendar over a menu, hold the close response, then navigate or open another calendar. The late response opened the old picker in both cases. Forty-five passed and two failed.
 - Cause — the callback reused a field identifier after its owning interaction ended. Reuse the guarded close and retain the separate regular and searchable close routes. A new calendar takes ownership before its first read.
 - Verification — 49 focused tests passed including both normal close routes and the two stale cases. Tenth cumulative gate passed. No native calendar or NVDA run. Rollback with git revert cb5a02f.
+
+## A11Y-015 — Respect a later focus choice during calendar loading
+
+- P1, origin 88c67ab, candidate fdec5bd. Build Release and run `node tests/stability/calendar-browser.cjs`. The fixture first needed an explicit Chromium context for axe. From February 29, 2028, move right and focus Next before March arrives. The original client moved focus to March 1.
+- Cause — every successful month callback assigned focus unconditionally. Check ownership before replacing the grid. Preserve the current control after a late opening, month change or refusal. Keep the normal day, month and Escape handoffs.
+- Verification — the real CalendarGrid renderer and browser fixture passed leap-day labels, disabled-day refusal, month boundaries in both directions, delayed answers, Escape and axe. 49 focused, 214 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No native calendar or NVDA. Rollback with git revert fdec5bd.
