@@ -873,3 +873,9 @@
 - P1, origin a762c04, candidate 0346c18. Run `node tests/stability/calendar-browser.cjs`. Select Porto, hold its refresh and type Lis in the same field. Release the old body and the new open. Exit 1, the second filter never arrived (artifacts/stability-searchreentrybefore.log). Focus was on the document instead of city (artifacts/stability-searchreentryfocusbefore.log).
 - The blur scheduled by the first selection survived a newer action and the later close called by focus loss superseded the filter. Cancel that pending blur only for the field being edited or reopened.
 - After, the second search retained focus and returned Lisbon. A fresh Down without typing also reopened the list. Escape closed it normally. Gate 42 passed on repeat with two intermittent failures retained in the stress record. Native search and manual NVDA pending. Rollback with git revert 0346c18.
+
+## RACE-063 — Validate the visit before a deferred popup reaches the game
+
+- P1, origin 0346c18, candidate 02f9733. Run `node tests/stability/calendar-browser.cjs`. Start a refresh, press Down in a search field, send two screen events away and back before delivering both bodies. Exit 1, /searchdropdown/open?id=city&screen=calendar despite the old visit ending (artifacts/stability-visitopenbefore2.log).
+- A matching screen token alone admitted the earlier open. Check the screen event revision alongside the existing owner and opening guard. The first driver awaited the unresolved request and was stopped. The reduced case checks the transport before waiting for the queue. A later driver correction scoped the result assertion to the city list.
+- After, no old popup was sent. A new query returned Newcastle and closed normally. 115 focused, 227 JS, nine distribution, 1732 mod, seven scripts, Companion, calendar, search, dropdown, player panel, navigator, seed 2938 and Release passed. Native gameplay and manual NVDA pending. Rollback with git revert 02f9733.

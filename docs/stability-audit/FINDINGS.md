@@ -551,3 +551,7 @@ P1, HtmlRenderer and FM.core.preserveCheckedValue. A delayed response restored t
 ## A11Y-064 — A previous search removes focus from a new query
 
 P1, FM.search.onInput and run. Typing in a search field after a successful choice but before its body arrived lost focus and cancelled the next filter. Fixed in 0346c18.
+
+## RACE-063 — A search popup opens after its original visit ended
+
+P1, FM.core.requestText. A queued popup survived a round trip to another panel before the original body arrived. The client sent a search open even though the interaction had been abandoned. Fixed in 02f9733.
