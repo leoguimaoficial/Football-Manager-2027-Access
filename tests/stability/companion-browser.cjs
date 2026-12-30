@@ -1654,6 +1654,23 @@ async function run() {
     await page.keyboard.press('Escape');
     await reply('/searchdropdown/close', 'Search closed.');
     await body(cardSearch, 'cards');
+    const observed = await page.evaluate(() => ({focus:document.activeElement.id, menu:FM.core.dd}));
+    const errorsBefore = errors.length;
+    const beforeMalformed = await page.evaluate(() => window.requests.length);
+    for (const data of ['null', '[1,2]', '{"hasOwnProperty":"invalid"}', '{"ana":null}', '{"ana":{"text":"wrong"}}']) {
+      await stream('values', data);
+    }
+    assert.deepEqual(errors.slice(errorsBefore), []);
+    assert.equal(await page.evaluate(() => window.requests.length), beforeMalformed);
+    assert.equal(await page.locator('#ana').innerText(), 'ana');
+    assert.deepEqual(await page.evaluate(() => ({focus:document.activeElement.id, menu:FM.core.dd})), observed);
+    await stream('values', '{"ana":"Ana updated","__fm_value_at":"209"}');
+    assert.equal(await page.locator('#ana').innerText(), 'Ana updated');
+    await stream('values', '{"ana":"Invalid revision","__fm_value_at":"Infinity"}');
+    assert.equal(await page.locator('#ana').innerText(), 'Ana updated');
+    await stream('values', '{"ana":"Ana recovered","bia":false,"__fm_value_at":"210"}');
+    assert.equal(await page.locator('#ana').innerText(), 'Ana recovered');
+    assert.equal(await page.locator('#bia').innerText(), 'bia');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

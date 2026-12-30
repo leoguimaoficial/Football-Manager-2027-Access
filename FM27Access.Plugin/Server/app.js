@@ -6961,12 +6961,14 @@ FMES.addEventListener('replay', function (e) { FM.audio.playDirect(e.data); });
 FMES.addEventListener('values', function (e) {
   var m;
   try { m = JSON.parse(e.data); } catch (_) { return; }
-  var valueAt = Number(m.__fm_value_at) || 0;
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+  var valueAt = m.__fm_value_at === undefined ? 0 : Number(m.__fm_value_at);
+  if (!Number.isSafeInteger(valueAt) || valueAt < 0) return;
   delete m.__fm_value_at;
-  var missing = {}, heal = false;
+  var missing = Object.create(null), heal = false;
   var sortedAttributes = new Map();
-  for (var id in m) {
-    if (!m.hasOwnProperty(id)) { continue; }
+  for (var id of Object.keys(m)) {
+    if (typeof m[id] !== 'string') continue;
     var el = document.getElementById(id);
     if (!el) {
       // A non-empty value for an id this DOM lacks means the page is behind the server's last
@@ -6974,7 +6976,10 @@ FMES.addEventListener('values', function (e) {
       // after the compose registers the id); the same id missing on two consecutive events
       // cannot, and triggers the self-heal below. Empty values are excluded: the stream also
       // carries blanks for elements that left the screen, which prove nothing.
-      if (m[id]) { missing[id] = true; if (FM.core.staleSeen[id]) { heal = true; } }
+      if (m[id]) {
+        missing[id] = true;
+        if (Object.prototype.hasOwnProperty.call(FM.core.staleSeen, id)) heal = true;
+      }
       continue;
     }
     // A <select> (a dropdown's value) cannot take textContent without destroying its <option>;
