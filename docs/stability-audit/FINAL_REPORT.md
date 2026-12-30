@@ -1,6 +1,6 @@
 # Campaign status
 
-In progress. The [handoff](HANDOFF.md) identifies the latest checkpoint. Three hundred and sixty-nine confirmed defects have local fixes and regression evidence in the [change record](CHANGE_LOG.md).
+In progress. The [handoff](HANDOFF.md) identifies the latest checkpoint. Three hundred and seventy-one confirmed defects have local fixes and regression evidence in the [change record](CHANGE_LOG.md).
 
 ## Validated local changes
 
@@ -129,7 +129,7 @@ The 51 experiments, RACE-003 and five measured optimizations are tracked separat
 - RACE-166 and RACE-167 passed opposition instruction selection checks.
 - RACE-168 and RACE-169 passed fixture selection readback checks.
 - BUG-081 through BUG-083 passed temporary-file ownership checks.
-- BUG-084 and BUG-085 passed inconsistent installer state checks. RACE-170 and RACE-171 passed text edit readback checks. RACE-172 and BUG-086 passed numeric and timeline checks. RACE-173 passed tactical response and settlement checks. RACE-174 and RACE-175 passed substitution observation and cleanup checks. RACE-176 passed interrupted dropdown readback checks. RACE-177 passed bound selection confirmation checks. RACE-178 and RACE-179 passed bulk selection checks. RACE-180 and RACE-181 passed disclosure selection checks. A11Y-090 passed delayed Continue focus checks. RACE-182 passed interrupted Continue checks. RACE-183 and RACE-184 passed routine frequency display checks. RACE-185 and RACE-186 passed tactical summary readback checks. BUG-087 and BUG-088 passed installer recovery availability checks.
+- BUG-084 and BUG-085 passed inconsistent installer state checks. RACE-170 and RACE-171 passed text edit readback checks. RACE-172 and BUG-086 passed numeric and timeline checks. RACE-173 passed tactical response and settlement checks. RACE-174 and RACE-175 passed substitution observation and cleanup checks. RACE-176 passed interrupted dropdown readback checks. RACE-177 passed bound selection confirmation checks. RACE-178 and RACE-179 passed bulk selection checks. RACE-180 and RACE-181 passed disclosure selection checks. A11Y-090 passed delayed Continue focus checks. RACE-182 passed interrupted Continue checks. RACE-183 and RACE-184 passed routine frequency display checks. RACE-185 and RACE-186 passed tactical summary readback checks. BUG-087 and BUG-088 passed installer recovery availability checks. BUG-089 and BUG-090 passed installer timeout and cancellation checks.
 
 ## Integrated experiments
 
@@ -162,7 +162,7 @@ RACE-003 is integrated at f2f425e. The eight-case ownership model and current co
 - EXP-043 and EXP-044 passed controlled protected-field checks on codex/stability-protected-entry at 3e1006d.
 - EXP-045 passed bounded fallback cursor checks on codex/stability-cursor-cache at 37b2909.
 - EXP-046 and EXP-047 passed controlled name callbacks on codex/stability-name-callbacks at 15480d8.
-- EXP-048 through EXP-051 passed controlled player leaf and queued action checks on codex/stability-card-leaf at 2817c7a. These experiments are outside the 369 accepted fixes.
+- EXP-048 through EXP-051 passed controlled player leaf and queued action checks on codex/stability-card-leaf at 2817c7a. These experiments are outside the 371 accepted fixes.
 
 ## Measured optimizations
 

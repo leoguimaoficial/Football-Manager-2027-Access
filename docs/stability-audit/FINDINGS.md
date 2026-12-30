@@ -1715,3 +1715,11 @@ P1 isolated installer. InstallerForm.UpdateState read the receipt before checkin
 ## BUG-088 — An invalid receipt could retain actions from the previous game
 
 P1 isolated installer. The exception path retained local installation and previous recovery availability. Clear stale information and all install and removal actions when state is unreadable. Fixed in 2d9e647.
+
+## BUG-089 — An uncached catalog timeout interrupted installer startup
+
+P1 isolated installer. InstallerForm.Refresh treated a timed-out catalog request as a cancelled operation. Continue with the existing offline path only when the caller did not cancel. Fixed in 7e995bd.
+
+## BUG-090 — A self-update timeout interrupted an otherwise completed refresh
+
+P1 isolated installer. The optional update check could abort discovery after binding release choices. Retain the existing choices and reset the optional update label. Fixed in 7e995bd.

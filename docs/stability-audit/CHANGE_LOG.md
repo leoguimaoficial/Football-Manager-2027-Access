@@ -2160,3 +2160,11 @@ Origin cb1f20f. Run `pwsh -NoProfile -File tests/stability/installer-recovery-ui
 ## BUG-088 — Disable install and removal on an unreadable state
 
 The same eight-case form fixture passed corrupt, switched, busy, unselected, fresh and already installed scenarios. Real WinForms interaction and NVDA remain pending. Rollback with git revert 2d9e647.
+
+## BUG-089 — Continue offline discovery after a network timeout
+
+Origin 2d9e647. Run `pwsh -NoProfile -File tests/stability/installer-refresh.ps1`. A simulated network timeout previously escaped as TaskCanceledException. The installer now logged it and continued offline. Explicit cancellation still propagated. See artifacts/stability-timeout-before.log and stability-timeout-after.log. Rollback with git revert 7e995bd.
+
+## BUG-090 — Keep the release list when the optional updater times out
+
+All ten startup scenarios passed with a controlled HTTP handler. The second timeout preserved the release state and logged one failed check. No external HTTP or real installer launch was involved. Rollback with git revert 7e995bd.

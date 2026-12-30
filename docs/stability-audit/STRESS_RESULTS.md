@@ -1607,3 +1607,14 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4583,"count":10000,"totals":[1266,1260,1280,1266,1265,1267,1195,1201],"reads":13661,"updates":18678,"maxRetained":2}
 - elapsedMs=5024 rounds=215 executed=1456 expected=1456 expired=112 rejected=152 thrown=23 peak=8 pending=0 p95ms=33.486 handles=290 privateBytes=10854400 cpuMs=344 gc2=0
 - {"seed":4585,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate installer-timeouts — 7e995bd
+
+97 commands and Release passed. 1767 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Ten isolated startup scenarios covered timeouts and explicit cancellation. Staged tree b00014057a2f4f81694a3416e4aa7bd1fd883813. Logs artifacts/stability-gateinstaller-timeouts-*.log and stability-installer-timeouts-build.log.
+
+- seed=4591 frames=50000 valid=19967 rejected=30033 elapsedMs=377
+- seed=4593 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4554 handles=275
+- {"seed":4594,"count":2000,"totals":[243,242,246,227,268,270,242,262],"pauses":0,"idleMs":0,"reads":3754,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3046.2140999999997}
+- {"seed":4595,"count":10000,"totals":[1192,1307,1210,1192,1199,1285,1333,1282],"reads":13871,"updates":18786,"maxRetained":2}
+- elapsedMs=5020 rounds=232 executed=1504 expected=1504 expired=160 rejected=192 thrown=20 peak=8 pending=0 p95ms=33.330 handles=293 privateBytes=11268096 cpuMs=469 gc2=0
+- {"seed":4597,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
