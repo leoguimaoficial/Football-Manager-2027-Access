@@ -2480,17 +2480,23 @@ FM.core.onRefresh(FM.tablepager.afterRefresh);
 // (an in-widget Alt-chord wins first) is purely about precedence. e.code is used so layout/Shift
 // never munge it.
 FM.describe = {
+  generation: 0,
   key: function (e) {
     if (!e.altKey || e.ctrlKey || e.metaKey || e.code !== 'KeyI') { return false; }
     var el = document.activeElement;
     if (!el || !el.id) { return false; }
     e.preventDefault();
     var owner = FM.core.screenIdentity(FMTOKEN);
+    var generation = ++FM.describe.generation;
+    function current() {
+      return generation === FM.describe.generation
+        && owner === FM.core.screenIdentity(FMTOKEN) && el === document.activeElement;
+    }
     FM.core.requestText('/describe?id=' + encodeURIComponent(el.id)).then(function (t) {
-      if (owner === FM.core.screenIdentity(FMTOKEN) && el === document.activeElement) { FM.core.say(t); }
+      if (current()) { FM.core.say(t); }
     }).catch(function (err) {
       FM.core.clog('Description response failed: ' + err.message);
-      if (owner === FM.core.screenIdentity(FMTOKEN) && el === document.activeElement) {
+      if (current()) {
         FM.core.say('Additional information could not be read.');
       }
     });

@@ -91,6 +91,32 @@ async function run() {
       .map(r => new URL(r.url, 'http://localhost').searchParams.get('text')));
     assert.deepEqual(spoken, ['Detailed ratings']);
     await reply('/speak', '');
+    await page.keyboard.press('Alt+i');
+    await page.keyboard.press('Alt+i');
+    await page.waitForFunction(() => requests.filter(r => r.url.startsWith('/describe')).length === 2);
+    await page.evaluate(() => {
+      const descriptions = requests.filter(r => r.url.startsWith('/describe'));
+      descriptions[1].reply('Current description');
+    });
+    await reply('/speak', '');
+    await page.evaluate(() => requests.find(r => r.url.startsWith('/describe')).reject(Error('Old reply failed')));
+    const speech = await page.evaluate(() => requests.filter(r => r.url.startsWith('/speak'))
+      .map(r => new URL(r.url, 'http://localhost').searchParams.get('text')));
+    assert.deepEqual(speech, ['Detailed ratings', 'Current description']);
+    await page.keyboard.press('Alt+i');
+    await page.waitForFunction(() => requests.filter(r => r.url.startsWith('/describe')).length === 3);
+    await page.evaluate(() => requests.filter(r => r.url.startsWith('/describe')).at(-1).reply('Another description'));
+    await page.waitForFunction(() => requests.filter(r => r.url.startsWith('/speak')).length === 3);
+    await page.evaluate(() => requests.filter(r => r.url.startsWith('/speak')).at(-1).reject(Error('Speech unavailable')));
+    await page.locator('#fm_speech_notice').waitFor({timeout:2000});
+    assert.equal(await focus(), 'query');
+    assert.equal(await page.locator('#fm_speech_notice').innerText(), 'Speech could not be confirmed.');
+    await page.keyboard.press('Alt+i');
+    await page.waitForFunction(() => requests.filter(r => r.url.startsWith('/describe')).length === 4);
+    await page.evaluate(() => requests.filter(r => r.url.startsWith('/describe')).at(-1).reply('Recovered'));
+    await page.waitForFunction(() => requests.filter(r => r.url.startsWith('/speak')).length === 4);
+    await page.evaluate(() => requests.filter(r => r.url.startsWith('/speak')).at(-1).reply(''));
+    await page.locator('#fm_speech_notice').waitFor({state:'detached',timeout:2000});
     await page.keyboard.press('Alt+p');
     await stream('screen', 'other');
     await body('<main><h1>Other</h1><select id="open" data-dd="1" aria-label="Other"><option>Item</option></select></main>', 'other');

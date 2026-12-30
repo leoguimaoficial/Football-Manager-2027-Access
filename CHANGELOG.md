@@ -31,6 +31,7 @@ Version 0.1.0 is the first public release.
 - Keep a delayed context-menu response from replacing a newer menu or moving its focus.
 - Keep message reading focused on the current screen and avoid overlapping checks for the newly opened email.
 - Preserve the detailed match readout when a delayed first tap arrives after the second, and ignore stale shortcut replies from another screen.
+- Keep a delayed Alt+I failure from interrupting the latest description.
 
 ## [0.10.0] - 2026-12-29
 
