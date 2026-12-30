@@ -162,6 +162,7 @@ FM.core = {
   // Leave ordinary buttons, native tabs and menu actions focused and accept a new press once the response
   // has been reflected in a fresh body. Each command has its own guard.
   buttonActions: new Map(),
+  textActions: new Set(),
   isOrdinaryButton: function (el) {
     return !!el?.matches?.('button:is([onclick^="act("],[data-taker-action]):is(:not([role]),[role="tab"],[role="menuitem"],[role="menuitemcheckbox"])'
       + ':not([data-fm-history],[data-fm-continue],[data-fm-folder],[data-fm-menu-back])');
@@ -682,6 +683,7 @@ FM.core = {
   // well, otherwise it could arrive after the new body and try to populate a detached control.
   // Same-screen restructure events still use the normal ddpend path below and never call this.
   abandonInteractionForScreenChange: function () {
+    FM.core.textActions.clear();
     FM.core.sliderDrag = null;
     FM.core.actionFocus = null;
     FM.core.actionRow = null;
@@ -1105,6 +1107,7 @@ FM.core = {
       var changedOwner = b.t && FM.core.screenIdentity(b.t) !== FM.core.screenIdentity(FMTOKEN);
       if (changedOwner) {
         FM.core.bodyVisit++;
+        FM.core.textActions.clear();
         if (FM.sim?.token && FM.sim.token !== FM.core.screenIdentity(b.t)) FM.sim.cancel();
         // A body can also cross screens without a preceding notification.
         // A late page turn must not survive a return to the old token.
@@ -1253,10 +1256,10 @@ FM.core = {
   requestText: function (u, options, timeout) {
     // Rule references can be recycled while an older DOM remains. Keep the
     // native state capability from that DOM; never silently adopt a later one.
-    if (/^\/(activate|settext|setvalue|step|dropdown\/open|date\/(?:cal|set))(\?|$)/.test(u) && !/[?&]context=/.test(u)) {
+    if (/^\/(activate|settext|setvalue|step|dropdown\/open|date\/(?:cal|set))(\?|$)/.test(u)) {
       var match = /[?&]id=([^&]*)/.exec(u), control = match && document.getElementById(decodeURIComponent(match[1]));
       var context = control && control.getAttribute('data-fm-command-context');
-      if (context) { u += '&context=' + encodeURIComponent(context); }
+      if (context && !/[?&]context=/.test(u)) { u += '&context=' + encodeURIComponent(context); }
     }
     // A command or a new popup can close the native list. Let an explicit
     // Enter finish first even when the later request would reach Unity first.
@@ -1264,6 +1267,29 @@ FM.core = {
       || (FM.date && FM.date.committing);
     var playback = selection && selection.playerChange && /^\/matchchord\?digit=p(?:&|$)/.test(u);
     var activation = /^\/activate(\?|$)/.test(u);
+    if (activation && FM.core.textActions?.size && FM.core.isOrdinaryButton(control)) {
+      // Tab or a mouse click can submit the text field before the player
+      // activates the next button. Do not let the button overtake that write.
+      var textVisit = FM.core.captureVisit();
+      var label = control.textContent;
+      return Promise.all(FM.core.textActions).then(function (replies) {
+        return FM.core.bodyRequest.then(function () {
+          if (!textVisit()) {
+            return 'The current screen changed. Try again.';
+          }
+          if (FM.core.refreshing || FM.core.pending || FM.core.refreshFails
+              || !replies.every(function (reply) { return typeof reply === 'string' && reply.startsWith('Set to '); })) {
+            return 'The text change could not be confirmed. Check the current field before trying again.';
+          }
+          var live = document.getElementById(control.id);
+          if (!FM.core.isOrdinaryButton(live) || live.disabled || live.getAttribute('aria-disabled') === 'true'
+              || live.textContent !== label || live.getAttribute('data-fm-command-context') !== context) {
+            return 'The action changed. Check the current control before trying again.';
+          }
+          return FM.core.requestText(u, options, timeout);
+        });
+      });
+    }
     if (selection && (playback || activation || /^\/(?:dropdown\/open|searchdropdown\/open|player\/panel|date\/cal)(\?|$)/.test(u))) {
       if (selection.playerChange && (playback || activation)) selection.followUp = true;
       var selectionVisit = FM.core.captureVisit();
@@ -1571,7 +1597,14 @@ FM.core = {
     var edit = field && field.type === 'text'
       && FM.core.beginValueEdit(id, FM.core.screenIdentity(FMTOKEN), field.getAttribute('data-fm-command-context'));
     if (edit) edit.guard.submittedValue = v;
-    return FM.core.sayPost(path + '&value=' + encodeURIComponent(v), null, edit);
+    var action = FM.core.sayPost(path + '&value=' + encodeURIComponent(v), null, edit);
+    if (!edit) return action;
+    FM.core.textActions.add(action);
+    // The write can finish before the body that identifies its next action.
+    // Keep the gate until that read settles, including a failed response.
+    return action.finally(function () {
+      return FM.core.bodyRequest.finally(function () { FM.core.textActions.delete(action); });
+    });
   },
   setvalue: function (id, v) {
     var field = document.getElementById(id);

@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Wait for a text edit and its updated form before acting on the next button. Stop if the page changes or the button now performs a different action.
 - Check the originating screen before opening or refreshing a player card.
 - Keep sound-setting save warnings accurate when an older page refresh finishes after the save response.
 - Cancel a queued history shortcut if a different page appears before the history position is ready.

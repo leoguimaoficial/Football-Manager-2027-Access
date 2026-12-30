@@ -1870,6 +1870,91 @@ async function run() {
     assert.deepEqual(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/speak')).map(r => r.url), orderStart),
       ['/speak?text=Set%20to%20Beta', '/speak?text=Set%20to%20Delta']);
     assert.equal(await name.inputValue(), 'Delta');
+    const submitForm = value => form('Club', value).replace('</main>',
+      '<button type="button" id="saveText" onclick="act(\'saveText\')">Confirm</button></main>');
+    await page.evaluate(() => FM.core.refresh());
+    await body(submitForm('Delta'), 'text-edit');
+    await name.fill('Final');
+    const finalStart = await page.evaluate(() => requests.length);
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'saveText');
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await page.evaluate(i => requests.slice(i).map(r => r.url), finalStart),
+      ['/settext?id=name&screen=text-edit&value=Final']);
+    await reply('/settext?id=name&screen=text-edit&value=Final', 'Set to Final');
+    await reply('/speak?text=Set%20to%20Final', '');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/activate')).length, finalStart), 0);
+    await body(submitForm('Final'), 'text-edit');
+    await reply('/activate?id=saveText', 'Activated Confirm');
+    await body(submitForm('Final'), 'text-edit');
+    for (const mode of ['refused', 'replaced', 'left']) {
+      await name.fill(mode);
+      const start = await page.evaluate(() => requests.length);
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      if (mode === 'left') {
+        await stream('screen', 'different-form', '255');
+        await body(submitForm('Other'), 'different-form');
+        await reply('/settext?id=name&screen=text-edit&value=left', 'Set to left');
+      } else {
+        await reply('/settext?id=name&screen=text-edit&value=' + mode,
+          mode === 'refused' ? 'Could not set this field.' : 'Set to replaced');
+        await reply('/speak', '');
+        const current = mode === 'refused' ? submitForm('Final') : submitForm('replaced').replace('>Confirm<', '>Delete<');
+        await reply('/body', current, {'X-FM-Token':'text-edit','X-FM-History-Index':'4'});
+        await reply('/speak?text=The%20' + (mode === 'refused' ? 'text%20change' : 'action'), '');
+        await body(submitForm('Final'), 'text-edit');
+      }
+      assert.equal(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/activate')).length, start), 0);
+      assert.equal(await page.evaluate(() => FM.core.textActions.size), 0);
+    }
+    await stream('screen', 'text-edit');
+    await body(submitForm('Final'), 'text-edit');
+    await name.fill('OldVisit');
+    await page.keyboard.press('Tab');
+    const oldSubmit = await page.evaluate(() => requests.length);
+    await page.keyboard.press('Enter');
+    await page.evaluate(() => FM.core.refresh());
+    await body(submitForm('Other'), 'different-form');
+    await page.evaluate(() => FM.core.refresh());
+    await body(submitForm('Final'), 'text-edit');
+    await reply('/settext?id=name&screen=text-edit&value=OldVisit', 'Set to OldVisit');
+    assert.deepEqual(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/activate')), oldSubmit), []);
+    // An edit reply can arrive before the resulting form. A following
+    // action still belongs to the button that was visible on entry.
+    await page.evaluate(() => FM.core.refresh());
+    await body(submitForm('Base'), 'text-edit');
+    await name.fill('AfterAck');
+    await page.keyboard.press('Tab');
+    await reply('/settext?id=name&screen=text-edit&value=AfterAck', 'Set to AfterAck');
+    await reply('/speak?text=Set%20to%20AfterAck', '');
+    const afterWrite = await page.evaluate(() => requests.length);
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await page.evaluate(i => requests.slice(i).map(r => r.url), afterWrite), []);
+    await reply('/body', submitForm('AfterAck').replace('>Confirm<', '>Delete<'),
+      {'X-FM-Token':'text-edit','X-FM-History-Index':'4'});
+    await reply('/speak?text=The%20action%20changed', '');
+    await body(submitForm('AfterAck'), 'text-edit');
+    assert.deepEqual(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/activate')), afterWrite), []);
+    await name.fill('Unverified');
+    await page.keyboard.press('Tab');
+    const unverified = await page.evaluate(() => requests.length);
+    await page.keyboard.press('Enter');
+    await reply('/settext?id=name&screen=text-edit&value=Unverified', 'Set to Unverified');
+    await reply('/speak?text=Set%20to%20Unverified', '');
+    await page.evaluate(() => {
+      const read = requests.find(r => r.url.startsWith('/body') && !r.finished);
+      read.finished = true;
+      read.reject(Error('Form unavailable'));
+    });
+    await reply('/clientlog', '');
+    assert.deepEqual(await page.evaluate(i => requests.slice(i).filter(r => r.url.startsWith('/activate')), unverified), []);
+    await reply('/speak?text=The%20text%20change', '');
+    await body(submitForm('Unverified'), 'text-edit');
+    assert.equal(await page.evaluate(() => FM.core.textActions.size), 0);
+    await stream('screen', 'text-edit');
+    await body(form('Club', 'Delta'), 'text-edit');
     await page.evaluate(() => FM.core.refresh());
     const startBack = await page.evaluate(() => requests.length);
     await page.keyboard.press('Alt+BracketLeft');
@@ -2047,8 +2132,9 @@ async function run() {
     await page.evaluate(() => FM.core.refresh());
     await body(repeatedForm, 'old-report');
     await page.locator('#r').press('Space');
-    await page.evaluate(() => { FM.core.settext('query','Old edit'); });
     await page.locator('#departed').press('Enter');
+    await page.evaluate(() => { FM.core.settext('query','Old edit'); });
+    await page.waitForFunction(() => requests.some(r => r.url.startsWith('/activate?id=departed') && !r.finished));
     await page.evaluate(() => FM.core.refresh());
     await body(repeatedForm, 'different-form');
     await page.evaluate(() => FM.core.refresh());
