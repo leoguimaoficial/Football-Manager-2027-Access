@@ -19,7 +19,7 @@ function pick(size) {
 
 async function run() {
   const started = performance.now();
-  const cases = ['current', 'navigation', 'escape', 'replacement', 'new-menu'];
+  const cases = ['current', 'navigation', 'escape', 'replacement', 'new-menu', 'moved-focus'];
   const totals = Object.fromEntries(cases.map(name => [name, 0]));
   const context = vm.createContext({ FM: { dropdown: { gen: 0 } } });
   script.runInContext(context, { timeout: 1000 });
@@ -28,9 +28,11 @@ async function run() {
     totals[scenario]++;
     const owner = { id: 'card', isConnected: true, focus() { document.activeElement = this; } };
     let button = owner;
-    const panel = { innerHTML: '' };
+    const field = { id: 'role' };
+    const next = { id: 'next' };
+    const panel = { innerHTML: '', contains: element => element === field };
     const document = {
-      activeElement: null,
+      activeElement: field,
       getElementById(id) { return id === 'card' ? button : panel; }
     };
     const requests = [];
@@ -49,11 +51,12 @@ async function run() {
     if (scenario === 'escape') core.player = null;
     if (scenario === 'replacement') button = { ...owner };
     if (scenario === 'new-menu') context.FM.dropdown.gen++;
+    if (scenario === 'moved-focus') document.activeElement = next;
     requests[0].resolve('<p>Role</p>');
     await new Promise(setImmediate);
-    const current = scenario === 'current';
+    const current = scenario === 'current' || scenario === 'moved-focus';
     assert.equal(panel.innerHTML, current ? '<p>Role</p>' : '', scenario);
-    assert.equal(document.activeElement, current ? owner : null, scenario);
+    assert.equal(document.activeElement, scenario === 'moved-focus' ? next : current ? owner : field, scenario);
     assert.equal(core.dd, current ? 'card' : null, scenario);
     assert.equal(requests.length, 1);
     if (process.memoryUsage().rss > 256 * 1024 * 1024 || performance.now() - started > 30000)

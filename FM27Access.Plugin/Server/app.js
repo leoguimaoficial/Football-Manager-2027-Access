@@ -2170,11 +2170,20 @@ FM.player = {
       if (!current()) { return; }
       var panel = document.getElementById(id + '-panel');
       if (!panel) { FM.core.player = null; FM.core.dd = null; return; }
-      if (h.charAt(0) !== '<') { panel.innerHTML = ''; FM.core.player = null; FM.core.dd = null; FM.core.say(h); return; }
+      var restoreFocus = panel.contains(document.activeElement);
+      if (h.charAt(0) !== '<') {
+        FM.core.dd = null;
+        FM.core.ddpend = false;
+        FM.player.teardownPanels();
+        if (restoreFocus) { button.focus(); }
+        FM.core.say(h);
+        FM.core.refresh();
+        return;
+      }
       panel.innerHTML = h;
       FM.core.player = id;
       FM.core.dd = id;
-      button.focus();
+      if (restoreFocus) { button.focus(); }
     }).catch(function (err) {
       if (!current()) { return; }
       // The role was already submitted. The menu may have reopened even

@@ -21,7 +21,7 @@ async function run() {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.route('**/*', route => route.abort());
-    for (const scenario of ['confirmed', 'lost', 'navigation', 'moved-focus']) {
+    for (const scenario of ['confirmed', 'lost', 'navigation', 'moved-focus', 'refused', 'moved-confirmed']) {
       await page.setContent(`<!doctype html><html lang="en"><title>Player panel</title>
         <style>${controlStyle}</style>
         <main><button id="card" aria-expanded="true">Player</button>
@@ -53,14 +53,15 @@ async function run() {
         calls[0].reply('Role selected');
         await FM.dropdown.committing.promise;
       });
-      if (scenario === 'navigation' || scenario === 'moved-focus') await page.locator('#next').focus();
+      if (['navigation', 'moved-focus', 'moved-confirmed'].includes(scenario)) await page.locator('#next').focus();
       await page.evaluate(scenario => {
         if (scenario === 'navigation') {
           FMTOKEN = '43';
           FM.core.abandonInteractionForScreenChange();
           document.getElementById('card-panel').replaceChildren();
         }
-        if (scenario === 'confirmed') calls[1].reply('<p>Role</p>');
+        if (scenario === 'confirmed' || scenario === 'moved-confirmed') calls[1].reply('<p>Role</p>');
+        else if (scenario === 'refused') calls[1].reply('Menu unavailable');
         else calls[1].reject(Error('Lost response'));
       }, scenario);
       const result = await page.evaluate(() => ({
@@ -69,10 +70,15 @@ async function run() {
         menu: document.getElementById('card-panel').textContent.trim()
       }));
       const lost = scenario === 'lost' || scenario === 'moved-focus';
-      assert.equal(result.focus, ['confirmed', 'lost'].includes(scenario) ? 'card' : 'next');
+      assert.equal(result.focus, ['confirmed', 'lost', 'refused'].includes(scenario) ? 'card' : 'next');
       assert.equal(result.urls.filter(url => url.startsWith('/dropdown/select')).length, 1);
       assert.equal(result.urls.length, lost ? 3 : 2);
-      assert.equal(result.menu, scenario === 'confirmed' ? 'Role' : '');
+      assert.equal(result.menu, ['confirmed', 'moved-confirmed'].includes(scenario) ? 'Role' : '');
+      if (scenario === 'refused') {
+        assert.equal(result.expanded, 'false');
+        assert.equal(result.speech.at(-1), 'Menu unavailable');
+        assert.equal(await page.evaluate(() => refreshes), 1);
+      }
       if (lost) {
         assert.equal(result.expanded, 'false');
         assert.equal(result.speech.at(-1), 'The player menu could not be confirmed.');

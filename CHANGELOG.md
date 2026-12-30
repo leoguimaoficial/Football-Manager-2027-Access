@@ -41,6 +41,7 @@ Version 0.1.0 is the first public release.
 - Keep checking for delayed screen changes after an action completes even if its reply is lost.
 - Start enabled wing and pressure sounds from the latest reading when their audio finishes loading.
 - Ignore an older screen read when you leave a page and return before its response arrives.
+- Keep your chosen focus after a player role update and return to the card if the menu becomes unavailable while you are inside it.
 
 ## [0.10.0] - 2026-12-29
 
