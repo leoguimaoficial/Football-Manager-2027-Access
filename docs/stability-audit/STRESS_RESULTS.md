@@ -797,3 +797,51 @@ Run started 2026-12-30T13:37:58.141Z with Chromium 149.0.7827.55. `node tests/st
 - {"seed":3628,"count":10000,"totals":[1199,1229,1249,1284,1251,1232,1289,1267],"reads":13830,"updates":18839,"maxRetained":2}
 - elapsedMs=5048 rounds=207 executed=1328 expected=1328 expired=152 rejected=176 thrown=23 peak=8 pending=0 p95ms=33.434 handles=289 privateBytes=11186176 cpuMs=312 gc2=0
 - {"seed":3630,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate numericAction — b0a7045
+
+72 commands and Release passed. 1755 mod, seven script suites, 73 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The numeric action unit test and the Chromium keyboard sequence passed. The accepted edit sent exactly one activation after the body. A refused edit and a replaced control sent none. Staged tree f969c68b2279857912942aa5f8b6635b3cddce6b. Logs artifacts/stability-gatenumericAction-*.log and stability-numericAction-build.log.
+
+- seed=3640 frames=50000 valid=19864 rejected=30136 elapsedMs=477
+- seed=3642 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4603 handles=275
+- {"seed":3643,"count":2000,"totals":[230,287,257,209,260,279,245,233],"pauses":0,"idleMs":0,"reads":3743,"p50ms":0.30000001192092896,"p95ms":0.6000000238418579,"elapsedMs":3055.0098}
+- {"seed":3644,"count":10000,"totals":[1248,1290,1273,1200,1286,1242,1268,1193],"reads":13823,"updates":18655,"maxRetained":2}
+- elapsedMs=5025 rounds=215 executed=1400 expected=1400 expired=200 rejected=120 thrown=19 peak=8 pending=0 p95ms=35.534 handles=276 privateBytes=11096064 cpuMs=328 gc2=0
+- {"seed":3646,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Integrated browser measurements — 03ea480
+
+Sequential runs on the documented workstation. The 2,000-transition profiles used seed 2851, 50-row reports, 232 activations, 257 injected failures and 3,716 reads each. All queues were empty. The CPU factor affects Chromium rendering only. Zero selects default V8 old space.
+
+| CPU | Old space MiB | Elapsed ms | p50 ms | p95 ms | JS heap bytes | Peak Node RSS | Peak nodes | Peak listeners |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0 | 4515.40 | 1.00 | 2.20 | 2648920–4573564 | 160976896 | 35769 | 178 |
+| 4 | 128 | 27615.22 | 6.90 | 14.00 | 2219324–4681768 | 160169984 | 54581 | 247 |
+| 4 | 0 | 25975.88 | 6.40 | 12.80 | 2447536–4663512 | 160194560 | 35769 | 178 |
+| 1 | 128 | 4755.09 | 1.10 | 2.20 | 2211492–4160708 | 161681408 | 19689 | 120 |
+
+The table harness used four fresh pages per profile and 150 measured transitions per page after eight warm-ups. Each read checked the focused control, name, role and row count. Times are in milliseconds. Paired values are the two runs of each client in chronological order.
+
+| Rows | CPU | Revision | First | DOM p50 | Replace p50 | AX p50 | AX p95 | Heap bytes | Listeners |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 50 | 1 | 573003e | 47.107 / 41.875 | 1.4 / 1.3 | 2.3 / 2.3 | 4.781 / 4.69 | 6.539 / 5.798 | 1669580 / 1669776 | 95 / 95 |
+| 50 | 1 | 03ea480 | 44.835 / 46.837 | 1.4 / 1.7 | 2.3 / 2.5 | 4.794 / 5.693 | 6.285 / 10.782 | 1737516 / 1737516 | 99 / 99 |
+| 200 | 1 | 573003e | 50.296 / 47.551 | 4.7 / 5.4 | 7.9 / 8.2 | 13.285 / 15.547 | 20.925 / 27.135 | 1698296 / 1698348 | 245 / 245 |
+| 200 | 1 | 03ea480 | 52.345 / 49.417 | 4.9 / 4.9 | 8 / 7.8 | 13.447 / 13.55 | 21.967 / 20.33 | 1767404 / 1724864 | 249 / 249 |
+| 50 | 4 | 573003e | 199.134 / 189.786 | 8.7 / 8.8 | 13.8 / 14 | 24.781 / 24.508 | 42.788 / 32.758 | 1669580 / 1669580 | 95 / 95 |
+| 50 | 4 | 03ea480 | 195.997 / 285.678 | 8.8 / 8.7 | 14 / 13.7 | 24.518 / 24.397 | 33.15 / 34.401 | 1737468 / 1737644 | 99 / 99 |
+| 200 | 4 | 573003e | 235.665 / 221.373 | 30.8 / 30 | 48.1 / 47.1 | 79.687 / 77.764 | 105.599 / 95.234 | 1698676 / 1698788 | 245 / 245 |
+| 200 | 4 | 03ea480 | 245.132 / 237.066 | 30.3 / 32.6 | 46.6 / 50 | 77.816 / 83.591 | 93.794 / 116.613 | 1767684 / 1767628 | 249 / 249 |
+
+Logs artifacts/stability-integrated12-*.log. The measurements cover controlled browser responses and accessibility queries with no native game or screen reader.
+
+- `node tests/stability/navigation-browser.cjs 2851 2000 profile 1 0`
+- `node tests/stability/navigation-browser.cjs 2851 2000 profile 4 128`
+- `node tests/stability/navigation-browser.cjs 2851 2000 profile 4 0`
+- `node tests/stability/navigation-browser.cjs 2851 2000 profile 1 128`
+- `node tests/stability/table-latency.cjs 573003e 03ea480 50 150 1`
+- `node tests/stability/table-latency.cjs 573003e 03ea480 200 150 1`
+- `node tests/stability/table-latency.cjs 573003e 03ea480 50 150 4`
+- `node tests/stability/table-latency.cjs 573003e 03ea480 200 150 4`
+
+Across the 2,400 measured table transitions, the 200-row throttled accessibility p95 varied from 93.794 to 116.613 ms for the candidate and from 95.234 to 105.599 ms for the baseline. The 50-row normal candidate reached 10.782 ms once. Repeat with reversed order and a separate workload before interpreting these differences. The 128 MiB limit did not approach exhaustion.

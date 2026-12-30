@@ -1772,3 +1772,7 @@ The timeout between live play and replay previously suppressed the start cue. It
 ## RACE-137 — Keep a replay exit observable after interrupted playback
 
 The replay exit after a missed sample now produces exactly one cue. A confirmed dead period still clears the state. Run `pwsh -NoProfile -File tests/stability/possession-stream.ps1`. See artifacts/stability-possession-stream-first.log and stability-possession-stream-final.log. Native playback and audible cues remain pending. Rollback with git revert 6e71611.
+
+## RACE-138 — Wait for the spin-box response and refreshed target
+
+Run `node --test tests/companion/command-method.test.cjs` and `node tests/stability/companion-browser.cjs`. The browser and unit harness both sent /activate before the numeric response (artifacts/stability-number-before.log and stability-number-browser-before.log). After, only the accepted edit dispatched, after its body confirmed the action. A refusal and a changed caption prevented dispatch and retained focus. The first browser retest waited for idle while the action had already requested its follow-up body. The corrected driver releases each response separately. See artifacts/stability-number-after.log and stability-number-browser-corrected.log. Actual holiday submission pending. Rollback with git revert b0a7045.

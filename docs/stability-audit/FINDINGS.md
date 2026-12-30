@@ -1327,3 +1327,7 @@ P1 model, Companion audio. A missing playback sample erased the previous state b
 ## RACE-137 — A missed sample suppressed the replay exit cue
 
 P1 model, Companion audio. A timeout during replay hid the return to live play. Use the same observation guard on both edges. Fixed in 6e71611.
+
+## RACE-138 — An ordinary button overtook a numeric edit
+
+P0 model, FM.core.setvalue. Tab submitted the holiday day count and Enter immediately dispatched Confirm. The game could act on the prior day count. Route numeric fields through the existing form-write barrier and retain the original control check. Fixed in b0a7045.
