@@ -86,6 +86,7 @@ Version 0.1.0 is the first public release.
 - Prevent an action from the old menu level from firing while its submenu is opening.
 - Keep a newly opened dropdown usable when an earlier Continue request finishes late.
 - Announce the latest Continue status when two status requests finish out of order or the available action changes.
+- Keep Alt+I from reading the previous action’s description when the focused control changes its command.
 
 ## [0.10.0] - 2026-12-29
 

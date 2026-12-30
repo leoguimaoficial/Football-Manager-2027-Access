@@ -793,6 +793,20 @@ async function run() {
     await statusReply(3, 'Processing');
     await reply('/speak?text=Processing', '');
     assert.equal(await speechCount(), speechBefore + 2);
+    await stream('values', JSON.stringify({__fm_value_at:63, continue:JSON.stringify({
+      text:'Continue',context:'advance',enabled:true
+    })}));
+    await page.locator('#continue').press('Alt+i');
+    await stream('values', JSON.stringify({__fm_value_at:64, continue:JSON.stringify({
+      text:'Read message',context:'message',enabled:true
+    })}));
+    assert.equal(await focus(), 'continue');
+    await reply('/describe?id=continue', 'Advance to tomorrow');
+    assert.equal(await speechCount(), speechBefore + 2);
+    await page.keyboard.press('Alt+i');
+    await reply('/describe?id=continue', 'Open the next message');
+    await reply('/speak?text=Open%20the%20next%20message', '');
+    assert.equal(await speechCount(), speechBefore + 3);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

@@ -2667,10 +2667,12 @@ FM.describe = {
     if (!el || !el.id) { return false; }
     e.preventDefault();
     var owner = FM.core.screenIdentity(FMTOKEN);
+    var context = el.getAttribute('data-fm-command-context');
     var generation = ++FM.describe.generation;
     function current() {
       return generation === FM.describe.generation
-        && owner === FM.core.screenIdentity(FMTOKEN) && el === document.activeElement;
+        && owner === FM.core.screenIdentity(FMTOKEN) && el === document.activeElement
+        && context === el.getAttribute('data-fm-command-context');
     }
     FM.core.requestText('/describe?id=' + encodeURIComponent(el.id)).then(function (t) {
       if (current()) { FM.core.say(t); }
