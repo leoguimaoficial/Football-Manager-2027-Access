@@ -23,6 +23,7 @@ Version 0.1.0 is the first public release.
 - Keep a delayed match reading from interrupting a newer answer or speaking after a return to the same screen.
 - Cancel obsolete simulation focus changes after navigation or keyboard input. Keep the arrival heading available as names finish loading.
 - Keep late bookmark and vacation messages from speaking over a different screen or a later visit.
+- Keep Tab and Shift+Tab inside a dialog when a radio group is at either end. Return to the selected option without changing the choice.
 - Start still-active match cues when their audio finishes loading, without replaying completed events.
 - Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
 - Close connections accepted during server shutdown instead of starting workers for the retired session.

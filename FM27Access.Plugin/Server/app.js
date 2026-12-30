@@ -2534,11 +2534,22 @@ FM.dialog = {
       return el.tabIndex >= 0 && !el.disabled && el.getAttribute('aria-disabled') !== 'true' && el.getClientRects().length > 0;
     });
     if (!stops.length) { e.preventDefault(); dialog.setAttribute('tabindex', '-1'); dialog.focus(); return true; }
-    var index = stops.indexOf(document.activeElement);
-    if (index < 0 || (!e.shiftKey && index === stops.length - 1) || (e.shiftKey && index === 0)) {
-      e.preventDefault(); stops[e.shiftKey ? stops.length - 1 : 0].focus(); return true;
+    // A native radio group is one Tab stop. Its checked option may be in
+    // the middle of the DOM group, including at either edge of the dialog.
+    function sameStop(a, b) {
+      return a === b || (a.type === 'radio' && b.type === 'radio' && a.name
+        && a.name === b.name && a.form === b.form);
     }
-    return false;
+    var active = document.activeElement;
+    var edge = stops[e.shiftKey ? 0 : stops.length - 1];
+    if (stops.indexOf(active) >= 0 && !sameStop(active, edge)) { return false; }
+    e.preventDefault();
+    var target = stops[e.shiftKey ? stops.length - 1 : 0];
+    if (target.type === 'radio') {
+      target = stops.find(function (el) { return el.checked && sameStop(el, target); }) || target;
+    }
+    target.focus();
+    return true;
   },
 };
 FM.core.onRefresh(FM.dialog.afterRefresh);

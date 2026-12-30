@@ -904,6 +904,41 @@ async function run() {
     await reply('/speak?text=vacation', '');
     await body(inbox, 'home');
     assert.equal(await speechCount(), shortcutReads + 2);
+    const choices = '<fieldset role="radiogroup" aria-label="Choice">' +
+      '<p><label><input type="radio" name="fmrg1" id="first" checked>First</label></p>' +
+      '<p><label><input type="radio" name="fmrg1" id="second">Second</label></p></fieldset>';
+    const radioDialog = panel('choices', 'Choose', '<button id="close">Close</button>' + choices);
+    await stream('screen', 'choices');
+    await body(radioDialog, 'choices');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'close');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'first');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'close');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await focus(), 'first');
+    assert.equal(await page.locator('#first').isChecked(), true);
+    await stream('screen', 'reversed');
+    await body(panel('reversed', 'Choose', choices.replace(' checked','').replace('id="second"', 'id="second" checked') +
+      '<button id="close">Close</button>'), 'reversed');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'second');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await focus(), 'close');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'second');
+    await stream('screen', 'empty-choice');
+    await body(panel('empty-choice', 'Choose', choices.replace(' checked','') +
+      '<button id="close">Close</button>'), 'empty-choice');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'first');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await focus(), 'close');
+    await page.keyboard.press('Shift+Tab');
+    // Chromium returns to its last focused radio in an unchecked group.
+    assert.equal(await focus(), 'first');
+    assert.equal(await page.locator('input:checked').count(), 0);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
