@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Remember the last visited row when another dialog opens before the row finishes loading.
 - Avoid returning to a closed window after cycling between panels with the keyboard.
 - Keep the cursor in loading mode when one loading screen closes over another.
 - Restore the correct panel after repeated loading notifications for the same game window.

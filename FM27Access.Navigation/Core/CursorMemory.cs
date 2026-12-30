@@ -44,9 +44,13 @@ internal sealed class CursorMemory
         LastTablePosition = host.Contexts.GetTablePosition?.Invoke(element);
     }
 
-    internal void ClearLastAnnouncement() => LastAnnouncement = null;
+    internal void ClearLastAnnouncement()
+    {
+        LastAnnouncement = null;
+        CancelDeferredRestore();
+    }
 
-    private void CancelDeferredRestore()
+    internal void CancelDeferredRestore()
     {
         NeedsCursorRestore = false;
         PendingRestoreAnnouncement = null;
@@ -59,6 +63,11 @@ internal sealed class CursorMemory
     {
         var host = NavigationManager.Host;
         if (host?.Panels.GetIdentity == null || _session.Panels.ActivePanel == null || LastAnnouncement == null) return;
+
+        // The first stop is provisional while the saved row is still
+        // binding. Keep the saved entry until an actual move replaces it.
+        if (NeedsCursorRestore && PanelTracker.SameInstance(PendingRestorePanel, _session.Panels.ActivePanel))
+            return;
 
         var key = host.Panels.GetIdentity(_session.Panels.ActivePanel);
         if (key == null || host.CursorRestoreExcludedPanels.Contains(key)) return;

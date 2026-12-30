@@ -246,6 +246,27 @@ public class CursorPositionRestoreTests : IDisposable
     }
 
     [Fact]
+    public void ASecondShortVisitDoesNotSaveTheTemporaryHeaderInsteadOfTheRow()
+    {
+        var first = new FakeElement("Alpha", "button");
+        var saved = new FakeElement("Beta", "button");
+        _elements.AddRange(new[] { first, saved });
+        NavigationManager.OnPanelReady("list", "List", false);
+        NavigationManager.MoveCursor(NavigationDirection.Down);
+        NavigationManager.OnPanelReady("details", "Details", false);
+
+        _elements.Clear();
+        _elements.Add(new FakeElement("Header", "text"));
+        NavigationManager.OnPanelClosed("details");
+        Assert.True(NavigationManager.NeedsCursorRestore);
+        NavigationManager.OnPanelReady("popup", "Popup", false);
+        _elements.Add(saved);
+        NavigationManager.OnPanelClosed("popup");
+        Assert.Same(saved, NavigationManager.GetCurrentElement());
+        Assert.False(NavigationManager.NeedsCursorRestore);
+    }
+
+    [Fact]
     public void DeferredRestoreRespectsManualMovementWhileRowsBind()
     {
         _elements.Add(new FakeElement("Alpha", "button"));

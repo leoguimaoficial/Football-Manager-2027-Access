@@ -26,6 +26,7 @@ internal sealed class NavigationSession
     internal void AnnouncePanelEntry(object panel, string title)
     {
         var host = NavigationManager.Host;
+        Memory.CancelDeferredRestore();
 
         // Always rebuild the classification cache
         var firstStop = host.Stops.FindFirst(panel);
