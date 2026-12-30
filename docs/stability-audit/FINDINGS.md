@@ -595,3 +595,7 @@ P1, CursorMemory.RecordPosition. A saved row appeared after the player moved fro
 ## BUG-008 — A repeated load restores an already closed panel
 
 P1, PanelTracker.OnPanelReady. A second callback for the same loading or deferred panel added another copy to the history. Closing it once restored the closed panel. Fixed in 61ef6de.
+
+## BUG-009 — Closing a nested loading screen enables the underlying screen too early
+
+P1, PanelTracker. When an inner loading screen closed, the outer one acquired an ordinary cursor and stopped deferring other panels. Fixed in 27ff82a.

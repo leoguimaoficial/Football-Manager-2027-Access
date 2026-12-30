@@ -936,6 +936,12 @@
 
 ## BUG-008 — Prevent duplicate native instances during loading
 
-- P1, origin 6ed62a1, candidate 61ef6de. Run `dotnet test FM27Access.Tests -c Release --filter `FullyQualifiedName~PanelInstanceIdentityTests|FullyQualifiedName~LoadingScreenLifecycleTests|FullyQualifiedName~CursorPositionRestoreTests`` with the repository SDK. Send two ready callbacks using distinct wrappers for the same native panel and one close. Thirty-two passed and two failed. The restored panel was Loading or Squad instead of Home (artifacts/stability-panelsbefore.log).
+- P1, origin 6ed62a1, candidate 61ef6de. Run `dotnet test FM27Access.Tests -c Release --filter 'FullyQualifiedName~PanelInstanceIdentityTests|FullyQualifiedName~LoadingScreenLifecycleTests|FullyQualifiedName~CursorPositionRestoreTests'` with the repository SDK. Send two ready callbacks using distinct wrappers for the same native panel and one close. Thirty-two passed and two failed. The restored panel was Loading or Squad instead of Home (artifacts/stability-panelsbefore.log).
 - Loading and deferred panels bypassed the ordinary identity checks. Update the active loading wrapper without a new stack entry or announcement. Reuse the instance-aware close removal before stacking a deferred panel. Distinct same-type panels keep their ordering.
 - After, 35 focused cases passed, including dismissal and interleaved deferred windows. 1736 mod, seven scripts, 115 focused JS, 227 JS, nine distribution, Companion, calendar, dropdown, player panel, navigator, search, popup and failed-response fixtures, seed 2957 and Release passed. Actual game callback sequences and manual NVDA pending. Rollback with git revert 61ef6de.
+
+## BUG-009 — Restore the previous loading state on close and dismissal
+
+- P1, origin 61ef6de, candidate 27ff82a. Run the three focused test classes from BUG-008. Open Home, outer load, inner load and close the inner load. Thirty-five passed and one failed. An ordinary button became current under the outer load (artifacts/stability-nestedbefore.log).
+- The stack kept the panel and title but discarded loading state. Save that state and share restoration on normal and forced close. Keep the underlying loading mode silent and defer new panels until loading finishes. Clear the previous panel announcement when entering a load.
+- After, all 37 focused checks passed. Both close paths kept the outer panel active and restored Squad only when the outer load ended. Gate 46 passed. Native loading order and manual NVDA pending. Rollback with git revert 27ff82a.
