@@ -1242,3 +1242,9 @@
 - P0, origin 551ef20, candidate 2ba48fe. Run `node tests/stability/companion-browser.cjs`. Hold Control, queue L and replace the screen twice without an event. The reused input received the old KeyL command after the Control reply, accompanied by old speech and a refresh (artifacts/stability-keycapture-visit-before.log).
 - Require the current visit as well as the original field, label and native availability before dispatch and feedback.
 - After, the previous visit sent no more commands and produced no speech or body read. A fresh Control+J ran in order and the readonly state was retained. All 28 commands and Release passed. Controlled Chromium only. No game or personal key binding was changed. Rollback with git revert 2ba48fe.
+
+## EXP-022 and EXP-023 — Verify the live chart cell before reduction
+
+- P0, origin 968e758, candidate cbe944b on codex/stability-attribute-chart. Run `pwsh -NoProfile -File tests/stability/attribute-chart.ps1`. The real chart reduction and cell activation ran on disposable table, adapter and dispatcher models. The initial fixture needed explicit initializers and per-scenario chart state. The corrected baseline clicked the replaced row, unchecked toggle, different control and abandoned screen (artifacts/stability-chart-before3.log).
+- Carry the compose token and captured row identity into the existing handle. Only a checked toggle can receive this chart action after binding and geometry settle. Keep the re-read after an attempt, even when the live setting has already changed.
+- After, all six cases and the ordinary button control passed. Four stale scenarios made zero clicks. The two valid rows were unticked once, including the inherited row without a reference id. All 29 cumulative commands and both Release builds passed. Verify native chart bindings, absent identity, selection and refresh cost before integration. Rollback with git revert cbe944b.

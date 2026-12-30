@@ -819,3 +819,11 @@ P1, delayed holiday, bookmark and Continue replies spoke after a body-only depar
 ## RACE-091 — A queued key reached a later shortcut editor
 
 P0, FM.keycapture.press allowed a queued key to dispatch to a reused field after a body-only round trip. Require the same visit before sending the key or processing its response. Fixed in 2ba48fe.
+
+## EXP-022 — Chart reduction can act on a different row or screen
+
+P0, SingleAttributeChart.Reduce and CellHandle. The automatic reduction created a handle with no native row or screen identity. The isolated model clicked a different bound row and a previous screen. Candidate cbe944b on codex/stability-attribute-chart.
+
+## EXP-023 — Chart reduction can click the wrong kind of control
+
+P0, the same path activated a replacement button or rechecked a now-clear toggle. Candidate cbe944b on codex/stability-attribute-chart.
