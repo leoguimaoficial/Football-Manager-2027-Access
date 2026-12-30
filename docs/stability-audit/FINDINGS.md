@@ -591,3 +591,7 @@ P1, FM.player.toggle. Leaving the search and activating the card issued a second
 ## A11Y-068 — A delayed cursor restore overrides manual movement
 
 P1, CursorMemory.RecordPosition. A saved row appeared after the player moved from the temporary header to Filter. The pending restore moved the cursor back to the earlier row. Fixed in 6ed62a1.
+
+## BUG-008 — A repeated load restores an already closed panel
+
+P1, PanelTracker.OnPanelReady. A second callback for the same loading or deferred panel added another copy to the history. Closing it once restored the closed panel. Fixed in 61ef6de.
