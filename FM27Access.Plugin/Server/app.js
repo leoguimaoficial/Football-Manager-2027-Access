@@ -4261,15 +4261,16 @@ FM.date = {
 
   openCal: function (id, y, m) {
     var selection = FM.dropdown.committing || FM.search.committing;
-    if (selection) {
-      // Closing the current popup immediately would invalidate the selection
-      // before its reply. Let the commit and its body finish before opening.
+    var pending = selection || FM.search.closing;
+    if (pending) {
+      // A search can already be closing on blur. Wait for that close or
+      // the pending selection and its body before opening the calendar.
       var request = { id: id, revision: FM.core.screenEventRevision, owner: FM.core.screenIdentity(FMTOKEN) };
       FM.date.waiting = request;
-      return selection.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
+      return pending.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
         if (FM.date.waiting !== request) return;
         FM.date.waiting = null;
-        if (selection.accepted && request.revision === FM.core.screenEventRevision
+        if ((!selection || selection.accepted) && request.revision === FM.core.screenEventRevision
             && request.owner === FM.core.screenIdentity(FMTOKEN) && document.activeElement.id === id) {
           FM.date.openCal(id, y, m);
         }

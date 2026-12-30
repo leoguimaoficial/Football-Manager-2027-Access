@@ -178,6 +178,24 @@ async function run() {
       assert.equal(await page.evaluate(() => requests.some(r => !r.done && r.url.startsWith('/date/cal'))), false);
     }
     assert.ok((await urls()).filter(url => url.startsWith('/date/cal')).every(url => url.includes('context=window')));
+    const withSearch = settled.replace('<button id="when"', '<input id="city" role="combobox" data-sdd="1" aria-label="City" ' +
+      'oninput="fmsearch(this)"><ul role="listbox" id="city-lb" hidden></ul><button id="when"');
+    await page.evaluate(() => FM.core.refresh());
+    await reply('/body', withSearch);
+    await page.locator('#city').fill('Por');
+    await page.keyboard.press('ArrowDown');
+    await reply('/searchdropdown/open', '');
+    await reply('/searchdropdown/filter', '<li role="option" data-index="0">Porto</li>');
+    await page.keyboard.press('Tab');
+    assert.equal(await focused(), 'when');
+    await page.keyboard.press('Enter');
+    assert.equal((await urls()).filter(url => url.startsWith('/searchdropdown/close')).length, 1);
+    await reply('/searchdropdown/close', 'Search closed.');
+    await reply('/body', withSearch);
+    await reply('/date/cal', feb);
+    assert.equal(await focused(), '29');
+    assert.equal(await page.evaluate(() => FM.core.dd), 'when');
+    await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
   } finally {
