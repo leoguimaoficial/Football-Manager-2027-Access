@@ -591,3 +591,9 @@
 - P1, origin c08dd35, candidate 7c6358c. Run `node tests/stability/inbox-browser.cjs`. Return to 22, then retain the focused button while rebinding it to 44 and moving 22 to a new button. The focused id remained new instead of moved.
 - Cause — the earlier repair required the document body to have focus. Recheck the actual record when the returned button stays focused. If the record is missing or ambiguous, use the available filter.
 - Verification — Enter opened the correct subject after the second reorder. Missing and duplicated records returned to the filter. Gate 26 passed. Native message bindings and manual NVDA pending. Rollback with git revert 7c6358c.
+
+## A11Y-042 — Honor the latest focus choice in an open message
+
+- P1, origin 373f060, candidate ab89e06. Run `node tests/stability/inbox-browser.cjs`. Open a message with a delayed body, Tab from Close to Attachment and deliver the complete page. The reading pane took focus.
+- Cause — user input cancelled the pending open and return but left the body handoff active. Clear it after the modal is visible, retaining the normal close path.
+- Verification — attachment focus, return to the next unread item and uninterrupted email focus passed. A 2048-repeat multilingual paragraph with escaped text matched exactly in the DOM and Chromium accessibility tree. Axe clean. 114 focused, 222 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2832 passed 2000 transitions. Release clean. Native rendering and manual NVDA pending. Rollback with git revert ab89e06.

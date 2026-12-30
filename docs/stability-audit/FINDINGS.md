@@ -359,3 +359,7 @@ P1, FM.messages. A failed message open replaced the return target and continued 
 ## A11Y-041 — A retained inbox button changes its subject under focus
 
 P1, FM.msgview. A late inbox reorder kept the focused button connected while rebinding it to another message. Fixed in 7c6358c.
+
+## A11Y-042 — A delayed reading pane steals attachment focus
+
+P1, FM.msgview. Tab reached an attachment while the body was loading. The subsequent body update moved focus back to the reading pane. Fixed in ab89e06.
