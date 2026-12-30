@@ -853,8 +853,11 @@ FM.core = {
           // An open native dropdown is already protected by the session gate
           // above. Its closed value must follow the game even while focused.
           var preserveEdit = !!(activeEdit && (activeEdit.matches('input:not([type=radio]):not([type=checkbox]), textarea, select:not([data-dd],[data-ti])') || activeEdit.isContentEditable));
-          if (preserveEdit && activeEdit.type === 'password'
-              && FM.core.screenIdentity(b.t || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)) { preserveEdit = false; }
+          // A recycled field id on another screen must show that screen's
+          // native value, even when the previous field was still being edited.
+          if (preserveEdit && FM.core.screenIdentity(b.t || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)) {
+            preserveEdit = false;
+          }
           var passwords = new WeakMap();
           Idiomorph.morph(document.getElementById('fmroot'), b.h, { morphStyle: 'innerHTML', ignoreActiveValue: preserveEdit,
             callbacks: { beforeNodeMorphed: function (previous, next) {
