@@ -2252,3 +2252,11 @@ Origin 9105cb0. Run `pwsh -NoProfile -File tests/stability/many-selection.ps1`. 
 ## RACE-207 — Check a single selected index again after a transient exception
 
 The same fixture covered disclosure, refusal and pending history. The temporary index failure recovered with one native action. All 34 scenarios passed. Actual game table transitions and NVDA feedback remain pending. Rollback with git revert 554f4ce.
+
+## RACE-208 — Bind the bulk command to the rendered page and its current position
+
+Origin f7d7d8f. Run `pwsh -NoProfile -File tests/stability/bulk-selection.ps1` and `node tests/stability/pager-browser.cjs`. The original sent two native calls for the old page after a turn and after a replacement body. Both paths now send zero. The original page and the clamped last page still select rows 100 through 102. Chromium checked the two different contexts, focus and the spoken count. Logs artifacts/stability-page-selection-baseline.log, stability-page-selection-green2.log and stability-page-context-browser.log. The initial model needed corrected type scope and a navigation alias. The first combined gate failed to compile the deferred-owner fixture because its model omitted the new handle type. The updated fixture checks mismatched, matching and read-only requests. See artifacts/stability-gatepage-selection-57.log and stability-page-deferred-check.log. Rollback with git revert ca2306f.
+
+## RACE-209 — Require a complete page and verify the live page window before selection
+
+Six of the original eight page checks failed, including incomplete data and a missing context. The expanded 26-case bulk model passed. The partial, empty and missing-row cases produced no page action. The count changes sent zero commands. Whole-table selection, a refused anchor, capped selection and clear retained their previous behavior. A same-size native reorder and actual database behavior still require live validation. Rollback with git revert ca2306f.

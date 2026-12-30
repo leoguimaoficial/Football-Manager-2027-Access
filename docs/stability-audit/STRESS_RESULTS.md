@@ -1891,3 +1891,14 @@ The comparison separates normal allocation between collections from retained obj
 - {"seed":4721,"count":10000,"totals":[1275,1255,1224,1280,1268,1227,1239,1232],"reads":13752,"updates":18705,"maxRetained":2}
 - elapsedMs=5018 rounds=201 executed=1352 expected=1352 expired=144 rejected=112 thrown=20 peak=8 pending=0 p95ms=36.516 handles=265 privateBytes=10465280 cpuMs=281 gc2=0
 - {"seed":4723,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate page-selection-2 — ca2306f
+
+97 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 26 bulk selection cases and the page-context browser checks passed. The user sees the count for a complete current page. A stale, incomplete or resized page cannot dispatch an unintended selection. Staged tree d5af9a6a57cfb46b511820fe9731cb4c5108f2f3. Logs artifacts/stability-gatepage-selection-2-*.log and stability-page-selection-2-build.log.
+
+- seed=4721 frames=50000 valid=19932 rejected=30068 elapsedMs=458
+- seed=4723 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4613 handles=275
+- {"seed":4724,"count":2000,"totals":[259,247,265,271,221,267,229,241],"pauses":0,"idleMs":0,"reads":3735,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":2980.2965000000004}
+- {"seed":4725,"count":10000,"totals":[1274,1245,1218,1298,1236,1307,1209,1213],"reads":13660,"updates":18697,"maxRetained":2}
+- elapsedMs=5017 rounds=211 executed=1320 expected=1320 expired=232 rejected=136 thrown=23 peak=8 pending=0 p95ms=36.027 handles=264 privateBytes=10465280 cpuMs=344 gc2=0
+- {"seed":4727,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

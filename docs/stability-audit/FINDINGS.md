@@ -1807,3 +1807,11 @@ P1 model. The native row selection changed but an interrupted count or index rea
 ## RACE-207 — An interrupted disclosure read could hide the selected row
 
 P1 model. An interrupted read of the native single selection hid a completed disclosure. A second read can confirm exactly the requested row when the list still supports one selection. A changed mode or disposed list ends observation. Fixed in 554f4ce.
+
+## RACE-208 — A page turn could select a different group of players
+
+P0 model. A request for the three visible rows on page three selected 50 other players when the pager moved before the action ran. Reusing the button id after a refresh had the same effect. Carry the rendered page context in the ordinary activation request and reject a mismatch before dispatch. Fixed in ca2306f.
+
+## RACE-209 — A changed row count could move or extend a page selection
+
+P0 model. A shorter list changed the three-row request into a 45-row selection. A longer list selected five rows. The current page and live row count must agree with the visible window before the first write. Incomplete pages omit the page-specific selection command. Fixed in ca2306f.
