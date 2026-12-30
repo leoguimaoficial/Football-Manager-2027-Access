@@ -756,7 +756,10 @@ FM.core = {
       // choice. Commit the actual action origin until navigation arrives or
       // user input chooses another position.
       var rememberedFocus = provisional ? provisional.origin : f;
-      if (FM.navigator) { FM.navigator.refreshFocus = document.activeElement && document.activeElement.getAttribute('role') === 'treeitem' ? f : null; }
+      if (FM.navigator) {
+        FM.navigator.refreshFocus = null;
+        FM.navigator.destinationFocus = FM.navigator.captureDestination(document.activeElement, b.t || FMTOKEN);
+      }
       // A history destination can arrive provisionally before its remembered
       // control. The surviving Back button belongs to that transition, not a
       // new cursor choice: do not overwrite the destination while it is pending.
@@ -940,8 +943,11 @@ FM.core = {
             // A remembered native-menu child starts hidden in the fresh body.
             // Reuse the navigator's existing repair after its query/expansion
             // has been restored; focusing a hidden leaf here does nothing.
-            if (FM.navigator && el.getAttribute('role') === 'treeitem') { FM.navigator.refreshFocus = target; }
-            if (document.activeElement !== el) { el.focus(); }
+            var treeItem = FM.navigator && el.getAttribute('role') === 'treeitem';
+            if (treeItem) { FM.navigator.refreshFocus = target; }
+            // Tree IDs are ordinals. Wait for the expanded tree and match
+            // the original native address before focusing a recycled ID.
+            if (document.activeElement !== el && !(treeItem && FM.navigator.destinationFocus)) { el.focus(); }
             if (!changedOwner && FM.core.blur === el.id) { el.blur(); }
             if (ready && target === original.origin && document.activeElement === el) { FM.core.provisionalFocus = null; }
           } else if (historyReturn && historyTarget
@@ -4765,6 +4771,7 @@ FM.navigator = {
   query: '',
   queryContext: null,
   refreshFocus: null,
+  destinationFocus: null,
   matches: [],   // the current filter's matched treeitems, in tree order
   sayTimer: null,
   input: function () { return document.getElementById('fmnavq'); },
@@ -4774,6 +4781,26 @@ FM.navigator = {
   modalOpen: function () {
     var input = FM.navigator.input();
     return !!(input && input.getAttribute('data-home') === 'modal');
+  },
+
+  captureDestination: function (item, nextToken) {
+    if (!item || item.getAttribute('role') !== 'treeitem' || !item.hasAttribute('data-uid')
+        || FM.core.screenIdentity(nextToken) !== FM.core.screenIdentity(FMTOKEN)) { return null; }
+    var parent = FM.navigator.parentItem(item);
+    return { id: item.id, uid: item.getAttribute('data-uid'), obj: item.getAttribute('data-obj'),
+      path: item.getAttribute('data-filter'), parent: parent && parent.getAttribute('data-key') };
+  },
+
+  restoreDestination: function (saved) {
+    var items = FM.navigator.treeItems();
+    var matches = items.filter(function (item) {
+      return item.getAttribute('data-uid') === saved.uid && item.getAttribute('data-obj') === saved.obj;
+    });
+    if (matches.length > 1) {
+      matches = matches.filter(function (item) { return item.getAttribute('data-filter') === saved.path; });
+    }
+    if (matches.length === 1) { return matches[0]; }
+    return saved.parent && items.find(function (item) { return item.getAttribute('data-key') === saved.parent; });
   },
 
 
@@ -4810,15 +4837,21 @@ FM.navigator = {
         }
       }
       // The server re-serves collapsed groups. A surviving focused child cannot
-      // receive focus until its query/expansion is restored. Repair that loss only
-      // when the browser fell back to body; an arrival heading/modal always wins.
+      // receive focus until its query/expansion is restored. Repair a lost focus
+      // or reused ordinal here, leaving an arrival heading or modal in control.
       var intentionalReturn = FM.navigator.returnFocus;
       var restoreId = intentionalReturn || FM.navigator.refreshFocus;
       var restore = restoreId && document.getElementById(restoreId);
-      if (restore && (intentionalReturn || document.activeElement === document.body) && FM.navigator.treeItems().indexOf(restore) >= 0) {
+      var saved = FM.navigator.destinationFocus;
+      if (!intentionalReturn && saved && (document.activeElement === document.body || document.activeElement.id === saved.id)) {
+        var target = FM.navigator.restoreDestination(saved);
+        if (target) { FM.navigator.focusTreeItem(target); }
+        else if (input) { input.focus(); }
+      } else if (restore && (intentionalReturn || document.activeElement === document.body) && FM.navigator.treeItems().indexOf(restore) >= 0) {
         FM.navigator.focusTreeItem(restore);
       }
     }
+    FM.navigator.destinationFocus = null;
     FM.navigator.refreshFocus = null;
     FM.navigator.returnFocus = null;
     // The one-shot focus request from an Alt+M modal open lands focus on the tree itself

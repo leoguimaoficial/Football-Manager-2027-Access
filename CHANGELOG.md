@@ -78,6 +78,7 @@ Version 0.1.0 is the first public release.
 - Keep the selected pitch position during a background update while the same player remains available.
 - Keep the highlighted pitch action when the formation refreshes, or return to the formation if the player changes.
 - Use Right Arrow to reach the first visible child in a filtered menu. Tab can still enter the tree when the previous item is hidden.
+- Keep focus on the same menu destination when items reorder. If it disappears, return to its parent when available.
 
 ## [0.10.0] - 2026-12-29
 
