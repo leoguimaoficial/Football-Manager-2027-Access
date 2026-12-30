@@ -1387,8 +1387,9 @@ FM.core = {
     var history = /^\/history\?dir=(back|forward)$/.exec(u);
     var send = function () {
       var owner = FM.core.screenIdentity(FMTOKEN), revision = FM.core.screenEventRevision;
+      var currentVisit = FM.core.captureVisit();
       function current() {
-        return !!history || (revision === FM.core.screenEventRevision && owner === FM.core.screenIdentity(FMTOKEN));
+        return !!history || currentVisit();
       }
       return FM.core.command(u, function (t) {
         if (suppressOpening && t && t.indexOf('Opening ') === 0) { t = ''; }
@@ -3275,17 +3276,16 @@ FM.continuebtn = {
       if (e.repeat || FM.continuebtn.pending) { return true; }
       var button = document.querySelector('button[data-fm-continue]');
       var context = button && button.getAttribute('data-fm-command-context');
-      var from = FM.core.screenIdentity(FMTOKEN);
-      var revision = FM.core.screenEventRevision;
+      var pressVisit = FM.core.captureVisit();
       var dropdownGeneration = FM.dropdown.gen;
       var searchIntent = FM.search.intent;
       FM.continuebtn.pending = true;
       FM.core.command('/continue/press' + (context ? '?context=' + encodeURIComponent(context) : ''), function (t) {
-        if (from !== FM.core.screenIdentity(FMTOKEN) || revision !== FM.core.screenEventRevision) { return; }
+        if (!pressVisit()) { return; }
         if (t) {
           var previous = FM.continuebtn.refusal;
-          if (!previous || previous.revision !== revision || previous.text !== t || previous.owner !== from) {
-            FM.continuebtn.refusal = { revision: revision, text: t, owner: from };
+          if (!previous || !previous.current() || previous.text !== t || previous.context !== context) {
+            FM.continuebtn.refusal = { current: pressVisit, text: t, context: context };
             FM.core.say(t);
           }
           if (context) { FM.core.refresh(); }

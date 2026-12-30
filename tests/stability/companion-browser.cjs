@@ -2045,6 +2045,39 @@ async function run() {
     await reply('/speak?text=Current%20status', '');
     await reply('/describe?id=continue', 'Current action');
     await reply('/speak?text=Current%20action', '');
+    await page.keyboard.press('Alt+h');
+    await page.keyboard.press('Control+2');
+    await page.keyboard.press('Alt+Enter');
+    await page.evaluate(() => FM.core.refresh());
+    await body(controls(304, false, 'Continue'), 'other-menu');
+    await page.evaluate(() => FM.core.refresh());
+    await body(controls(305, false, 'Continue'), 'readouts');
+    const afterShortcuts = await page.evaluate(() => requests.length);
+    await reply('/holiday', 'Previous holiday refusal');
+    await reply('/bookmark?slot=2', 'Previous bookmark refusal');
+    await reply('/continue/press?context=Continue', 'Previous continue refusal');
+    assert.deepEqual(await page.evaluate(start => requests.slice(start).map(r => r.url), afterShortcuts), []);
+    assert.equal(await page.evaluate(() => FM.continuebtn.pending), false);
+    await page.keyboard.press('Alt+Enter');
+    await reply('/continue/press?context=Continue', 'Current refusal');
+    await reply('/speak?text=Current%20refusal', '');
+    await body(controls(306, false, 'Continue'), 'readouts');
+    for (const afterDeparture of [false, true]) {
+      if (afterDeparture) {
+        await page.evaluate(() => FM.core.refresh());
+        await body(controls(307, false, 'Continue'), 'other-menu');
+        await page.evaluate(() => FM.core.refresh());
+        await body(controls(308, false, 'Continue'), 'readouts');
+      }
+      const beforePress = await speechCount();
+      await page.keyboard.press('Alt+Enter');
+      await page.keyboard.press('Alt+Enter');
+      await reply('/continue/press?context=Continue', 'Current refusal');
+      if (afterDeparture) await reply('/speak?text=Current%20refusal', '');
+      await body(controls(309, false, 'Continue'), 'readouts');
+      assert.equal(await speechCount(), beforePress + Number(afterDeparture));
+      assert.equal(await page.evaluate(() => requests.filter(r => !r.finished && r.url.startsWith('/continue/press')).length), 0);
+    }
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

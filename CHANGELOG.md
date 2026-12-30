@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep delayed Continue, holiday and bookmark feedback from interrupting a later visit.
 - Keep descriptions, Continue status and match shortcuts tied to the current visit when a screen changes between live updates.
 - Keep old action and edit results from interrupting a return to the same screen between live updates.
 - Ignore a delayed page-turn reply after leaving a table and returning to it.
