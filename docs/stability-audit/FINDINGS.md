@@ -579,3 +579,7 @@ P1, FM.ti.commit and key. An acknowledged instruction retained a loaded select u
 ## RACE-066 — A late dropdown close removes the current search
 
 P1, DropdownSessionManager.Close. An ordinary dropdown close with an owner id invoked shared teardown when the ordinary stack was already gone. A replacement search received HideDropdown. Fixed in 177579b.
+
+## RACE-067 — A button on the previous player acts on the new card
+
+P0, FM.player.toggle and open. A rapid switch across three cards left the first card open and its button sent a selection for the third player's session. This was reproduced in controlled transport. Fixed in 4063376.
