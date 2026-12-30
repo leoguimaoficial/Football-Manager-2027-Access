@@ -438,3 +438,14 @@ EXP-016 and EXP-017 from codex/stability-pitch-identity at b8a9959 integrated at
 - {"seed":3346,"count":10000,"totals":[1261,1224,1303,1271,1195,1216,1312,1218],"reads":13820,"updates":18733,"maxRetained":2}
 - elapsedMs=5022 rounds=150 executed=1008 expected=1008 expired=40 rejected=152 thrown=18 peak=8 pending=0 p95ms=46.520 handles=340 privateBytes=9871360 cpuMs=453 gc2=0
 - {"seed":3348,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Integration 13 — 98aa9b9
+
+EXP-018 and EXP-019 from codex/stability-pair-editor at 14adcbb integrated at 98aa9b9. 47 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree aaf80a83e03a5ec1bcaa1296c974e09328489a81. Logs artifacts/stability-gatemerge13-*.log and stability-merge13-build.log. All seven paired-editor cases passed. Replacement, rebind and disabled options prevented the wrong click. A replacement after dispatch withheld success and left the replacement editor alone. The normal and unchanged paths retained their original focus and closure behavior.
+
+- seed=3349 frames=50000 valid=19942 rejected=30058 elapsedMs=526
+- seed=3351 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4688 handles=275
+- {"seed":3352,"count":2000,"totals":[246,251,246,266,246,256,247,242],"pauses":0,"idleMs":0,"reads":3754,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3093.2382000000002}
+- {"seed":3353,"count":10000,"totals":[1205,1255,1198,1191,1317,1261,1310,1263],"reads":13938,"updates":18803,"maxRetained":2}
+- elapsedMs=5020 rounds=219 executed=1408 expected=1408 expired=176 rejected=168 thrown=27 peak=8 pending=0 p95ms=39.819 handles=354 privateBytes=10919936 cpuMs=297 gc2=0
+- {"seed":3355,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
