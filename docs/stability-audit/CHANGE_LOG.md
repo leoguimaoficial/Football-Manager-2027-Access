@@ -2128,3 +2128,7 @@ Origin ab1d507. Run `pwsh -NoProfile -File tests/stability/many-selection.ps1`. 
 ## RACE-181 — Preserve confirmed disclosure results without replaying selection
 
 The same fixture reproduced eight failures among ten disclosure scenarios. Both interrupted commits and unavailable labels now produce the correct result. A pre-commit exception cannot confirm the wrong row. The history path still issues one command and permits a pending selection. Real disclosure behavior remains pending. Rollback with git revert 3b47eec.
+
+## A11Y-090 — Start the existing focus window after the reply
+
+Origin 3b47eec. Run `node tests/stability/continue-inbox.cjs`. A four-second browser clock offset before the reply left focus on message 33 instead of 44. The fixed run focused 44 after a slow reply and after a native-style modal arrived first. Explicit Shift+Tab still moved to 22. A four-second offset after the reply still expired the handoff. All 23 cases passed, with one Continue per gesture. See artifacts/stability-continue-latency-before.log and stability-continue-latency-after.log. Native processing and manual NVDA remain pending. Rollback with git revert 8188e25.

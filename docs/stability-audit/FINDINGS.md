@@ -1683,3 +1683,7 @@ P1 model. TableContext.SelectRow treated controller dispatch as proof of selecti
 ## RACE-181 — A completed row selection could fail on a callback or optional label read
 
 P1 model. Controller and label exceptions escaped even after the correct index was selected. Check the native index after the callback and keep optional label failure separate from selection. Fixed in 3b47eec.
+
+## A11Y-090 — A delayed Continue reply consumed the inbox focus window before the new message arrived
+
+P1 controlled Companion, FM.core.command and FM.msgview.beginContinue. A delayed accepted command exhausted the 2500 ms budget before the first authoritative body. Keep the original window and start it only on acknowledgment. Preserve owner, user intent and refusal handling. Fixed in 8188e25.

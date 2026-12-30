@@ -1552,3 +1552,14 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4481,"count":10000,"totals":[1306,1238,1219,1253,1259,1207,1279,1239],"reads":13823,"updates":18698,"maxRetained":2}
 - elapsedMs=5022 rounds=222 executed=1416 expected=1416 expired=168 rejected=192 thrown=21 peak=8 pending=0 p95ms=33.456 handles=284 privateBytes=10850304 cpuMs=406 gc2=0
 - {"seed":4483,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate continue-latency — 8188e25
+
+95 commands and Release passed. 1767 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 23-case inbox suite covered delayed responses, explicit focus changes and expired observation. Staged tree 0d1ead99869e34f3329e5353e0a429906539c55f. Logs artifacts/stability-gatecontinue-latency-*.log and stability-continue-latency-build.log.
+
+- seed=4501 frames=50000 valid=20236 rejected=29764 elapsedMs=419
+- seed=4503 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4569 handles=275
+- {"seed":4504,"count":2000,"totals":[237,270,242,241,249,283,237,241],"pauses":0,"idleMs":0,"reads":3758,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3072.0346}
+- {"seed":4505,"count":10000,"totals":[1233,1264,1261,1311,1225,1274,1171,1261],"reads":13573,"updates":18767,"maxRetained":2}
+- elapsedMs=5041 rounds=242 executed=1480 expected=1480 expired=240 rejected=216 thrown=22 peak=8 pending=0 p95ms=33.503 handles=295 privateBytes=11153408 cpuMs=234 gc2=0
+- {"seed":4507,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
