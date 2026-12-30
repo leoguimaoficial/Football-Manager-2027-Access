@@ -2084,3 +2084,11 @@ Origin c0ad73e. Run `pwsh -NoProfile -File tests/stability/protected-entry.ps1`.
 ## RACE-171 — Verify the edited slot and the rest of its rule
 
 The shared fixture passed all 32 checks. A replacement rule, inconsistent slot, disabled control and password field produced no public acknowledgement. The original fixture reproduced twelve failures across both routes. Native text validation and manual speech remain pending. Rollback with git revert 084db62.
+
+## RACE-172 — Read back numbers and playback positions after one write
+
+Origin 084db62. Run `pwsh -NoProfile -File tests/stability/numeric-results.ps1`. Eighteen of 31 cases initially failed. The extended harness exposed three more failed readbacks. All 37 passed after correction. Clamping, unchanged requests, disabled controls, missing labels and screen changes were covered. See artifacts/stability-numeric-before.log, stability-numeric-read.log and stability-numeric-final.log. Native playback remains pending. Rollback with git revert e588151.
+
+## BUG-086 — Reject invalid values before changing a slider
+
+The same harness observed eight invalid writes before correction. NaN, both infinities and overflow each produced zero writes on both controls after correction. Rollback with git revert e588151.

@@ -1639,3 +1639,11 @@ P1 model. StopHandle.SetText announced the proposed text without reading the act
 ## RACE-171 — A changed search condition could receive a false edit confirmation
 
 P1 model. ConditionRowHandle.SetText returned the requested value even if a different rule replaced it during the callback. Read the actual slot and compare the rule context without the intentionally edited value. Fixed in 084db62.
+
+## RACE-172 — A numeric or playback position change could receive false feedback
+
+P1 model. StopHandle.SetValue reported success on an unchanged selection or escaped when a committed callback or a value label read threw. Verify the current owner and numeric state, preserve live labels and return an unconfirmed result on ambiguous reads. Fixed in e588151.
+
+## BUG-086 — A nonfinite slider value was dispatched to native controls
+
+P1 model. Invariant floating-point parsing accepted NaN, infinities and overflowing input. Check finiteness before sending the value to the slider or timeline. Fixed in e588151.
