@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Follow the player after a confirmed swap even when the new lineup arrives before its confirmation.
 - Follow the moved player when the pitch is rebuilt before the move finishes.
 - Close the pitch menu or destination grid when leaving it with Tab and restore the player's position on return.
 - Require a fresh keypress to choose a pitch action or movement destination.

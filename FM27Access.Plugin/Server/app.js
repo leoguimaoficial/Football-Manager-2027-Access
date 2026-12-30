@@ -4309,7 +4309,11 @@ FM.pitch = {
     if (changedOwner || !grid || !source || !FM.pitch.moveId
         || source.getAttribute('data-move') !== FM.pitch.moveId) {
       FM.pitch.src = null;
-      return !!inGrid && !changedOwner && FM.pitch.restoreSource(source);
+      var restored = !!inGrid && !changedOwner && FM.pitch.restoreSource(source);
+      // The game may have applied the swap before its reply arrives.
+      // Keep the temporary focus only for this outstanding move.
+      if (restored && FM.pitch.pending) FM.pitch.pending.fallback = document.activeElement.id;
+      return restored;
     }
     FM.pitch.openMove(FM.pitch.src, true);
     return !!inGrid && FM.pitch.focusCell(focused);
@@ -4360,6 +4364,10 @@ FM.pitch = {
         var restore = document.activeElement === FM.pitch.cell('move', dest);
         FM.pitch.closeMove(target, restore);
         if (restore) { FM.core.focusAfter = prefix + target; }
+      } else if (FM.pitch.areaId === areaId && !FM.pitch.src && target === dest
+          && request.fallback && document.activeElement.id === request.fallback) {
+        FM.pitch.focusCell(prefix + target);
+        FM.core.focusAfter = prefix + target;
       }
       return true;
     }

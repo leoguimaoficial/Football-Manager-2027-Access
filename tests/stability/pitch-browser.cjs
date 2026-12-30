@@ -285,6 +285,32 @@ async function run() {
     await reply(60, pitch());
     assert.equal(await focus(), 'bc-MC');
     assert.equal(await page.evaluate(() => FM.pitch.pending), null);
+    await move(61);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    const swapped = pitch('Bia','Ana').replace('data-move="first"', 'data-move="new-bia"')
+      .replace('data-move="second"', 'data-move="new-ana"');
+    await page.evaluate(() => FM.core.refresh(true));
+    await reply(63, swapped);
+    await reply(62, 'Swapped Ana and Bia.');
+    await reply(64, '');
+    await reply(65, swapped);
+    assert.equal(await focus(), 'bc-MCR');
+    assert.equal(await page.locator('#bc-MCR').innerText(), 'Ana');
+    for (const change of ['tab', 'refusal']) {
+      const start = (await urls()).length;
+      await move(start, 'MCR');
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('Enter');
+      await page.evaluate(() => FM.core.refresh(true));
+      await reply(start+2, pitch());
+      if (change === 'tab') await page.keyboard.press('Tab');
+      await reply(start+1, change === 'tab' ? 'Swapped Ana and Bia.' : 'Move refused.');
+      await reply(start+3, '');
+      await reply(start+4, change === 'tab' ? pitch() : swapped);
+      assert.equal(await focus(), change === 'tab' ? 'next' : 'bc-MCR');
+      assert.equal(await page.evaluate(() => FM.pitch.pending), null);
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: pitch keyboard move, single command, destination focus, late replies and axe');
   } finally {
