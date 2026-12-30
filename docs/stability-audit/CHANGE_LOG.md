@@ -119,3 +119,11 @@
 - Cause — a missing buffer ended the start attempt, with no way for the loader to restore a still-active state.
 - Fix — track the latest sustained state in FM.loop and use the existing FM.ff.active. Start only the currently active channel when its buffer arrives. Never replay one-shots or ended cues.
 - Verification — six focused, 181 JS, nine distribution, 1713 mod and seven script suites passed. Release build clean, ten browser cases passed. Audio routing simulated. Live timing and NVDA pending. Rollback with git revert 930e7ff. Next test audio state transitions with seeded input.
+
+## STAB-002 — Recover after rejected audio resume
+
+- P2, origin 251128d, candidate fbbf275. Multiple gestures and playback paths could open overlapping resume calls without reporting rejection.
+- Reproduce with `node --test tests/companion/audio-startup.test.cjs`. Reject the first resume, send two gestures before it settles and then a later gesture. Exit 1, six passed, one failed. See artifacts/stability-resume-red.log.
+- Cause — every playback path called resume directly without handling the asynchronous result.
+- Fix — one in-flight resume, one logged failure per unsuccessful interval, and a later gesture can try again. Preserve the original playback trigger and all routing. No automatic retry.
+- Verification — seven focused, 182 JS, nine distribution, 1713 mod, seven script suites and 73 installer cases passed. Release build clean. Ten browser cases and 20 guide languages passed. No real audio or NVDA. Rollback with git revert fbbf275.

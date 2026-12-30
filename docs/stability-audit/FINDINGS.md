@@ -55,3 +55,7 @@ P1, Companion. SseStreamer initializes lastContested and lastAir to off on each 
 ## RACE-007 — Late decoding misses an active cue
 
 P1, Companion. Sustained states reported before the decoder completed did not start after the buffers arrived. Fixed in 930e7ff. Match runtime pending for both audio races.
+
+## STAB-002 — Rejected audio resume
+
+P2, Companion. A suspended audio context received concurrent resume attempts, with an unhandled rejection on failure. Fixed in fbbf275. Actual device pending.
