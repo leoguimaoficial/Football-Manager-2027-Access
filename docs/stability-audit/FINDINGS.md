@@ -1579,3 +1579,11 @@ P1 browser, app.js keydown and FM.msgview.cancelPendingFocus. A repeated Alt+Ent
 ## RACE-165 — Date confirmation could report an error after the selected day was applied
 
 P1 model, DateSelectorSession.Apply. The callback could update the date and close the popup before throwing. Preserve the single click and use the existing owner, screen and date checks to confirm the result. Leave uncertain results unconfirmed. Fixed in a461b32.
+
+## BUG-077 — A null language preference prevented installer startup
+
+P1 offline, LocalizationService. Distribution.Read rejects a null document with InvalidDataException, outside the existing fallback filter. Apply the same system-language path as malformed JSON without rewriting the preference. Fixed in a700991.
+
+## BUG-078 — A null guide origin prevented the bundled guide from loading
+
+P1 offline, InstallerForm startup. An empty JSON origin record fell outside the malformed-document handler. Use the existing bundled guide path and verify the saved origin against the actual guide hash. Fixed in a700991.

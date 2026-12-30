@@ -1386,3 +1386,14 @@ The synthetic browser driver `node tests/stability/journey-browser.cjs 4223 512`
 - {"seed":4261,"count":10000,"totals":[1302,1268,1262,1205,1233,1244,1254,1232],"reads":13747,"updates":18665,"maxRetained":2}
 - elapsedMs=5012 rounds=205 executed=1336 expected=1336 expired=112 rejected=192 thrown=15 peak=8 pending=0 p95ms=36.042 handles=277 privateBytes=10678272 cpuMs=328 gc2=0
 - {"seed":4263,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate installer-locale — a700991
+
+91 commands and Release passed. 1765 mod, seven script suites, 123 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Eleven language and guide startup cases passed. The Windows installer compiled in Release. See artifacts/stability-installer-locale-winforms.log. Staged tree 14675742df7de65e3917e43429fe82be62423e63. Logs artifacts/stability-gateinstaller-locale-*.log and stability-installer-locale-build.log.
+
+- seed=4272 frames=50000 valid=19808 rejected=30192 elapsedMs=402
+- seed=4274 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4585 handles=275
+- {"seed":4275,"count":2000,"totals":[235,264,273,225,246,268,254,235],"pauses":0,"idleMs":0,"reads":3727,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3078.267}
+- {"seed":4276,"count":10000,"totals":[1272,1305,1214,1272,1235,1251,1239,1212],"reads":13719,"updates":18638,"maxRetained":2}
+- elapsedMs=5028 rounds=216 executed=1384 expected=1384 expired=176 rejected=168 thrown=26 peak=8 pending=0 p95ms=36.369 handles=272 privateBytes=10768384 cpuMs=297 gc2=0
+- {"seed":4278,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

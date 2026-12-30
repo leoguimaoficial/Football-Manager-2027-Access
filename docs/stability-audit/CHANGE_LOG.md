@@ -2024,3 +2024,11 @@ Origin 7301e72. Run `node tests/stability/continue-inbox.cjs`. The failing held-
 ## RACE-165 — Read back the selected date after an interrupted confirmation
 
 Origin 1c59618. Run `pwsh -NoProfile -File tests/stability/date-owner.ps1`. The interrupted commit previously escaped before the readback. The labelled date now matches the selected field. A failure before commit produced no confirmation, one cancel and no duplicate click. The original owner, condition and disabled-date cases still passed. See artifacts/stability-date-result-before.log and stability-date-result-after.log. Native date-popup checks remain pending. Rollback with git revert a461b32.
+
+## BUG-077 — Fall back to the system language for a null preference
+
+Origin a461b32. Run `pwsh -NoProfile -File tests/stability/installer-locale.ps1`. The original null input threw on startup. The new path used pt-BR, exposed all 20 installer languages and kept the preference bytes. Valid pt-PT, English and Chinese controls passed, as did three other malformed preferences. See artifacts/stability-locale-before.log and stability-locale-after.log. Rollback with git revert a700991.
+
+## BUG-078 — Use the existing bundled guide recovery for invalid origin data
+
+Origin a461b32. Run the same fixture. The original null origin interrupted startup. Recovery now uses the bundled guide and matching receipt. The malformed document, remote guide and bundled guide controls passed. See artifacts/stability-locale-extended-before.log and stability-locale-after.log. All guide writes were inside disposable test directories. Rollback with git revert a700991.
