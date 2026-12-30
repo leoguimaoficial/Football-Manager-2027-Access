@@ -1135,3 +1135,23 @@ P1, MatchStatsTableReader. A duplicate visible HomeTeam header named Former disp
 ## BUG-031 — Deep match values were truncated during consolidation
 
 P1, MatchStatsTableReader. An extra visible value below the traversal limit was silently omitted. The bounded reader now rejects incomplete cells. Fixed in 8588d26.
+
+## BUG-032 — A hidden form switch displaced the current ratings
+
+P1, FormRatingsReader. A hidden HasMatches switch masked 7.7, and hidden NoMatches branches displaced the active caption or exposed former text. Only visible switches and captions participate. Fixed in dae2d87.
+
+## BUG-033 — Competing form branches produced arbitrary data
+
+P1, FormRatingsReader. The first visible list won when a second was present. A simultaneous empty branch also suppressed the populated list. Conflicting branches now return the read failure marker. Fixed in dae2d87.
+
+## BUG-034 — An invalid chronology was replaced by a partial window
+
+P1, FormRatingsReader. Duplicate chronological indices fell back to a realized 8.6 pip. Reject malformed model data while retaining realized readings for unbound lists. Fixed in dae2d87.
+
+## BUG-035 — Duplicate rating properties selected an arbitrary value
+
+P1, FormRatingsReader.TryRatingFromNode. Multiple MatchRating100 leaves yielded the first number. Keep the index and mark its value unavailable. Fixed in dae2d87.
+
+## BUG-036 — A truncated realized window appeared complete
+
+P1, FormRatingsReader. A visible rating beyond the depth cap disappeared while the first 8.6 was reported as complete. Depth and node limits now invalidate the entire partial walk. Fixed in dae2d87.

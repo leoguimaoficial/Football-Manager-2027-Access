@@ -1583,3 +1583,23 @@ P1, same origin and command. Inspect all visible headings within the existing se
 ## BUG-031 — Retain the original card when a value exceeds the read depth
 
 P1, same origin and command. A deep value after 15 was omitted. Propagate read failure for a visible subtree past the limit. Hidden deep values remain excluded. The five original failures are in artifacts/stability-match-stat-probe.log. All eighteen cases passed in artifacts/stability-match-stat-final.log. The second 53-command integration gate and Release passed. This fixture models the UI tree. Actual FM27 comparison cards and manual NVDA remain pending. Rollback with git revert -m 1 8588d26.
+
+## BUG-032 — Filter the native form switches and captions
+
+P1, origin 8588d26 with e65ea4c. Run `pwsh -NoProfile -File tests/stability/player-form.ps1`. The hidden-switch, hidden-empty and hidden-caption cases returned Form, Form and Former. Filter each ancestor and text before accepting the active branch. Rollback with git revert -m 1 dae2d87.
+
+## BUG-033 — Require a single form source
+
+P1, same origin and command. A 7.1 list displaced 9.3, and an active empty branch displaced a populated list. Check uniqueness and refuse mutually exclusive readings. Rollback with git revert -m 1 dae2d87.
+
+## BUG-034 — Distinguish an unbound list from malformed data
+
+P1, same origin and command. Duplicate indices plus a single realized pip previously returned 8.6. Preserve the fallback only for unavailable bindings. The unbound-realized case still returns 8.6. Rollback with git revert -m 1 dae2d87.
+
+## BUG-035 — Preserve a gap for competing ratings
+
+P1, same origin and command. The competing 7.1 and 8.3 leaves originally returned 7.1. The mixed direct and nested case retains the preceding 7.3 and an unavailable slot. Rollback with git revert -m 1 dae2d87.
+
+## BUG-036 — Reject incomplete realized form walks
+
+P1, same origin and command. Fail the read on an incomplete visible walk. Hidden deep content still preserves 8.6. Eight original failures are in artifacts/stability-player-form-probe.log. All 29 cases, including a 30-point history, passed in artifacts/stability-player-form-final.log. The 54-command gate and Release passed. Only controlled model data were used. The actual FM27 tile, graph and manual NVDA remain pending. Rollback with git revert -m 1 dae2d87.
