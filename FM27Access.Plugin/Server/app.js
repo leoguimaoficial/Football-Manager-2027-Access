@@ -674,6 +674,7 @@ FM.core = {
     FM.core.actionRow = null;
     FM.core.revealedInput = null;
     FM.tablepager.pending = null;
+    FM.tablepager.turns?.clear();
     if (FM.takers) { FM.takers.pending = null; }
     if (FM.navigator) {
       FM.navigator.pendingGo = false;
@@ -1076,6 +1077,9 @@ FM.core = {
       if (!document.getElementById('fmscore')) FM.core.clearCommentary();
       var changedOwner = b.t && FM.core.screenIdentity(b.t) !== FM.core.screenIdentity(FMTOKEN);
       if (changedOwner) {
+        // A body can also cross screens without a preceding notification.
+        // A late page turn must not survive a return to the old token.
+        FM.tablepager?.turns?.clear();
         // A body may also arrive before the screen notification. Once the
         // old reading pane is gone its label id cannot identify a later visit.
         if (FM.messages) FM.messages.current = null;
@@ -3050,7 +3054,7 @@ FM.tablepager = {
     // order, only the newest delivered position should be spoken.
     FM.tablepager.turns.add(move);
     return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
-      FM.tablepager.turns.delete(move);
+      if (!FM.tablepager.turns.delete(move)) return;
       if (move.owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
       FM.tablepager.turns.forEach(function (turn) {
         if (turn.owner === move.owner && turn.number < move.number && (turn.id === id || turn.id === otherId)) {
@@ -3063,7 +3067,7 @@ FM.tablepager = {
       // after a superseded reply, without replaying the turn.
       FM.core.refresh();
     }, function () {
-      FM.tablepager.turns.delete(move);
+      if (!FM.tablepager.turns.delete(move)) return false;
       if (FM.tablepager.pending === move) { FM.tablepager.pending = null; }
       if (move.superseded) {
         if (move.owner === FM.core.screenIdentity(FMTOKEN)) { FM.core.refresh(); }
