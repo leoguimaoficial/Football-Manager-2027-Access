@@ -15,3 +15,11 @@ P1, Companion. Confirmed on 485026d. A failed panel read left the previous menu 
 ## RACE-002 — Popup sent after abandonment
 
 P1, Companion requestText. Confirmed on 8f9cce6. A deferred popup POST reached transport after navigation, including when the outgoing token had not yet changed. Fixed in de06e7e. Native dispatch after a request has already left the browser is a separate investigation.
+
+## RACE-003 — Player requests already in transit
+
+P1 potential, server. The original player panel requests omit the originating token. OpenPanel originally closes the current session before resolving the card. A matching element path can reuse the id. Controlled client tests verify the missing ownership information. Native misdirection remains a hypothesis. Isolated candidate 0316705 on codex/stability-player-ownership, pending live qualification.
+
+## A11Y-003 — Deferred screen update stranded
+
+P1, Companion dropdown.load. Confirmed on de06e7e. A screen update parked during an opening remains pending after refusal, lost response or Escape. Corrected in 2e8692c. Native qualification pending.

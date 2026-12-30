@@ -40,3 +40,18 @@
 - Change — check the original screen identity and the pending opening before transport. A names-only refresh still dispatches once. Unrelated commands and already dispatched requests retain the original semantics.
 - Evidence — 33 focused, 158 JS, 9 distribution, 1711 mod and seven script suites passed. Release build with pinned references passed without warnings and errors. Four browser scenarios and 10,000 controlled responses with seed 2706 passed.
 - Review — a rejected stale opening cannot start a new popup. The guard does not authorize a different control. No game or NVDA run. Rollback with git revert de06e7e. Next investigate in-flight native request ownership separately.
+
+## RACE-003 — Isolated ownership candidate
+
+- P1 potential. Source 5d0427f, experimental 0316705 on codex/stability-player-ownership. A player menu POST can be delayed until the server holds another screen. The caller omitted its original token and the server closed the current popup without comparing that token.
+- Reproduction — controlled request and role refresh on the original client. Three checks failed on missing screen parameter, 31 passed. See artifacts/stability-ownership-red.log. The existing IdRegistry tests prove that repeated keys retain ids. No real misdirected action observed.
+- Candidate — pass the screen on /player/panel and check ServerHandles.ValidateScreen before closing the active session in DropdownSessionManager.OpenPanel. Preserve id-only callers and the existing names-only exception.
+- Results — 34 focused tests, 159 JS, 9 distribution, 1711 mod and seven script suites passed. Release build zero warnings and errors. Four controlled Chromium cases and seed 2707 passed. The original failure checks were moved after response settlement so a failed assertion cannot leave a transport timer running.
+- Decision — isolated pending native testing. Verify actual menu open, role selection, substitutions, delayed requests, focus and Escape with an authorized disposable match. The audit branch excludes this change. Rollback by returning to the audit branch.
+
+## A11Y-003 — Resume deferred updates
+
+- P1, Companion dropdown.load. Origin 5d0427f, candidate 2e8692c. An update during opening sets ddpend. The failed or cancelled opening leaves no active control to drain it, potentially leaving the screen stale.
+- Reproduce with `node --test tests/companion/match-player-change.test.cjs`. Invoke actual core.refresh during the opening, then refuse, reject or press Escape before the reply. All three left ddpend true. Exit 1, 33 passed and three failed. See artifacts/stability-pending-red2.log.
+- Fix — resume the deferred read on refusal or after the owned close completes, only if no newer menu or opening is active. The successful case keeps the refresh deferred during browsing.
+- Verification — 37 focused, 162 JS, 9 distribution, 1711 mod, seven script suites and 73 installer cases passed. Release build matched the Steam pin with no warnings or errors. Four browser cases and 10,000 seeded responses passed. Game and NVDA pending. Rollback with git revert 2e8692c. Next investigate stale pending refresh state and keyboard cancellation.
