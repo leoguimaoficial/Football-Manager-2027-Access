@@ -538,6 +538,38 @@ async function run() {
     await body(options('New'), 'new-options');
     assert.equal(await page.locator('#option').isChecked(), false);
     assert.equal(await focus(), 'option');
+    const selection = (value, at) => `<main><h1>Squad</h1><table><tbody><tr><td>
+      <label><input id="selected" type="checkbox" onclick="act('selected')" data-fm-value-at="${at}"
+        ${value ? 'checked' : ''}>Player</label></td></tr></tbody></table></main>`;
+    await stream('screen', 'squad');
+    await body(selection(false, 10), 'squad');
+    const selected = page.locator('#selected');
+    await selected.press('Space');
+    assert.equal(await selected.isChecked(), true);
+    await stream('values', JSON.stringify({__fm_value_at:11, selected:'unchecked'}));
+    assert.equal(await selected.isChecked(), true);
+    await reply('/activate?id=selected&screen=squad', 'Activated Player');
+    await body(selection(true, 12), 'squad');
+    assert.equal(await selected.isChecked(), true);
+    await stream('values', JSON.stringify({__fm_value_at:13, selected:'unchecked'}));
+    assert.equal(await selected.isChecked(), false);
+    assert.equal(await focus(), 'selected');
+    await selected.press('Space');
+    await selected.press('Space');
+    await reply('/activate?id=selected&screen=squad', 'Activated Player');
+    await stream('values', JSON.stringify({__fm_value_at:14, selected:'checked'}));
+    assert.equal(await selected.isChecked(), false);
+    await body(selection(true, 15), 'squad');
+    assert.equal(await selected.isChecked(), false);
+    await reply('/activate?id=selected&screen=squad', 'Activated Player');
+    await body(selection(false, 16), 'squad');
+    assert.equal(await selected.isChecked(), false);
+    await selected.press('Space');
+    await reply('/activate?id=selected&screen=squad', 'Could not set this field.');
+    await reply('/speak?text=Could%20not%20set%20this%20field.', '');
+    await body(selection(false, 17), 'squad');
+    assert.equal(await selected.isChecked(), false);
+    assert.equal(await focus(), 'selected');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

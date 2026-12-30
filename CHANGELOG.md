@@ -64,6 +64,7 @@ Version 0.1.0 is the first public release.
 - Keep earlier button and radio responses from interrupting a new screen or clearing its pending action.
 - Keep page announcements in order when you turn pages quickly, and stop a delayed page count from interrupting a different screen.
 - Return focus to the same table when its results shrink to a single page and its page buttons disappear.
+- Keep a checkbox selection visible while its command is pending, even when an older update arrives from the game.
 
 ## [0.10.0] - 2026-12-29
 

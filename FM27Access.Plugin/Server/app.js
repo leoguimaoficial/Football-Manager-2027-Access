@@ -6236,6 +6236,9 @@ FMES.addEventListener('values', function (e) {
     else if (el.tagName === 'INPUT' && (el.type === 'checkbox' || el.type === 'radio')) {
       // The native model can restore these after Undo/Redo/Reset. Updating
       // checked does not fire an action, replace the input, or move focus.
+      // A snapshot taken before a pending toggle executed is just as stale
+      // as a body read before the reply. The post-action read reconciles it.
+      if (el.type === 'checkbox' && FM.core.toggleGuarded(id, FM.core.fetchSeq)) { continue; }
       if (valueAt < (Number(el.getAttribute('data-fm-value-at')) || 0)) { continue; }
       el.checked = m[id] === 'checked' || m[id] === 'on' || m[id] === 'selected';
       el.setAttribute('data-fm-value-at', valueAt);
