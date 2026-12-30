@@ -61,8 +61,20 @@ public class HttpRequestReaderTests
     [InlineData("GET / HTTP/1.1\r\n folded: value\r\n\r\n")]
     [InlineData("GET / HTTP/1.1\r\nHost : value\r\n\r\n")]
     [InlineData("GET / HTTP/1.1\r\nHost: bad\nvalue\r\n\r\n")]
+    [InlineData("GET /health\u0001 HTTP/1.1\r\n\r\n")]
+    [InlineData("GET /health\u007f HTTP/1.1\r\n\r\n")]
+    [InlineData("GET / HTTP/1.1\r\nX-Note: good\u000b\r\n\r\n")]
+    [InlineData("GET / HTTP/1.1\r\nX-Note: \u000cvalue\r\n\r\n")]
     public void MalformedStartAndHeaderLinesAreNotTolerated(string frame)
         => Assert.Equal(400, Assert.Throws<HttpRequestReader.ProtocolException>(() => Read(frame)).Status);
+
+    [Fact]
+    public void EncodedQueryAndHorizontalWhitespaceRemainValid()
+    {
+        const string target = "/search?q=Jo%C3%A3o";
+        var request = Read($"GET {target} HTTP/1.1\r\nX-Note:\tvalue \t\r\n\r\n", 1);
+        Assert.Equal(target, request!.Target);
+    }
 
     [Fact]
     public void OversizedHeaderIsRejectedBeforeAnyBodyAllocation()

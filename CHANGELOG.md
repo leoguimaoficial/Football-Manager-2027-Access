@@ -23,6 +23,7 @@ Version 0.1.0 is the first public release.
 - Start still-active match cues when their audio finishes loading, without replaying completed events.
 - Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
 - Close connections accepted during server shutdown instead of starting workers for the retired session.
+- Reject malformed local request targets and headers before they reach game commands.
 
 ## [0.10.0] - 2026-12-29
 

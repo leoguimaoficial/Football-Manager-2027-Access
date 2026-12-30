@@ -62,7 +62,7 @@ internal static class HttpRequestReader
         var lines = Encoding.ASCII.GetString(bytes, 0, end).Split(new[] { "\r\n" }, StringSplitOptions.None);
         var start = lines[0].Split(' ');
         if (start.Length != 3 || !Token(start[0]) || !start[1].StartsWith("/", StringComparison.Ordinal)
-            || start[1].IndexOfAny(new[] { '\r', '\n', '\t', '\0' }) >= 0
+            || !ValidTarget(start[1])
             || (start[2] != "HTTP/1.1" && start[2] != "HTTP/1.0"))
             throw new ProtocolException("Invalid request line.");
 
@@ -72,9 +72,10 @@ internal static class HttpRequestReader
         {
             int colon = lines[i].IndexOf(':');
             if (colon <= 0 || !Token(lines[i].Substring(0, colon))) throw new ProtocolException("Invalid request header.");
-            string name = lines[i].Substring(0, colon), value = lines[i].Substring(colon + 1).Trim();
+            string name = lines[i].Substring(0, colon), value = lines[i].Substring(colon + 1);
             foreach (char ch in value)
                 if (ch < 32 && ch != '\t' || ch == 127) throw new ProtocolException("Invalid request header value.");
+            value = value.Trim(' ', '\t');
             if (name.Equals("Transfer-Encoding", StringComparison.OrdinalIgnoreCase)) transferEncoding = true;
             if (name.Equals("Connection", StringComparison.OrdinalIgnoreCase))
                 foreach (string option in value.Split(','))
@@ -121,6 +122,13 @@ internal static class HttpRequestReader
 
     // Compatibility helper for existing one-request callers/tests.
     internal static Request? Read(Stream stream) => new ConnectionReader(stream).Read();
+
+    private static bool ValidTarget(string value)
+    {
+        foreach (char ch in value)
+            if (ch <= 32 || ch == 127) return false;
+        return true;
+    }
 
     private static bool Token(string value)
     {
