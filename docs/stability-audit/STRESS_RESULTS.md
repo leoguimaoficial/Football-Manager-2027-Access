@@ -449,3 +449,14 @@ EXP-018 and EXP-019 from codex/stability-pair-editor at 14adcbb integrated at 98
 - {"seed":3353,"count":10000,"totals":[1205,1255,1198,1191,1317,1261,1310,1263],"reads":13938,"updates":18803,"maxRetained":2}
 - elapsedMs=5020 rounds=219 executed=1408 expected=1408 expired=176 rejected=168 thrown=27 peak=8 pending=0 p95ms=39.819 handles=354 privateBytes=10919936 cpuMs=297 gc2=0
 - {"seed":3355,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Integration 14 — 7aebab4
+
+EXP-020 and EXP-021 from codex/stability-sort-feedback at 1ce576d integrated at 7aebab4. 48 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 127cac641153422693b98cd59aaa77333d8f72a3. Logs artifacts/stability-gatemerge14-*.log and stability-merge14-build.log. Eight controlled sort cases passed. Two clicks produced one announcement for the most recent direction. Detached, hidden, relabelled and departed headers performed no late state read. Valid name-only refresh and unsorted feedback remain audible in the speech model.
+
+- seed=3356 frames=50000 valid=19975 rejected=30025 elapsedMs=399
+- seed=3358 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4573 handles=275
+- {"seed":3359,"count":2000,"totals":[260,263,259,244,225,239,262,248],"pauses":0,"idleMs":0,"reads":3741,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3042.3386}
+- {"seed":3360,"count":10000,"totals":[1212,1242,1260,1247,1257,1235,1246,1301],"reads":13750,"updates":18847,"maxRetained":2}
+- elapsedMs=5028 rounds=216 executed=1352 expected=1352 expired=200 rejected=176 thrown=25 peak=8 pending=0 p95ms=36.144 handles=258 privateBytes=10944512 cpuMs=328 gc2=0
+- {"seed":3362,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
