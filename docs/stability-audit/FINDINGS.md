@@ -691,3 +691,7 @@ P2, PlayerNameRequests.NameObservation. A trailing filter or Navigator signature
 ## RACE-077 — The preceding screen owns updates after an optimistic body arrives
 
 P1, live value ownership. Two reads for a new screen preceded its notification. A newer player name was attributed to the preceding screen and discarded on the second render. Fixed in 5b98e4c.
+
+## EXP-010 — A detached source throws and leaves an obsolete value visible
+
+P1, LiveValues.Snapshot. A failed detached read was removed from tracking without signaling a replacement body. The ordinary marker path did request one. Isolated candidate 8e19bd1 on codex/stability-live-source.
