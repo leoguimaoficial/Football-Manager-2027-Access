@@ -122,6 +122,19 @@ async function run() {
     await body('<main><h1>Other</h1><select id="open" data-dd="1" aria-label="Other"><option>Item</option></select></main>', 'other');
     await reply('/matchchord?digit=p', 'dropdown:open');
     assert.equal(await page.evaluate(() => requests.some(r => r.url.startsWith('/dropdown/open'))), false);
+    const controls = (at, checked, caption) => `<main><h1>Controls</h1>
+      <input id="row" type="checkbox" aria-label="Select" data-fm-value-at="${at}" ${checked ? 'checked' : ''}>
+      <button id="continue" type="button" data-fm-continue data-fm-value-at="${at}"
+        data-fm-command-context="${caption}" ${checked ? 'disabled' : ''}>${caption}</button></main>`;
+    for (const hard of [false, true]) {
+      await page.evaluate(hard => FM.core.refresh(hard), hard);
+      await body(controls(12, true, 'Processing'), 'old');
+      await page.evaluate(hard => FM.core.refresh(hard), hard);
+      await body(controls(11, false, 'Continue'), 'new');
+      assert.equal(await page.locator('#row').isChecked(), false);
+      assert.equal(await page.locator('#continue').innerText(), 'Continue');
+      assert.equal(await page.locator('#continue').isEnabled(), true);
+    }
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/activate')).length, 1);
     assert.ok(requests.every(([url]) => !url.startsWith('/rendered/report')));

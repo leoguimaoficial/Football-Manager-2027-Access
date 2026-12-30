@@ -308,6 +308,8 @@ FM.core = {
           || next.hasAttribute('data-loaded')) { return; }
     } else if (previous.tagName !== 'INPUT'
         || (previous.type !== 'checkbox' && previous.type !== 'radio') || previous.type !== next.type) { return; }
+    // Value revisions only describe controls on the same native screen.
+    if (FM.core.screenIdentity(token || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)) { return; }
     if (!select && previous.type === 'checkbox' && seq != null && FM.core.toggleGuarded(previous.id, seq, token)) {
       next.checked = previous.checked;
       next.toggleAttribute('checked', previous.checked);
@@ -324,10 +326,11 @@ FM.core = {
     }
     next.setAttribute('data-fm-value-at', observed);
   },
-  preserveContinueValue: function (previous, next) {
+  preserveContinueValue: function (previous, next, token) {
     // Idiomorph invokes this callback for text nodes as well as elements.
     if (!previous || !previous.id || previous.id !== next.id || !previous.hasAttribute('data-fm-continue')
         || !next.hasAttribute('data-fm-continue')) { return; }
+    if (FM.core.screenIdentity(token || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)) { return; }
     var observed = Number(previous.getAttribute('data-fm-value-at')) || 0;
     if (observed <= (Number(next.getAttribute('data-fm-value-at')) || 0)) { return; }
     FM.core.writeContinueValue(next, previous.textContent,
@@ -390,7 +393,7 @@ FM.core = {
       if (password !== null) { next.value = password; }
     });
     fragment.content.querySelectorAll('[data-fm-continue]').forEach(function (next) {
-      FM.core.preserveContinueValue(document.getElementById(next.id), next);
+      FM.core.preserveContinueValue(document.getElementById(next.id), next, token);
     });
     document.getElementById('fmroot').replaceChildren(fragment.content);
   },
@@ -850,7 +853,7 @@ FM.core = {
             callbacks: { beforeNodeMorphed: function (previous, next) {
               FM.core.preserveDisabledButton(previous, next, b.t || FMTOKEN);
               FM.core.preserveCheckedValue(previous, next, seq, b.t || FMTOKEN);
-              FM.core.preserveContinueValue(previous, next);
+              FM.core.preserveContinueValue(previous, next, b.t || FMTOKEN);
               var password = FM.core.localPasswordValue(previous, next, b.t || FMTOKEN);
               if (password !== null) { passwords.set(previous, password); }
             }, afterNodeMorphed: function (element) {

@@ -50,6 +50,13 @@ test('a replacement body from another native owner never inherits the outgoing o
  s.core.preserveCheckedValue(checkbox(true),next,1,'Database');
  assert.equal(next.checked,false);assert.equal(s.core.toggleGuarded('row',1,'Database'),false);
 });
+test('an outgoing checkbox revision cannot overwrite a new screen sharing its id', () => {
+ const s = create();
+ const next = checkbox(false, 10);
+ s.core.preserveCheckedValue(checkbox(true, 11), next, 20, 'Database');
+ assert.equal(next.checked, false);
+ assert.equal(next.getAttribute('data-fm-value-at'), '10');
+});
 
 function continueButton(text, context, enabled, at) {
  const attributes = new Map([['data-fm-continue', ''], ['data-fm-command-context', context], ['data-fm-value-at', String(at)]]);
@@ -70,6 +77,15 @@ test('an older body cannot restore a previous Continue command or availability',
  assert.equal(next.getAttribute('data-fm-command-context'), 'continue:processing');
  assert.equal(next.getAttribute('data-fm-value-at'), '12');
  assert.equal(next.disabled, true);
+});
+test('a new owner keeps its own Continue action despite an outgoing newer revision', () => {
+ const {core} = create();
+ const previous = continueButton('Processing', 'continue:processing', false, 12);
+ const next = continueButton('Continue', 'continue:advance', true, 11);
+ core.preserveContinueValue(previous, next, 'Inbox');
+ assert.equal(next.textContent, 'Continue');
+ assert.equal(next.getAttribute('data-fm-command-context'), 'continue:advance');
+ assert.equal(next.disabled, false);
 });
 
 test('a newer body can replace a disabled Continue with its fresh command', () => {

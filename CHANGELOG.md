@@ -32,6 +32,7 @@ Version 0.1.0 is the first public release.
 - Keep message reading focused on the current screen and avoid overlapping checks for the newly opened email.
 - Preserve the detailed match readout when a delayed first tap arrives after the second, and ignore stale shortcut replies from another screen.
 - Keep a delayed Alt+I failure from interrupting the latest description.
+- Show the new screen's selection and Continue command when it reuses a control identifier from the previous screen.
 
 ## [0.10.0] - 2026-12-29
 
