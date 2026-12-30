@@ -1645,3 +1645,14 @@ The five screen families ran 617, 629, 655, 619, 622 times in message, form, Cal
 `pwsh -NoProfile -File artifacts/stability-package.ps1` verified the local 32-file payload, production profile, absence of developer tools and debug symbols, and native reference checks on Steam 27314995 with 471 types and 5,341 members. Manifest SHA256 7FBFBD32A717953BC3F01E7509091ADDC967B88BF35C31846A0887C4FC6A6C90. Logs artifacts/stability-package-live-precheck.log and stability-roundtrip-precheck.log.
 
 `pwsh -NoProfile -File artifacts/stability-roundtrip-precheck.ps1` used those exact 32 files in a disposable 37-file archive with a synthetic loader. Clean install and upgrade from a synthetic 0.9.0 both passed with 36 receipt files, exact payload bytes, simulated damage, repair and removal. The original configuration, synthetic save and unrelated mod survived. The game installation was read only for the compatibility check. No game launch, deployment or remote release occurred.
+
+## Combined gate date-readback — e2fbd78
+
+97 commands and Release passed. 1767 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Twelve date-picker cases passed, including temporary and persistent post-commit read failures. Staged tree 149cabb3ff643694cf0b2d378cc55036fbf2103c. Logs artifacts/stability-gatedate-readback-*.log and stability-date-readback-build.log.
+
+- seed=4627 frames=50000 valid=20125 rejected=29875 elapsedMs=410
+- seed=4629 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4610 handles=275
+- {"seed":4630,"count":2000,"totals":[246,240,261,256,252,262,215,268],"pauses":0,"idleMs":0,"reads":3739,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3017.1978}
+- {"seed":4631,"count":10000,"totals":[1219,1292,1193,1296,1267,1287,1211,1235],"reads":13695,"updates":18727,"maxRetained":2}
+- elapsedMs=5032 rounds=246 executed=1480 expected=1480 expired=256 rejected=232 thrown=17 peak=8 pending=0 p95ms=33.241 handles=303 privateBytes=11075584 cpuMs=469 gc2=0
+- {"seed":4633,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

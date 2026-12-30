@@ -2168,3 +2168,11 @@ Origin 2d9e647. Run `pwsh -NoProfile -File tests/stability/installer-refresh.ps1
 ## BUG-090 — Keep the release list when the optional updater times out
 
 All ten startup scenarios passed with a controlled HTTP handler. The second timeout preserved the release state and logged one failed check. No external HTTP or real installer launch was involved. Rollback with git revert 7e995bd.
+
+## RACE-187 — Keep observing the date on the original field
+
+Origin cb81560. Run `pwsh -NoProfile -File tests/stability/date-owner.ps1`. A transient read previously escaped. The corrected hook confirmed the leap day with one click. A persistent interruption remained unconfirmed. See artifacts/stability-date-read-before.log and stability-date-read-after.log. Rollback with git revert e2fbd78.
+
+## RACE-188 — Format the verified day using the existing date helper
+
+The same twelve cases confirmed 29/02/2028 with an unavailable label, preserved the prior disabled and replaced field controls and never replayed confirmation. Native date selection remains pending. Rollback with git revert e2fbd78.

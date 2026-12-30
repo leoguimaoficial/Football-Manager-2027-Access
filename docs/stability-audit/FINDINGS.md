@@ -1723,3 +1723,11 @@ P1 isolated installer. InstallerForm.Refresh treated a timed-out catalog request
 ## BUG-090 — A self-update timeout interrupted an otherwise completed refresh
 
 P1 isolated installer. The optional update check could abort discovery after binding release choices. Retain the existing choices and reset the optional update label. Fixed in 7e995bd.
+
+## RACE-187 — A temporary date read error could hide a confirmed change
+
+P1 model. DateSelectorSession.Apply aborted after an interrupted read even though the game had committed the day. Keep observing within the original deadline and retain the screen and condition guards. Fixed in e2fbd78.
+
+## RACE-188 — A verified date could be lost on a supplementary label failure
+
+P1 model. A label read could fail after day, month and year were confirmed. Use the native caption when available and format the verified components otherwise. Fixed in e2fbd78.
