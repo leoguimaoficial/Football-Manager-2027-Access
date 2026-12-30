@@ -375,3 +375,7 @@ P1, FM.date. A cancelled month failed during a new opening and triggered generic
 ## A11Y-045 — A cancelled tactical reading speaks and invalid indices select the first instruction
 
 P1, FM.ti. A cancelled read still requested speech and an invalid index could display a different instruction as current. Fixed in fabb8d2.
+
+## RACE-042 — Repeated set-piece taker commands during one move
+
+P1, FM.takers. Two presses sent two priority actions. A delayed success could steal focus and an old refusal could interrupt another page. Fixed in 618845f.

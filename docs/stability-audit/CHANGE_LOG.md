@@ -615,3 +615,9 @@
 - P1, origin dc60fee, candidate fabb8d2. Run `node tests/stability/companion-browser.cjs`. Cancel a remote read and reject the response. Speech rose from 17 to 18. An out-of-range index would fall back to the first option.
 - Cause — the error path overlooked cancellation. Check the live select and request ownership, validate the index before population and release deferred reads on failure.
 - Verification — cancellation, movement, malformed and unavailable indices, a valid setting and Escape passed. 53 focused, 223 JS, nine distribution, 1720 mod and seven script suites passed. Tactics fixture and seed 2838 passed. Release clean. Native editor and manual NVDA pending. Rollback with git revert fabb8d2.
+
+## RACE-042 — Keep taker commands tied to the original activation
+
+- P1, origin d3c1b42, candidate 618845f. Run `node tests/stability/companion-browser.cjs` and press Enter twice on Bia’s Up action before delivery. Two requests reached the controlled transport.
+- Cause — taker and panel buttons bypassed the normal pending-action lifetime. Share its guard through the authoritative read, respect the originating visit and retire the handoff on new input.
+- Verification — one command across the response and body boundary, logical player priority and status, removal, panel activation, later cursor movement and late refusal passed. 113 focused, 223 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2839 and tactics fixture passed. Release clean. Native taker commands and manual NVDA pending. Rollback with git revert 618845f.
