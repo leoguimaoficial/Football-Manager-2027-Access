@@ -1004,6 +1004,7 @@ FM.core = {
       // action refresh before SSE announces the identity change. Observe the
       // real DOM transition too, so that arrival still captures the origin and
       // uses the same FM26 menu focus contract exactly once.
+      if (b.t && hasMenu(FMTOKEN) && !hasMenu(b.t)) { FM.core.menuStash = null; }
       if (FM.contextmenu && !FM.contextmenu.menu() && b.h.indexOf(' data-fm-menu') >= 0) {
         FM.contextmenu.wantFirst = true;
         if (!FM.core.menuStash) {
@@ -1094,6 +1095,7 @@ FM.core = {
       var changedOwner = b.t && FM.core.screenIdentity(b.t) !== FM.core.screenIdentity(FMTOKEN);
       if (changedOwner) {
         FM.core.bodyVisit++;
+        if (FM.sim?.token && FM.sim.token !== FM.core.screenIdentity(b.t)) FM.sim.cancel();
         // A body can also cross screens without a preceding notification.
         // A late page turn must not survive a return to the old token.
         FM.tablepager?.turns?.clear();
@@ -3425,15 +3427,12 @@ FM.contextmenu = {
     // 'screen' handler, because this resync advances FMTOKEN to the menu token before that event
     // arrives. Only kept if the menu actually opened.
     var preToken = FMTOKEN, preHtml = document.getElementById('fmroot').innerHTML;
-    var owner = FM.core.screenIdentity(preToken);
-    var revision = FM.core.screenEventRevision;
     var prior = FM.contextmenu.opening;
-    if (prior && prior.owner === owner && prior.revision === revision) { return; }
-    var request = { owner: owner, revision: revision };
+    if (prior && prior.current()) { return; }
+    var request = { current: FM.core.captureVisit() };
     FM.contextmenu.opening = request;
     function current() {
-      return FM.contextmenu.opening === request && FM.core.screenEventRevision === revision
-        && FM.core.screenIdentity(FMTOKEN) === owner;
+      return FM.contextmenu.opening === request && request.current();
     }
     return FM.core.command('/contextmenu?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(preToken), function (t) {
       // A screen event may already have installed the new menu and focus.

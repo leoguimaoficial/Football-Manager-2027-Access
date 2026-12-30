@@ -89,6 +89,8 @@ function opening() {
         document, FMTOKEN: 'person', hasMenu: token => token.includes('menu:'),
         stripMenu: token => token.split('\x1fmenu:')[0], FM: {core}
     };
+    const visit = source.indexOf('captureVisit: function');
+    vm.runInNewContext('Object.assign(FM.core, {' + source.slice(visit, source.indexOf('  command: function', visit)) + '});', context);
     vm.runInNewContext(source.slice(start, end + 3), context);
     return {context, core, client: context.FM.contextmenu, calls, spoken};
 }
