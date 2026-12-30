@@ -873,3 +873,7 @@ The frozen client and baseline completed 2,000 measured transitions sequentially
 | b0a7045 | 200 | 200 | 4 | 235.735 | 30.6 | 46.5 | 77.808 | 95.066 | 1765900 | 249 |
 
 In the 200-row throttled runs, the median accessibility measurements overlapped and the candidate p95 ranged from 95.066 to 106.087 ms. The 50-row candidate again had one elevated tail at 11.886 ms. No failed focus or accessible-name checks. Continue inspecting the short-table tail and the four additional listeners. No change to the accessibility contract was made for these timings.
+
+## Mixed form actions — 3f76338
+
+The Chromium client on 8982ee4 passed `node tests/stability/form-browser.cjs 3666 10000` in 54.324 s. The harness exercised 3,252 text, 3,403 numeric and 3,345 protected inputs. All 64 ordered pairs of eight modes occurred, including refusal, missing, changed and disabled buttons, a failed write and a body-only round trip. The 65,932 checks included POST ownership, no synthetic secret in the URL, no duplicate press, retained focus and zero pending action guards. Exactly 2,487 of the 10,000 sequences authorized an activation and 2,487 went to the controlled transport. Earlier seeds 3664 and 3665 passed 256, 512 and 10,000 sequences. Logs artifacts/stability-form-mixed*.log. No account, live form or business action was used.
