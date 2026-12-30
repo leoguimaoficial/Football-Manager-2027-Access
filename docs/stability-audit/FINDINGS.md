@@ -543,3 +543,7 @@ P1, FM.date.openCal. A search close replaced a rule behind a focused date button
 ## BUG-007 — An answer returning to a rebuilt panel loses its label grace
 
 P1, MarkerHold.Apply. Replacing an answer with another while retaining the number of controls kept its old grace counter. A returning answer exposed the unlabeled marker immediately. Fixed in 3fd707a.
+
+## RACE-062 — A late body reverts a live slider
+
+P1, HtmlRenderer and FM.core.preserveCheckedValue. A delayed response restored the prior range and value over a newer live update even with no edit pending. Fixed in a762c04.
