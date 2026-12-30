@@ -211,3 +211,7 @@ P1, FM.keycapture. A delayed second key used the new screen token after navigati
 ## RACE-030 — An unfinished edit follows a recycled input ID
 
 P1, FM.core.refresh. A new club form showed the previous manager draft. Fixed in f5d2244. Reproduced with synthetic screen identities in Chromium.
+
+## A11Y-019 — A delayed edit confirmation interrupts the next screen
+
+P1, FM.core.sayPost. A response from the former form initiated speech and another body read after the new form had already loaded. Fixed in 64d2754.

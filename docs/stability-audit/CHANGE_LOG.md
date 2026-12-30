@@ -370,3 +370,9 @@
 - P1, origin 1d85adb, candidate f5d2244. Run `node tests/stability/companion-browser.cjs`. Type São Paulo on the first form, refresh it, then switch to a second form with the same input ID. The new Club field displayed São Paulo instead of Porto.
 - Cause — active-value preservation excluded cross-screen edits only for passwords. Apply the same owner check to all protected edits. Keep the existing same-screen behavior.
 - Verification — the draft survived the first refresh. The second form displayed Porto and submitted Porto FC once with the new token. A third form with the same native value discarded the obsolete draft without sending an action. Gate 14 passed. Native play and manual NVDA pending. Rollback with git revert f5d2244.
+
+## A11Y-019 — Keep edit confirmations on their own screen
+
+- P1, origin 6830092, candidate 64d2754. Run `node tests/stability/companion-browser.cjs`. Submit a text change with Tab, navigate and deliver the first response after the next form. The client sent /speak with the old club and started /body again. Expected no additional requests.
+- Cause — the shared confirmation used the current screen at reply time. Check the initiating screen identity before speech or refresh. Preserve results across name revisions.
+- Verification — controlled Chromium passed for a delayed text reply, a slider confirmation after a name update and a late stepper reply. The fixture first needed an explicit evaluation argument, encoded token headers and the production slider query order. Seven focused, 220 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. Native speech and NVDA pending. Rollback with git revert 64d2754.
