@@ -16,10 +16,8 @@ namespace FM27Access.Plugin.Server;
 /// on the pitch. Sighted players read that off the pitch; consolidated into a grid, the row and
 /// column headers carry it instead.
 ///
-/// Extraction is live per render and holds no state beyond the adapters it hands back. A slot the
-/// walk cannot read is dropped from the map and noted, never guessed at — the grid then renders that
-/// cell empty, and <see cref="ScreenWalker"/> declines the whole consolidation if nothing was read,
-/// so the raw checkboxes survive rather than the section vanishing.
+/// Extraction is live per render. If a visible button cannot be mapped to
+/// one position, decline the grid so the original controls remain reachable.
 /// </summary>
 internal static class PositionPicker
 {
@@ -30,51 +28,51 @@ internal static class PositionPicker
     internal static Dictionary<string, IAccessibleElement> ReadToggles(VisualElement pitch)
     {
         var bySlot = new Dictionary<string, IAccessibleElement>();
-        Collect(pitch, bySlot);
+        if (!Collect(pitch, bySlot))
+        {
+            Degrade.Note("position picker: ambiguous or unmapped position, keeping the original controls");
+            bySlot.Clear();
+        }
         return bySlot;
     }
 
-    private static void Collect(VisualElement el, Dictionary<string, IAccessibleElement> bySlot)
+    private static bool Collect(VisualElement el, Dictionary<string, IAccessibleElement> bySlot)
     {
+        if (!ElementBridge.IsVisible(el)) return true;
         if (el.GetIl2CppType().Name == "FMPitchIndicator")
-        {
-            AddSlot(el, bySlot);
-            return;
-        }
+            return AddSlot(el, bySlot);
         for (int i = 0; i < el.hierarchy.childCount; i++)
-            Collect(el.hierarchy[i], bySlot);
+            if (!Collect(el.hierarchy[i], bySlot)) return false;
+        return true;
     }
 
     // One slot. An unoccupied slot holds no button at all (the formation simply has nobody there),
     // which is an empty cell, not a failure — only a slot that HAS a button we cannot turn into a
     // toggle is worth a note.
-    private static void AddSlot(VisualElement indicator, Dictionary<string, IAccessibleElement> bySlot)
+    private static bool AddSlot(VisualElement indicator, Dictionary<string, IAccessibleElement> bySlot)
     {
         string slot = indicator.name;
-        if (string.IsNullOrEmpty(slot)) return;
-
-        var button = FindPositionButton(indicator);
-        if (button == null) return;
+        VisualElement button = null;
+        if (!FindPositionButton(indicator, ref button)) return false;
+        if (button == null) return true;
+        if (string.IsNullOrEmpty(slot) || !PitchNavigation.TryGetCoord(slot, out _, out _)) return false;
 
         var adapter = ElementBridge.CreateAdapter(button, ElementClassification.Button);
-        if (adapter == null)
-        {
-            Degrade.Note($"position picker: slot '{slot}' has a button with no adapter");
-            return;
-        }
-        bySlot[slot] = adapter;
+        return adapter != null && bySlot.TryAdd(slot, adapter);
     }
 
-    private static VisualElement FindPositionButton(VisualElement el)
+    private static bool FindPositionButton(VisualElement el, ref VisualElement button)
     {
+        if (!ElementBridge.IsVisible(el)) return true;
         if (el.GetIl2CppType().Name == "SIButton"
             && Adapters.PitchPositionAdapter.IsPitchPositionButton(el))
-            return el;
-        for (int i = 0; i < el.hierarchy.childCount; i++)
         {
-            var found = FindPositionButton(el.hierarchy[i]);
-            if (found != null) return found;
+            if (button != null) return false;
+            button = el;
+            return true;
         }
-        return null;
+        for (int i = 0; i < el.hierarchy.childCount; i++)
+            if (!FindPositionButton(el.hierarchy[i], ref button)) return false;
+        return true;
     }
 }
