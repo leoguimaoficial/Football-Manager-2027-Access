@@ -791,3 +791,11 @@ P1, FM.core.pendingButtonAction used the button id alone within a page. A replac
 ## RACE-086 — An earlier condition adjustment spoke over a newer value
 
 P1, FM.core.step used the unguarded feedback path. A delayed response announced 12 after the replacement control showed 16. Use the existing edit guard for a select and its native command context. Fixed in 4790797.
+
+## EXP-020 — Sort feedback survives a detached or changed column
+
+P1, HeaderHandle.Activate. The delayed callback read and announced a detached or hidden header, a replacement column and a previous screen. Candidate 1ce576d on codex/stability-sort-feedback.
+
+## EXP-021 — Two quick sorts interrupt speech with the same result twice
+
+P1, HeaderHandle.Activate. Two handles observed the final sort state independently. Candidate 1ce576d on codex/stability-sort-feedback.
