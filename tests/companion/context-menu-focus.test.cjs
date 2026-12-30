@@ -77,3 +77,51 @@ test('a failed or replaced menu does not replay a queued Back', () => {
     assert.equal(sent.length, 2);
     assert.equal(client.move, null);
 });
+
+function opening() {
+    const calls = [], spoken = [];
+    const document = { querySelector: () => null, getElementById: () => ({innerHTML: '<p>Original</p>'}) };
+    const core = {
+        screenIdentity: token => token, refresh() {}, say: text => spoken.push(text),
+        command(url, reply) { return new Promise(resolve => calls.push({url, reply: value => { reply(value); resolve(); }})); }
+    };
+    const context = {
+        document, FMTOKEN: 'person', hasMenu: token => token.includes('menu:'),
+        stripMenu: token => token.split('\x1fmenu:')[0], FM: {core}
+    };
+    vm.runInNewContext(source.slice(start, end + 3), context);
+    return {context, core, client: context.FM.contextmenu, calls, spoken};
+}
+
+test('repeated context gestures while opening issue one request', async () => {
+    const s = opening();
+    const request = s.client.open('card');
+    s.client.open('card');
+    assert.equal(s.calls.length, 1);
+    s.calls[0].reply('Opened menu');
+    await request;
+    assert.equal(s.client.wantFirst, true);
+    assert.equal(s.core.menuStash.base, 'person');
+});
+
+test('an old open reply cannot replace a newer menu stash or request its first item', async () => {
+    const s = opening();
+    const request = s.client.open('card');
+    s.context.FMTOKEN = 'other\x1fmenu:';
+    s.core.menuStash = {base: 'other', html: '<p>New</p>'};
+    s.calls[0].reply('Opened menu');
+    await request;
+    assert.equal(s.core.menuStash.base, 'other');
+    assert.equal(s.client.wantFirst, false);
+});
+
+test('a menu already installed by a screen event does not refocus its first item on reply', async () => {
+    const s = opening();
+    const request = s.client.open('card');
+    s.context.FMTOKEN = 'person\x1fmenu:';
+    s.core.menuStash = {base: 'person', html: '<p>Original</p>'};
+    s.calls[0].reply('Opened menu');
+    await request;
+    assert.equal(s.client.wantFirst, false);
+    assert.equal(s.client.opening, null);
+});

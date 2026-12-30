@@ -2726,6 +2726,7 @@ FM.contextmenu = {
   // successful companion-driven open and on the SSE page->menu transition (a menu opened from
   // in-game); consumed by focusFirst on the first refresh that renders the marker.
   wantFirst: !!document.querySelector('ul[data-fm-menu]'),
+  opening: null,
 
   open: function (id) {
     // Snapshot the page beneath BEFORE the open resync replaces #fmroot with the modal menu, so the
@@ -2733,7 +2734,14 @@ FM.contextmenu = {
     // 'screen' handler, because this resync advances FMTOKEN to the menu token before that event
     // arrives. Only kept if the menu actually opened.
     var preToken = FMTOKEN, preHtml = document.getElementById('fmroot').innerHTML;
+    var owner = FM.core.screenIdentity(preToken);
+    if (FM.contextmenu.opening && FM.contextmenu.opening.owner === owner) { return; }
+    var request = { owner: owner };
+    FM.contextmenu.opening = request;
     return FM.core.command('/contextmenu?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(preToken), function (t) {
+      // A screen event may already have installed the new menu and focus.
+      // Its stash belongs to that transition, not this delayed response.
+      if (FM.contextmenu.opening !== request || FM.core.screenIdentity(FMTOKEN) !== owner) { return; }
       // Success ("Opened menu") is redundant — the menu renders and the screen reader reads it — so
       // only an honest gap ("No context menu here.", "did not open", "Refresh") is spoken. Then resync.
       if (t === 'Opened menu') {
@@ -2743,6 +2751,8 @@ FM.contextmenu = {
         FM.core.say(t);
       }
       FM.core.refresh();
+    }).finally(function () {
+      if (FM.contextmenu.opening === request) { FM.contextmenu.opening = null; }
     });
   },
 
