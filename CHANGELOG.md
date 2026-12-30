@@ -21,6 +21,7 @@ Version 0.1.0 is the first public release.
 - Check the starting row before extending a bulk selection and report the actual count after an interrupted selection or clear.
 - Confirm the selected row in single-choice tables even if the optional row label is unavailable.
 - Preserve the new-message focus after Continue when the game takes longer to answer.
+- Preserve a confirmed Continue action when its callback reports a late error after processing or a new message begins.
 - Preserve existing BepInEx configuration encoding and stop before changing a file that cannot be decoded.
 - Start the installer with the system language or bundled guide when the corresponding saved record is empty.
 - Verify the date on the original field after a late error from the calendar confirmation button.

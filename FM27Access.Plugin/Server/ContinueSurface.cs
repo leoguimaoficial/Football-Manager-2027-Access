@@ -53,9 +53,8 @@ internal static class ContinueSurface
         return !RibbonCovered() && InteractivePanels.Current().Any(view => view.Panel.Pointer == owner.Pointer);
     }
 
-    internal static void RecordRibbonPress(IAccessibleElement element)
+    private static void RecordRibbonPress(IAccessibleElement element, SI.Bindable.Panel owner)
     {
-        if (RibbonOwner(element) is not { } owner) return;
         if (_recentRibbonPresses.Count == RecentPressLimit) _recentRibbonPresses.Dequeue();
         _recentRibbonPresses.Enqueue(RibbonContext(element, owner, HtmlRenderer.ButtonDisplay(element)));
         NativeActionChanged();
@@ -157,6 +156,31 @@ internal static class ContinueSurface
         }
     }
 
+    internal static string Activate(IAccessibleElement element, string success)
+    {
+        var owner = RibbonOwner(element);
+        if (owner == null)
+        {
+            element.Activate();
+            return success;
+        }
+
+        bool messageOpen = MessageViewSurface.IsOpen();
+        RecordRibbonPress(element, owner);
+        // The press itself advances the revision. Only a subsequent native
+        // transition or a newly opened message can confirm an interrupted call.
+        long dispatched = _actionRevision;
+        try { element.Activate(); }
+        catch (Exception ex)
+        {
+            Degrade.Note($"Continue callback interrupted ({ex.GetType().Name})");
+            if (_actionRevision == dispatched && !Patches.ContinueStatePatch.IsProcessing
+                && (messageOpen || !MessageViewSurface.IsOpen()))
+                return "Continue could not be confirmed. Check the current screen before trying again.";
+        }
+        return success;
+    }
+
     internal static string Press(string context = null)
     {
         try
@@ -169,9 +193,7 @@ internal static class ContinueSurface
                 if (ServerText.IsDisabled(hit.Value.Element) || !hit.Value.Element.CanActivate)
                     return "continue not available";
                 DropdownSessionManager.CloseCurrentOnMainThread();
-                RecordRibbonPress(hit.Value.Element);
-                hit.Value.Element.Activate();
-                return "";
+                return Activate(hit.Value.Element, "");
             });
         }
         catch (Exception ex)

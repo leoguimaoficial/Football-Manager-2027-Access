@@ -1543,9 +1543,7 @@ internal static class ServerHandles
             if (!El.CanActivate) return ServerText.Clean(El.GetAnnouncement()) + " is not activatable.";
             var ann = ServerText.Clean(El.GetAnnouncement());
             MessageViewSurface.BeforeNativeContentAction(El);
-            ContinueSurface.RecordRibbonPress(El);
-            El.Activate();
-            return "Activated " + ann;
+            return ContinueSurface.Activate(El, "Activated " + ann);
         }
 
         public override VisualElement ContextMenuElement()
