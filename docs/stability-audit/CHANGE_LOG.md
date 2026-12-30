@@ -1884,3 +1884,19 @@ Origin 093fc2a. The simulated picker returned a value key with no selected index
 ## RACE-152 — Preserve the verified result while closing the menu once
 
 Origin 093fc2a. The quick leaf changed to Bia and reported a menu error after two hide attempts. The corrected case closed once and announced the verified player. See artifacts/stability-substitution-repro2.log and stability-substitution-final.log. Run `pwsh -NoProfile -File tests/stability/substitution-outcomes.ps1`. The full gate included the browser substitution, delayed confirmation, failed-response and duplicate-command checks. Native and manual NVDA qualification pending. Rollback with git revert 514ac42.
+
+## A11Y-085 — Follow the new first message after an accepted Continue
+
+Origin 514ac42. Run `node tests/stability/continue-inbox.cjs`. The original direct response retained message 33 on the last row after message 44 arrived at the top. The corrected shortcut and ribbon button each issued a single action and landed on 44. See artifacts/stability-continue-before.log, stability-continue-repro.log and stability-continue-final.log. Native scroll position and NVDA remain pending. Rollback with git revert 4f72d7e.
+
+## A11Y-086 — Reconcile the subject by message identity after Continue
+
+Origin 514ac42. The original recycled row changed from 33 to 99 without changing the focused id. The corrected case followed the new first message. Reordering alone retained 33 at its new button. After a delayed settle, message 44 followed its new id. See artifacts/stability-continue-before.log and stability-continue-extended.log. Run `node tests/stability/continue-inbox.cjs`. Rollback with git revert 4f72d7e.
+
+## A11Y-087 — Use the actual message identity from the modal on return
+
+Origin 514ac42. The original close returned to message 33 after the modal for 44. The corrected flow restored 44 in the full list and the first remaining entry in Unread. The first unread trial needed an explicit second response for the existing tab refresh. See artifacts/stability-continue-after.log, stability-continue-after2.log and stability-continue-final.log. The first JS gate also found 12 controlled targets without hasAttribute. The corrected optional lookup passed all 281 cases. See stability-continue-unit.log and stability-continue-unit-after.log. Rollback with git revert 4f72d7e.
+
+## RACE-153 — Recognize the already delivered modal on command completion
+
+Origin 514ac42. Run `node tests/stability/continue-inbox.cjs`. The first event-first trial returned to the last row. The corrected trial returned to the actual message, preserved a later keyboard or pointer choice, and withheld handoff on refusal and on another screen. See artifacts/stability-continue-event-before.log, stability-continue-event-after.log and stability-continue-final.log. Rollback with git revert 4f72d7e.

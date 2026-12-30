@@ -1138,3 +1138,18 @@ Interval p95 31.599–36.541 ms with injected frame withholding. Process handles
 - {"seed":3958,"count":10000,"totals":[1320,1215,1207,1250,1255,1204,1222,1327],"reads":13705,"updates":18795,"maxRetained":2}
 - elapsedMs=5028 rounds=205 executed=1328 expected=1328 expired=136 rejected=176 thrown=24 peak=8 pending=0 p95ms=33.354 handles=283 privateBytes=10637312 cpuMs=406 gc2=0
 - {"seed":3960,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate continueInbox — 4f72d7e
+
+82 commands and Release passed. 1760 mod, seven script suites, 90 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The additional Chromium fixture passed 15 Continue and message-return scenarios. The 281 existing unit tests passed after correcting the initial control lookup. Staged tree 564aa70bc78c19fd50d35f13a18c1387b658cbd9. Logs artifacts/stability-gatecontinueInbox-*.log and stability-continueInbox-build.log.
+
+- seed=3968 frames=50000 valid=20055 rejected=29945 elapsedMs=412
+- seed=3970 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4544 handles=275
+- {"seed":3971,"count":2000,"totals":[235,246,227,261,258,257,269,247],"pauses":0,"idleMs":0,"reads":3773,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3096.5626}
+- {"seed":3972,"count":10000,"totals":[1220,1319,1241,1275,1279,1180,1242,1244],"reads":13769,"updates":18708,"maxRetained":2}
+- elapsedMs=5030 rounds=209 executed=1320 expected=1320 expired=160 rejected=192 thrown=11 peak=8 pending=0 p95ms=33.768 handles=267 privateBytes=10973184 cpuMs=219 gc2=0
+- {"seed":3974,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Repeated Continue dispatch and return — 4f72d7e
+
+A separate Chromium stress driver at artifacts/stability-inbox-soak.cjs exercised 4–24 synthetic message rows, direct and modal advances, delayed binding, reordered entries, stale DOM ids and explicit user choices. The first run had assumed a fixed microtask count. The corrected driver waits for the actual body request, capped at 25 microtasks, and checks the expected message id, settled state and exact command count. Seed 3974 passed 1,500 cycles with 3,546 reads and 1,670 commands. Seed 3980 passed 10,000 cycles with 23,787 reads and 11,268 commands including 1,268 closes. No outstanding messages. See artifacts/stability-inbox-soak.log, stability-inbox-soak2.log and stability-inbox-soak3.log.

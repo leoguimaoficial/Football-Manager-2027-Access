@@ -1439,3 +1439,19 @@ P1 model, DropdownSessionManager.Select. The ordinary dropdown index could be ab
 ## RACE-152 — A cleanup failure overwrote a confirmed quick substitution
 
 P1 model, DropdownSessionManager.Select. A quick substitution confirmed the target, but an exception closing the submenu converted the result into a generic error and triggered another hide. Use the existing main-thread close path after observing the change. Fixed in 514ac42.
+
+## A11Y-085 — Continue left focus at the bottom of the growing inbox
+
+P1 controlled Companion, FM.msgview. A new first message appeared while the browser retained its previous focus at the bottom. Track the visible native message identities before the command and follow the new first record on an accepted advance. Fixed in 4f72d7e.
+
+## A11Y-086 — A recycled inbox button could change the subject under focus
+
+P1 controlled Companion, FM.msgview.restoreContinue. Reordering and replacement both reused a previous button id. Resolve the target using the native message id and reject ambiguous matches. Fixed in 4f72d7e.
+
+## A11Y-087 — Closing a native message selected by Continue returned to an older row
+
+P1 controlled Companion, FM.msgview. The native selection bypassed the manual open path and missed its return metadata. Capture the delivered item and reuse the existing unread and all-message return paths. Fixed in 4f72d7e.
+
+## RACE-153 — A message arriving before the Continue reply lost the return target
+
+P1 controlled Companion, FM.core.command. A native screen event completed before the press response. The later response established acceptance but missed the previous focus hook. Reconcile an already-present modal and respect subsequent input. Fixed in 4f72d7e.
