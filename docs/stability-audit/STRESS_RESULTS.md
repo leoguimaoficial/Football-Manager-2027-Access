@@ -786,3 +786,14 @@ Run started 2026-12-30T13:37:58.141Z with Chromium 149.0.7827.55. `node tests/st
 ## Concurrent loopback readers — cfa28a6
 
 `pwsh -NoProfile -File tests/stability/events.ps1 -Readers` held eight TCP connections on the isolated loopback listener. A separate body read completed while all eight streams were active. Each stream ran the production stale-source decision twice with the same synthetic revision, delivered one restructure frame and closed. No registered clients remained. The regular browser reconnect, listener restart and slow-client modes also passed. The blocked stream released after 10.029 s and the independent read took 61 ms. Logs artifacts/stability-events-merged-0.log through stability-events-merged-3.log. The fixture controls native input and does not attach to a game or real Companion.
+
+## Combined gate possessionOrder — 6e71611
+
+72 commands and Release passed. 1755 mod, seven script suites, 73 installer, 280 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The controlled match fixture passed 15 assertions, including 10,000 current observations and 20,000 late samples at seed 3620. The separate Debug developer build covered the optional trace path. Staged tree 14709e99348d3bbd989ca4c308052ea9fd013cec. Logs artifacts/stability-gatepossessionOrder-*.log and stability-possessionOrder-build.log.
+
+- seed=3624 frames=50000 valid=19967 rejected=30033 elapsedMs=474
+- seed=3626 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4543 handles=275
+- {"seed":3627,"count":2000,"totals":[251,245,224,258,260,279,247,236],"pauses":0,"idleMs":0,"reads":3776,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3069.2801}
+- {"seed":3628,"count":10000,"totals":[1199,1229,1249,1284,1251,1232,1289,1267],"reads":13830,"updates":18839,"maxRetained":2}
+- elapsedMs=5048 rounds=207 executed=1328 expected=1328 expired=152 rejected=176 thrown=23 peak=8 pending=0 p95ms=33.434 handles=289 privateBytes=11186176 cpuMs=312 gc2=0
+- {"seed":3630,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

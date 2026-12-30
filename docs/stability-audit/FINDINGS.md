@@ -1307,3 +1307,23 @@ P1 model, InteractivePanels. The background watcher could recover without a new 
 ## RACE-132 — A recovered panel notification was consumed by a single stream
 
 P1 model, SseStreamer. When another render recovered the panel query, a shared flag allowed only one stream to reread the same screen. Track the recovery revision per connection. Fixed in 1eedb9d.
+
+## RACE-133 — A failed audio dispatch cleared confirmed possession
+
+P1 model, SseStreamer. A failed read supplied the same empty control pair as a real break. The shared arbiter and event bookmark were cleared even though no break was observed. Only a successful native audio read can advance shared evidence. Fixed in 6e71611.
+
+## RACE-134 — A delayed gap erased a newer possession claim
+
+P1 model, SseStreamer. A delayed viewer could process an old gap after a newer claim, bypassing the turnover index check. Order updates under the shared lock and stamp the spoken holder there. Fixed in 6e71611.
+
+## RACE-135 — A delayed restart replaced the current touch holder
+
+P1 model, TouchPossession. The touch tracker received late restarts independently of the arbiter. Accept the same native revision at the separate touch lock and guard goal resets against newer play. Fixed in 6e71611.
+
+## RACE-136 — An unreadable sample suppressed replay arrival
+
+P1 model, Companion audio. A missing playback sample erased the previous state before a replay started. Preserve its state until a successful sample or a new match. Fixed in 6e71611.
+
+## RACE-137 — A missed sample suppressed the replay exit cue
+
+P1 model, Companion audio. A timeout during replay hid the return to live play. Use the same observation guard on both edges. Fixed in 6e71611.

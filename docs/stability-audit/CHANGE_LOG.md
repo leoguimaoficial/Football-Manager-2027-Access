@@ -1752,3 +1752,23 @@ Run `pwsh -NoProfile -File tests/stability/panel-recovery.ps1`. A failed render 
 ## RACE-132 — Acknowledge panel recovery independently for each connected client
 
 The panel-recovery fixture previously notified only one of two clients following successful rendering. Both now receive a refresh and neither repeats it. The six assertions passed in the controlled model. Actual native and concurrent Companion sessions remain pending. Rollback with git revert 1eedb9d.
+
+## RACE-133 — Keep the last proven claim across an unreadable sample
+
+A failed dispatch cleared the opposition claim and index 11. Both now survive. A genuine break still resets the bookmark and the next period baselines independently. Run `pwsh -NoProfile -File tests/stability/possession-stream.ps1`. See artifacts/stability-possession-stream-first.log and stability-possession-stream-final.log. Native playback and audible cues remain pending. Rollback with git revert 6e71611.
+
+## RACE-134 — Order shared possession by native read revision
+
+After a newer sample at index 12, an old gap previously cleared both the holder and index. The corrected model preserved them across 20,000 late gaps. Run `pwsh -NoProfile -File tests/stability/possession-stream.ps1`. See artifacts/stability-possession-stream-first.log and stability-possession-stream-final.log. Native playback and audible cues remain pending. Rollback with git revert 6e71611.
+
+## RACE-135 — Apply touch evidence as an ordered batch
+
+An old restart previously gave the ball to the reference side after an opposition claim. The new checks preserve the latest holder when a delayed batch or goal arrives and still clear it on a current goal. Run `pwsh -NoProfile -File tests/stability/possession-stream.ps1`. See artifacts/stability-possession-stream-first.log and stability-possession-stream-final.log. Native playback and audible cues remain pending. Rollback with git revert 6e71611.
+
+## RACE-136 — Retain the last replay state across a missed read
+
+The timeout between live play and replay previously suppressed the start cue. It now produces one start without repetition. Run `pwsh -NoProfile -File tests/stability/possession-stream.ps1`. See artifacts/stability-possession-stream-first.log and stability-possession-stream-final.log. Native playback and audible cues remain pending. Rollback with git revert 6e71611.
+
+## RACE-137 — Keep a replay exit observable after interrupted playback
+
+The replay exit after a missed sample now produces exactly one cue. A confirmed dead period still clears the state. Run `pwsh -NoProfile -File tests/stability/possession-stream.ps1`. See artifacts/stability-possession-stream-first.log and stability-possession-stream-final.log. Native playback and audible cues remain pending. Rollback with git revert 6e71611.
