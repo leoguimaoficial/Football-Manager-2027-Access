@@ -1023,3 +1023,15 @@ P1, PlayerNameRequests.OnName. The controlled source returned a foreign referenc
 ## EXP-047 — Two controlled requests on one key can lose their answers
 
 P1, PlayerNameRequests.NameFor and OnName. A synchronous cached answer on a reused key displaced the pending request for a different record. Candidate 15480d8 on codex/stability-name-callbacks.
+
+## A11Y-077 — Held Enter reverses attribute sorting
+
+In Chromium two Enter keydowns with a single release reversed the expected descending order to ascending. The same gesture now leaves Passing, Pace and Vision in descending order with the correct aria-sort. A new press reverses the order and retains header focus. Fixed in 1277f5c.
+
+## A11Y-078 — Held Enter dismisses an opening calendar
+
+Two Enter keydowns before the February response left focus on the opener instead of February 29. The same controlled response now focuses day 29, passes the grid accessibility audit and retains ordinary date selection. Fixed in 1277f5c.
+
+## A11Y-079 — Held Enter closes a player card after the response
+
+On the completed response a repeated keydown cleared the current player before a genuine selection. The same gesture now keeps the card open, and a separate Profile press emits exactly one selection with focus back on the card. Fixed in af46f78.

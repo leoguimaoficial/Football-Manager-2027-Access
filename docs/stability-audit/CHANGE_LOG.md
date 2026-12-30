@@ -1447,3 +1447,22 @@
 ## EXP-047 — Separate binding keys by record identity
 
 - P1, origin 0b75fe8. The original model lost both names on an immediate callback followed by an earlier delayed reply. Track the native key and verified record together. All eleven checks passed, including 10,000 shuffled names at seed 3211 with injected foreign and duplicate replies. The key reuse is simulated. Confirm actual key lifetime, native callbacks and language renewal in an isolated session before integrating. Rollback with git revert 15480d8.
+
+## A11Y-077 — Single sort per physical press
+
+- P1, Companion keyboard handling and FM.attrs.sort. Origin acdbcf4, candidate 1277f5c.
+- Run `node tests/stability/companion-browser.cjs` with a neutral attributes table in Chromium. Two Enter keydowns, one release. Expected descending and Passing, Pace, Vision. Before, a second native click reversed the order and aria-sort to ascending (artifacts/stability-attrs-held-before.log). After, the first sort remains descending. A new press reverses it and preserves header focus.
+- The keydown repeat guard omitted the sort opener. Add this control to the existing guard in app.js. Keep mouse clicks, distinct presses and ordinary button action tracking. The companion fixture also verifies that an opening player card accepts only the first press during the pending read.
+- Controlled tests and Release passed. See the 20 targeted commands in artifacts/stability-gateheld-*.log, including seed 3220 and seed 3221. Shared validation below. Rollback with git revert 1277f5c.
+
+## A11Y-078 — Calendar opening retains the selected day
+
+- P1, Companion keyboard handling and FM.date.toggle. Origin acdbcf4, candidate 1277f5c.
+- Run `node tests/stability/calendar-browser.cjs`. Hold Enter on the date button during the February response. The repeated activation dismissed the opening calendar. Expected February 29, observed focus on the opener (artifacts/stability-held-calendar-before.log). After, focus lands on day 29. Grid labels, the accessibility audit and explicit day selection pass.
+- Extend the same guard to date openers. Keep distinct presses, arrow navigation and Escape. The calendar fixture passed after the fix and the shared 20-command gate passed. Rollback with git revert 1277f5c.
+
+## A11Y-079 — Keep a player card open across a held key
+
+- P1, Companion FM.player.toggle. Origin 1277f5c, candidate af46f78. Run `node tests/stability/companion-browser.cjs`. Keep Enter held on the card until the panel response arrives, then repeat. The pending guard has ended and a second click closes the card (artifacts/stability-held-player-state-before.log). Expected card, observed null. Attempting to select Profile emitted no command (stability-held-leaf-before.log).
+- Extend the existing repeat guard to player openers. After, the same gesture retains the expanded state and session. A separate Profile press emits exactly one selection and preserves focus and return behavior. Keep explicit open, close, Escape and submenu interactions.
+- All three keyboard fixes passed the shared cumulative gate. Controlled Chromium only. Native FM27, WebView2 and manual NVDA remain untested in the absence of a disposable live session. The timing checks cover the existing synthetic navigation workload. Recheck held activation on inbox rows after the transport response. Rollback with git revert af46f78.
