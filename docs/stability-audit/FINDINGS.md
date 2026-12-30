@@ -567,3 +567,7 @@ P1, FM.dropdown.key. A held Enter reopened the menu after a refusal and the body
 ## A11Y-067 — Alt+Enter submits an unintended tactical change
 
 P1, FM.ti.key and FM.spmove.key. With a tactical option highlighted, Alt+Enter submitted it instead of using Continue. Both the instruction selector and the set-piece destination reproduced the same shortcut error. Fixed in 3684b63.
+
+## RACE-064 — A confirmed set-piece move can be submitted twice
+
+P1, FM.spmove.key and commit. A new Enter on the old select after acknowledgement and before the body sent a second activation against a spent move handle. Fixed in ce577bf.

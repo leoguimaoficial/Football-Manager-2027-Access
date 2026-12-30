@@ -897,3 +897,9 @@
 - P1, origin 25191cf, candidate 3684b63. Run `node tests/stability/companion-browser.cjs`. Highlight an instruction or set-piece destination and press Alt+Enter. Exit 1 on /teaminstructions/set and /activate?id=move-id respectively (artifacts/stability-tacticglobalbefore.log and artifacts/stability-spglobalbefore.log).
 - Both key handlers ran before Continue and matched the physical code without checking modifiers. Route modified keys to the existing global handlers while preserving ordinary navigation and commits.
 - After, a closed instruction stayed closed and each highlighted choice sent only /continue/press. Control and Meta did not submit either choice. 115 focused, 227 JS, nine distribution, 1732 mod, seven scripts, Companion, calendar, dropdown, player panel, navigator, tactics, search, seed 2944 and Release passed. Native gameplay and manual NVDA pending. Rollback with git revert 3684b63.
+
+## RACE-064 — Keep the old move unavailable until its replacement arrives
+
+- P1, origin 3684b63, candidate ce577bf. Run `node tests/stability/companion-browser.cjs`. Move a player to Box Threats, acknowledge success, hold the new body and press Enter again. Exit 1, two activations (artifacts/stability-movementbefore.log).
+- The selection guard expired at acknowledgement but the old control could still submit its handle. Use the existing pending destination until the next body, independently of focus ownership. Ignore repeated activation keys and retain normal navigation away.
+- After, a repeated and a fresh Enter sent no additional move. The destination header received focus with its new count. All five move cases, 115 focused, 227 JS, nine distribution, 1732 mod, seven scripts, Companion, calendar, dropdown, player panel, navigator, tactics, search, seed 2945 and Release passed. Native move and manual NVDA pending. Rollback with git revert ce577bf.
