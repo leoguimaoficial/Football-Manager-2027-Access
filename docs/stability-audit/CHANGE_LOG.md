@@ -573,3 +573,9 @@
 - P1, origin 309f00d, candidate 77430fc. Run `node tests/stability/companion-browser.cjs`. Use a dialog with Close followed by a two-option native radio group. Select the first radio and press Tab. Focus left the dialog instead of cycling to Close.
 - Cause — the edge check treated every radio as a separate Tab stop. Match a group by name and form. When wrapping to a group, prefer the checked option.
 - Verification — both directions, either edge and no unintended selection passed. A standalone Chromium check reproduced return to the last focused radio in an unchecked group, so the fixture follows this native behavior. Gate 25 passed. WebView2 and manual NVDA pending. Rollback with git revert 77430fc.
+
+## A11Y-039 — Keep reply focus through suppressed keyboard input
+
+- P1, origin 7df4810, candidate 2962a4f. Run `node tests/stability/inbox-browser.cjs`. Hold Enter on the conversation answer and deliver an updated question. The old answer retained focus instead of the new question.
+- Cause — the capture handler removed the pending handoff before the common keyboard handler could filter repeat keys and modifiers. Move cancellation to the shared input path after those checks.
+- Verification — held Enter and Shift preserved the reply, a rich replacement regained focus, and deliberate Tab preserved the new control. Three requests for three answers and a clean axe scan. Seventy-five focused, 221 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2826 passed 2000 transitions. Release clean. Native conversation and manual NVDA pending. Rollback with git revert 2962a4f.

@@ -347,3 +347,7 @@ P1, FM.bookmarks and FM.core.failPost. The previous page’s bookmark and vacati
 ## A11Y-038 — Tab escapes a modal at a radio group
 
 P1, FM.dialog. A selected radio followed by another option at the end of the dialog allowed Tab to move focus out of the modal. Fixed in 77430fc.
+
+## A11Y-039 — A held Enter loses the next conversation reply
+
+P1, FM.conversation. A held answer key sent one request but the new dialogue left focus on the answer button. Fixed in 2962a4f.
