@@ -38,7 +38,13 @@ namespace SI.Bindable
         public Action click;
         public SICheckBox() { type = "SICheckBox"; }
         public void SimulateCheckboxClick() => click();
-        public void SetValueWithoutNotify(bool state) { value = state; }
+        public string Cleanup;
+        public void SetValueWithoutNotify(bool state)
+        {
+            if (Cleanup == "before") throw new InvalidOperationException("before");
+            value = state;
+            if (Cleanup == "after") throw new InvalidOperationException("after");
+        }
     }
 }
 static class ElementBridge
@@ -70,15 +76,17 @@ static class Program
     static int Main()
     {
         int errors = 0;
-        foreach (var mode in new[] { "normal", "committed", "before", "unchanged", "selected", "disabled", "rebound", "detached", "replaced" })
+        foreach (var mode in new[] { "normal", "committed", "before", "unchanged", "selected", "disabled", "rebound", "detached", "replaced",
+            "cleanup-after", "cleanup-before", "ambiguous", "empty" })
         {
             int clicks = 0;
             var table = new VisualElement { Pointer = 1 };
             var row = new VisualElement { type = "TableRowNavigatable", Pointer = 2 };
             var name = new TextElement { text = "Our routine" };
-            var old = new SICheckBox { value = mode != "selected", Pointer = 3 };
+            var old = new SICheckBox { value = mode is not ("selected" or "empty"), Pointer = 3,
+                Cleanup = mode == "cleanup-after" ? "after" : mode == "cleanup-before" ? "before" : null };
             var target = new SICheckBox { value = mode == "selected", enabledInHierarchy = mode != "disabled", Pointer = 4 };
-            var other = new SICheckBox { Pointer = 5 };
+            var other = new SICheckBox { Pointer = 5, value = mode == "ambiguous" };
             row.hierarchy.AddRange([name, old, target, other]);
             table.hierarchy.Add(row);
             target.click = () =>
@@ -96,10 +104,12 @@ static class Program
             string result;
             try { result = handle.Activate(); }
             catch (Exception ex) { result = ex.GetType().Name; }
-            bool changed = mode is "normal" or "committed" or "selected";
-            bool ok = result.StartsWith("Activated") == changed && old.value != changed
-                && clicks == (mode is "disabled" or "selected" ? 0 : 1)
+            bool changed = mode is "normal" or "committed" or "selected" or "cleanup-after";
+            bool ok = result.StartsWith("Activated") == changed && old.value == (!changed && mode != "empty")
+                && clicks == (mode is "disabled" or "selected" or "ambiguous" or "empty" ? 0 : 1)
                 && (changed || !result.Contains("Exception") && !result.Contains("did not apply"));
+            if (mode == "cleanup-before") ok &= result.Contains("Reopen") && target.value;
+            if (mode == "ambiguous") ok &= other.value && !target.value;
             Console.WriteLine($"{mode}: {result} clicks={clicks} old={old.value} pass={ok}");
             if (!ok) errors++;
         }

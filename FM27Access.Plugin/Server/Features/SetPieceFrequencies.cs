@@ -213,6 +213,8 @@ internal sealed class SetPieceFrequencyHandle : ServerHandles.Handle
     {
         var error = ResolveChecks(out var checks);
         if (error != null) return error;
+        if (checks.Count(item => item.Cast<SI.Bindable.SICheckBox>().value) != 1)
+            return "The current frequency is unclear. Reopen the popup to check the frequency.";
         var target = checks[Col].Cast<SI.Bindable.SICheckBox>();
         if (target.value) return "Activated " + Option;   // already the game's selection: no-op
         if (!target.enabledInHierarchy) return "That frequency is disabled.";
@@ -236,7 +238,14 @@ internal sealed class SetPieceFrequencyHandle : ServerHandles.Handle
         {
             if (i == Col) continue;
             var sibling = current[i].Cast<SI.Bindable.SICheckBox>();
-            if (sibling.value) sibling.SetValueWithoutNotify(false);
+            if (!sibling.value) continue;
+            try { sibling.SetValueWithoutNotify(false); }
+            catch (System.Exception ex)
+            {
+                Degrade.Note($"routine frequency display update interrupted ({ex.GetType().Name})");
+            }
+            if (sibling.value)
+                return "The frequency display could not be confirmed. Reopen the popup to check the frequency.";
         }
         return "Activated " + Option;
     }
