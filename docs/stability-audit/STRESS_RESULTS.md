@@ -676,3 +676,19 @@ The 200-row normal CPU candidate reached 27.966 ms accessibility p95 in one tria
 ## Overlay history — 0997581 versus 5e88de9
 
 The original and candidate each completed 10,000 transitions at seed 3495 with 18,721 reads, 1248 injected errors and no queued work. Both yielded 0.2 ms median and 0.5 ms p95. After forced collection, the original grew from 867 to 8727 history positions and from 2,027,044 to 2,540,380 JS heap bytes between transitions 1000 and 10,000. The candidate stayed at 512 positions and grew from 2,013,464 to 2,045,620 bytes. Both ended with 22 nodes, 49 listeners and 512 recent fallback positions. Runner RSS at the end was 167,145,472 and 167,165,952 bytes. The reduction applies to the browser heap. Logs artifacts/stability-overlay-original.log and stability-overlay-after.log.
+
+## Repeated 200-row accessibility comparison — 5e88de9
+
+The same table harness ran 1600 additional transitions with all assertions intact. Reversed and standard order used 200 samples per fresh page, with the ordinary renderer CPU rate. The first and last heap measurements follow forced collection. See the previous table for the measurement definitions.
+
+- `node tests/stability/table-latency.cjs 5e88de9 573003e 200 200 1`
+- `node tests/stability/table-latency.cjs 573003e 5e88de9 200 200 1`
+
+| Rows × samples, CPU | Client | First | DOM p50 | Replace p50 | AX p50 | AX p95 | Heap | Listeners |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 200 × 200, 1×, reversed | 573003e | 48.321 / 47.793 | 4.9 / 4.8 | 7.9 / 7.7 | 13.597 / 13.264 | 26.026 / 22.005 | 1696272 / 1696188 | 245 / 245 |
+| 200 × 200, 1×, reversed | 5e88de9 | 53.695 / 67.433 | 4.8 / 4.9 | 7.7 / 7.7 | 12.98 / 13.535 | 20.162 / 24.06 | 1765232 / 1765172 | 249 / 249 |
+| 200 × 200, 1× | 573003e | 59.624 / 47.662 | 4.8 / 4.8 | 7.7 / 7.8 | 13.667 / 13.407 | 22.622 / 21.411 | 1696808 / 1696296 | 245 / 245 |
+| 200 × 200, 1× | 5e88de9 | 50.789 / 51.547 | 4.9 / 5.1 | 7.8 / 7.8 | 13.567 / 13.909 | 22.695 / 25.36 | 1765340 / 1765196 | 249 / 249 |
+
+Median accessibility latency was 12.980–13.909 ms for the candidate and 13.264–13.667 ms for the original. A candidate p95 of 25.360 ms exceeded its paired 21.411 ms, while another candidate run reached 20.162 ms against 26.026 ms. The earlier single-page difference did not persist across execution orders. The measured differences remain sensitive to scheduling. Logs artifacts/stability-combined-table-200-200-1*.log.

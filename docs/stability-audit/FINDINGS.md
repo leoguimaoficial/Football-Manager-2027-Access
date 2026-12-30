@@ -188,7 +188,7 @@ P1, FM.search. A failed old filter interrupted a new query. A simultaneous focus
 
 P1, FM.core.act. The normal activation guard excluded native tabs. A held key and another press before the reply submitted three actions. Corrected in 450cf14. The renderer remains the shared FM26 component.
 
-## PERF-001 — Per-screen cursor memory grows with distinct bindings
+## OBS-001 — Per-screen cursor memory grows with distinct bindings
 
 P2 investigation, FM.core.pos at 3300f42. In the synthetic report sequence, the number of retained entries followed the number of distinct screen tokens. Forced collection restored a stable DOM size while cursor entries persisted. This map provides exact return focus. Measure actual binding reuse and retention across a career boundary before selecting any eviction or reset policy. No production change.
 
@@ -1079,6 +1079,10 @@ P1, FM.soundsettings. A body started before a failed write erased the visible pe
 ## RACE-109 — A stale settings page restores a resolved warning
 
 P1, FM.soundsettings. A previously failed write was followed by a successful master change, yet an older body restored the old warning. The pending read now respects the successful write. Fixed in cb7c5d2.
+
+## PERF-002 — Live snapshot allocation
+
+P2, LiveValues. The snapshot allocated a growing dictionary for every populated read. Defer the size reservation until the first successful read and preserve the uncounted stream path. Fixed in ed0146e. The combined 5e88de9 test measured 11,352,000 versus 3,608,000 allocated bytes over 500 reads of 200 populated sources. An all-failure pass retained the original allocation.
 
 ## PERF-003 — Live values serialization allocation
 
