@@ -34,6 +34,7 @@ Version 0.1.0 is the first public release.
 - Keep a delayed Alt+I failure from interrupting the latest description.
 - Show the new screen's selection and Continue command when it reuses a control identifier from the previous screen.
 - Keep sound sliders, spoken percentages and switches in sync with the current session during a delayed or failed save.
+- Send one quick-save request when Alt+S is held down or pressed again while the first request is pending.
 
 ## [0.10.0] - 2026-12-29
 

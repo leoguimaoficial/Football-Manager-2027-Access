@@ -2692,12 +2692,17 @@ FM.bookmarks = {
 // "Saving" or an honest not-available phrase; the game's own saving progress panel takes it
 // from there.
 FM.save = {
+  pending: false,
   key: function (e) {
     if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) { return false; }
     if (e.code !== 'KeyS') { return false; }
     e.preventDefault();
+    if (e.repeat || FM.save.pending) { return true; }
+    FM.save.pending = true;
     FM.core.command('/save', function (t) {
       if (t) { FM.core.say(t); }
+    }).finally(function () {
+      FM.save.pending = false;
     });
     return true;
   },
