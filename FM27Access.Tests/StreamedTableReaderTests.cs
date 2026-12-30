@@ -291,6 +291,21 @@ public class StreamedTableReaderTests
     }
 
     [Fact]
+    public void LastPageNearTheIntegerLimitKeepsEveryRepresentableRow()
+    {
+        var h = new Harness();
+        var ops = h.Ops();
+        ops.ExpectedTotal = int.MaxValue;
+        var reader = new StreamedTableReader<int>(50, 300, 8000);
+        var result = reader.Read(ops, startIndex: 2147483600);
+
+        Assert.Equal(47, result.Rows.Count);
+        Assert.Equal(int.MaxValue - 1, result.Rows.Last());
+        Assert.Equal(result.Rows, h.Scrolled);
+        Assert.False(result.Truncated);
+    }
+
+    [Fact]
     public void StartPastTheEnd_ReadsNothingAndClaimsNoOmission()
     {
         var h = new Harness { AvailableRows = 250 };

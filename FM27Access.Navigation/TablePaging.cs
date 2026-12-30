@@ -16,7 +16,7 @@ public static class TablePaging
     public static int PageCount(int totalRows, int pageSize)
     {
         if (pageSize <= 0 || totalRows <= pageSize) return 1;
-        return (totalRows + pageSize - 1) / pageSize;
+        return 1 + (totalRows - 1) / pageSize;
     }
 
     /// <summary>

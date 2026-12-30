@@ -24,6 +24,7 @@ public class TablePagingTests
     [InlineData(101, 2)]    // one row over is the whole reason paging exists
     [InlineData(200, 2)]
     [InlineData(201, 3)]
+    [InlineData(int.MaxValue, 21474837)]
     public void PageCount_CountsWholePagesPlusAPartialOne(int totalRows, int expected)
     {
         Assert.Equal(expected, TablePaging.PageCount(totalRows, 100));
@@ -63,6 +64,13 @@ public class TablePagingTests
         // competition). Reading from the stale offset would return no rows at all and present an
         // emptied table as the truth; the last real page is what the pager also clamps to.
         Assert.Equal((250, 40), TablePaging.Window(290, 50, 99));
+    }
+
+    [Fact]
+    public void Window_LastPageDoesNotOverflowTheNativeRowCount()
+    {
+        Assert.Equal((2147483600, 47), TablePaging.Window(int.MaxValue, 50, int.MaxValue));
+        Assert.Equal(2, TablePaging.PageCount(int.MaxValue, int.MaxValue - 1));
     }
 
     [Fact]

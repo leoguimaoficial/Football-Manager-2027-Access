@@ -81,7 +81,7 @@ public sealed class StreamedTableReader<TRow>
         long start = ops.NowMs();
         bool incomplete = false;
         int idx = startIndex;
-        int end = startIndex + _maxRows;
+        int end = (int)Math.Min((long)startIndex + _maxRows, int.MaxValue);
         for (; idx < end; idx++)
         {
             if (ops.NowMs() - start >= _totalBudgetMs) { incomplete = true; break; }
@@ -101,7 +101,7 @@ public sealed class StreamedTableReader<TRow>
         }
         // Stopped at the cap (not a missing row, not the budget): more rows only if a further row
         // actually exists, so a window ending exactly on the last row does not falsely claim more.
-        bool moreRows = idx == end && ops.ScrollAndCheckReady(end) >= 0;
+        bool moreRows = idx == end && end < int.MaxValue && ops.ScrollAndCheckReady(end) >= 0;
         return new Result(rows, incomplete, moreRows);
     }
 

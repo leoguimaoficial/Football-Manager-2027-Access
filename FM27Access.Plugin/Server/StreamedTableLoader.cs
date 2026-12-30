@@ -206,7 +206,7 @@ internal static class StreamedTableLoader
                 var cache = new Dictionary<int, TableRow>();
                 // A known total already answers the reader's one-past-page
                 // probe. Only unpaged lists need to realize that extra row.
-                int pageEnd = startIndex + PageRows;
+                int pageEnd = (int)Math.Min((long)startIndex + PageRows, int.MaxValue);
                 int harvestEnd = totalRows < 0 ? pageEnd : pageEnd - 1;
                 bool duplicatesLogged = false;
                 // One slice. Each game-touching op aborts when a context menu is open or opening: the
