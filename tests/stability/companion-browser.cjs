@@ -869,6 +869,14 @@ async function run() {
     await page.evaluate(() => window.finalRead());
     assert.equal(await page.evaluate(() => requests.length), beforeFinal);
     assert.equal(await focus(), 'slot');
+    await commitRole();
+    await page.evaluate(() => FM.core.refresh());
+    await body(inbox, 'elsewhere');
+    await page.evaluate(() => FM.core.refresh());
+    await body(squad('Current', 'Kim'), 'squad');
+    const returnedSquad = await page.evaluate(() => requests.length);
+    await page.evaluate(() => window.finalRead());
+    assert.equal(await page.evaluate(() => requests.length), returnedSquad);
     await stream('screen', 'status');
     await body(controls(61, false, 'Continue'), 'status');
     await page.keyboard.press('Alt+Backslash');

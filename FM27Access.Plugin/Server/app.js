@@ -900,15 +900,20 @@ FM.core = {
       // focused select's options (ignoreActiveValue), but removes its data-loaded
       // and owner attributes from the older body, leaving an uncommittable list.
       // Defer that body and re-read after commit/cancel instead of morphing it.
-      if (FM.core.screenIdentity(b.t) === FM.core.screenIdentity(FMTOKEN)
-          && (FM.core.dd || (FM.dropdown && FM.dropdown.pending))) {
-        FM.core.ddpend = true;
-        FM.core.pendingHard = FM.core.pendingHard || !!hard;
-        FM.core.refreshing = false;
-        FM.core.pending = false;
-        FM.core.pendingScreen = null;
-        FM.core.pendingNeutral = false;
-        return;
+      if (FM.core.dd || (FM.dropdown && FM.dropdown.pending)) {
+        // A calendar or search can start while the read is already in flight.
+        // Release the old interaction before replacing its controls on a new screen.
+        if (b.t && FM.core.screenIdentity(b.t) !== FM.core.screenIdentity(FMTOKEN)) {
+          FM.core.abandonInteractionForScreenChange();
+        } else {
+          FM.core.ddpend = true;
+          FM.core.pendingHard = FM.core.pendingHard || !!hard;
+          FM.core.refreshing = false;
+          FM.core.pending = false;
+          FM.core.pendingScreen = null;
+          FM.core.pendingNeutral = false;
+          return;
+        }
       }
       if (b.title !== null) {
         var title = decodeURIComponent(b.title.replace(/\+/g, ' '));
@@ -1239,10 +1244,9 @@ FM.core = {
     var activation = /^\/activate(\?|$)/.test(u);
     if (selection && (playback || activation || /^\/(?:dropdown\/open|searchdropdown\/open|player\/panel|date\/cal)(\?|$)/.test(u))) {
       if (selection.playerChange && (playback || activation)) selection.followUp = true;
-      var selectionScreen = FM.core.screenIdentity(FMTOKEN);
-      var selectionRevision = FM.core.screenEventRevision;
+      var selectionVisit = FM.core.captureVisit();
       return selection.promise.then(function () {
-        if (selectionScreen !== FM.core.screenIdentity(FMTOKEN) || selectionRevision !== FM.core.screenEventRevision) {
+        if (!selectionVisit()) {
           return 'The current screen changed. Try again.';
         }
         if (!selection.accepted && (playback || activation)) {
@@ -2011,11 +2015,12 @@ FM.dropdown = {
     FM.core.rememberNativeAction(FM.core.dd, true);
     var selection = { accepted: false, promise: null,
       playerChange: s.hasAttribute('data-fm-player-change'), followUp: false };
+    var currentVisit = FM.core.captureVisit();
     FM.dropdown.committing = selection;
     selection.promise = FM.core.requestText('/dropdown/select?path=' + path + '&index=' + i + '&id=' + owner).then(function (t) {
       if (FM.dropdown.committing !== selection) { return; }
       FM.dropdown.committing = null;
-      if (owner !== FM.dropdown.own()) { return; }
+      if (!currentVisit() || owner !== FM.dropdown.own()) { return; }
       selection.accepted = / (selected|checked|unchecked)$/.test(t);
       FM.dropdown.uncertainOwner = null;
       // Confirm the choice through Prism ("<option> selected"), the spoken counterpart to the
@@ -2097,10 +2102,8 @@ FM.dropdown = {
         // therefore still read the previous player. Do one bounded final morph after that window;
         // Closed data-dd selects already accept fresh values under focus. Keep the reader's
         // position and restrict this follow-up to the same visit, even after a name revision.
-        var tableOwner = FM.core.screenIdentity(FMTOKEN);
-        var tableRevision = FM.core.screenEventRevision;
         setTimeout(function () {
-          if (tableRevision !== FM.core.screenEventRevision || tableOwner !== FM.core.screenIdentity(FMTOKEN)) return;
+          if (!currentVisit()) return;
           FM.core.refresh(false, true);
         }, 2000);
       }

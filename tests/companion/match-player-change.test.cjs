@@ -382,6 +382,25 @@ test('returning to the same match screen cannot revive a queued confirmation', a
   assert.match(await after, /screen changed/);
 });
 
+for (const followUp of ['/activate?id=confirm', '/matchchord?digit=p&taps=1']) {
+  test('an HTTP-only round trip invalidates queued ' + followUp, async () => {
+    const s = setup({card:false});
+    s.dropdown.resolve(s.field);
+    const after = s.core.requestText(followUp);
+    s.context.FMTOKEN = '99';
+    s.core.bodyVisit++;
+    s.context.FMTOKEN = '42';
+    s.core.bodyVisit++;
+    s.calls[0].reply('Replacement selected');
+    await new Promise(setImmediate);
+    if (s.calls[1]) s.calls[1].reply('Unexpected command');
+    assert.equal(s.calls.length, 1);
+    assert.match(await after, /screen changed/);
+    assert.deepEqual(s.speech, []);
+    assert.deepEqual(s.refreshes, []);
+  });
+}
+
 test('a dropped selection cannot authorize playback before the new body arrives', async () => {
   const s = setup({card:false});
   s.dropdown.resolve(s.field);

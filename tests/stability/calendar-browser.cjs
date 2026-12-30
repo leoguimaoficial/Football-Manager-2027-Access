@@ -41,18 +41,19 @@ async function run() {
       window.EventSource = class extends EventTarget {};
       window.requests = [];
       window.fetch = url => new Promise((resolve, reject) => requests.push({
-        url, reject, reply: text => resolve({ok:true, headers:new Headers(), text:async () => text})
+        url, reject, reply: (text, token) => resolve({ok:true,
+          headers:new Headers(token ? {'X-FM-Token':token} : {}), text:async () => text})
       }));
     });
     await page.addScriptTag({content:read('idiomorph.min.js')});
     await page.addScriptTag({content:client});
-    const reply = async (path, text) => {
+    const reply = async (path, text, token) => {
       await page.waitForFunction(path => requests.some(r => r.url.startsWith(path) && !r.done), path, {timeout:2000});
-      await page.evaluate(({path,text}) => {
+      await page.evaluate(({path,text,token}) => {
         const r = requests.find(item => item.url.startsWith(path) && !item.done);
         r.done = true;
-        r.reply(text);
-      }, {path,text});
+        r.reply(text,token);
+      }, {path,text,token});
     };
     const focused = () => page.evaluate(() => document.activeElement.getAttribute('data-day') || document.activeElement.id);
     const urls = () => page.evaluate(() => requests.map(r => r.url));
@@ -528,6 +529,21 @@ async function run() {
     assert.equal(await page.locator('#when').getAttribute('aria-expanded'), 'false');
     await page.keyboard.press('Escape');
     await reply('/dropdown/close?id=ana', 'Dropdown closed.');
+    // A body started before the player opened the calendar can return a new screen.
+    await page.evaluate(() => FM.core.refresh());
+    await page.locator('#when').press('Enter');
+    await reply('/date/cal', feb);
+    await page.keyboard.press('Enter');
+    await reply('/body', '<main><h1>Another page</h1></main>', 'away');
+    assert.equal(await page.evaluate(() => FMTOKEN), 'away');
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
+    assert.equal(await page.evaluate(() => FM.date.picking), false);
+    await page.evaluate(() => FM.core.refresh());
+    await reply('/body', withCard, 'calendar');
+    const newVisit = (await urls()).length;
+    await reply('/date/set', 'Set to 29/02/2028');
+    assert.deepEqual((await urls()).slice(newVisit), []);
+    assert.equal(await page.locator('#when').getAttribute('aria-expanded'), 'false');
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
   } finally {
