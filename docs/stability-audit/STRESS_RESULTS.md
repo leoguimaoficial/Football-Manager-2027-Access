@@ -337,3 +337,14 @@ EXP-002 and EXP-003 from codex/stability-table-snapshot at 992d926 integrated at
 - {"seed":3285,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
 
 The initial diff check flagged a trailing blank in the audit record. The whitespace-only correction passed the repeated check. The table smoke used the pre-trim tree 410ff2a, with identical production and test code.
+
+## Integration 04 — 3926d6d
+
+EXP-004 and EXP-005 from codex/stability-search-session at 0434ead integrated at 3926d6d. 38 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree d12beb4455a3fab2c57dce0e2ba197c8178feb68. Logs artifacts/stability-gatemerge04-*.log and stability-merge04-build.log. All eight search cases passed. A native and a legacy query each selected once. Six controlled interruptions during visibility, text, retry, read or publication left zero selection calls and no retained choices or null reads.
+
+- seed=3286 frames=50000 valid=19961 rejected=30039 elapsedMs=660
+- seed=3288 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4687 handles=275
+- {"seed":3289,"count":2000,"totals":[261,269,262,217,263,229,261,238],"pauses":0,"idleMs":0,"reads":3738,"p50ms":0.30000001192092896,"p95ms":0.6000000238418579,"elapsedMs":3017.2196}
+- {"seed":3290,"count":10000,"totals":[1227,1213,1273,1216,1264,1192,1283,1332],"reads":13831,"updates":18892,"maxRetained":2}
+- elapsedMs=5016 rounds=212 executed=1384 expected=1384 expired=160 rejected=152 thrown=25 peak=8 pending=0 p95ms=37.064 handles=344 privateBytes=10694656 cpuMs=359 gc2=0
+- {"seed":3292,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
