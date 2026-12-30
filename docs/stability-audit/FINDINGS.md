@@ -223,3 +223,7 @@ P1, FM.dialog. Chromium moved focus to the document body when a neutral refresh 
 ## RACE-031 — Late activation responses interrupt a new screen
 
 P1, FM.core.act and FM.core.actradio. Delayed errors issued speech requests and refreshed the new screen, where a different action was pending. Fixed in af20d32.
+
+## A11Y-021 — A late page announcement contradicts the displayed page
+
+P1, FM.tablepager. After two presses, page 3 was visible and the client requested speech for page 2. A late page response also interrupted another screen. Fixed in 20ef4fd.
