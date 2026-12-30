@@ -1976,3 +1976,14 @@ The four proposed changes passed together with the frozen client and the separat
 - {"seed":4777,"count":10000,"totals":[1244,1303,1197,1302,1287,1199,1216,1252],"reads":13725,"updates":18708,"maxRetained":2}
 - elapsedMs=5018 rounds=197 executed=1352 expected=1352 expired=88 rejected=136 thrown=19 peak=8 pending=0 p95ms=33.569 handles=262 privateBytes=10809344 cpuMs=312 gc2=0
 - {"seed":4779,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate numeric-recovery — b85ed10
+
+98 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 51 numeric results passed. The number, slider and timeline readbacks recovered after one interrupted observation without replaying a write. Staged tree 05f6886a10426a6213f39c893f477df5bca6a713. Logs artifacts/stability-gatenumeric-recovery-*.log and stability-numeric-recovery-build.log.
+
+- seed=4783 frames=50000 valid=20131 rejected=29869 elapsedMs=417
+- seed=4785 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4567 handles=275
+- {"seed":4786,"count":2000,"totals":[248,251,259,228,242,249,261,262],"pauses":0,"idleMs":0,"reads":3741,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":2998.5432}
+- {"seed":4787,"count":10000,"totals":[1193,1285,1280,1287,1243,1224,1303,1185],"reads":13855,"updates":18710,"maxRetained":2}
+- elapsedMs=5022 rounds=209 executed=1328 expected=1328 expired=120 rejected=224 thrown=16 peak=8 pending=0 p95ms=37.323 handles=270 privateBytes=10801152 cpuMs=297 gc2=0
+- {"seed":4789,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

@@ -1847,3 +1847,11 @@ P0 model. Run validated the target before closing a popup. A close callback coul
 ## RACE-217 — An inline edit could lose its original screen during the callback
 
 P1 model. The ordinary text and value routes validated the request screen before sending an edit. The registered handle lacked that owner when the callback returned. Use the existing per-action clone for inline edits and preserve the separate protected route. Fixed in 4c68e43.
+
+## RACE-218 — A transient range read could hide a successful number edit
+
+P1 model. A committed integer change was unconfirmed after a temporary range error. Revalidate the original screen and current field before a second observation. Never repeat the write. Fixed in b85ed10.
+
+## RACE-219 — A slider or timeline adjustment could lose its confirmed result
+
+P1 model. Slider and timeline readback lost a completed change on the first interrupted observation. A changed screen, a different timeline role or disposal prevents the second read. A persistent error stays unconfirmed after two reads. Fixed in b85ed10.

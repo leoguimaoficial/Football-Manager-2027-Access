@@ -2292,3 +2292,11 @@ Origin 207344a. Run `pwsh -NoProfile -File tests/stability/deferred-owner.ps1` a
 ## RACE-217 — Carry the edit owner through the command response
 
 An edit whose callback changed screens retained the old success on the original dispatch model. The new action kept the original screen owner. The 40 protected and public edit scenarios and the 108 checkbox cases passed. See artifacts/stability-popup-activation-edit.log and stability-popup-activation-toggle.log. Native menu teardown and edit timing remain pending. Rollback with git revert 4c68e43.
+
+## RACE-218 — Observe the number field again after an interrupted read
+
+Origin 7f0cee3. Run `pwsh -NoProfile -File tests/stability/numeric-results.ps1`. Six cases failed across the number, slider and timeline paths. The number field now confirms both a temporary read failure and a callback interruption followed by a temporary read failure. Logs artifacts/stability-numeric-recovery-red.log and stability-numeric-recovery-green.log. Rollback with git revert b85ed10.
+
+## RACE-219 — Check the original slider role before recovering a value
+
+The 51-case fixture preserved the clamped and actual values, finite input checks, label fallback and timeline response. The two transient cases now pass for each slider type. Changes of screen and role stopped at one read. Native range timing and NVDA remain pending. Rollback with git revert b85ed10.
