@@ -1279,3 +1279,19 @@ P2 controlled Web Audio. A failure on the second source escaped the level update
 ## STAB-003 — Audio cleanup failure interrupted browser startup
 
 P1 controlled startup. A synchronous close failure during graph initialization escaped the startup guard and prevented the event stream from opening. Clear partial node references and handle both synchronous and asynchronous close failures. Fixed in 76d7939.
+
+## STAB-004 — A first tick failure stopped the possession metronome
+
+P1, Companion. The first source start could throw before the next beat was scheduled. Isolate failed source creation and release incomplete connections. Duck only for effects that started. Fixed in 05e7824.
+
+## RACE-129 — Fast-forward teardown interrupted stream recovery
+
+P1, controlled Companion. A fast-forward disconnect failure stopped stream reset before releasing the other cues, restoring neutral cadence or clearing the previous screen identity. Guard source cleanup and finish the reset. Fixed in 05e7824.
+
+## BUG-051 — A completed flight retained its audio graph
+
+P2, Companion. A completed flight retained its source and gain until an off signal. Clear them on completion and track the finished flight separately. Fixed in 05e7824.
+
+## BUG-052 — A completed preview retained its source
+
+P2, Companion. The preview controller kept the last source after natural completion. Clear its reference on the matching end event. Fixed in 05e7824.

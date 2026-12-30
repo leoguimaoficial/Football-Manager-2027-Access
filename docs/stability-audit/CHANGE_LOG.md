@@ -1724,3 +1724,19 @@ Run `node --test tests/companion/audio-startup.test.cjs`. The injected second st
 ## STAB-003 — Keep screen events available after audio cleanup fails
 
 The startup fixture injects graph and close failures. The original event stream did not open. The corrected run opened it and cleared every partial bus. See artifacts/stability-audio-bed-final.log. Rollback with git revert 76d7939.
+
+## STAB-004 — Keep possession cadence after a failed tick
+
+Run `node --test tests/companion/audio-startup.test.cjs`. The first beat failed and no timer was scheduled. After correction the second beat succeeded, and switching off cleared the timer. A thousand failed effects produced one diagnostic, followed by exactly one successful effect. See artifacts/stability-cue-preview-before.log and stability-cue-final.log. Controlled Web Audio only. Rollback with git revert 05e7824.
+
+## RACE-129 — Clear previous stream state after a failed disconnect
+
+The injected disconnect failure left three old sources, the old confirmed screen and a 111.54 ms cadence. The corrected stream cleared all three references and the screen marker and restored 700 ms. See artifacts/stability-cue-preview-before.log and stability-cue-final.log. Controlled Web Audio only. Rollback with git revert 05e7824.
+
+## BUG-051 — Release finished flight sources and preserve one play per flight
+
+The finished flight fixture previously retained both graph nodes. A duplicate on signal produced no replay, and the next flight started once. An old completion could not clear the replacement. See artifacts/stability-cue-preview-before.log and stability-cue-final.log. Controlled Web Audio only. Rollback with git revert 05e7824.
+
+## BUG-052 — Release previews when playback finishes
+
+The preview fixture previously retained the ended source. A delayed completion from a replaced preview now leaves the new source intact and the active preview releases on its own completion. See artifacts/stability-cue-preview-before.log and stability-cue-final.log. Controlled Web Audio only. Rollback with git revert 05e7824.

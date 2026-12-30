@@ -744,3 +744,14 @@ A controlled microbenchmark used the production TableReadFrame and ProfileRegist
 - {"seed":3570,"count":10000,"totals":[1215,1250,1256,1264,1258,1262,1259,1236],"reads":13777,"updates":18771,"maxRetained":2}
 - elapsedMs=5027 rounds=215 executed=1408 expected=1408 expired=160 rejected=152 thrown=21 peak=8 pending=0 p95ms=36.363 handles=289 privateBytes=10629120 cpuMs=281 gc2=0
 - {"seed":3572,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate cueLife — 05e7824
+
+70 commands and Release passed. 1755 mod, seven script suites, 73 installer, 280 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. 28 focused cue tests passed. A thousand failed effect starts produced one diagnostic, no retained connections, no ducking and one subsequent successful play. The 10,000-cycle offline graph exercised 140,000 events and 5,120,000 frames with seed 3560. Staged tree 7bc1e1cca41eb6bf836cb38032ad13663a387393. Logs artifacts/stability-gatecueLife-*.log and stability-cueLife-build.log.
+
+- seed=3572 frames=50000 valid=19720 rejected=30280 elapsedMs=424
+- seed=3574 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4555 handles=275
+- {"seed":3575,"count":2000,"totals":[249,271,227,262,235,271,244,241],"pauses":0,"idleMs":0,"reads":3773,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3015.0137999999997}
+- {"seed":3576,"count":10000,"totals":[1212,1222,1270,1262,1228,1315,1225,1266],"reads":13679,"updates":18832,"maxRetained":2}
+- elapsedMs=5020 rounds=205 executed=1320 expected=1320 expired=120 rejected=200 thrown=22 peak=8 pending=0 p95ms=36.416 handles=287 privateBytes=10858496 cpuMs=203 gc2=0
+- {"seed":3578,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
