@@ -983,3 +983,15 @@ P0, Companion morph. A password field and an ordinary text field reused one id. 
 ## BUG-022 — A renamed protected field inherits a previous draft
 
 P1, FM.core.localPasswordValue. Reusing an id with a different accessible label could retain the old protected value. Compare the label and command context in both replacement paths. Fixed in 2ca482a.
+
+## RACE-099 — An old context-menu reply can trigger a new read
+
+P1, FM.contextmenu.open. A body-only departure and return left an earlier menu request eligible to capture the old page and trigger a read. Use the complete screen visit for the request and the duplicate guard. Fixed in d86e60a.
+
+## RACE-100 — A menu snapshot survives a close delivered through the body
+
+P1, FM.core.refresh. A close that reached the browser without a stream notification retained the original menu snapshot into later visits. Fixed in d86e60a.
+
+## RACE-101 — An intervening body leaves an obsolete simulation arrival armed
+
+P1, FM.sim and FM.core.refresh. A later visit to the anticipated panel could focus the old heading even after a different panel had arrived. Fixed in d86e60a.

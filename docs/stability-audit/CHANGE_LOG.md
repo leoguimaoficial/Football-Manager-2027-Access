@@ -1401,3 +1401,15 @@
 ## BUG-022 — Restrict local retention to the same protected field
 
 - P1, origin 0eae397. A different label retained the test string (artifacts/stability-protected-field-before.log). After, the new label and disabled state clear the draft and the same protected field preserves it. The seven command cases passed, including changed command context. All 28 cumulative commands and Release passed. Only synthetic data and in-memory requests were used. Rollback with git revert 2ca482a.
+
+## RACE-099 — Ignore menu replies from a previous visit
+
+- P1, origin b2145ee. Run `node tests/stability/companion-browser.cjs`. An older Opened menu triggered /body?c=1 on the returned squad (artifacts/stability-menu-return-before.log). After, the new player stays focused with no extra request. The isolated context-menu tests load the production visit helper. Rollback with git revert d86e60a.
+
+## RACE-100 — Release the menu snapshot on a body-confirmed close
+
+- P1, origin b2145ee. The menu fixture still held the previous squad contents after the return (artifacts/stability-sim-arrive-before.log). Clear a snapshot when a committed body leaves the menu. The direct close now clears it while preserving the original focus. Rollback with git revert d86e60a.
+
+## RACE-101 — Cancel stale simulation focus on a different body
+
+- P1, origin b2145ee. An intervening response followed by target-sim incorrectly focused fmsec1-h (artifacts/stability-sim-arrive-model-before.log). A different committed owner now retires the handoff. A genuine matching body still focuses the arrival heading. Controlled Chromium only. Rollback with git revert d86e60a.
