@@ -76,7 +76,8 @@ public sealed class InstallerUpdateService(DownloadService download, string cach
         string backup = target + ".previous";
         string replacement = target + ".replacement";
         string receiptPath = target + ".update.json";
-        if (File.Exists(backup))
+        bool hadBackup = File.Exists(backup);
+        if (hadBackup)
         {
             var previous = Distribution.Read<InstallerUpdateReceipt>(receiptPath);
             if (!Distribution.Hash(backup).Equals(previous.PreviousHash, StringComparison.OrdinalIgnoreCase)
@@ -84,27 +85,44 @@ public sealed class InstallerUpdateService(DownloadService download, string cach
                 throw new IOException("Previous installer backup changed; preserved for inspection.");
         }
         if (File.Exists(replacement)) throw new IOException("Pending installer replacement preserved.");
-        File.Copy(self, replacement, false);
         byte[]? oldReceipt = File.Exists(receiptPath) ? File.ReadAllBytes(receiptPath) : null;
+        string previousBackup = backup + ".rollback-" + Guid.NewGuid().ToString("N");
         bool replaced = false;
+        bool completed = false;
         try
         {
+            // File.Replace overwrites its backup. Keep the earlier version
+            // until the new installer has started and the receipt is durable.
+            if (hadBackup) File.Copy(backup, previousBackup, false);
+            File.Copy(self, replacement, false);
             File.Replace(replacement, target, backup);
             replaced = true;
             Distribution.Save(receiptPath, new InstallerUpdateReceipt(args[5], args[2], Path.GetFileName(self), args[2]));
-            Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();
+            using var launched = Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })
+                ?? throw new IOException("The replacement installer did not start.");
+            completed = true;
         }
         catch
         {
-            if (replaced && Distribution.Hash(target).Equals(args[2], StringComparison.OrdinalIgnoreCase))
+            if (!completed && replaced && Distribution.Hash(target).Equals(args[2], StringComparison.OrdinalIgnoreCase))
             {
                 File.Copy(backup, target, true);
+                if (hadBackup) File.Move(previousBackup, backup, true);
+                else File.Delete(backup);
                 if (oldReceipt is null) { if (File.Exists(receiptPath)) File.Delete(receiptPath); }
                 else File.WriteAllBytes(receiptPath, oldReceipt);
             }
             throw;
         }
-        finally { if (File.Exists(replacement)) File.Delete(replacement); }
+        finally
+        {
+            if (File.Exists(replacement)) File.Delete(replacement);
+            // A locked target can refuse the replacement before the backup
+            // changes. Only discard the extra copy when its bytes are safe.
+            if (hadBackup && File.Exists(previousBackup) && (completed || !replaced && File.Exists(backup)
+                && Distribution.Hash(backup) == Distribution.Hash(previousBackup)))
+                File.Delete(previousBackup);
+        }
         // Keep the previous binary for recovery. A running helper cannot delete its own executable.
     }
     public static void CleanupCompletedHelper()
