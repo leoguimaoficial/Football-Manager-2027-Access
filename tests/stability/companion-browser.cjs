@@ -1575,6 +1575,29 @@ async function run() {
     await page.keyboard.press('Escape');
     await body(remoteInstruction, 'instruction-reentry');
     assert.equal(await focus(), 'instruction');
+    const threeCards = '<main><h1>Squad</h1>' + ['ana','bia','cai'].map(id =>
+      '<button id="' + id + '" aria-expanded="false" onclick="fmplayer(\'' + id + '\')">' + id + '</button>' +
+      '<div class="fm-player-panel" id="' + id + '-panel"></div>').join('') + '</main>';
+    await stream('screen', 'cards');
+    await body(threeCards, 'cards');
+    const leaf = name => '<p><button type="button" data-player-leaf="1" onclick="fmpselect(0)">' + name + '</button></p>';
+    await page.locator('#ana').press('Enter');
+    await reply('/player/panel?id=ana', leaf('Ana'));
+    await page.locator('#bia').press('Enter');
+    await page.locator('#cai').press('Enter');
+    await reply('/player/panel?id=cai', leaf('Cai'));
+    await reply('/dropdown/close?id=ana', '');
+    const startCard = await page.evaluate(() => window.requests.length);
+    await page.evaluate(() => document.querySelector('#ana-panel button')?.click());
+    assert.deepEqual(await page.evaluate(i => window.requests.slice(i).map(r => r.url), startCard), []);
+    assert.equal(await page.evaluate(() => FM.core.player), 'cai');
+    assert.equal(await page.locator('#ana').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('#ana-panel button').count(), 0);
+    assert.equal(await page.locator('#cai-panel button').count(), 1);
+    assert.equal(await focus(), 'cai');
+    await page.keyboard.press('Escape');
+    await reply('/dropdown/close?id=cai', '');
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

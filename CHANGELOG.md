@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Remove earlier player menus during rapid card switches so an old button cannot act on the new player.
 - Keep an active search open if a delayed close arrives for a previous dropdown.
 - Reopen the confirmed tactical instruction for review on the next Enter without applying it twice.
 - Prevent a confirmed set-piece move from being submitted again while the destination is loading.

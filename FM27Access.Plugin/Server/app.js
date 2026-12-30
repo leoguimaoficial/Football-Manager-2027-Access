@@ -2428,8 +2428,9 @@ FM.player = {
     if (FM.core.player === id) { FM.player.collapse(id); return; }
     if (!FM.core.dd) { FM.player.open(id); return; }
     // Some other session is open (another card, or a stray dropdown): close it, then open this.
+    var previous = FM.core.dd;
     FM.core.dd = null; FM.core.player = null;
-    FM.dropdown.closeSession(null, function () {
+    FM.dropdown.closeSession(previous, function () {
       FM.dropdown.teardown();
       FM.player.open(id);
     });
@@ -2438,6 +2439,9 @@ FM.player = {
   open: function (id) {
     var button = document.getElementById(id);
     if (!button) { return; }
+    // A new card can overtake a pending close. Its old leaf buttons use the
+    // active card's session, so they must be gone before adopting a new owner.
+    FM.player.teardownPanels();
     var origin = document.activeElement;
     var opening = FM.dropdown.begin(button);
     opening.card = true;
