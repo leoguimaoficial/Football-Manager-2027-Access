@@ -1425,3 +1425,14 @@ The five screen families ran 103, 104, 104, 109, 96 times in message, form, Cale
 - {"seed":4331,"count":10000,"totals":[1277,1318,1236,1201,1253,1260,1230,1225],"reads":13719,"updates":18633,"maxRetained":2}
 - elapsedMs=5025 rounds=207 executed=1328 expected=1328 expired=136 rejected=192 thrown=18 peak=8 pending=0 p95ms=35.716 handles=271 privateBytes=10694656 cpuMs=172 gc2=0
 - {"seed":4333,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate fixture-result — 0dfe354
+
+93 commands and Release passed. 1765 mod, seven script suites, 129 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Twelve Calendar fixture selection cases confirmed one native dispatch at most. Staged tree aca8e770f77e24907dc68cae2d3c1c843be65961. Logs artifacts/stability-gatefixture-result-*.log and stability-fixture-result-build.log.
+
+- seed=4333 frames=50000 valid=19948 rejected=30052 elapsedMs=396
+- seed=4335 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4589 handles=275
+- {"seed":4336,"count":2000,"totals":[260,245,266,219,248,260,247,255],"pauses":0,"idleMs":0,"reads":3734,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3045.2832000000003}
+- {"seed":4337,"count":10000,"totals":[1285,1169,1290,1217,1265,1241,1339,1194],"reads":13949,"updates":18743,"maxRetained":2}
+- elapsedMs=5015 rounds=215 executed=1336 expected=1336 expired=168 rejected=216 thrown=21 peak=8 pending=0 p95ms=36.326 handles=263 privateBytes=10711040 cpuMs=328 gc2=0
+- {"seed":4339,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

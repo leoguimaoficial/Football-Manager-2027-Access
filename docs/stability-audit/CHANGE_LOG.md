@@ -2048,3 +2048,11 @@ Origin d8ac340. Run `pwsh -NoProfile -File tests/stability/segment-result.ps1`. 
 ## RACE-167 — Check the original row, option and availability
 
 The same twelve-case fixture covered disabled options, both or neither highlighted, a replaced row, a different screen and reordered labels. All avoided false confirmation. Native opposition-grid checks remain pending. Rollback with git revert 7618b68.
+
+## RACE-168 — Preserve readback after an interrupted match selection
+
+Origin 7618b68. Run `pwsh -NoProfile -File tests/stability/fixture-result.ps1`. Callback, label and first confirmation read failures previously escaped. All three now confirmed on the original row. A pre-commit failure remained unconfirmed. The harness was corrected for a missing control stub before the baseline. See artifacts/stability-fixture-result-baseline.log and stability-fixture-result-after.log. Rollback with git revert 0dfe354.
+
+## RACE-169 — Require matching native reference and selected row
+
+The same fixture originally announced selection with the wrong index. After the fix, a different index, different reference, replacement, screen change and refusal all failed confirmation. A disabled item dispatched zero calls. Native Calendar and history return remain pending. Rollback with git revert 0dfe354.

@@ -1603,3 +1603,11 @@ P1 model. CellHandle.SetSegment returned success for an unchanged choice. A call
 ## RACE-167 — An ambiguous or replaced segment could appear selected
 
 P1 model. The selected-index reader inferred the second option even when neither was selected. The handler also accepted a disabled choice. Require one active segment, the original row and the requested label. Fixed in 7618b68.
+
+## RACE-168 — A completed fixture selection could report a failure
+
+P1 model. FixtureScheduleContext.SelectRow could throw after SetSelection had applied the choice or when reading the optional date and opponent. A transient confirmation read could also abort the whole request. Observe the actual selection within the original budget and keep the callback single-shot. Fixed in 0dfe354.
+
+## RACE-169 — A different selected index could pass fixture confirmation
+
+P1 model. A checked row and a matching reference could still confirm an inconsistent native index. Require the actual index and reference across four consecutive stable observations. Fixed in 0dfe354.
