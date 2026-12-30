@@ -1354,3 +1354,9 @@ The controlled fixture on 72d5e4a used the actual result-slot test, fixture grou
 - {"seed":4215,"count":10000,"totals":[1245,1189,1262,1294,1217,1254,1277,1262],"reads":13777,"updates":18831,"maxRetained":2}
 - elapsedMs=5041 rounds=215 executed=1384 expected=1384 expired=176 rejected=160 thrown=24 peak=8 pending=0 p95ms=33.514 handles=274 privateBytes=10858496 cpuMs=219 gc2=0
 - {"seed":4217,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Repeated listener replacement — 7301e72
+
+The isolated loopback model ran 25 complete cycles of the four interruption stages from tests/stability/events.ps1. The local driver artifacts/stability-restart-resources.ps1 reused the production server and worker code. It limited the test to 60 seconds, 2,000 handles and 256 MiB private memory. One hundred replacements completed in 1.621 s. Every replacement received one action and retired all clients. Twenty-five old handlers had already begun before shutdown, so each ran once and none armed the new listener. The other 75 interrupted requests produced zero old actions. No prior stream survived. See artifacts/stability-restart-cohort.log and stability-restart-resources.log.
+
+The harness reached 1,227 handles and nine threads after cycle 25. The diagnostic idle sample retained 1,227 handles. A forced collection reduced the count to 255 with nine threads and no registered clients. The earlier thread-only control also released its temporary handles after collection. These measurements cover the isolated .NET process and the tested lifecycle, with no claim about native Unity allocation behavior.
