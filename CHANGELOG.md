@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Check that a row is selectable and confirm the selected row itself before announcing a change in a multi-select table. Preserve a verified checkbox state when its label is unavailable.
 - Keep focus on the loading screen when using panel navigation or Shift+Tab, and restore the waiting screen when loading finishes.
 - Recover the updated value after a temporary read error in a stepper or search condition.
 - Confirm a pitch or set-piece move after a temporary read error, with a single drop and a check of the updated position or category.
