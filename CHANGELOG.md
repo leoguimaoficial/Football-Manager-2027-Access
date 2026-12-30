@@ -15,6 +15,7 @@ Version 0.1.0 is the first public release.
 - Check the current text before confirming edits to ordinary fields and search conditions, including interrupted callbacks.
 - Verify numeric edits and playback positions after interrupted callbacks, and reject nonfinite slider inputs.
 - Refresh tactical controls after changes to team and opposition instructions, including when a reply is lost.
+- Preserve confirmed substitutions when the player menu closes late and recover from a temporary interruption while reading the new player.
 - Preserve existing BepInEx configuration encoding and stop before changing a file that cannot be decoded.
 - Start the installer with the system language or bundled guide when the corresponding saved record is empty.
 - Verify the date on the original field after a late error from the calendar confirmation button.

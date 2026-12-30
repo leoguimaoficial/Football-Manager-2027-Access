@@ -415,22 +415,33 @@ internal static class DropdownSessionManager
 
             bool verified = false;
             if (playerChange != null)
-                WaitFor(() => playerChange.Observe(out verified), VisibleTimeoutMs, "matchPlayerReadback");
-            if (result.Defer)
+            {
+                const string unconfirmed = "The player change could not be confirmed. Check the current team before trying again.";
+                try
+                {
+                    WaitFor(() => playerChange.Observe(out verified), VisibleTimeoutMs, "matchPlayerReadback");
+                    if (result.Defer)
+                        MainThreadDispatcher.Invoke<object>(() => { CloseCurrentOnMainThread(); return null; });
+                }
+                catch (Exception ex)
+                {
+                    LogError("Player readback or menu cleanup interrupted: " + Diagnose(ex));
+                    // Cleanup cannot undo an observed change. Only retry the
+                    // idempotent session close, never the player selection.
+                    return FailAndClose(verified ? DropdownHtml.StripRichText(result.Label) + " selected" : unconfirmed);
+                }
+                if (!verified) return unconfirmed;
+            }
+            else if (result.Defer)
             {
                 // Mirror the speech handler's deferred hide: the selection event needs
                 // frames to process before the hierarchy is torn down.
-                if (playerChange == null) Thread.Sleep(2 * FrameMs + 10);
+                Thread.Sleep(2 * FrameMs + 10);
                 MainThreadDispatcher.Invoke<object>(() =>
                 {
                     // Guarded because the sleep above is a window in which the session can be torn
                     // down by another dispatched action; dereferencing a null stack here throws on
                     // the main thread, which is the expensive freeze this whole path now avoids.
-                    if (playerChange != null)
-                    {
-                        CloseCurrentOnMainThread();
-                        return null;
-                    }
                     var root = _levels != null && _levels.Count > 0 ? _levels[0] : null;
                     root?.Adapter.HideEntireHierarchy();
                     _levels = null;
@@ -443,12 +454,7 @@ internal static class DropdownSessionManager
                 deferredHide = true;
             }
             // Commands without a readable value still need time to propagate.
-            if (playerChange != null)
-            {
-                if (!verified)
-                    return "The player change could not be confirmed. Check the current team before trying again.";
-            }
-            else if (valueAdapter == null) Thread.Sleep(SelectionSettleMs);
+            if (playerChange == null && valueAdapter == null) Thread.Sleep(SelectionSettleMs);
             if (playerChange == null && valueAdapter != null)
             {
                 if (!DropdownReadback.Confirm(

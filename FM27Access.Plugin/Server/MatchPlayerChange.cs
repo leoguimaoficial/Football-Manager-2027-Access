@@ -12,6 +12,7 @@ internal sealed class MatchPlayerChange
     internal bool Quick { get; }
     private readonly string _original;
     private string _target;
+    private bool _readInterrupted;
 
     private MatchPlayerChange(VisualElement slot, bool quick)
     {
@@ -70,8 +71,21 @@ internal sealed class MatchPlayerChange
     // match controls. Stop observing the previous screen as soon as it opens.
     internal bool Observe(out bool applied)
     {
-        applied = _target != null && ReadSlot() == _target;
-        return applied || _slot?.panel == null
-            || FM27PanelCatalog.GetForegroundPanel()?.name == "GenericModalDialog";
+        applied = false;
+        try
+        {
+            applied = _target != null && ReadSlot() == _target;
+            return applied || _slot?.panel == null
+                || FM27PanelCatalog.GetForegroundPanel()?.name == "GenericModalDialog";
+        }
+        catch (System.Exception ex)
+        {
+            // A transient binding read can fail while the new player is loading.
+            // Keep observing within the existing budget without replaying the choice.
+            if (!_readInterrupted)
+                Speech.Degrade.Note($"player change read interrupted ({ex.GetType().Name})");
+            _readInterrupted = true;
+            return false;
+        }
     }
 }

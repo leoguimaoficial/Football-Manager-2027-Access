@@ -62,7 +62,8 @@ namespace FM27Access.Plugin.Adapters
         {
             Fixture.Calls++;
             if (Fixture.Mode == "detached") Fixture.Slot.panel = null;
-            if (Fixture.Mode is "normal" or "late-error" or "value" or "hide") Fixture.Slot.Player = "Bia";
+            if (Fixture.Mode is "normal" or "late-error" or "value" or "hide" or "read" or "unreadable" or "cleanup" or "dispatch")
+                Fixture.Slot.Player = "Bia";
             if (Fixture.Mode == "delayed-error") Fixture.Pending = 2;
             if (Fixture.Mode is "late-error" or "delayed-error" or "unknown-error" or "ordinary-error")
                 throw new InvalidOperationException("Native callback error");
@@ -91,7 +92,12 @@ namespace FM27Access.Plugin.Server
     {
         public static VisualElement NodeOf(VisualElement el) => el;
         public static VisualElement FindNode(VisualElement el, string field, int depth) => el;
-        public static string ValueOf(VisualElement el) => el.Player;
+        public static string ValueOf(VisualElement el)
+        {
+            if (Fixture.Calls > 0 && (Fixture.Mode == "unreadable" || Fixture.Mode == "read" && ++Fixture.Reads == 1))
+                throw new InvalidOperationException("Binding unavailable");
+            return el.Player;
+        }
         public static string PersonOf(string person) => person;
         public static string ReferenceIdentity(string person) => person;
     }
@@ -112,6 +118,10 @@ namespace FM27Access.Plugin.Server
         public static T Invoke<T>(Func<T> work, string caller = null)
         {
             if (Fixture.Pending > 0 && --Fixture.Pending == 0) Fixture.Slot.Player = "Bia";
+            if (Fixture.Mode == "dispatch" && caller?.StartsWith("matchPlayerReadback") == true)
+                throw new TimeoutException("Confirmation unavailable");
+            if (Fixture.Mode == "cleanup" && Fixture.Calls > 0 && caller == null && ++Fixture.Cleanup == 1)
+                throw new TimeoutException("Cleanup did not run");
             return work();
         }
     }
@@ -138,7 +148,7 @@ namespace FM27Access.Plugin.Server
             public bool ScrollMode = false;
         }
         public static string Mode;
-        public static int Calls, Pending, Hides, Clock;
+        public static int Calls, Pending, Hides, Clock, Reads, Cleanup;
         public static VisualElement Slot;
 '@
 $cases = @'
@@ -146,10 +156,10 @@ $cases = @'
         {
             int failed = 0;
             foreach (bool quick in new[] { false, true })
-            foreach (var mode in new[] { "normal", "late-error", "delayed-error", "hide", "value", "unknown-error", "modal", "detached", "timeout", "stale" })
+            foreach (var mode in new[] { "normal", "late-error", "delayed-error", "hide", "value", "unknown-error", "modal", "detached", "timeout", "stale", "read", "unreadable", "cleanup", "dispatch" })
             {
                 Mode = mode;
-                Calls = Pending = Hides = Clock = 0;
+                Calls = Pending = Hides = Clock = Reads = Cleanup = 0;
                 Slot = new() { name = "parent-anchor", Player = "Ana" };
                 var leaf = new Level();
                 leaf.Adapter.BackingElement.hierarchy.parent = Slot;
@@ -157,7 +167,7 @@ $cases = @'
                 _levels = quick ? [new Level(), leaf] : [leaf];
                 if (mode == "stale") Slot.Player = "Different";
                 string reply = Select("", 0, "owner");
-                bool expected = mode is "normal" or "late-error" or "delayed-error" or "hide" or "value";
+                bool expected = mode is "normal" or "late-error" or "delayed-error" or "hide" or "value" or "read" or "cleanup";
                 bool pass = Calls == (mode == "stale" ? 0 : 1)
                     && Hides <= 1
                     && (mode == "stale" || _levels == null)
