@@ -753,3 +753,9 @@
 - P1, origin 3da1de6, candidate afbea2a. Run `node tests/stability/inbox-browser.cjs`. Press Enter twice and hold it while a standalone email opens. Exit 1, four activations instead of one (artifacts/stability-mailbefore.log).
 - The standalone handler bypassed the repeat guard and replaced its own pending read. Reject a repeated open for that id and screen until the read settles. Apply the keyboard repeat guard to native message buttons.
 - After, one activation even between the reply and body. A later intentional open still worked. 115 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Inbox, browser, dropdown, seed 2891 and Release passed. Native mailbox and manual NVDA pending. Rollback with git revert afbea2a.
+
+## A11Y-055 — Wait for the latest message activation before adopting the pane
+
+- P1, origin afbea2a, candidate 25f4b30. Run `node tests/stability/inbox-browser.cjs`. Activate two different labels. Return the first message while the second operation is pending. Exit 1, content instead of second (artifacts/stability-overlapbefore.log).
+- A change in the pane was sufficient regardless of read order. Capture the body sequence on settlement and require a later read. The focused unit fixture also delivers a pre-acknowledgement body after the reply.
+- After, focus stayed on the second label through the first body. The second message received focus and Alt+Left returned to its own label. Gate 35 passed. Native reading-pane identity and manual NVDA pending. Rollback with git revert 25f4b30.

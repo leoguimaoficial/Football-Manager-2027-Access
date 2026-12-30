@@ -467,3 +467,7 @@ P1, FM.core.act and FM.conversation. A delayed refusal for one answer erased the
 ## RACE-055 — Repeated Enter sends several standalone message activations
 
 P1, FM.messages.open. Four Enter events submitted four requests while the first message was still opening. Fixed in afbea2a.
+
+## A11Y-055 — An earlier reading pane takes focus for a new email
+
+P1, FM.messages.focusBody. The first email's content received focus as the second email was opening, preventing the second response from completing its handoff. Fixed in 25f4b30.
