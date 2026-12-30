@@ -1547,7 +1547,12 @@ FM.core = {
       FM.core.rememberActionFocus(active.id);
       if (FM.core.actionFocus) { FM.core.actionFocus.candidates.unshift(decrease ? id + '_up' : id); }
     }
-    FM.core.sayPost('/step?id=' + encodeURIComponent(id) + '&dir=' + d + '&screen=' + encodeURIComponent(FMTOKEN));
+    // A condition's value select owns both step buttons and its command
+    // context. A superseded adjustment must not announce an older result.
+    var field = document.getElementById(id);
+    var edit = field && field.tagName === 'SELECT'
+      && FM.core.beginValueEdit(id, FM.core.screenIdentity(FMTOKEN), field.getAttribute('data-fm-command-context'));
+    FM.core.sayPost('/step?id=' + encodeURIComponent(id) + '&dir=' + d + '&screen=' + encodeURIComponent(FMTOKEN), null, edit);
   },
 
   // Keep the original Prism announcement channel. Only a failed speech request

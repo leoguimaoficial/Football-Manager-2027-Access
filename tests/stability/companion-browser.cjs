@@ -1947,6 +1947,37 @@ async function run() {
       assert.equal(await page.evaluate(start => requests.slice(start).some(r => r.url.startsWith('/speak')), beforeReply), false);
       assert.equal(await focus(), id);
     }
+    const stepValue = (context, value) => '<main><h1>Search</h1><select id="skill" aria-label="Passing value" data-dd="1" ' +
+      'data-fm-command-context="' + context + '"><option>' + value + '</option></select>' +
+      '<button id="skill_up" type="button" onclick="step(\'skill\',1)">increase</button></main>';
+    await stream('screen', 'condition-step', '292');
+    await body(stepValue('old-step', 11), 'condition-step');
+    const increase = page.locator('#skill_up');
+    await increase.press('Enter');
+    await page.evaluate(() => FM.core.refresh());
+    await body(stepValue('new-step', 15), 'condition-step');
+    await increase.press('Enter');
+    const stepStart = await page.evaluate(() => requests.length);
+    const stepPath = '/step?id=skill&dir=1&screen=condition-step&context=';
+    await reply(stepPath + 'new-step', '16');
+    await reply('/speak?text=16', '');
+    await body(stepValue('updated-step', 16), 'condition-step');
+    await reply(stepPath + 'old-step', '12');
+    await body(stepValue('updated-step', 16), 'condition-step');
+    assert.deepEqual(await page.evaluate(start => requests.slice(start).filter(r => r.url.startsWith('/speak')).map(r => r.url), stepStart),
+      ['/speak?text=16']);
+    assert.equal(await focus(), 'skill_up');
+    await increase.press('Enter');
+    await increase.press('Enter');
+    const pendingSteps = await page.evaluate(() => requests.length);
+    await reply(stepPath + 'updated-step', '17');
+    await body(stepValue('updated-step', 17), 'condition-step');
+    await reply(stepPath + 'updated-step', '18');
+    await reply('/speak?text=18', '');
+    await body(stepValue('last-step', 18), 'condition-step');
+    assert.deepEqual(await page.evaluate(start => requests.slice(start).filter(r => r.url.startsWith('/speak')).map(r => r.url), pendingSteps),
+      ['/speak?text=18']);
+    assert.equal(await page.evaluate(() => FM.core.toggles.skill), undefined);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
