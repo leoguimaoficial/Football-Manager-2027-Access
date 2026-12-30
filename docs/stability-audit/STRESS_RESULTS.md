@@ -1809,3 +1809,11 @@ The proposed patch is in artifacts/stability-unbound-pending.txt, SHA256 939BB72
 - {"seed":4686,"count":10000,"totals":[1246,1315,1181,1260,1208,1282,1281,1227],"reads":13776,"updates":18669,"maxRetained":2}
 - elapsedMs=5019 rounds=214 executed=1376 expected=1376 expired=208 rejected=128 thrown=18 peak=8 pending=0 p95ms=35.436 handles=275 privateBytes=10977280 cpuMs=391 gc2=0
 - {"seed":4688,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## REPORT-002 — Player menu recovery after a lost reply, pending integration
+
+The controlled player session at 8188e25 kept the uncertain owner across a new menu with the same id. A lost replacement reply followed by a card collapse also skipped the authoritative body read. The inline leaf and a second submenu could still send commands to the uncertain session. A detached response remains distinct from a confirmed native substitution.
+
+The probe `node artifacts/stability-player-loss.cjs` reproduced four failures in seven scenarios. The isolated variant `node artifacts/stability-player-loss-candidate.cjs` passed all seven. The expanded player suite in artifacts/stability-player-loss-full.cjs failed three of 89 cases against the original client. `node artifacts/stability-player-loss-full-green.cjs` passed all 89 by applying the candidate in memory. Logs artifacts/stability-player-loss-final-red.log and stability-player-loss-final-green.log. The original 85 cases remain part of the expanded test.
+
+The proposed patch is in artifacts/stability-player-loss-pending.txt, SHA256 6C5D2C7FD053E3DF6354E07974E9B0A810568018FF05ED9374838002B9528198. It routes an uncertain card closure through the existing dropdown recovery, blocks leaf and submenu requests on that uncertain session and releases its marker after a new session is adopted or the visit ends. Integrate and run the complete gate after the frozen workload. A separate post-response probe established that a new explicit playback or activation request can still be sent while an uncertain menu remains open. The pending command path already blocks queued follow-ups. Review the separate explicit gesture and its recovery boundary before deciding whether to change that behavior.
