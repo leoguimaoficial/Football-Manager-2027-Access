@@ -64,6 +64,11 @@ internal static class ServerHandles
         => _handles.TryGetValue(id, out var h) && h is ConditionRowHandle condition
             ? condition.ValidateSelectionContext : null;
 
+    internal static Func<string> CaptureDropdownValidation(string id, IntPtr element)
+        => _handles.TryGetValue(id, out var handle) && handle is LeagueRowHandle league
+            ? () => league.ValidateSelectionContext(element)
+            : CaptureConditionValidation(id);
+
     internal static Func<string> CaptureConditionValueValidation(string id)
         => _handles.TryGetValue(id, out var h) && h is ConditionRowHandle condition
             ? condition.CaptureValueValidation() : null;
@@ -82,13 +87,21 @@ internal static class ServerHandles
             error = "That search condition has changed. Refresh.";
             return null;
         }
+        if (h is LeagueRowHandle league && league.ClientContext != expectedContext)
+        {
+            error = "That nation has changed. Refresh.";
+            return null;
+        }
         if (!h.TryValidate(out error))
             return null;
         NativeDestinationTab.RememberHistorySelection();
         Adapters.DropdownAdapter dd;
-        bool found = h is CellHandle cell
-            ? cell.TryGetDropdownAdapter(out dd, out error, scroll)
-            : h.TryGetDropdownAdapter(out dd, out error);
+        bool found = h switch
+        {
+            CellHandle cell => cell.TryGetDropdownAdapter(out dd, out error, scroll),
+            LeagueRowHandle row => row.TryGetDropdownAdapter(out dd, out error, scroll),
+            _ => h.TryGetDropdownAdapter(out dd, out error),
+        };
         return found ? dd : null;
     }
 
@@ -689,6 +702,8 @@ internal static class ServerHandles
                     return ContinueSurface.RibbonChanged;
                 if (h is ConditionRowHandle condition && condition.ClientContext != expectedContext)
                     return "That search condition has changed. Refresh.";
+                if (h is LeagueRowHandle league && league.ClientContext != expectedContext)
+                    return "That nation has changed. Refresh.";
                 if (!h.TryValidate(out var err))
                     return err;
 #if FM27_DEVELOPER_TOOLS
@@ -2076,6 +2091,8 @@ internal static class ServerHandles
         public VisualElement List; // the StreamedObjectList of league rows
         public int Row;            // the nation's data index in the virtualised list
         public string ColumnKey;   // "men-rule", "men-setting", "women-rule", "women-setting", "remove"
+        public string Nation;
+        public string ClientContext;
 
         public override bool DispatchesAcrossFrames => true;
 
@@ -2084,10 +2101,16 @@ internal static class ServerHandles
 
         public override bool TryValidate(out string error)
         {
+            if (!ValidateActionOwner(out error)) return false;
             error = null;
-            if (List.panel == null)
+            if (List?.panel == null || !ElementBridge.IsVisibleInHierarchy(List))
             {
                 error = "That league list is no longer on screen. Refresh.";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(Nation))
+            {
+                error = "That nation could not be identified. Refresh.";
                 return false;
             }
             return true;
@@ -2096,11 +2119,13 @@ internal static class ServerHandles
         public override string Activate()
         {
             long start = Environment.TickCount64;
+            bool scroll = true;
             while (true)
             {
                 var result = MainThreadDispatcher.Invoke(() =>
                 {
-                    var el = RealizeCell();
+                    var el = RealizeCell(scroll);
+                    scroll = false;
                     if (el == null) return null; // control not re-bound yet — retry
                     var adapter = ElementBridge.CreateAdapter(el, ElementClassification.Button);
                     if (adapter == null || !adapter.CanActivate) return null;
@@ -2119,9 +2144,12 @@ internal static class ServerHandles
         public override VisualElement ContextMenuElement() => RealizeCell();
 
         public override bool TryGetDropdownAdapter(out Adapters.DropdownAdapter adapter, out string error)
+            => TryGetDropdownAdapter(out adapter, out error, true);
+
+        internal bool TryGetDropdownAdapter(out Adapters.DropdownAdapter adapter, out string error, bool scroll)
         {
             // Re-realise (scroll in) the row so the popup anchors to a live element, not a recycled one.
-            var el = RealizeCell();
+            var el = RealizeCell(scroll);
             if (el == null) { adapter = null; error = "That nation is no longer available. Refresh."; return false; }
             if (ElementBridge.CreateAdapter(el, ElementClassification.Dropdown) is Adapters.DropdownAdapter dd)
             {
@@ -2130,8 +2158,11 @@ internal static class ServerHandles
             return base.TryGetDropdownAdapter(out adapter, out error);
         }
 
-        private VisualElement RealizeCell()
-            => new Contexts.LeagueTableContext(List).RealizeControl(Row, ColumnKey);
+        internal string ValidateSelectionContext(IntPtr element)
+            => RealizeCell(false)?.Pointer == element ? null : "That nation has changed. Refresh.";
+
+        private VisualElement RealizeCell(bool scroll = true)
+            => TryValidate(out _) ? new Contexts.LeagueTableContext(List).RealizeControl(Row, ColumnKey, Nation, scroll) : null;
     }
 
     // One control of a Player Search condition row. The list virtualises, so the handle holds no

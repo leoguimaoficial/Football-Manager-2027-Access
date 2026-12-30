@@ -167,25 +167,32 @@ internal sealed class LeagueTableContext
     /// ("men-rule", "men-setting", "women-rule", "women-setting", "remove"). Null while a recycled
     /// row's controls have not re-bound yet — the handle retries across frames.
     /// </summary>
-    public VisualElement RealizeControl(int dataIndex, string columnKey)
+    public VisualElement RealizeControl(int dataIndex, string columnKey, string expectedNation, bool scroll)
     {
         var vl = GetVirtualisedList();
-        if (vl == null) return null;
-        _scrollToMethod.Invoke(vl, new object[] { dataIndex });
-        var row = FindRowByDataIndex(vl, dataIndex);
-        if (row == null) return null;
+        if (vl == null || string.IsNullOrWhiteSpace(expectedNation)) return null;
+        if (scroll) _scrollToMethod.Invoke(vl, new object[] { dataIndex });
+        var row = FindRowByDataIndex(vl, dataIndex, requireUnique: true);
+        if (row == null || !ElementBridge.IsVisibleInHierarchy(row) || CountPendingCells(row) != 0)
+            return null;
+        var nation = FindDescendantNamed(row, "league-nation");
+        if (nation == null || FirstVisibleText(nation) != expectedNation) return null;
 
+        VisualElement control;
         switch (columnKey)
         {
-            case "men-rule": return FindRuleDropdown(FindDescendantNamed(row, "league-men"));
-            case "men-setting": return FindSettingDropdown(FindDescendantNamed(row, "league-men"));
-            case "women-rule": return FindRuleDropdown(FindDescendantNamed(row, "league-women"));
-            case "women-setting": return FindSettingDropdown(FindDescendantNamed(row, "league-women"));
+            case "men-rule": control = FindRuleDropdown(FindDescendantNamed(row, "league-men")); break;
+            case "men-setting": control = FindSettingDropdown(FindDescendantNamed(row, "league-men")); break;
+            case "women-rule": control = FindRuleDropdown(FindDescendantNamed(row, "league-women")); break;
+            case "women-setting": control = FindSettingDropdown(FindDescendantNamed(row, "league-women")); break;
             case "remove":
                 var rc = FindDescendantNamed(row, "league-remove");
-                return rc != null ? FindDescendantNamed(rc, "buttons-controls-pc-default") : null;
+                control = rc != null ? FindDescendantNamed(rc, "buttons-controls-pc-default") : null;
+                break;
             default: return null;
         }
+        return control != null && ElementBridge.IsVisibleInHierarchy(control) && control.enabledInHierarchy
+            ? control : null;
     }
 
     // --- Row reading ---
@@ -324,18 +331,21 @@ internal sealed class LeagueTableContext
         return new SI.UI.VirtualisedList(((Il2CppSystem.Object)vlVE).Pointer);
     }
 
-    private VisualElement FindRowByDataIndex(object virtList, int dataIndex)
+    private VisualElement FindRowByDataIndex(object virtList, int dataIndex, bool requireUnique = false)
     {
         var vl = (SI.UI.VirtualisedList)virtList;
         int activeCount = vl.GetActiveCount();
+        VisualElement found = null;
         for (int i = 0; i < activeCount; i++)
         {
             var virtElem = vl.GetActiveItem(i);
             if (virtElem == null) continue;
             if ((int)_indexProperty.GetValue(virtElem) != dataIndex) continue;
-            return UnwrapRow(_contentProperty.GetValue(virtElem));
+            if (found != null) return null;
+            found = UnwrapRow(_contentProperty.GetValue(virtElem));
+            if (!requireUnique || found == null) return found;
         }
-        return null;
+        return found;
     }
 
     // The active item's Content unwrapped to the row frame (the cells' parent). Null while the

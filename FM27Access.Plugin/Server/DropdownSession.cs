@@ -156,7 +156,7 @@ internal static class DropdownSessionManager
                     adapter.ShowPopup();
                     _levels = new List<Level> { new Level { Adapter = adapter, PlayerChange = MatchPlayerChange.ForPicker(adapter) } };
                     _ownerId = id;
-                    _conditionGuard = ServerHandles.CaptureConditionValidation(id);
+                    _conditionGuard = ServerHandles.CaptureDropdownValidation(id, adapter.BackingElement.Pointer);
                     _ownerContext = expectedContext;
                     _ownerScreen = ServerText.ScreenToken(InteractivePanels.Current());
                     return ((string)null, acrossFrames);
