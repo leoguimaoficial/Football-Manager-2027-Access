@@ -845,3 +845,31 @@ Logs artifacts/stability-integrated12-*.log. The measurements cover controlled b
 - `node tests/stability/table-latency.cjs 573003e 03ea480 200 150 4`
 
 Across the 2,400 measured table transitions, the 200-row throttled accessibility p95 varied from 93.794 to 116.613 ms for the candidate and from 95.234 to 105.599 ms for the baseline. The 50-row normal candidate reached 10.782 ms once. Repeat with reversed order and a separate workload before interpreting these differences. The 128 MiB limit did not approach exhaustion.
+
+## Combined gate spriteDiagnostics — 8982ee4
+
+72 commands and Release passed. 1756 mod, seven script suites, 73 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 28 focused speech and display cases passed. Ten thousand case-varied reads emitted one warning, 512 concurrent reads of another name emitted one more, and a thousand additional names reached the 64-name cap and one summary. Every read retained its fallback. Staged tree 1b86e5775beb3048d8701ec5466d7e625560237d. Logs artifacts/stability-gatespriteDiagnostics-*.log and stability-spriteDiagnostics-build.log.
+
+- seed=3651 frames=50000 valid=19826 rejected=30174 elapsedMs=423
+- seed=3653 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4563 handles=275
+- {"seed":3654,"count":2000,"totals":[233,246,287,258,258,245,210,263],"pauses":0,"idleMs":0,"reads":3713,"p50ms":0.30000001192092896,"p95ms":0.6000000238418579,"elapsedMs":2971.2161}
+- {"seed":3655,"count":10000,"totals":[1219,1276,1305,1261,1246,1164,1238,1291],"reads":13723,"updates":18796,"maxRetained":2}
+- elapsedMs=5019 rounds=205 executed=1280 expected=1280 expired=176 rejected=184 thrown=23 peak=8 pending=0 p95ms=34.002 handles=271 privateBytes=10559488 cpuMs=281 gc2=0
+- {"seed":3657,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Reversed table comparison — b0a7045
+
+The frozen client and baseline completed 2,000 measured transitions sequentially. Each page received eight warm-ups. The two groups used `node tests/stability/table-latency.cjs b0a7045 573003e 50 300 1` and `node tests/stability/table-latency.cjs b0a7045 573003e 200 200 4`. Logs artifacts/stability-recheck-table50.log and stability-recheck-table200.log.
+
+| Revision | Rows | Count | CPU | First ms | DOM p50 | Replace p50 | AX p50 | AX p95 | Heap bytes | Listeners |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b0a7045 | 50 | 300 | 1 | 51.896 | 1.3 | 2.2 | 4.5 | 6.334 | 1729520 | 99 |
+| 573003e | 50 | 300 | 1 | 39.824 | 1.3 | 2.2 | 4.596 | 6.06 | 1661196 | 95 |
+| 573003e | 50 | 300 | 1 | 40.232 | 1.3 | 2.2 | 4.549 | 6.263 | 1661196 | 95 |
+| b0a7045 | 50 | 300 | 1 | 43.754 | 1.4 | 2.3 | 4.869 | 11.886 | 1729836 | 99 |
+| b0a7045 | 200 | 200 | 4 | 252.782 | 30.9 | 47.4 | 79.509 | 106.087 | 1766420 | 249 |
+| 573003e | 200 | 200 | 4 | 222.357 | 30.1 | 46.9 | 78.869 | 106.847 | 1697436 | 245 |
+| 573003e | 200 | 200 | 4 | 222.484 | 29.9 | 46.3 | 77.646 | 100.433 | 1696668 | 245 |
+| b0a7045 | 200 | 200 | 4 | 235.735 | 30.6 | 46.5 | 77.808 | 95.066 | 1765900 | 249 |
+
+In the 200-row throttled runs, the median accessibility measurements overlapped and the candidate p95 ranged from 95.066 to 106.087 ms. The 50-row candidate again had one elevated tail at 11.886 ms. No failed focus or accessible-name checks. Continue inspecting the short-table tail and the four additional listeners. No change to the accessibility contract was made for these timings.

@@ -1331,3 +1331,7 @@ P1 model, Companion audio. A timeout during replay hid the return to live play. 
 ## RACE-138 — An ordinary button overtook a numeric edit
 
 P0 model, FM.core.setvalue. Tab submitted the holiday day count and Enter immediately dispatched Confirm. The game could act on the prior day count. Route numeric fields through the existing form-write barrier and retain the original control check. Fixed in b0a7045.
+
+## STAB-005 — Repeated live captions flooded the warning log
+
+P2, TextFilters.ConvertSpriteTags. The speech and HTML cleaning paths issued a warning on every read of the same unknown sprite. Keep a bounded case-insensitive set of names and one overflow notice. Preserve known names and the fallback text. Fixed in 8982ee4.

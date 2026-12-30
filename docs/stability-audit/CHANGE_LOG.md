@@ -1776,3 +1776,7 @@ The replay exit after a missed sample now produces exactly one cue. A confirmed 
 ## RACE-138 — Wait for the spin-box response and refreshed target
 
 Run `node --test tests/companion/command-method.test.cjs` and `node tests/stability/companion-browser.cjs`. The browser and unit harness both sent /activate before the numeric response (artifacts/stability-number-before.log and stability-number-browser-before.log). After, only the accepted edit dispatched, after its body confirmed the action. A refusal and a changed caption prevented dispatch and retained focus. The first browser retest waited for idle while the action had already requested its follow-up body. The corrected driver releases each response separately. See artifacts/stability-number-after.log and stability-number-browser-corrected.log. Actual holiday submission pending. Rollback with git revert b0a7045.
+
+## STAB-005 — Bound unknown sprite diagnostics while preserving every spoken fallback
+
+Run `./.tools/dotnet/dotnet.exe test FM27Access.Tests --filter FullyQualifiedName~ConvertSpriteTagsTests`. The first run recorded 10,000 warnings for the same name (artifacts/stability-sprite-warning-before.log). After, repeated and concurrent reads logged once per name. The first 64 distinct names and a summary were recorded, with 11,512 correct fallback strings. A subsequent registration supplied the known name. See artifacts/stability-sprite-warning-final.log. Captured warnings only, with no real game log or voice. Rollback with git revert 8982ee4.
