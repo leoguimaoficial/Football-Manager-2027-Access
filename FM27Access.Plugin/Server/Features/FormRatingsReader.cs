@@ -136,21 +136,28 @@ internal static class FormRatingsReader
             return false;
         }
 
-        var items = new List<(int Order, int? Rating)>();
+        var items = new SortedDictionary<int, int?>();
+        bool hasRating = false;
         try
         {
             foreach (var item in container.Children)
             {
-                if (!TryRatingFromNode(bindings, item, out int? rating))
-                    continue; // not a pip item (never observed; skip, don't invent a slot)
+                bool isRating = TryRatingFromNode(bindings, item, out int? rating);
+                hasRating |= isRating;
 
                 if (!int.TryParse(item.Name, System.Globalization.NumberStyles.Integer,
                         System.Globalization.CultureInfo.InvariantCulture, out int order))
                 {
+                    if (!isRating) continue;
                     Degrade.Note($"[FormRatings] pip item name \"{item.Name}\" is not a chronological index; model order untrustworthy.");
                     return false;
                 }
-                items.Add((order, rating));
+                if (order < 0 || items.ContainsKey(order))
+                {
+                    Degrade.Note($"[FormRatings] invalid or repeated chronological index {order}.");
+                    return false;
+                }
+                items.Add(order, rating);
             }
         }
         catch (Exception e)
@@ -158,10 +165,20 @@ internal static class FormRatingsReader
             Degrade.Note($"[FormRatings] pip container walk threw {e.GetType().Name}.");
             return false;
         }
-        if (items.Count == 0) return false;
+        if (!hasRating) return false;
 
-        items.Sort((a, b) => a.Order.CompareTo(b.Order));
-        foreach (var item in items) ratings.Add(item.Rating);
+        // The full history may exceed the five-pip tile. Keep its actual
+        // indices and decline sparse outliers before allocating any gaps.
+        if (items.Keys.Last() - items.Count >= 5)
+        {
+            Degrade.Note("[FormRatings] sparse chronological index outside the observed series.");
+            return false;
+        }
+        foreach (var item in items)
+        {
+            while (ratings.Count < item.Key) ratings.Add(null);
+            ratings.Add(item.Value);
+        }
         return true;
     }
 
@@ -170,6 +187,7 @@ internal static class FormRatingsReader
         if (el == null || depth > 6) return null;
         try
         {
+            if (!ElementBridge.IsVisible(el)) return null;
             if (el.GetIl2CppType().Name == "StreamedObjectList") return el;
             int count = el.hierarchy.childCount;
             for (int i = 0; i < count; i++)
@@ -188,7 +206,7 @@ internal static class FormRatingsReader
     // as null so the gap lands in the right chronological position.
     private static void CollectPipRatings(VisualElement el, List<int?> ratings, ref int budget, int depth)
     {
-        if (el == null || depth > 20 || budget++ > 600) return;
+        if (el == null || depth > 20 || budget++ > 600 || !ElementBridge.IsVisible(el)) return;
 
         SI.Bindable.BindingRoot root = null;
         try { root = el.TryCast<SI.Bindable.BindingRoot>(); } catch { }
