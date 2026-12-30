@@ -922,7 +922,10 @@ internal static class HtmlRenderer
                     if (moveSource != null) key += "|" + moveSource.Identity;
                     string roleId = ServerHandles.RegisterKey(new PitchActionHandle { Adapter = tp, Action = PitchAction.Role, Source = moveSource }, key + "#role");
                     string piId = ServerHandles.RegisterKey(new PitchActionHandle { Adapter = tp, Action = PitchAction.Instructions, Source = moveSource }, key + "#pi");
-                    string moveId = moveSource == null ? "" : ServerHandles.RegisterKey(moveSource, key + "#move|" + moveSource.Identity);
+                    // Role and instructions can still verify the player on a
+                    // combined pitch. Moving requires an explicit phase.
+                    string moveId = moveSource?.Possession != null
+                        ? ServerHandles.RegisterKey(moveSource, key + "#move|" + moveSource.Identity) : "";
                     sb.Append(" data-role=\"").Append(roleId).Append("\" data-pi=\"").Append(piId)
                       .Append("\" data-move=\"").Append(moveId).Append('"');
                     label = DisplayText.Of(tp);

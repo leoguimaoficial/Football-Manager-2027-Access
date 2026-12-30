@@ -11,19 +11,19 @@ internal sealed class PitchMoveSourceHandle : ServerHandles.Handle
     internal FM.UI.PersonReference Person;
     internal string PersonIdentity;
     internal string TacticContext;
-    internal bool Possession;
+    internal bool? Possession;
     internal string Identity => PersonIdentity + "|tactic:" + TacticContext + "|phase:" + Possession;
 
     internal static PitchMoveSourceHandle Capture(VisualElement pitch, Adapters.TacticsPlayerAdapter adapter, string slot)
     {
         var person = Tactics.PitchNameLookup.PersonForShirt(adapter.FindAncestorIndicator());
         var phase = Tactics.PitchMoveEngine.ReadPossession(pitch);
-        if (person == null || !phase.HasValue) return null;
+        if (person == null) return null;
         var identity = BindingRecords.ReferenceIdentity(person);
         if (identity == null) return null;
         return new() { Pitch = pitch, Adapter = adapter, Slot = slot, Person = person,
             PersonIdentity = identity,
-            TacticContext = NativeTacticContext.Read(pitch), Possession = phase.Value };
+            TacticContext = NativeTacticContext.Read(pitch), Possession = phase };
     }
 
     internal bool OwnsPitch() => Pitch != null && Pitch.panel != null

@@ -16,7 +16,12 @@ internal sealed class PitchActionHandle : ServerHandles.Handle
     {
         error = null;
         var be = Adapter.BackingElement;
-        if (Source != null && !Source.TryValidate(out error)) return false;
+        if (Source == null)
+        {
+            error = "That player is not ready. Refresh the pitch.";
+            return false;
+        }
+        if (!Source.TryValidate(out error)) return false;
         if (be.panel == null || !ElementBridge.IsVisibleInHierarchy(be))
         {
             error = "That player is no longer on screen. Refresh.";
