@@ -492,7 +492,9 @@ internal static class DropdownSessionManager
             // A close aimed at a session that is no longer the live one must not tear down the
             // session that replaced it — the caller's popup already closed when the replacement
             // opened, so there is nothing left to do.
-            if (!string.IsNullOrEmpty(owner) && _levels != null && owner != _ownerId)
+            // A search can now own the shared popup while no ordinary stack
+            // exists. A targeted close must never tear down that search.
+            if (!string.IsNullOrEmpty(owner) && (_levels == null || owner != _ownerId))
                 return "Dropdown closed.";
             return MainThreadDispatcher.Invoke(() =>
             {
