@@ -831,3 +831,9 @@
 - P1, origin aa41aee, candidate b6afa12. Run `node tests/stability/calendar-browser.cjs`. Commit a dropdown item, Tab to the date button and press Enter before its reply. Exit 1, unexpected /dropdown/close?id=role (artifacts/stability-datebefore.log).
 - The calendar released the committed choice's owner before the reply. Wait for the selection and its body, checking the visit and focus. The request is cancellable with Escape. A failed selection cannot authorize a new popup.
 - After, the selection completed and the calendar opened once with its day focused. Escape and Tab cancelled the pending calendar. 115 focused, 227 JS, nine distribution, 1731 mod and seven script suites passed. Calendar, browser, dropdown, search, seed 2920 and Release passed. Native calendars and manual NVDA pending. Rollback with git revert b6afa12.
+
+## RACE-060 — Wait for the existing search close before opening the calendar
+
+- P1, origin b6afa12, candidate 38091fe. Run `node tests/stability/calendar-browser.cjs`. Open a city search, Tab to a date disclosure and press Enter before the blur close returns. Exit 1, two closes instead of one (artifacts/stability-dateclosebefore.log).
+- The calendar interpreted the search id as an open session during its close. Use its existing promise and the same visit and focus checks as the selection handoff.
+- After, a single search close completed, its body settled and the calendar opened with day 29 focused. Gate 40 passed. Native search and calendar and manual NVDA pending. Rollback with git revert 38091fe.

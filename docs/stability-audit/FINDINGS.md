@@ -523,3 +523,7 @@ P1, FM.dropdown.resolve and back. A result arriving after Tab to another selecto
 ## RACE-059 — Opening a calendar discards the pending dropdown selection
 
 P1, FM.date.openCal. Tab and Enter on a date field sent a close against the menu that was still confirming the previous choice. Fixed in b6afa12.
+
+## RACE-060 — A calendar sends a second close for the same search session
+
+P1, FM.date.openCal and FM.search.cancel. Tab from an active search followed by Enter on a date field sent two close commands. Fixed in 38091fe.
