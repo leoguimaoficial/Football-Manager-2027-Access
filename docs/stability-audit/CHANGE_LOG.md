@@ -1980,3 +1980,11 @@ Origin f1d612c. Run `pwsh -NoProfile -File tests/stability/routine-frequency.ps1
 ## RACE-158 — Check frequency availability and preserve replaced rows
 
 Origin f1d612c. Run the same fixture. A disabled control received a click and a rebound, detached or replaced row could report success after the original click. The corrected cases refuse the disabled target, leave replacement controls untouched and avoid claiming success for a detached row. The normal and already selected cases still pass. See artifacts/stability-frequency-before.log and stability-frequency-after.log. Rollback with git revert 74edcfb.
+
+## RACE-159 — Verify search selection after an interrupted callback
+
+Origin 74edcfb. Run `pwsh -NoProfile -File tests/stability/search-session.ps1`. Both native-filter and legacy cases originally returned an error after the selected text changed. The fixed paths confirmed the changed text once and kept unchanged or previously matching text unconfirmed after an interruption. See artifacts/stability-search-confirm-before.log and stability-search-confirm-after.log. The first combined run found CS0103 in the popup-close fixture, which did not declare the new screen owner. Its updated stub checks that session close clears the owner. The repeated combined run passed. Native dropdown lifecycle remains pending. Rollback with git revert b2ac868.
+
+## RACE-160 — Keep search confirmation on the opening screen
+
+Origin 74edcfb. Run the same fixture. A stale screen before selection previously received a pick. A screen change during the callback also returned the selected caption. The new scenarios verified zero picks before dispatch and one unconfirmed pick after a screen change. A second request could not repeat the action. See artifacts/stability-search-confirm-before.log and stability-search-confirm-after.log. Rollback with git revert b2ac868.

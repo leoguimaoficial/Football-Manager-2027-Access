@@ -1535,3 +1535,11 @@ P1 model, SetPieceFrequencyHandle.Activate. The native click could tick the requ
 ## RACE-158 — A replacement or disabled frequency control could receive a stale action
 
 P1 model, SetPieceFrequencyHandle.Activate. A disabled checkbox still received a click. A callback could replace a row or detach the table before sibling tick cleanup. Recheck visibility, row ownership and checkbox identity before synchronizing the exclusive selection. Fixed in 74edcfb.
+
+## RACE-159 — A search selection could report a failure after the requested text arrived
+
+P1 model, SearchDropdownSession.Select. An exception during confirmation could bypass readback after changing the original control. Retain the selected adapter, clean up the failed session and accept the requested caption only if the interrupted action changed the prior text. Do not select again. Fixed in b2ac868.
+
+## RACE-160 — A different screen could still accept or confirm a stale search choice
+
+P1 model, SearchDropdownSession.Open and Select. A stale request carried only the dropdown id. Capture the opening screen for the active search and validate it before dispatch and for each readback. Fixed in b2ac868.

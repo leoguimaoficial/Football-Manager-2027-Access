@@ -1293,3 +1293,14 @@ Post-warmup resource samples from the same run. The columns give minimum, maximu
 - {"seed":4138,"count":10000,"totals":[1245,1263,1241,1213,1332,1263,1261,1182],"reads":13860,"updates":18677,"maxRetained":2}
 - elapsedMs=5032 rounds=216 executed=1360 expected=1360 expired=216 rejected=152 thrown=19 peak=8 pending=0 p95ms=33.388 handles=274 privateBytes=10838016 cpuMs=344 gc2=0
 - {"seed":4140,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate search-retest — b2ac868
+
+85 commands and Release passed. 1765 mod, seven script suites, 123 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The search-session harness covered native-filter and legacy selection, refusals, replacement screens and consecutive requests. Staged tree 96c8b1f5534225dca2111f1e666f6e6ed377b21f. Logs artifacts/stability-gatesearch-retest-*.log and stability-search-retest-build.log.
+
+- seed=4149 frames=50000 valid=19861 rejected=30139 elapsedMs=405
+- seed=4151 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4665 handles=275
+- {"seed":4152,"count":2000,"totals":[261,235,269,247,224,266,234,264],"pauses":0,"idleMs":0,"reads":3731,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3037.8887}
+- {"seed":4153,"count":10000,"totals":[1236,1300,1221,1256,1156,1293,1266,1272],"reads":13694,"updates":18739,"maxRetained":2}
+- elapsedMs=5025 rounds=203 executed=1360 expected=1360 expired=144 rejected=120 thrown=19 peak=8 pending=0 p95ms=35.059 handles=273 privateBytes=10743808 cpuMs=312 gc2=0
+- {"seed":4155,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
