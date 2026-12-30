@@ -93,18 +93,30 @@ internal static class TeamFormReader
         if (!bindings.TryGetNode(ref key, out var container))
             return Degrade.Value("[TeamForm] form list container node not found.");
 
-        var items = new List<(int Order, int? Value)>();
+        var items = new SortedDictionary<int, int?>();
         foreach (var item in container.Children)
         {
             SI.Bindable.IReadOnlyNode valueNode = null;
             foreach (var child in item.Children)
-                if (child.Name == ValueNode) { valueNode = child; break; }
-            if (valueNode == null) continue; // not a result item (never observed)
-
+            {
+                if (child.Name != ValueNode) continue;
+                if (valueNode != null)
+                {
+                    Degrade.Note("[TeamForm] multiple results for one match.");
+                    valueNode = null;
+                    break;
+                }
+                valueNode = child;
+            }
             if (!int.TryParse(item.Name, System.Globalization.NumberStyles.Integer,
                     System.Globalization.CultureInfo.InvariantCulture, out int order))
+            {
+                if (valueNode == null) continue; // unrelated metadata
                 return Degrade.Value($"[TeamForm] item name \"{item.Name}\" is not a chronological index.");
-            items.Add((order, ReadValue(bindings, valueNode)));
+            }
+            if (order < 0 || items.ContainsKey(order))
+                return Degrade.Value($"[TeamForm] invalid or repeated chronological index {order}.");
+            items.Add(order, valueNode == null ? null : ReadValue(bindings, valueNode));
         }
 
         // An empty container is also what an unbound list looks like, so it cannot be told apart
@@ -115,9 +127,17 @@ internal static class TeamFormReader
         if (!TryLetters(out var letters))
             return Degrade.Unavailable;
 
-        items.Sort((a, b) => a.Order.CompareTo(b.Order));
         var oldestFirst = new List<int?>(items.Count);
-        foreach (var item in items) oldestFirst.Add(item.Value);
+        foreach (var item in items)
+        {
+            // A form cell covers up to five results. Preserve missing
+            // positions within that window without allocating for an
+            // arbitrary index from a broken binding.
+            if (item.Key > 4 && item.Key > oldestFirst.Count)
+                return Degrade.Value("[TeamForm] sparse chronological index outside the form window.");
+            while (oldestFirst.Count < item.Key) oldestFirst.Add(null);
+            oldestFirst.Add(item.Value);
+        }
         return TeamFormHtml.Format(oldestFirst, letters);
     }
 
@@ -165,6 +185,7 @@ internal static class TeamFormReader
         for (int i = 0; i < count; i++)
         {
             var child = el.hierarchy[i];
+            if (!ElementBridge.IsVisibleInHierarchy(child)) continue;
             if (child.name == name) return child;
             if (maxDepth > 1)
             {
@@ -181,6 +202,7 @@ internal static class TeamFormReader
         for (int i = 0; i < count; i++)
         {
             var child = el.hierarchy[i];
+            if (!ElementBridge.IsVisibleInHierarchy(child)) continue;
             if (child.GetIl2CppType().Name == typeName) return child;
             if (maxDepth > 1)
             {
