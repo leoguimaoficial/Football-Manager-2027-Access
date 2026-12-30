@@ -992,7 +992,17 @@ FM.core = {
     // before opening. Existing pending/dd state defers further same-screen
     // refreshes; no polling delay or native command replay is introduced.
     if (FM.core.refreshing && /^\/(?:dropdown\/open|searchdropdown\/open|player\/panel)(\?|$)/.test(u)) {
-      return FM.core.bodyRequest.then(function () { return FM.core.requestText(u, options, timeout); });
+      var popupScreen = FM.core.screenIdentity(FMTOKEN);
+      var opening = FM.dropdown && FM.dropdown.pending;
+      return FM.core.bodyRequest.then(function () {
+        // A screen event can abandon the opening before the new body
+        // publishes its token. A recycled id must never open another menu.
+        if (popupScreen !== FM.core.screenIdentity(FMTOKEN)
+            || (opening && opening !== FM.dropdown.pending)) {
+          return 'The current screen changed. Try again.';
+        }
+        return FM.core.requestText(u, options, timeout);
+      });
     }
     var ac = new AbortController();
     var timer = setTimeout(function () { ac.abort(); }, timeout || 20000);

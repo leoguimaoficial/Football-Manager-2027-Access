@@ -11,6 +11,7 @@ Version 0.1.0 is the first public release.
 - Release expired requests immediately when the game stops processing frames, so old screen references and cancelled actions do not accumulate in the Companion queue.
 - Keep the current screen and keyboard focus when a delayed player role response arrives after navigation or Escape.
 - Announce a lost player menu response and recover the current screen without submitting the role choice again.
+- Cancel a pending popup request when navigation invalidates it during a screen refresh.
 
 ## [0.10.0] - 2026-12-29
 

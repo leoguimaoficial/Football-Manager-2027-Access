@@ -396,6 +396,34 @@ test('a stale failure leaves the new screen alone and sends no close command', a
   assert.equal(s.refreshes.length, 0);
 });
 
+for (const change of ['same-screen', 'new-screen', 'abandoned-before-token-change']) {
+  test('a player panel deferred behind a body read respects ' + change, async () => {
+    const s = setup();
+    s.core.dd = s.core.player = null;
+    s.core.refreshing = true;
+    let finish;
+    s.core.bodyRequest = new Promise(resolve => { finish = resolve; });
+    s.player.toggle('card');
+    assert.equal(s.calls.length, 0);
+    if (change !== 'same-screen') s.core.abandonInteractionForScreenChange();
+    if (change === 'new-screen') s.context.FMTOKEN = '43';
+    if (change === 'same-screen') s.context.FMTOKEN = '42\x1Fnames:1';
+    s.core.refreshing = false;
+    finish();
+    await new Promise(setImmediate);
+    if (change === 'same-screen') {
+      assert.equal(s.calls.length, 1);
+      s.calls[0].reply('<p>Menu</p>');
+      await new Promise(setImmediate);
+      assert.equal(s.core.dd, 'card');
+    } else {
+      for (const call of s.calls) call.reply('<p>Old menu</p>');
+      assert.equal(s.calls.length, 0);
+      assert.equal(s.core.dd, null);
+    }
+  });
+}
+
 test('the player menu holds off refreshes and ignores duplicate opens', async () => {
   const s = setup();
   s.core.dd = s.core.player = null;
