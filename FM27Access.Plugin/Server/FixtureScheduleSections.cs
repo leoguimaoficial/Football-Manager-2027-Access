@@ -34,19 +34,28 @@ internal static class FixtureScheduleSections
         bool portuguese = language.StartsWith("pt", StringComparison.OrdinalIgnoreCase);
         var played = new Section("played", portuguese ? "Jogos disputados" : "Played fixtures");
         var upcoming = new Section("upcoming", portuguese ? "Próximos jogos" : "Upcoming fixtures");
+        var unknown = new Section("unknown", portuguese ? "Jogos com estado por confirmar" : "Fixtures with unconfirmed status");
         string month = null;
         foreach (var row in table.Rows)
         {
             if (row == null) continue;
-            // Keep the original table if a native row has no reliable status.
-            // A partial read must not report a finished fixture as upcoming.
-            if (row.FixturePlayed is not bool hasResult) return null;
+            // A pending result must not hide the other fixtures' headings
+            // or classify this row as played or upcoming.
             month = row.GroupLabel ?? month;
-            (hasResult ? played : upcoming).Add(row, month);
+            var section = row.FixturePlayed switch
+            {
+                true => played,
+                false => upcoming,
+                null => unknown
+            };
+            section.Add(row, month);
         }
-        var sections = new List<Section>(2);
+        var sections = new List<Section>(3);
         if (played.Rows.Count > 0) sections.Add(played);
         if (upcoming.Rows.Count > 0) sections.Add(upcoming);
-        return sections.Count > 0 ? sections : null;
+        // Preserve the ordinary table when no native status is available.
+        if (sections.Count == 0) return null;
+        if (unknown.Rows.Count > 0) sections.Add(unknown);
+        return sections;
     }
 }
