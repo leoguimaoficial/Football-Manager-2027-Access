@@ -499,3 +499,7 @@ P1, FM.navigator.key and setExpanded. A result hidden by a manual collapse recei
 ## A11Y-059 — Previous descriptions and status readings interrupt a reopened screen
 
 P1, FM.describe and FM.continuebtn. Returning to the same screen and command made an obsolete description and status audible. Fixed in 5f5da47.
+
+## BUG-005 — A recycled table row disappears from a supposedly complete window
+
+P1, StreamedTableReader, HtmlRenderer and ScreenWalker. A row that became unavailable after scrolling returned a null model. A missing row was skipped by the renderer without an incomplete status. Fixed in 1036e2f.

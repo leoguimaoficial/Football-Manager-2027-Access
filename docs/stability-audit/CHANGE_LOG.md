@@ -795,3 +795,9 @@
 - P1, origin cbc9ecd, candidate 5f5da47. Run `node tests/stability/companion-browser.cjs`. Request Alt+I and Alt+Backslash. Leave and return to the same control, then deliver both old responses. Exit 1, 48 speech calls instead of 46 (artifacts/stability-statusbefore.log).
 - The unchanged node, command context and screen identity passed the old checks. Capture the screen event revision for each read. Use the same guard for success and failure.
 - After, both old responses were quiet and the next explicit status request was spoken. Gate 37 passed. Native status and manual NVDA pending. Rollback with git revert 5f5da47.
+
+## BUG-005 — Report gaps without changing native row indices
+
+- P1, origin 5f5da47, candidate 1036e2f. Run `dotnet test FM27Access.Tests -c Release --filter FullyQualifiedName~StreamedTableReaderTests`. Simulate a missing middle row in the ready and pending paths. The first test definition used a non-nullable string and failed compilation. The corrected nullable model gave 15 passes and two failures, Incomplete false in both cases (artifacts/stability-rowred.log).
+- The reader treated a null model as a successful row and the end-of-list result discarded earlier omissions. Preserve the incomplete flag and retain the position. The first candidate compacted rows. Review found consumers with index-bound actions, so the final candidate keeps null placeholders, counts readable rows in the notice, avoids dereferencing a missing injury row and propagates the gap during table folding.
+- After, 18 focused tests passed including the page boundary with both a gap and a next page. Existing budget, positioning and continuation checks passed. Gate 38 passed. Actual streamed panels and manual NVDA pending. Rollback with git revert 1036e2f.
