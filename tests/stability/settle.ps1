@@ -75,6 +75,7 @@ $fixture = @'
 static class Fixture
 {
     static int calls;
+    static int errors;
     static bool _running = true;
     static readonly object ClientsGate = new();
     static readonly HashSet<TcpClient> Clients = new();
@@ -93,7 +94,8 @@ static class Fixture
                 return ("ok", null);
             }
         },
-        ["/health"] = new Route { ContentType = "text/plain", Handler = (query, body) => ("ready", null) }
+        ["/health"] = new Route { ContentType = "text/plain", Handler = (query, body) => ("ready", null) },
+        ["/teaminstructions/remotestate"] = new Route { ContentType = "text/plain", Handler = (query, body) => ("current", null) }
     };
 
     public static void Main()
@@ -110,6 +112,16 @@ static class Fixture
         Check(client, "/activate", 1, 2);
         Check(client, "/activate", 2, 3);
         Check(client, "/health", 2, 3);
+        var epoch = 3;
+        foreach (var route in new[] {"/segment/set", "/teaminstructions/set", "/teaminstructions/remoteset"})
+        {
+            Routes.Add(route, Routes["/activate"]);
+            Check(client, route, 0, ++epoch);
+            Check(client, route, 1, ++epoch);
+            Check(client, route, 2, ++epoch);
+        }
+        Check(client, "/teaminstructions/remotestate", 0, epoch);
+        if (errors != 0) throw new InvalidOperationException($"Unexpected action count or lost settle window in {errors} checks");
         Console.WriteLine("PASS: baseline, successful reply, read-only route and failed response write");
     }
 
@@ -128,7 +140,7 @@ static class Fixture
         catch (IOException) when (failAt > 0) { }
         Console.WriteLine($"target={target} failedWrite={failAt} calls={calls} epoch={SseStreamer.Epoch} baseline={SseStreamer.Baseline}");
         if (calls != expected || SseStreamer.Epoch != expected || (expected > 0 && SseStreamer.Baseline != "before-" + expected))
-            throw new InvalidOperationException("Unexpected action count or lost settle window");
+            errors++;
     }
 
     sealed class Output(int failAt) : MemoryStream

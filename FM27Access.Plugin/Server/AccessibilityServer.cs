@@ -65,6 +65,7 @@ internal static class AccessibilityServer
     {
         "/activate", "/contextmenu", "/settext", "/setvalue", "/step",
         "/dropdown/select", "/searchdropdown/select", "/date/set", "/continue/press",
+        "/segment/set", "/teaminstructions/set", "/teaminstructions/remoteset",
         "/tactics/move", "/save",
     };
 
