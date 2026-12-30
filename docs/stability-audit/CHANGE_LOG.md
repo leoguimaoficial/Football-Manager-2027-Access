@@ -2284,3 +2284,11 @@ Origin 83e52d4. Run `pwsh -NoProfile -File tests/stability/attribute-chart.ps1` 
 ## RACE-215 — Confirm the table owner after a selection callback
 
 All 29 chart and selector scenarios passed, including both selection modes and two additional identity-read failures. The existing 34-case model retained confirmed results, refused selections and deferred history. See artifacts/stability-row-binding-many.log. Native binding and reader verification remain pending. Rollback with git revert aa1358c.
+
+## RACE-216 — Revalidate the target after closing a native menu
+
+Origin 207344a. Run `pwsh -NoProfile -File tests/stability/deferred-owner.ps1` and `pwsh -NoProfile -File tests/stability/popup-close.ps1`. The model dispatched in all three stale cases and confirmed the original case. The corrected version suppressed the stale calls and dispatched once for the same owner. Both popup types, the repeated ribbon action and normal close passed. See artifacts/stability-popup-activation-red.log, stability-popup-activation-green.log, stability-popup-activation-ribbon.log and stability-popup-activation-sessions.log. Rollback with git revert 4c68e43.
+
+## RACE-217 — Carry the edit owner through the command response
+
+An edit whose callback changed screens retained the old success on the original dispatch model. The new action kept the original screen owner. The 40 protected and public edit scenarios and the 108 checkbox cases passed. See artifacts/stability-popup-activation-edit.log and stability-popup-activation-toggle.log. Native menu teardown and edit timing remain pending. Rollback with git revert 4c68e43.

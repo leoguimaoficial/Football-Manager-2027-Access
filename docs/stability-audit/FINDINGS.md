@@ -1839,3 +1839,11 @@ P1 model. A row at the requested index changed inside the single-select or multi
 ## RACE-215 — A detached table could still announce selection success
 
 P1 model. A detached table or changed screen could still return a successful selection. Revalidate the current owner before accepting the result. An unreadable reference remains uncertain without issuing another action. Fixed in aa1358c.
+
+## RACE-216 — Closing a popup could dispatch to a control that had just changed
+
+P0 model. Run validated the target before closing a popup. A close callback could change screens, remove the control or replace the registered handle. Verify the live owner again when a popup was actually open. Recheck the ribbon dispatch marker before a second Continue. Fixed in 4c68e43.
+
+## RACE-217 — An inline edit could lose its original screen during the callback
+
+P1 model. The ordinary text and value routes validated the request screen before sending an edit. The registered handle lacked that owner when the callback returned. Use the existing per-action clone for inline edits and preserve the separate protected route. Fixed in 4c68e43.

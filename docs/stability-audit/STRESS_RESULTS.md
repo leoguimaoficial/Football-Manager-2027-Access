@@ -1965,3 +1965,14 @@ The proposed change marks each section with the id of the shared schedule table.
 ## Combined isolated client before integration
 
 The four proposed changes passed together with the frozen client and the separate schedule renderer model. The script in artifacts/stability-combined-client.cjs injects the candidate only into the process running the test. Its SHA256 for the client is 9776f415c892d0f801fb11dbba560471d19f5afdd96e5142c6ecfdb5925ec3c3. The playback, message and calendar suites passed 102, 33 and 14 heading plus eight focus cases respectively. The navigation run with seed 4762 completed 10,000 transitions and 18,761 reads. The mixed run with seed 4763 completed 10,000 transitions, all 25 ordered pairs, 7,020 of 7,020 actions, 1,908 writes, 501 closes, 22,905 reads and 1,013 injected faults. See artifacts/stability-combined-*.log. These checks are independent of the running six-hour workload. The final committed candidate still needs its own full gate.
+
+## Combined gate popup-action-owner — 4c68e43
+
+98 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The popup ownership and edit checks passed, including 10,000 overlapping requests, 40 protected and ordinary edits and 108 toggle cases. Staged tree f5b9f403c252d40ecd1143b90b7046aaca9b5c4b. Logs artifacts/stability-gatepopup-action-owner-*.log and stability-popup-action-owner-build.log.
+
+- seed=4773 frames=50000 valid=19948 rejected=30052 elapsedMs=408
+- seed=4775 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4562 handles=275
+- {"seed":4776,"count":2000,"totals":[256,250,249,238,257,247,258,245],"pauses":0,"idleMs":0,"reads":3751,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3057.7882999999997}
+- {"seed":4777,"count":10000,"totals":[1244,1303,1197,1302,1287,1199,1216,1252],"reads":13725,"updates":18708,"maxRetained":2}
+- elapsedMs=5018 rounds=197 executed=1352 expected=1352 expired=88 rejected=136 thrown=19 peak=8 pending=0 p95ms=33.569 handles=262 privateBytes=10809344 cpuMs=312 gc2=0
+- {"seed":4779,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
