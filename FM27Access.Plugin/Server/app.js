@@ -4830,7 +4830,7 @@ FM.navigator = {
         FM.navigator.queryContext = context;
         if (input) { input.value = FM.navigator.query; }
       } else if (input && !input.value && FM.navigator.query) { input.value = FM.navigator.query; }
-      if (input && input.value) { FM.navigator.filter(input); }
+      if (input && input.value) { FM.navigator.filter(input, true); }
       else {
         for (var key in FM.navigator.expandedKeys) {
           var item = tree.querySelector('[data-key="' + key + '"]');
@@ -4872,9 +4872,10 @@ FM.navigator = {
   // announced in its place in the hierarchy. Clearing the box restores the full collapsed tree
   // with the player's remembered expansions. Filter-time expansion is written straight to the
   // DOM, never into expandedKeys — the browse shape is not polluted by search reveals.
-  filter: function (input) {
+  filter: function (input, restoring) {
     var tree = document.getElementById('fmnav-tree');
     if (!tree) { return; }
+    var previousCount = FM.navigator.matches.length;
     FM.navigator.query = input.value;
     FM.navigator.queryContext = tree.getAttribute('data-context');
     var words = input.value.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 0; });
@@ -4927,7 +4928,9 @@ FM.navigator = {
     }
     FM.navigator.matches = matched;
     FM.navigator.ensureTreeTabStop(tree);
-    FM.navigator.announceCount(matched.length);
+    // Reapply the query after each body, but leave a pending keystroke
+    // announcement intact and avoid repeating unchanged result counts.
+    if (!restoring || previousCount !== matched.length) { FM.navigator.announceCount(matched.length); }
   },
 
   // Count feedback, debounced so a burst of keystrokes speaks once, after typing settles.

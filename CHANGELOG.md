@@ -80,6 +80,7 @@ Version 0.1.0 is the first public release.
 - Use Right Arrow to reach the first visible child in a filtered menu. Tab can still enter the tree when the previous item is hidden.
 - Keep focus on the same menu destination when items reorder. If it disappears, return to its parent when available.
 - Use the menu on a newly opened screen even when the earlier navigation request is still waiting for a reply.
+- Keep the menu search results up to date without repeating the same match count on every background refresh.
 
 ## [0.10.0] - 2026-12-29
 
