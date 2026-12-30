@@ -246,6 +246,34 @@ async function run() {
     await region.press('Escape');
     await reply(duringOpen+2, '');
     assert.equal(await region.innerText(), 'Updated region');
+    const sameOwner = (await urls()).length;
+    await open(sameOwner);
+    await region.press('Escape');
+    await region.press('ArrowDown');
+    assert.deepEqual((await urls()).slice(sameOwner+2), ['/dropdown/close?id=region']);
+    await reply(sameOwner+2, 'Dropdown closed.');
+    await reply(sameOwner+3, options.initial);
+    assert.equal(await region.inputValue(), '1');
+    await reply(sameOwner+4, '');
+    await region.press('Escape');
+    await reply(sameOwner+5, 'Dropdown closed.');
+    for (const outcome of ['cancelled', 'refused', 'changed']) {
+      const index = (await urls()).length;
+      await open(index);
+      if (outcome === 'changed') await page.evaluate(() => FM.core.refreshOrDefer(true));
+      await region.press('Escape');
+      await region.press('Enter');
+      if (outcome === 'cancelled') await region.press('Escape');
+      await reply(index+2, outcome === 'refused' ? 'Could not close.' : 'Dropdown closed.');
+      if (outcome === 'refused') await reply(index+3, '');
+      if (outcome === 'changed') {
+        await reply(index+3, restore.replace('data-dd="1"', 'data-dd="1" data-fm-command-context="new"'));
+        await reply(index+4, '');
+      }
+      assert.equal((await urls()).slice(index+2).filter(url => url.startsWith('/dropdown/open')).length, 0);
+      assert.equal(await page.evaluate(() => FM.core.dd), null);
+      assert.equal(await page.evaluate(() => FM.dropdown.closing.size), 0);
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: dropdown continuation, expand, collapse, cancellation and same-owner reopen');
   } finally {

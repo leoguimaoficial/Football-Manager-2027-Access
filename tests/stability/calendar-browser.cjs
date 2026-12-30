@@ -307,7 +307,7 @@ async function run() {
     assert.equal(await page.evaluate(() => FM.core.dd), 'role');
     assert.equal(await page.locator('#role').inputValue(), '1');
     await page.keyboard.press('Escape');
-    await reply('/dropdown/close', 'Closed.');
+    await reply('/dropdown/close', 'Dropdown closed.');
     for (const mode of ['Escape', 'Tab', 'refused', 'commit', 'replacement']) {
       await city.fill('Por');
       await page.keyboard.press('ArrowDown');
@@ -331,7 +331,7 @@ async function run() {
         await reply('/speak?text=New', '');
         assert.equal(await page.evaluate(() => FM.core.dd), 'role');
         await page.keyboard.press('Escape');
-        await reply('/dropdown/close', 'Closed.');
+        await reply('/dropdown/close', 'Dropdown closed.');
       } else {
         if (mode === 'replacement') await reply('/speak?text=The%20dropdown%20changed', '');
         assert.deepEqual((await urls()).slice(before).filter(url => url.startsWith('/dropdown/')), []);
@@ -396,7 +396,7 @@ async function run() {
       await reply('/dropdown/open', '<option value="0">New</option>');
       assert.equal(await page.evaluate(() => FM.core.dd), null);
       assert.deepEqual((await urls()).slice(start), ['/dropdown/close?id=role']);
-      await reply('/dropdown/close', 'Closed.');
+      await reply('/dropdown/close', 'Dropdown closed.');
       if (mode === 'search') {
         await reply('/searchdropdown/open', '');
         await reply('/searchdropdown/filter?q=Lisboa', '<li role="option" data-index="0">Lisboa</li>');
@@ -476,7 +476,7 @@ async function run() {
         await reply('/speak?text=Next', '');
         assert.equal(await page.locator('#role').inputValue(), '1');
         await page.keyboard.press('Escape');
-        await reply('/dropdown/close', 'Closed.');
+        await reply('/dropdown/close', 'Dropdown closed.');
       } else {
         if (action === 'replacement') await reply('/speak?text=The%20dropdown%20changed', '');
         assert.deepEqual((await urls()).slice(start).filter(url => url.startsWith('/dropdown/')), []);
@@ -512,7 +512,7 @@ async function run() {
         await reply('/player/panel?id=ana', '<p>Player details</p>');
         assert.equal(await page.evaluate(() => FM.core.dd), 'ana');
         await page.keyboard.press('Escape');
-        await reply('/dropdown/close?id=ana', 'Closed.');
+        await reply('/dropdown/close?id=ana', 'Dropdown closed.');
       } else {
         if (action === 'replacement') await reply('/speak?text=The%20player%20changed', '');
         assert.deepEqual((await urls()).slice(start).filter(url => /\/(dropdown|player)\//.test(url)), []);
@@ -527,7 +527,7 @@ async function run() {
     await reply('/player/panel?id=ana', '<p>Player details</p>');
     assert.equal(await page.locator('#when').getAttribute('aria-expanded'), 'false');
     await page.keyboard.press('Escape');
-    await reply('/dropdown/close?id=ana', 'Closed.');
+    await reply('/dropdown/close?id=ana', 'Dropdown closed.');
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
   } finally {

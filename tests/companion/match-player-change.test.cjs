@@ -500,13 +500,17 @@ test('a completed close cannot steal focus after the user tabs away', async () =
   assert.equal(s.document.activeElement, focus);
 });
 
-test('a late close cannot collapse a new menu on the same screen', async () => {
+test('reopening the same player menu waits for its close', async () => {
   const s = setup();
+  s.button.matches = () => true;
+  s.button.focus();
   s.player.collapse('card');
   s.player.toggle('card');
-  s.calls[1].reply('<p>New menu</p>');
+  assert.equal(s.calls.length, 1);
+  s.calls[0].reply('Dropdown closed.');
   await new Promise(setImmediate);
-  s.calls[0].reply('');
+  assert.equal(s.calls[1].url, '/player/panel?id=card');
+  s.calls[1].reply('<p>New menu</p>');
   await new Promise(setImmediate);
   assert.equal(s.panel.innerHTML, '<p>New menu</p>');
   assert.equal(s.core.player, 'card');

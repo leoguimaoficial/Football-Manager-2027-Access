@@ -1829,17 +1829,37 @@ FM.dropdown = {
     FM.player.teardownPanels();
   },
 
+  // The server identifies dropdowns by id. A late close for that id
+  // could close a newly opened session even if its reply is ignored.
+  closing: new Map(),
+  closeNative: function (id, onClosed) {
+    var close = { accepted: false };
+    var revision = FM.core.screenEventRevision;
+    var owner = FM.core.screenIdentity(FMTOKEN);
+    FM.dropdown.closing.set(id, close);
+    close.promise = FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function (text) {
+      close.accepted = text === 'Dropdown closed.';
+      if (!close.accepted && text && revision === FM.core.screenEventRevision
+          && owner === FM.core.screenIdentity(FMTOKEN)) FM.core.say(text);
+      onClosed();
+    }).finally(function () {
+      if (FM.dropdown.closing.get(id) === close) FM.dropdown.closing.delete(id);
+    });
+    return close.promise;
+  },
+
   // A close may finish after another menu opened or the screen changed.
   // Only the interaction that sent it can update the controls on return.
   closeSession: function (id, onClosed, searchable) {
     FM.dropdown.levelRequest = null;
     var generation = ++FM.dropdown.gen;
     var screen = FM.core.screenIdentity(FMTOKEN);
-    var url = (searchable ? '/searchdropdown/close' : '/dropdown/close') + (id ? '?id=' + encodeURIComponent(id) : '');
-    FM.core.command(url, function () {
+    function complete() {
       if (generation !== FM.dropdown.gen || screen !== FM.core.screenIdentity(FMTOKEN) || FM.core.dd) { return; }
       onClosed();
-    });
+    }
+    if (searchable) FM.core.command('/searchdropdown/close?id=' + encodeURIComponent(id), complete);
+    else FM.dropdown.closeNative(id, complete);
   },
 
   // keepFocus: Escape cancels in place and focus stays on the (rebuilt) combobox; a focusout
@@ -2094,7 +2114,8 @@ FM.dropdown = {
   // the post-refresh focus restore) must not open game popups. The priming keypress is
   // consumed into the replay buffer; keys pressed during the load buffer too.
   load: function (s, keys) {
-    var selection = FM.search.committing || FM.dropdown.committing || (FM.date && FM.date.committing);
+    var selection = FM.search.committing || FM.dropdown.committing || (FM.date && FM.date.committing)
+      || FM.dropdown.closing.get(s.id);
     var previous = selection || FM.search.closing;
     if (previous) {
       // The previous interaction still owns the native session and its
@@ -2140,7 +2161,7 @@ FM.dropdown = {
       // re-resolve by id rather than the closure node). Close the orphaned game popup instead
       // of populating a control the user is no longer on.
       if (!wanted) {
-        return FM.core.command('/dropdown/close?id=' + encodeURIComponent(p.id), resumeRefresh);
+        return FM.dropdown.closeNative(p.id, resumeRefresh);
       }
       // The server closed any previous session when this one opened; mirror that in the DOM
       // before adopting the new session.
@@ -2157,7 +2178,7 @@ FM.dropdown = {
       if (FM.dropdown.adopt(p)) {
         // A failed reply can follow a successful native popup open. Close
         // only this owner, so an unseen menu cannot block the next action.
-        var close = FM.core.command('/dropdown/close?id=' + encodeURIComponent(p.id), resumeRefresh);
+        var close = FM.dropdown.closeNative(p.id, resumeRefresh);
         if (!p.cancelled && document.activeElement === p.el) { FM.core.say('The dropdown could not be confirmed.'); }
         return close;
       }
@@ -2586,7 +2607,7 @@ FM.player = {
   waiting: null,
   toggle: function (id) {
     if (FM.dropdown.committing || FM.dropdown.pending) { return; }
-    var selection = FM.search?.committing || FM.date?.committing;
+    var selection = FM.search?.committing || FM.date?.committing || FM.dropdown.closing.get(id);
     var pending = selection || FM.search?.closing;
     if (pending) {
       // Wait for the previous interaction and its body. A rebuilt card
@@ -2624,7 +2645,7 @@ FM.player = {
   open: function (id) {
     var button = document.getElementById(id);
     if (!button) { return; }
-    // A new card can overtake a pending close. Its old leaf buttons use the
+    // A different card can overtake a pending close. Its old leaf buttons use the
     // active card's session, so they must be gone before adopting a new owner.
     FM.player.teardownPanels();
     var origin = document.activeElement;
@@ -2635,7 +2656,7 @@ FM.player = {
       var panel = document.getElementById(id + '-panel');
       if (opening.cancelled || h.charAt(0) !== '<' || !panel || !button.isConnected) {
         var close;
-        if (h.charAt(0) === '<') { close = FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {}); }
+        if (h.charAt(0) === '<') { close = FM.dropdown.closeNative(id, function () {}); }
         else if (!opening.cancelled) { FM.core.say(h); }
         if (FM.core.ddpend) { FM.core.refresh(); }
         return close;
@@ -2650,7 +2671,7 @@ FM.player = {
       }
     }).catch(function (err) {
       if (!FM.dropdown.adopt(opening)) { return; }
-      var close = FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {});
+      var close = FM.dropdown.closeNative(id, function () {});
       FM.core.clog('Player menu response failed: ' + err.message);
       if (!opening.cancelled) { FM.core.say('The player menu could not be confirmed.'); }
       if (FM.core.ddpend) { FM.core.refresh(); }
@@ -2706,7 +2727,7 @@ FM.player = {
       FM.core.ddpend = false;
       FM.player.teardownPanels();
       if (restoreFocus) { button.focus(); }
-      return FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {
+      return FM.dropdown.closeNative(id, function () {
         if (screen === FM.core.screenIdentity(FMTOKEN) && generation === FM.dropdown.gen) {
           FM.core.refresh();
         }

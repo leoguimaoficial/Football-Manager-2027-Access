@@ -1598,6 +1598,18 @@ async function run() {
     await page.keyboard.press('Escape');
     await reply('/dropdown/close?id=cai', '');
     assert.equal(await page.evaluate(() => FM.core.dd), null);
+    await page.locator('#cai').press('Enter');
+    await reply('/player/panel?id=cai', leaf('Cai'));
+    const reopeningCard = await page.evaluate(() => requests.length);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await page.evaluate(i => requests.slice(i).map(r => r.url), reopeningCard),
+      ['/dropdown/close?id=cai']);
+    await reply('/dropdown/close?id=cai', 'Dropdown closed.');
+    await reply('/player/panel?id=cai', leaf('Cai updated'));
+    assert.equal(await page.locator('#cai-panel button').innerText(), 'Cai updated');
+    await page.keyboard.press('Escape');
+    await reply('/dropdown/close?id=cai', 'Dropdown closed.');
     const cardSearch = threeCards.replace('<button id="ana"', '<input id="city" data-sdd="1" role="combobox" aria-label="City" ' +
       'oninput="fmsearch(this)"><ul id="city-lb" role="listbox" hidden></ul><button id="ana"');
     await page.evaluate(() => FM.core.refresh());
