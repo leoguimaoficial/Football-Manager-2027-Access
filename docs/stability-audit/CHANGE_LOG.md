@@ -412,3 +412,9 @@
 - P1, origin b352bf9, candidate 8d9de99. Run `node tests/stability/companion-browser.cjs`. Open a dropdown. Deliver a newer native value while browsing, then Escape. The old caption returned. The value stream sends changes only.
 - Cause — syncValue discarded the event along with the option-list update. Update the active root's cancellation value and revision only. Preserve its browsed selection and reject older revisions.
 - Verification — Chromium retained both options and focus, ignored revision 49 after revision 50 and restored the new caption on Escape. A subsequent commit still worked. Forty-nine focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Player and search browser cases passed. Release clean. Native options and manual NVDA pending. Rollback with git revert 8d9de99.
+
+## RACE-033 — Bind level changes to the current dropdown session
+
+- P1, origin f08ba30, candidate 36c911e. Run `node tests/stability/dropdown-browser.cjs` with the Release Navigation DLL. Use actual DropdownHtml options, press End and Enter twice before the first reply. Two /dropdown/more requests were recorded. Expected one.
+- Cause — continuation, expand and collapse lacked an outstanding request guard. Bind them to the active generation and attached select. Release the request on completion or cancellation. Keep Escape available.
+- Verification — controlled Chromium sent one request per pending operation, retained all four options and restored parent focus. A response after Escape and same-ID reopen was ignored. Lost expansion remained cancellable without replay. Forty-nine focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Full client, player and search checks passed. Release clean. Native popup lifecycle and manual NVDA pending. Rollback with git revert 36c911e.

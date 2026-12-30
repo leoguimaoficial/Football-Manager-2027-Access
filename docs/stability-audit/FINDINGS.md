@@ -239,3 +239,7 @@ P1, FMES values handler. The browser unchecked a selected player before the comm
 ## A11Y-023 — Escape restores an obsolete dropdown value
 
 P1, FM.dropdown.syncValue. A change while the list was open disappeared on Escape and the closed select showed the old value. Fixed in 8d9de99.
+
+## RACE-033 — Repeated keys start overlapping dropdown level changes
+
+P1, FM.dropdown. Two Enter presses submitted two requests for the same remaining options. A late submenu response could still target the same id after a reopen. Fixed in 36c911e.
