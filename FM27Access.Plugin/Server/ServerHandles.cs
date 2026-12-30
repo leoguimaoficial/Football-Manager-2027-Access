@@ -700,7 +700,11 @@ internal static class ServerHandles
                 if (messageTiming) Log.Debug($"[MessageTiming] historyRemembered={handleTiming.ElapsedMilliseconds}ms");
 #endif
                 DropdownSessionManager.CloseCurrentOnMainThread();
-                if (h.DispatchesAcrossFrames) { h.ActionOwner = expectedScreen; deferred = h; return null; }
+                if (h.DispatchesAcrossFrames)
+                {
+                    deferred = h.ForAction(expectedScreen);
+                    return null;
+                }
                 return action(h);
             });
             return deferred != null ? action(deferred) : result;
@@ -1282,7 +1286,18 @@ internal static class ServerHandles
 
     internal abstract class Handle
     {
-        internal string ActionOwner;
+        internal string ActionOwner { get; private set; }
+
+        // The registered handle can serve another request while this one waits
+        // for a frame. Keep the original native references but give each action
+        // its own screen guard, independent of the shared registry.
+        internal Handle ForAction(string screen)
+        {
+            var action = (Handle)MemberwiseClone();
+            action.ActionOwner = screen;
+            return action;
+        }
+
         protected bool ValidateActionOwner(out string error)
         {
             error = ValidateScreen(ActionOwner);
