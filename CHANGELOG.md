@@ -20,6 +20,7 @@ Version 0.1.0 is the first public release.
 - Allow the next explicit speech request after a backend failure, even when the requested text is identical.
 - Keep screen updates available if the match audio device cannot start.
 - Clear stale contested-ball and in-flight cues when the Companion reconnects to the game.
+- Start still-active match cues when their audio finishes loading, without replaying completed events.
 
 ## [0.10.0] - 2026-12-29
 

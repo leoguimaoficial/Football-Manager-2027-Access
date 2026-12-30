@@ -5084,7 +5084,14 @@ FM.audio = {
           return r.arrayBuffer();
         })
         .then(function (buf) { return FM.audio.ctx.decodeAudioData(buf); })
-        .then(function (audio) { FM.audio.buffers[name] = audio; })
+        .then(function (audio) {
+          FM.audio.buffers[name] = audio;
+          // Only sustained states can outlast loading. Never replay a
+          // one-shot that arrived before its buffer was available.
+          if (name === 'contested' && FM.contested.active) { FM.contested.start(); }
+          if (name === 'air' && FM.air.active) { FM.air.start(); }
+          if (name === 'fastforwarding' && FM.ff.active) { FM.ff.set('on'); }
+        })
         .catch(function (err) { FM.core.clog('audio: could not load sound ' + name + ': ' + err.message); });
     });
     // Autoplay: Chromium starts the context suspended until a user gesture. The companion sets
@@ -5290,6 +5297,7 @@ FM.metronome = function (map) {
 // between flights is already in place when the next one begins.
 FM.loop = function (name, looping, dbDown) {
   var l = {
+    active: false,
     src: null,
     g: null,
     gain: Math.pow(10, -(dbDown || 0) / 20),
@@ -5322,7 +5330,10 @@ FM.loop = function (name, looping, dbDown) {
       l.gain = amp;
       if (l.g) { l.g.gain.setTargetAtTime(amp, FM.audio.ctx.currentTime, 0.08); }
     },
-    set: function (on) { if (on === 'on') { l.start(); } else { l.stop(); } }
+    set: function (on) {
+      l.active = on === 'on';
+      if (l.active) { l.start(); } else { l.stop(); }
+    }
   };
   return l;
 };
