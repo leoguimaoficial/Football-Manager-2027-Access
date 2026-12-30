@@ -549,3 +549,9 @@
 - P1, origin 49408c4, candidate e7fff73. Run `node tests/stability/companion-browser.cjs` and `node --test tests/companion/audio-startup.test.cjs`. Start possession or fast-forward and lose the stream before the stop. Chromium retained a timer and the simulated audio graph had no error handler.
 - Cause — only selected channels were reset on open. Reset the match state on error and open, stopping both metronomes and the old fast-forward source. Normal highlight transitions retain their playback tail.
 - Verification — the first rerun exposed redundant gain operations for idle fast-forward. Guarded the idle path. Both possession channels restarted from new events, repeat errors were harmless and the current loop ended normally. Thirteen focused, 221 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2815 passed 2000 transitions. Release clean. Real device and match pending. Rollback with git revert e7fff73.
+
+## A11Y-035 — Preserve current match speech across shortcuts and visits
+
+- P1, origin 86b4265, candidate 1bad0bc. Run `node tests/stability/companion-browser.cjs`. Press Alt+7 then Alt+5, deliver possession before distance. The earlier reading generated the 38th speech request instead of stopping at 37.
+- Cause — only the original double tap was tracked. Use an ordered read number and screen event revision. Keep the successful navigation refresh and independent playback actions.
+- Verification — reverse delivery, previous visit, late failure, normal double tap and separate playback presses passed. Gate 24 passed with 221 JS, nine distribution, 1720 mod, seven script suites, 73 installer, all 20 guide languages, Release build, lifecycle and all browser fixtures. Seeds 2816–2819 passed 50000 frames, 10000 player transitions, 3328 distinct loopback requests and 2000 navigation transitions. Native speech and manual NVDA pending. Rollback with git revert 1bad0bc.

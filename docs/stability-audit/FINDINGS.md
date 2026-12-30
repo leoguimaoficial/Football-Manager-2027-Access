@@ -331,3 +331,7 @@ P1, FM.describe. The same focused Continue control changed to Read message and t
 ## RACE-041 — Match sounds outlive their event stream
 
 P1, FMES. The last possession could keep ticking and fast-forward could keep looping while the stream was disconnected. Fixed in e7fff73.
+
+## A11Y-035 — Older match readings interrupt later shortcuts
+
+P1, FM.matchchord. A delayed distance answer interrupted the newer possession reading. A reused screen token could also revive the previous visit’s answer. Fixed in 1bad0bc.
