@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Confirm value adjustments after late callback errors and require a readable starting value for search conditions.
 - Keep the Calendar's played and upcoming headings available while individual fixture results are still unconfirmed.
 - Verify search selections on the original screen after interrupted callbacks and reject stale choices.
 - Confirm routine frequency changes on the original checkbox and protect replacement rows and disabled options.

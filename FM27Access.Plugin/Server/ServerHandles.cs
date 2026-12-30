@@ -632,6 +632,17 @@ internal static class ServerHandles
     }
 
     // The native money/value command updates its caption on a following frame.
+    // A callback can throw after the adjustment was sent. Observe the original
+    // control through the caller's readback loop without sending another click.
+    private static void DispatchAdjustment(Adapters.ComboboxAdapter combo, int direction)
+    {
+        try
+        {
+            if (direction > 0) combo.Increment(); else combo.Decrement();
+        }
+        catch (Exception ex) { ServerText.LogBackground("Value adjustment interrupted: " + ex.Message); }
+    }
+
     // Preserve FM26's ComboboxHandler availability checks and value observation,
     // rather than speaking the old caption immediately after SimulateButtonClick.
     internal static string Step(string id, int direction, string expectedScreen = null, string expectedContext = null)
@@ -655,7 +666,7 @@ internal static class ServerHandles
                 target = stop;
                 combo = value;
                 owner = expectedScreen ?? ServerText.ScreenToken(InteractivePanels.Current());
-                if (direction > 0) value.Increment(); else value.Decrement();
+                DispatchAdjustment(value, direction);
                 sent = true;
                 return null;
             }, expectedScreen, expectedContext);
@@ -2414,11 +2425,12 @@ internal static class ServerHandles
                     }
                     if (ServerText.IsDisabled(combo)) return "That condition value is disabled.";
                     before = combo.GetCurrentValue();
+                    if (string.IsNullOrEmpty(before)) return "That value could not be read. Refresh before trying again.";
                     if (direction > 0 ? !combo.IsIncrementEnabled() : !combo.IsDecrementEnabled())
                         return before + (direction > 0 ? ", maximum" : ", minimum");
                     if (element.worldBound.width <= 0) return null;
                     adjustmentContext = currentContext;
-                    if (direction > 0) combo.Increment(); else combo.Decrement();
+                    DispatchAdjustment(combo, direction);
                     sent = true;
                     sentAt = Environment.TickCount64;
                     return null;
