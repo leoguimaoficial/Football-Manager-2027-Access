@@ -211,6 +211,36 @@ async function run() {
     await reply(41, '');
     assert.equal(await focus(), 'bc-MC');
     assert.equal((await urls()).filter(url => url.startsWith('/activate?id=ana-role')).length, 1);
+    await page.evaluate(() => FM.core.refresh());
+    await reply(42, noMove);
+    for (const key of ['Enter', 'Space']) {
+      const before = (await urls()).length;
+      await page.locator('#bc-MC').focus();
+      await page.keyboard.down(key);
+      await page.keyboard.down(key);
+      await page.keyboard.up(key);
+      assert.deepEqual((await urls()).slice(before), []);
+      assert.equal(await menu.isVisible(), true);
+      assert.equal(await page.getByRole('menuitem',{name:'Change player role'}).evaluate(el => el === document.activeElement), true);
+      await page.keyboard.press('Control+Enter');
+      await page.keyboard.press('Meta+Enter');
+      assert.deepEqual((await urls()).slice(before), []);
+      await page.keyboard.press('Escape');
+    }
+    await page.evaluate(() => FM.core.refresh());
+    await reply(43, pitch());
+    await page.locator('#bc-MC').press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.down('Enter');
+    await reply(44, '');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    assert.equal(await focus(), 'mc-MCR');
+    assert.equal((await urls()).length, 45);
+    await page.keyboard.press('Escape');
+    assert.equal(await focus(), 'bc-MC');
     assert.deepEqual(errors, []);
     console.log('PASS: pitch keyboard move, single command, destination focus, late replies and axe');
   } finally {

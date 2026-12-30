@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Require a fresh keypress to choose a pitch action or movement destination.
 - Announce unavailable pitch actions and keep focus on the player's position when a command is missing.
 - Cancel a waiting history shortcut if the game changes screens before navigation can start.
 - Avoid announcing an earlier edit after submitting a newer value for the same field.

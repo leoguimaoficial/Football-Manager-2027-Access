@@ -4398,6 +4398,14 @@ FM.pitch = {
     var t = e.target;
     if (!t || !t.getAttribute) { return false; }
 
+    if (e.altKey || e.ctrlKey || e.metaKey) return false;
+    // A held key can outlive the grid cell that opened the menu.
+    // Require a fresh press before selecting an action or a destination.
+    if (e.repeat && (e.code === 'Enter' || e.code === 'Space') && t.closest('.fm-pitch')
+        && (t.getAttribute('role') === 'gridcell' || t.getAttribute('role') === 'menuitem')) {
+      e.preventDefault();
+      return true;
+    }
     if (t.getAttribute('role') === 'gridcell' && t.closest && t.closest('.fm-pitch')) {
       var grid = t.closest('table[role="grid"]');
       var mode = grid ? grid.getAttribute('data-pitch') : null;
