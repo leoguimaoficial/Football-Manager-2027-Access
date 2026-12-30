@@ -1920,3 +1920,11 @@ Origin 5ec1941. Run the same extraction filter. Cancellation from the last progr
 ## BUG-064 — Report incompatible native inputs through the regular startup guard
 
 Origin 85532ca. Run the mod tests with FullyQualifiedName~InvalidNativeInputs. The same valid Steam fixture passed first. Changing its identity, PE header, metadata length, API assembly name or loader path produced an unhandled InvalidDataException on the original code. The guard now returns Supported=false with the original diagnostic. See artifacts/stability-native-before.log and stability-native-after.log. Managed fixtures only. Startup speech and the Companion notice require native qualification. Rollback with git revert 73343b1.
+
+## BUG-065 — Continue after an invalid installation or rejected Steam manifest
+
+Origin 73343b1. Run `pwsh -NoProfile -File tests/stability/installer-discovery.ps1`. A synthetic registry and drive source supplied four installations. The original code threw for a bad app.info, missing executable, invalid registered directory and a rejected Steam manifest. The corrected code returned the valid installations in order and one diagnostic per rejection. The first harness run needed path normalization and encountered a transient shared build-file retry. See artifacts/stability-discovery-before.log, stability-discovery-before-fixed.log and stability-discovery-after.log. No real registry or game data used. Rollback with git revert 7a0ffd2.
+
+## BUG-066 — Skip Epic records without a usable name and location
+
+Origin 73343b1. Run the installer tests with FullyQualifiedName~DamagedEpicManifest. A null, array, number, Boolean path or whitespace path originally interrupted or polluted the result. All five inputs now leave the valid game visible in the accented path fixture. See artifacts/stability-epic-before.log and stability-epic-after.log. Rollback with git revert 7a0ffd2.

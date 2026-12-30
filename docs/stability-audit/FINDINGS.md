@@ -1475,3 +1475,11 @@ P2 offline, InstallationService.ExtractAsync. Only an incoming entry polled the 
 ## BUG-064 — Malformed native data bypassed the managed startup refusal
 
 P1 offline, NativeBuildGuard.Validate. InstallationInspector, SafeFile and ManagedApiContract.Validate can throw InvalidDataException, which derives from SystemException. The existing IOException filter let these errors escape before HostPlugin could present the unsupported build notice. Include the specific exception in the rejection filter. Fixed in 73343b1.
+
+## BUG-065 — One invalid installation stopped discovery of other stores
+
+P1 offline, GameDiscoveryService.Discover. InvalidDataException from a rejected native installation or invalid Steam manifest bypassed the discovery filters. Handle it at the existing per-game and per-source boundaries and retain diagnostics. Fixed in 7a0ffd2.
+
+## BUG-066 — Damaged Epic records interrupted discovery or supplied an empty location
+
+P2 offline, GameDiscoveryService.EpicPaths. A JSON value of the wrong type threw during enumeration. A blank path was returned as a location. Read only object records with a string title and nonblank string path. Fixed in 7a0ffd2.

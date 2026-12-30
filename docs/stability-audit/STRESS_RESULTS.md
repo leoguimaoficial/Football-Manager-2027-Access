@@ -1192,3 +1192,14 @@ The isolated installer test used `pwsh -NoProfile -File artifacts/stability-payl
 - {"seed":4043,"count":10000,"totals":[1313,1177,1227,1248,1261,1233,1308,1233],"reads":13883,"updates":18746,"maxRetained":2}
 - elapsedMs=5039 rounds=205 executed=1400 expected=1400 expired=128 rejected=112 thrown=27 peak=8 pending=0 p95ms=35.050 handles=268 privateBytes=10575872 cpuMs=344 gc2=0
 - {"seed":4045,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate discovery — 7a0ffd2
+
+84 commands and Release passed. 1765 mod, seven script suites, 99 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Five damaged Epic manifest cases and five multi-store discovery scenarios passed with disposable directories. Staged tree 98a25a1185c355b4d8c68d429c1236f59c5bbd52. Logs artifacts/stability-gatediscovery-*.log and stability-discovery-build.log.
+
+- seed=4052 frames=50000 valid=19844 rejected=30156 elapsedMs=404
+- seed=4054 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4575 handles=275
+- {"seed":4055,"count":2000,"totals":[247,245,274,235,239,235,270,255],"pauses":0,"idleMs":0,"reads":3726,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3096.5022}
+- {"seed":4056,"count":10000,"totals":[1270,1302,1237,1228,1310,1243,1189,1221],"reads":13694,"updates":18652,"maxRetained":2}
+- elapsedMs=5033 rounds=218 executed=1360 expected=1360 expired=176 rejected=208 thrown=16 peak=8 pending=0 p95ms=34.563 handles=262 privateBytes=10772480 cpuMs=234 gc2=0
+- {"seed":4058,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
