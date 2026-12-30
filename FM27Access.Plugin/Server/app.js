@@ -1714,7 +1714,7 @@ FM.dropdown = {
   },
 
   resolve: function (s) {
-    if (FM.dropdown.committing || FM.dropdown.levelRequest) { return; }
+    if (!FM.core.dd || FM.dropdown.committing || FM.dropdown.levelRequest) { return; }
     // A lost continuation may already have advanced the server's offset.
     // Require a close and fresh read before choosing from that session again.
     if (FM.dropdown.uncertainOwner && FM.dropdown.uncertainOwner === FM.core.dd) { return; }
@@ -1867,7 +1867,7 @@ FM.dropdown = {
   // Left arrow: dig out one submenu level. Focus the parent BEFORE removing the chained select
   // so the focusout handler sees a dropdown-to-dropdown move and doesn't resolve or cancel.
   back: function (s) {
-    if (!s.getAttribute('data-chain') || FM.dropdown.levelRequest || FM.dropdown.committing) { return; }
+    if (!FM.core.dd || !s.getAttribute('data-chain') || FM.dropdown.levelRequest || FM.dropdown.committing) { return; }
     if (FM.dropdown.uncertainOwner && FM.dropdown.uncertainOwner === FM.core.dd) { return; }
     var path = s.getAttribute('data-path') || '';
     var pp = path.indexOf('.') >= 0 ? path.substring(0, path.lastIndexOf('.')) : '';
@@ -1946,6 +1946,7 @@ FM.dropdown = {
   // this select, further presses buffer instead of re-firing the open.
   prime: function (s, code) {
     var p = FM.dropdown.pending;
+    if (s.hasAttribute('data-player-sub') && !FM.core.dd) { return; }
     if (p && (p.el === s || (p.id && p.id === s.id))) { FM.dropdown.buffer(code); return; }
     var keys = (code === 'ArrowDown' || code === 'ArrowUp' || code === 'Home' || code === 'End') ? [code] : [];
     if (s.getAttribute('data-player-sub')) { FM.player.subload(s, keys); } else { FM.dropdown.load(s, keys); }
@@ -1970,6 +1971,7 @@ FM.dropdown = {
     // (leaf commit, submenu chain, or load-more). Escape cancels the whole session without
     // committing, reverting the display to what the game is showing.
     if (FM.dropdown.is(e.target) && e.target.getAttribute('data-loaded')) {
+      if (e.code === 'Escape' && !FM.core.dd && FM.core.player) { return false; }
       if (FM.dropdown.levelRequest && /^(Enter|Space|Home|End|Arrow(Up|Down|Left|Right))$/.test(e.code)) {
         e.preventDefault(); return true;
       }
@@ -2343,14 +2345,18 @@ FM.player = {
     // A recycled card id alone cannot identify the original interaction.
     var button = document.getElementById(id);
     var screen = FM.core.screenIdentity(FMTOKEN);
-    var generation = ++FM.dropdown.gen;
+    // Keep the old controls readable while the native session is reopening.
+    // A body refresh must wait, and the old selects have no session to act on.
+    var reopening = FM.dropdown.begin(button);
+    reopening.reopening = true;
+    var generation = reopening.gen;
     function current() {
       return FM.core.player === id && generation === FM.dropdown.gen
         && screen === FM.core.screenIdentity(FMTOKEN)
         && button && button.isConnected && document.getElementById(id) === button;
     }
     FM.core.requestText('/player/panel?id=' + encodeURIComponent(id)).then(function (h) {
-      if (!current()) { return; }
+      if (!FM.dropdown.adopt(reopening) || !current()) { return; }
       var panel = document.getElementById(id + '-panel');
       if (!panel) { FM.core.player = null; FM.core.dd = null; return; }
       var restoreFocus = panel.contains(document.activeElement);
@@ -2368,7 +2374,7 @@ FM.player = {
       FM.core.dd = id;
       if (restoreFocus) { button.focus(); }
     }).catch(function (err) {
-      if (!current()) { return; }
+      if (!FM.dropdown.adopt(reopening) || !current()) { return; }
       // The role was already submitted. The menu may have reopened even
       // though its reply was lost. Retire the old controls and only close
       // their native session before reading the authoritative screen.
@@ -2390,6 +2396,8 @@ FM.player = {
 
   collapse: function (id) {
     if (FM.dropdown.committing) { return; }
+    var pending = FM.dropdown.pending;
+    if (pending && pending.reopening && pending.id === id) { FM.dropdown.adopt(pending); }
     FM.core.dd = null; FM.core.player = null;
     FM.dropdown.closeSession(id, function () {
       var panel = document.getElementById(id + '-panel');

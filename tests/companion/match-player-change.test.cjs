@@ -452,9 +452,14 @@ test('a late role response cannot undo a completed Escape', async () => {
   const commit = s.dropdown.committing.promise;
   s.calls[0].reply('Role selected');
   await commit;
-  s.player.collapse('card');
+  s.refresh();
+  assert.equal(s.core.ddpend, true);
+  const escape = { target: s.field, code: 'Escape', preventDefault() {} };
+  assert.equal(s.player.key(escape), true);
+  assert.equal(s.dropdown.pending, null);
   s.calls[2].reply('');
   await new Promise(setImmediate);
+  assert.equal(s.refreshes.length, 1);
   s.calls[1].reply('<p>Old role</p>');
   await new Promise(setImmediate);
   assert.equal(s.panel.innerHTML, '');
