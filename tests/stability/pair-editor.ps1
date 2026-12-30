@@ -22,7 +22,18 @@ class VisualElement
 {
     public int Pointer;
     public string name;
-    public string text;
+    public bool failRead;
+    string caption;
+    public string text
+    {
+        get
+        {
+            if (!failRead) return caption;
+            failRead = false;
+            throw new InvalidOperationException("Summary not ready");
+        }
+        set => caption = value;
+    }
     public string Type = "Container";
     public bool visible = true;
     public bool enabledInHierarchy = true;
@@ -138,10 +149,17 @@ static class TeamInstructions
     public static int clicks;
     public static string mode, live;
     static bool quick;
-    static string ReadLiveValue(string instruction, string context) => live;
+    static int readAttempts;
+    static string ReadLiveValue(string instruction, string context)
+    {
+        if (clicks > 0 && (mode == "unreadable" || mode == "interrupted-read" && ++readAttempts == 1))
+            throw new InvalidOperationException("Value read interrupted");
+        return live;
+    }
     static bool WaitFor(Func<bool> test, int timeout)
     {
         bool result = test();
+        if (!result && (mode == "interrupted-read" || mode == "paired-read")) result = test();
         if (quick && !result && mode == "late" && clicks == 1)
         {
             live = "Right";
@@ -163,11 +181,15 @@ $test = @'
             clicks++;
             if (mode == "paired-before") throw new InvalidOperationException("before commit");
             summary.text = "Overlap - Right";
+            if (mode == "paired-read") summary.failRead = true;
+            if (mode == "paired-ambiguous") panel.hierarchy.Add(new TextElement("Overlap - Left"));
+            if (mode == "paired-hidden") panel.hierarchy.Add(new TextElement("Overlap - Left") { visible = false });
+            if (mode == "paired-conflict") panel.hierarchy.Add(new TextElement("Overlap - Left"));
             if (mode == "paired-side-effect") primary.text = "Underlap - Right";
             if (mode is "paired-callback" or "paired-side-effect") throw new InvalidOperationException("after commit");
             if (mode == "after") card = Build(2, "Right");
         });
-        button.hierarchy.Add(new TextElement("Right"));
+        button.hierarchy.Add(new TextElement(mode == "paired-conflict" ? "Left" : "Right"));
         button.enabledInHierarchy = mode != "disabled";
         var frame = new VisualElement { name = "close-button" };
         frame.hierarchy.Add(new SI.Bindable.SIButton(() => { closed++; panel.visible = false; }));
@@ -179,14 +201,14 @@ $test = @'
     {
         int failed = 0;
         foreach (var test in new[] {"normal", "read", "replace", "rebind", "after", "unchanged", "disabled",
-            "paired-callback", "paired-before", "paired-side-effect"})
+            "paired-callback", "paired-before", "paired-side-effect", "paired-read", "paired-ambiguous", "paired-hidden", "paired-conflict"})
         {
             mode = test;
             closed = clicks = checks = 0;
-            card = Build(1, "Left");
+            card = Build(1, test == "paired-conflict" ? "Right" : "Left");
             bool read = test is "read" or "unchanged";
-            string result = read ? RemoteState("instruction") : RemoteSet("instruction", 1, "screen");
-            bool success = test is "normal" or "paired-callback" ? result == "ok" : test == "unchanged" ? result == "idx:0"
+            string result = read ? RemoteState("instruction") : RemoteSet("instruction", test == "paired-conflict" ? 0 : 1, "screen");
+            bool success = test is "normal" or "paired-callback" or "paired-read" or "paired-hidden" ? result == "ok" : test == "unchanged" ? result == "idx:0"
                 : result != "ok" && !result.StartsWith("idx:");
             if (test == "paired-side-effect") success = result.Contains("paired setting changed");
             if (test == "paired-before") success = result.StartsWith("Could not confirm");
@@ -198,14 +220,15 @@ $test = @'
             if (!pass) failed++;
         }
         quick = true;
-        foreach (var test in new[] {"quick", "callback", "close", "missing", "unconfirmed", "screen-change", "before", "late"})
+        foreach (var test in new[] {"quick", "callback", "close", "missing", "unconfirmed", "screen-change", "before", "late", "interrupted-read", "unreadable"})
         {
             mode = test;
             live = "Left";
-            clicks = checks = 0;
+            clicks = checks = readAttempts = 0;
             var result = Set("instruction", 1, "screen");
-            bool pass = (result == "ok") == (test is "quick" or "callback" or "close" or "late")
+            bool pass = (result == "ok") == (test is "quick" or "callback" or "close" or "late" or "interrupted-read")
                 && clicks == (test == "missing" ? 0 : 1)
+                && (test != "unreadable" || result.StartsWith("Could not confirm"))
                 && !ContextMenuSurface.SuppressCompanionView && !ContextMenuGuard.OpenInFlight;
             Console.WriteLine($"{test}: {result} clicks={clicks} pass={pass}");
             if (!pass) failed++;

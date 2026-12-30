@@ -686,8 +686,8 @@ internal static class TeamInstructions
 
                 // The binding write lands asynchronously; confirm against the live cell before
                 // claiming success, so the page can never show a value the game rejected.
-                if (WaitFor(() => ServerHandles.ValidateScreen(expectedScreen) == null
-                    && ReadLiveValue(handle.Instruction, handle.NativeContext) == target, VerifyBudgetMs))
+                if (ConfirmSetting(() => ServerHandles.ValidateScreen(expectedScreen) == null
+                    && ReadLiveValue(handle.Instruction, handle.NativeContext) == target))
                     return "ok";
                 return $"Could not confirm {target}. Check the current setting before trying again.";
             }
@@ -791,13 +791,13 @@ internal static class TeamInstructions
 
                 // The editor's own summary line ("<half> - <option>") is the verification: it
                 // reads the committed binding back, so success here is the game's word.
-                if (!WaitFor(() => ReadEditorIndex(currentEditor(), suffix, handle.Options) == optIndex, VerifyBudgetMs))
+                if (!ConfirmSetting(() => ReadEditorIndex(currentEditor(), suffix, handle.Options) == optIndex))
                     return $"Could not confirm {target}. Check the current setting before trying again.";
                 // The card re-renders after a commit, so the guard read polls like every other
                 // card read; a summary line that never returns is unreadable, not a change, and
                 // must not fail a commit the target verify already confirmed.
                 int primaryAfter = -1;
-                WaitFor(() => (primaryAfter = ReadEditorIndex(currentEditor(), otherSuffix, primary)) >= 0, VerifyBudgetMs);
+                ConfirmSetting(() => (primaryAfter = ReadEditorIndex(currentEditor(), otherSuffix, primary)) >= 0);
                 if (primaryBefore >= 0 && primaryAfter >= 0 && primaryAfter != primaryBefore)
                     return "The paired setting changed unexpectedly. Check both values.";
                 if (primaryAfter < 0)
@@ -810,6 +810,23 @@ internal static class TeamInstructions
             ServerText.LogBackground($"team instructions remoteset failed: {ex.GetType().Name}: {ex.Message}");
             return "Something went wrong applying the setting. Refresh the screen.";
         }
+    }
+
+    private static bool ConfirmSetting(Func<bool> read)
+    {
+        bool interrupted = false;
+        return WaitFor(() =>
+        {
+            try { return read(); }
+            catch (Exception ex)
+            {
+                // A transient read can coincide with a successful write.
+                // Only observe again within the existing verification window.
+                if (!interrupted) Degrade.Note($"instruction readback interrupted ({ex.GetType().Name})");
+                interrupted = true;
+                return false;
+            }
+        }, VerifyBudgetMs);
     }
 
     // Opens the editor card for the handle's instruction, runs the body, and ALWAYS closes the
@@ -943,13 +960,22 @@ internal static class TeamInstructions
     private static int ReadEditorIndex(VisualElement card, string suffix, List<Option> options)
     {
         if (card == null || options == null) return -1;
-        for (int i = 0; i < options.Count; i++)
+        int found = -1;
+        bool ambiguous = false;
+        WalkEditor(card, 0, el =>
         {
-            if (FindByText(card, suffix + " - " + options[i].Name, SearchDepthCap) != null) return i;
-            if (!string.IsNullOrEmpty(options[i].Context)
-                && FindByText(card, suffix + " - " + options[i].Context, SearchDepthCap) != null) return i;
-        }
-        return -1;
+            if (ambiguous || el.GetIl2CppType().Name != "SIText") return;
+            string text = ServerText.Clean(el.Cast<TextElement>().text);
+            for (int i = 0; i < options.Count; i++)
+            {
+                if (text != suffix + " - " + options[i].Name
+                    && (string.IsNullOrEmpty(options[i].Context) || text != suffix + " - " + options[i].Context))
+                    continue;
+                if (found >= 0 && found != i) { ambiguous = true; return; }
+                found = i;
+            }
+        });
+        return ambiguous ? -1 : found;
     }
 
     // The clicked half's option button, scoped STRICTLY to its section: buttons between this
@@ -1002,20 +1028,6 @@ internal static class TeamInstructions
         for (int i = 0; i < n; i++)
         {
             var found = FindFirstOfType(root.hierarchy[i], typeName, depthCap - 1);
-            if (found != null) return found;
-        }
-        return null;
-    }
-
-    private static VisualElement FindByText(VisualElement root, string text, int depthCap)
-    {
-        if (root.GetIl2CppType().Name == "SIText"
-            && ServerText.Clean(root.Cast<TextElement>().text) == text) return root;
-        if (depthCap <= 0) return null;
-        int n = root.hierarchy.childCount;
-        for (int i = 0; i < n; i++)
-        {
-            var found = FindByText(root.hierarchy[i], text, depthCap - 1);
             if (found != null) return found;
         }
         return null;
