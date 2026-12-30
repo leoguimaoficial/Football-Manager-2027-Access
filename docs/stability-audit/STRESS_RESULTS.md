@@ -1574,3 +1574,14 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4541,"count":10000,"totals":[1236,1259,1256,1201,1227,1274,1271,1276],"reads":13775,"updates":18784,"maxRetained":2}
 - elapsedMs=5043 rounds=242 executed=1448 expected=1448 expired=248 rejected=240 thrown=24 peak=8 pending=0 p95ms=37.197 handles=304 privateBytes=11141120 cpuMs=500 gc2=0
 - {"seed":4543,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate frequency-cleanup — 4d88b59
+
+96 commands and Release passed. 1767 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 13-case fixture covered ambiguous and unavailable frequencies and display synchronization failure. Staged tree cd5f6ee89158ae74ba93807947105cb19f69dfc6. Logs artifacts/stability-gatefrequency-cleanup-*.log and stability-frequency-cleanup-build.log.
+
+- seed=4549 frames=50000 valid=19920 rejected=30080 elapsedMs=401
+- seed=4551 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4605 handles=275
+- {"seed":4552,"count":2000,"totals":[242,263,231,248,250,271,255,240],"pauses":0,"idleMs":0,"reads":3769,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3076.5658000000003}
+- {"seed":4553,"count":10000,"totals":[1328,1193,1246,1263,1204,1249,1243,1274],"reads":13696,"updates":18756,"maxRetained":2}
+- elapsedMs=5030 rounds=232 executed=1480 expected=1480 expired=176 rejected=200 thrown=23 peak=8 pending=0 p95ms=34.600 handles=303 privateBytes=10821632 cpuMs=484 gc2=0
+- {"seed":4555,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

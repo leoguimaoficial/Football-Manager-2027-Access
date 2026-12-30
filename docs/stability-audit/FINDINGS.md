@@ -1691,3 +1691,11 @@ P1 controlled Companion, FM.core.command and FM.msgview.beginContinue. A delayed
 ## RACE-182 — Continue could report failure after the native flow advanced
 
 P1 model. A callback exception escaped on both ribbon entry points even after processing began or a message opened. Check native flow changes after the recorded dispatch, a newly opened message or processing state. Preserve the existing duplicate guard and leave an unobserved action unconfirmed. Fixed in af54a0d.
+
+## RACE-183 — An inconsistent frequency row could receive a new command
+
+P1 model. The renderer marks zero or multiple checked cells unavailable, but a retained handle could still click them. Confirm a single current selection before dispatch. Fixed in 4d88b59.
+
+## RACE-184 — A completed frequency change could be reported as failed during display cleanup
+
+P1 model. A callback could clear the old tick and throw before returning. Verify the resulting display without repeating the frequency choice. Fixed in 4d88b59.

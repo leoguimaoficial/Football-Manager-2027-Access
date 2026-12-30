@@ -2136,3 +2136,11 @@ Origin 3b47eec. Run `node tests/stability/continue-inbox.cjs`. A four-second bro
 ## RACE-182 — Keep the observed result after an interrupted ribbon callback
 
 Origin 8188e25. Run `pwsh -NoProfile -File tests/stability/ribbon-result.ps1`. Ten of 15 initial cases failed. The 17 final cases covered synchronous progress, an already open message, pre-commit exceptions, disabled controls, duplicate shortcuts and a non-ribbon control. No action was replayed. See artifacts/stability-ribbon-before.log and stability-ribbon-final.log. Live simulation and menu behavior remain pending. Rollback with git revert af54a0d.
+
+## RACE-183 — Require one checked frequency before dispatch
+
+Origin af54a0d. Run `pwsh -NoProfile -File tests/stability/routine-frequency.ps1`. The original zero- and two-tick rows accepted a click. Both now retain their original state with zero clicks. See artifacts/stability-frequency-before.log and stability-frequency-after.log. Rollback with git revert 4d88b59.
+
+## RACE-184 — Observe the sibling tick after a cleanup error
+
+The same fixture passed 13 cases. A late exception preserved the selected option. A sibling still checked after the interruption prompted reopening to verify the frequency. The original row identity and disabled checks passed. Native rebind behavior remains pending. Rollback with git revert 4d88b59.
