@@ -348,3 +348,14 @@ EXP-004 and EXP-005 from codex/stability-search-session at 0434ead integrated at
 - {"seed":3290,"count":10000,"totals":[1227,1213,1273,1216,1264,1192,1283,1332],"reads":13831,"updates":18892,"maxRetained":2}
 - elapsedMs=5016 rounds=212 executed=1384 expected=1384 expired=160 rejected=152 thrown=25 peak=8 pending=0 p95ms=37.064 handles=344 privateBytes=10694656 cpuMs=359 gc2=0
 - {"seed":3292,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Integration 05 — b5ecc5b
+
+EXP-006 through EXP-008 from codex/stability-dropdown-owner at cffd91c integrated at b5ecc5b. 39 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 6f14c143502ddc2f425bd0695dbbf9983361fedd. Logs artifacts/stability-gatemerge05-*.log and stability-merge05-build.log. Twelve dropdown cases passed, covering disabled choices, a lost owner during scroll, a late popup and a valid name-only retry. The player ownership fixture initially lacked the adapter availability method. It now checks all eight original screen cases and rejects a disabled card before ShowPopup.
+
+- seed=3293 frames=50000 valid=19971 rejected=30029 elapsedMs=673
+- seed=3295 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4637 handles=275
+- {"seed":3296,"count":2000,"totals":[271,256,287,222,229,233,242,260],"pauses":0,"idleMs":0,"reads":3713,"p50ms":0.30000001192092896,"p95ms":0.6000000238418579,"elapsedMs":2975.3581000000004}
+- {"seed":3297,"count":10000,"totals":[1268,1245,1292,1233,1266,1251,1231,1214],"reads":13729,"updates":18701,"maxRetained":2}
+- elapsedMs=5025 rounds=203 executed=1288 expected=1288 expired=176 rejected=160 thrown=22 peak=8 pending=0 p95ms=39.585 handles=340 privateBytes=10309632 cpuMs=328 gc2=0
+- {"seed":3299,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
