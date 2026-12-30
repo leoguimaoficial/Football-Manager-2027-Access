@@ -1707,3 +1707,11 @@ P1 model. TeamInstructions.Set and RemoteSet interrupted the entire response whe
 ## RACE-186 — Hidden or conflicting instruction summaries could misidentify the chosen option
 
 P1 model. ReadEditorIndex searched hidden descendants and picked the first matching option. Inspect the visible editor once, exclude button captions and decline conflicting indices. Fixed in cb1f20f.
+
+## BUG-087 — An unreadable receipt could hide an available recovery action
+
+P1 isolated installer. InstallerForm.UpdateState read the receipt before checking the journal. An interrupted receipt could prevent the player from reaching recovery. Derive availability from the selected game and busy state first. Fixed in 2d9e647.
+
+## BUG-088 — An invalid receipt could retain actions from the previous game
+
+P1 isolated installer. The exception path retained local installation and previous recovery availability. Clear stale information and all install and removal actions when state is unreadable. Fixed in 2d9e647.

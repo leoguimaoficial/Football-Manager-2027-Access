@@ -2152,3 +2152,11 @@ Origin 4d88b59. Run `pwsh -NoProfile -File tests/stability/pair-editor.ps1`. A t
 ## RACE-186 — Use the visible editor summary alone
 
 The same fixture showed a hidden previous value masking the new choice and two visible values producing false success. All 24 cases passed after correction. The control still closed once, released suppression and restored speech. Native editor and localization checks remain pending. Rollback with git revert cb1f20f.
+
+## BUG-087 — Recompute recovery from the selected game before reading its receipt
+
+Origin cb1f20f. Run `pwsh -NoProfile -File tests/stability/installer-recovery-ui.ps1`. The initial harness needed an explicit catalog initializer. The torn receipt initially hid recovery. After correction the synthetic journal restored the exact original receipt, the recovery button disabled itself and the ordinary actions returned. See artifacts/stability-recovery-ui-before.log, stability-recovery-ui-repro.log and stability-recovery-ui-after.log. Rollback with git revert 2d9e647.
+
+## BUG-088 — Disable install and removal on an unreadable state
+
+The same eight-case form fixture passed corrupt, switched, busy, unselected, fresh and already installed scenarios. Real WinForms interaction and NVDA remain pending. Rollback with git revert 2d9e647.

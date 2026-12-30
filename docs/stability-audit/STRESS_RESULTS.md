@@ -1596,3 +1596,14 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4571,"count":10000,"totals":[1295,1254,1246,1215,1302,1269,1226,1193],"reads":13760,"updates":18647,"maxRetained":2}
 - elapsedMs=5031 rounds=237 executed=1544 expected=1544 expired=176 rejected=176 thrown=22 peak=8 pending=0 p95ms=33.557 handles=302 privateBytes=10813440 cpuMs=219 gc2=0
 - {"seed":4573,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate recovery-ui — 2d9e647
+
+97 commands and Release passed. 1767 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The installer form model passed eight state and recovery scenarios. Staged tree 6c5c7387fb5e34ae18507dbb19d9e1a14a2e18d4. Logs artifacts/stability-gaterecovery-ui-*.log and stability-recovery-ui-build.log.
+
+- seed=4579 frames=50000 valid=20038 rejected=29962 elapsedMs=471
+- seed=4581 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4587 handles=275
+- {"seed":4582,"count":2000,"totals":[230,251,260,265,226,265,244,259],"pauses":0,"idleMs":0,"reads":3740,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3092.054}
+- {"seed":4583,"count":10000,"totals":[1266,1260,1280,1266,1265,1267,1195,1201],"reads":13661,"updates":18678,"maxRetained":2}
+- elapsedMs=5024 rounds=215 executed=1456 expected=1456 expired=112 rejected=152 thrown=23 peak=8 pending=0 p95ms=33.486 handles=290 privateBytes=10854400 cpuMs=344 gc2=0
+- {"seed":4585,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
