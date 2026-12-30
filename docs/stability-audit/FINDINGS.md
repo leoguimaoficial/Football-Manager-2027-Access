@@ -227,3 +227,7 @@ P1, FM.core.act and FM.core.actradio. Delayed errors issued speech requests and 
 ## A11Y-021 — A late page announcement contradicts the displayed page
 
 P1, FM.tablepager. After two presses, page 3 was visible and the client requested speech for page 2. A late page response also interrupted another screen. Fixed in 20ef4fd.
+
+## A11Y-022 — A single-page result loses the pager focus anchor
+
+P1, TablePagerHtml and HtmlRenderer. The browser lost focus when the page count fell to one. The client already supported a table target but the markup omitted it. Fixed in 624cc1c.
