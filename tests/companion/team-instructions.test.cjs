@@ -10,6 +10,7 @@ function setup() {
   const field = {
     tagName: 'SELECT', id: 'instruction', selectedIndex: 1,
     hasAttribute: key => attrs.has(key), getAttribute: key => attrs.get(key) ?? null,
+    setAttribute: (key, value) => attrs.set(key, String(value)),
     focus() { document.activeElement = this; }
   };
   const document = { activeElement: field, getElementById: () => field };
@@ -43,6 +44,8 @@ test('repeated Enter during a pending instruction sends only one native command'
   assert.equal(s.calls.length, 1);
   assert.equal(s.calls[0].url, '/teaminstructions/set?id=instruction&opt=1&screen=tactics');
   s.calls[0].result('ok');
+  assert.equal(s.field.getAttribute('data-ti-cur'), '1');
+  assert.equal(s.field.getAttribute('data-orig'), 'Press');
   assert.deepEqual(s.speech, ['Press selected']);
   assert.equal(s.refreshes.length, 1);
   assert.equal(s.core.dd, null);

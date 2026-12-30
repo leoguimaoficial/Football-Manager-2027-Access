@@ -4748,6 +4748,15 @@ FM.ti = {
           // then the flat dropdown's post-commit flow: keep position beside the combo, blur out
           // of it after the refresh restores focus.
           FM.core.say(short + ' selected');
+          if (live === s) {
+            // The list is no longer browsing. A fresh Enter must preview
+            // the acknowledged setting instead of committing it twice.
+            if (!live.hasAttribute('data-ti-remote')) {
+              live.setAttribute('data-ti-cur', idx);
+              live.setAttribute('data-orig', short);
+            }
+            FM.ti.restore(live, ownsFocus);
+          }
           if (ownsFocus) { FM.core.blur = live.id; }
           FM.core.refresh();
         } else {
@@ -4772,6 +4781,8 @@ FM.ti = {
       if (e.code === 'ArrowDown' || e.code === 'ArrowUp' || e.code === 'Home' || e.code === 'End'
         || e.code === 'Enter' || e.code === 'Space') {
         e.preventDefault();
+        if (e.repeat && (e.code === 'Enter' || e.code === 'Space')) return true;
+        if (FM.core.blur === s.id) FM.core.blur = null;
         if (remote) { FM.ti.primeRemote(s, e.code); } else { FM.ti.prime(s, e.code); }
         return true;
       }

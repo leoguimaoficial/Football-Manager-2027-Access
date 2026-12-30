@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Reopen the confirmed tactical instruction for review on the next Enter without applying it twice.
 - Prevent a confirmed set-piece move from being submitted again while the destination is loading.
 - Keep Alt+Enter available for Continue while browsing tactical instructions or set-piece destinations.
 - Prevent a held Enter or Space from reopening a dropdown after the selection finishes.
