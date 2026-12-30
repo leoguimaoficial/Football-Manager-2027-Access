@@ -1236,3 +1236,9 @@
 - P1, origin 93f5fad, candidate 4eca38e. Run `node tests/stability/companion-browser.cjs`. Withhold holiday, bookmark and Continue responses, issue two bodies that leave and return, then release the refusals. Three old announcements and a new body read followed (artifacts/stability-shortcuts-visit-before.log).
 - Use the shared visit guard for these responses and scope refusal suppression to the actual Continue context. Preserve the history command and pending press contracts.
 - After, all three stale refusals were silent. A current refusal spoke once and became eligible again after a departure. Repeated Alt+Enter still dispatched once. All 28 commands and Release passed. Controlled Chromium only. Rollback with git revert 4eca38e.
+
+## RACE-091 — Retire pending key assignments on departure
+
+- P0, origin 551ef20, candidate 2ba48fe. Run `node tests/stability/companion-browser.cjs`. Hold Control, queue L and replace the screen twice without an event. The reused input received the old KeyL command after the Control reply, accompanied by old speech and a refresh (artifacts/stability-keycapture-visit-before.log).
+- Require the current visit as well as the original field, label and native availability before dispatch and feedback.
+- After, the previous visit sent no more commands and produced no speech or body read. A fresh Control+J ran in order and the readonly state was retained. All 28 commands and Release passed. Controlled Chromium only. No game or personal key binding was changed. Rollback with git revert 2ba48fe.

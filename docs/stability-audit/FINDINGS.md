@@ -815,3 +815,7 @@ P1, Alt+I, Continue status and match readouts accepted old speech after a body-o
 ## RACE-090 — Shortcut refusals returned to a later visit
 
 P1, delayed holiday, bookmark and Continue replies spoke after a body-only departure and return. Apply the originating visit guard and limit Continue refusal deduplication to the same visit and command context. Fixed in 4eca38e.
+
+## RACE-091 — A queued key reached a later shortcut editor
+
+P0, FM.keycapture.press allowed a queued key to dispatch to a reused field after a body-only round trip. Require the same visit before sending the key or processing its response. Fixed in 2ba48fe.
