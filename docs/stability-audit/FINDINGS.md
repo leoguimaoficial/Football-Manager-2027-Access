@@ -131,3 +131,7 @@ P2, HTTP worker. A normal timeout on an unused connection appeared as a failed r
 ## RACE-017 — Lost response skips action follow-up
 
 P1, AccessibilityServer.HandleRequest. A completed action could lose its structural follow-up if the socket write failed. Corrected in 8741a81 with controlled response failures. The actual game effect remains unqualified.
+
+## A11Y-013 — Missing wing and pressure signals during startup
+
+P1, FM.drone and FM.pressure. The first level could arrive before audio buffers or player preferences and be lost until the server sent a different value. Corrected in 5c6b633. Simulated audio only.

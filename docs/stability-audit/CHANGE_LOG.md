@@ -256,3 +256,9 @@
 - P1, origin 2ae02d7, candidate 8741a81. Run `pwsh -NoProfile -File tests/stability/settle.ps1`. The fixture runs the production route handler, response writer and settle arm with a synthetic action. The first fixture build required explicit default route fields. After that correction a failed response write left two completed actions and only one arm. Expected two.
 - Cause — a write exception skipped the post-action notification. Arm in finally after the handler returns. Preserve the pre-action baseline, original success ordering, propagated write failure and no retry. Read-only routes remain unaffected.
 - Verification — five scenarios passed with header and body failures, normal success and two read-only requests. 1719 mod, seven script suites, 200 JS, nine distribution, listener lifecycle, Chromium client and 1280 loopback requests passed. Release clean. No live game or NVDA. Rollback with git revert 8741a81.
+
+## A11Y-013 — Preserve initial audio levels until ready
+
+- P1, origin af7dc7b, candidate 5c6b633. Run `node --test tests/companion/audio-startup.test.cjs`. Send wing and pressure values before decoding completes, then finish decoding without another event. The first run started zero of five sources. A delayed settings read showed the same symptom. An intermediate candidate started all five after the previous stream had ended.
+- Cause — the client discarded current levels during initialization, while the server sends only changes. Hold one pending reading per bed and consume it when settings and buffers are ready. Clear on explicit disable and stream replacement. Preserve silence by default, the existing pressure thresholds and common stem start.
+- Verification — 12 focused checks passed including both loading orders, disabled settings, reconnect, no duplicate sources and synchronized starts. Eighth cumulative gate passed. Synthetic audio graph only. No live game or NVDA. Rollback with git revert 5c6b633.
