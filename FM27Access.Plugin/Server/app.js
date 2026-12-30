@@ -2161,7 +2161,14 @@ FM.search = {
   // Debounced input handler (oninput). Each settled keystroke runs a filter; the first opens the
   // session. Capturing the value at schedule time keeps the request honest if more keys arrive.
   onInput: function (input) {
-    if (FM.search.committing) { return; }
+    if (FM.search.committing) {
+      // The first box is read-only while its native selection settles. A
+      // second box can already receive text. Retain only its latest query.
+      if (input !== FM.search.committing.input) {
+        FM.search.committing.next = { input: input, query: input.value, focusFirst: false };
+      }
+      return;
+    }
     if (FM.search.timer) { clearTimeout(FM.search.timer); }
     FM.search.intent++;
     FM.search.clearList(input); // old native indices must not survive a new query
@@ -2303,6 +2310,12 @@ FM.search = {
       if (FM.search.committing !== selection) { return; }
       input.readOnly = false;
       FM.search.committing = null;
+      var next = selection.next;
+      if (selection.accepted && next && FM.search.sameVisit(job) && next.input === document.activeElement
+          && next.input.isConnected && next.input.value === next.query) {
+        if (next.focusFirst) FM.search.run(next.input, next.query, true);
+        else FM.search.onInput(next.input);
+      }
     });
     return selection.promise;
   },
@@ -2316,7 +2329,10 @@ FM.search = {
   },
 
   cancel: function (input) {
-    if (FM.search.committing) { return; }
+    if (FM.search.committing) {
+      if (FM.search.committing.next && FM.search.committing.next.input === input) FM.search.committing.next = null;
+      return;
+    }
     if (input) { FM.search.clearList(input); }
     var owner = input || (FM.core.dd && document.getElementById(FM.core.dd));
     if (!owner || !FM.search.is(owner)) { return; } // not a search session
@@ -2355,6 +2371,12 @@ FM.search = {
     if (e.altKey || e.ctrlKey || e.metaKey) { return false; } // leave nav chords to FM.nav
     if (FM.search.committing && /^(ArrowDown|ArrowUp|Enter|Escape)$/.test(e.code)) {
       e.preventDefault();
+      if (e.target !== FM.search.committing.input) {
+        if (e.code === 'Escape') FM.search.cancel(e.target);
+        else if (e.code === 'ArrowDown' || e.code === 'Enter' && !e.repeat) {
+          FM.search.committing.next = { input: e.target, query: e.target.value, focusFirst: true };
+        }
+      }
       return true;
     }
     if (e.code === 'ArrowDown') { e.preventDefault(); FM.search.move(e.target, 1); return true; }

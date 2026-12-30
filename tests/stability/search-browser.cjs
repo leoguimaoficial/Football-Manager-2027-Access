@@ -205,6 +205,43 @@ async function run() {
     assert.equal(await page.evaluate(() => calls.length), 33);
     assert.equal(await page.getByRole('option').count(), 0);
     assert.equal(await page.evaluate(() => FM.core.dd), null);
+    await input.fill('Coim');
+    await page.keyboard.press('ArrowDown');
+    await reply(33, '');
+    await reply(34, '<li role="option" data-index="0">Coimbra</li>');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => calls.length === 36);
+    await country.fill('Por');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.evaluate(() => calls.length), 36);
+    await reply(35, 'Coimbra selected');
+    await page.waitForFunction(() => !FM.search.committing);
+    assert.equal(await input.inputValue(), 'Coimbra');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'country');
+    assert.match(await page.evaluate(() => calls[36]?.url || ''), /^\/searchdropdown\/open\?id=country/);
+    await reply(36, '');
+    await reply(37, '<li role="option" data-index="0">Portugal</li>');
+    assert.equal(await country.getAttribute('aria-activedescendant'), 'country-lb-o0');
+    assert.equal(await page.getByRole('option').innerText(), 'Portugal');
+    await page.keyboard.press('Escape');
+    await reply(38, 'Search closed.');
+    await page.waitForFunction(() => !FM.search.closing);
+    for (const cancel of ['Escape', 'Tab']) {
+      const start = await page.evaluate(() => calls.length);
+      await input.fill('Rio');
+      await page.keyboard.press('ArrowDown');
+      await reply(start, '');
+      await reply(start + 1, '<li role="option" data-index="0">Rio</li>');
+      await page.keyboard.press('Enter');
+      await country.fill('Arg');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press(cancel);
+      await reply(start + 2, 'Rio selected');
+      await page.waitForFunction(() => !FM.search.committing);
+      assert.equal(await page.evaluate(() => calls.length), start + 3);
+      assert.equal(await page.evaluate(() => FM.core.dd), null);
+      assert.equal(await page.evaluate(() => FM.search.timer), null);
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: stale response, Unicode, active descendant, single selection, focus and axe');
   } finally {

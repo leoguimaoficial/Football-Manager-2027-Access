@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep the next search when typing in a second field while the first selection is being confirmed.
 - Wait for a stable search result list after the game temporarily clears or resizes it.
 - Report an incomplete table when a row disappears during reading or a page ends before the game's reported row count.
 - Keep earlier descriptions and Continue status readings from interrupting a newly reopened screen.
