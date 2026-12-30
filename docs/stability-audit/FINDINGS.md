@@ -259,3 +259,7 @@ P1, FM.attrs and FMES values. A live stat update left a lower value before a hig
 ## RACE-034 — An uncertain continuation can skip choices
 
 P1, FM.dropdown.changeLevel. A second Enter sent another continuation after the first response was lost. The native offset may already have advanced. Fixed in 58f86f2.
+
+## A11Y-026 — Enter cannot reopen an unchanged search after Escape
+
+P1, FM.search. Closing the list retained a marker for results that no longer existed. The next Enter sent no request and did not highlight an option. Fixed in 473d804.

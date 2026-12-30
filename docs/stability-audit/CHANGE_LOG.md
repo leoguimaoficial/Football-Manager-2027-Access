@@ -441,3 +441,9 @@
 - P1, origin bf6690d, candidate 58f86f2. Run `node tests/stability/dropdown-browser.cjs`. Reject a continuation response, press Enter again and observe another /dropdown/more request. The server's next slice starts at its current harvested count.
 - Cause — a level request failure cleared the pending flag while leaving the session actionable. Mark it uncertain and use the existing Escape recovery with a fresh body. Do not dispatch more choices against that session.
 - Verification — no second continuation, one explicit cancellation, current Asia value and restored focus. Lost expansion also recovered. Forty-nine focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Full client, player and search fixtures passed. Release clean. Native popup recovery and manual NVDA pending. Rollback with git revert 58f86f2.
+
+## A11Y-026 — Expire a closed result list without clearing the query
+
+- P1, origin 625661a, candidate 473d804. Run `node tests/stability/search-browser.cjs`. Filter Madrid, press Escape, then Enter. The request count stayed at 24 instead of opening the next session.
+- Cause — clearList removed the options while retaining the query marker. Clear both together. Preserve the text and record a current empty result only when the server has confirmed it.
+- Verification — Chromium reopened Madrid and highlighted its first option without selecting it. An empty result kept the marker until Escape and retained the typed text. Axe, 49 focused cases and gate 18 passed. Live search and manual NVDA pending. Rollback with git revert 473d804.
