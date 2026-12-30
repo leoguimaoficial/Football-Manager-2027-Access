@@ -39,11 +39,14 @@ public sealed class GameDiscoveryService
             {
                 using var doc = JsonDocument.Parse(File.ReadAllText(file));
                 var e = doc.RootElement;
-                if (e.TryGetProperty("DisplayName", out var name) && name.GetString() is "Football Manager 27" or "Football Manager 2027"
-                    && e.TryGetProperty("InstallLocation", out var location)) path = location.GetString();
+                if (e.ValueKind == JsonValueKind.Object
+                    && e.TryGetProperty("DisplayName", out var name) && name.ValueKind == JsonValueKind.String
+                    && name.GetString() is "Football Manager 27" or "Football Manager 2027"
+                    && e.TryGetProperty("InstallLocation", out var location) && location.ValueKind == JsonValueKind.String)
+                    path = location.GetString();
             }
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
-            if (path is not null) yield return path;
+            if (!string.IsNullOrWhiteSpace(path)) yield return path;
         }
     }
     public static IEnumerable<string> XboxDrivePaths(string drive)
@@ -78,11 +81,15 @@ public sealed class GameDiscoveryService
         void Add(string path, string? platform = null)
         {
             try { var game = Validate(path, platform); if (!result.Any(g => g.Path.Equals(game.Path, StringComparison.OrdinalIgnoreCase))) result.Add(game); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or System.Xml.XmlException)
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or System.Xml.XmlException)
             { report?.Invoke(ex.GetType().Name + ": " + ex.Message); }
         }
         void DiscoverPaths(Func<IEnumerable<string>> find, string platform)
-        { try { foreach (string path in find()) Add(path, platform); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) { report?.Invoke(ex.Message); } }
+        {
+            try { foreach (string path in find()) Add(path, platform); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Security.SecurityException)
+            { report?.Invoke(ex.Message); }
+        }
         if (OperatingSystem.IsWindows())
         {
             using var steamKey = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");

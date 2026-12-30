@@ -590,6 +590,24 @@ public sealed class OnlineTests
         Assert.True(result.Releases[0].Prerelease);
         Assert.Equal("0.10.0", result.Releases.First(r => !r.Prerelease).Version);
     }
+    [Theory]
+    [InlineData("null")]
+    [InlineData("[]")]
+    [InlineData("{\"DisplayName\":42}")]
+    [InlineData("{\"DisplayName\":\"Football Manager 27\",\"InstallLocation\":false}")]
+    [InlineData("{\"DisplayName\":\"Football Manager 27\",\"InstallLocation\":\"  \"}")]
+    public void DamagedEpicManifestDoesNotHideAValidInstallation(string invalid)
+    {
+        using var f = new Fixture();
+        var library = Path.Combine(f.Root, "biblioteca São Paulo");
+        Directory.CreateDirectory(library);
+        File.WriteAllText(Path.Combine(library, "invalid.item"), invalid);
+        File.WriteAllText(Path.Combine(library, "valid.item"),
+            JsonSerializer.Serialize(new { DisplayName = "Football Manager 27", InstallLocation = f.Game }));
+
+        Assert.Equal([f.Game], GameDiscoveryService.EpicPaths(library));
+    }
+
     [Fact] public void EpicManifestPathsAreReadFromLauncherMetadata()
     {
         using var f = new Fixture(); File.WriteAllText(Path.Combine(f.Root, "game.item"), JsonSerializer.Serialize(new { DisplayName = "Football Manager 27", InstallLocation = f.Game }));
