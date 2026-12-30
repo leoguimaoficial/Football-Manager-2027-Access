@@ -779,3 +779,7 @@ P1, the first event after reconnect repeated the original owner, leaving its vis
 ## RACE-083 — A pending dropdown used the wrong keyboard intent
 
 P1, FM.dropdown.buffer ignored fresh input after cancellation and retained old keys across a focus round trip. Discard abandoned movements and reuse the outstanding read only on renewed intent. Fixed in 9c4c3cb.
+
+## RACE-084 — Reopening a dropdown could race its own close
+
+P1, the client sent a second open while a close against the same id remained outstanding. The server checks only the current owner id. A late close could target the new session. Track the pending close per id and release only renewed intent that still matches the live control. Fixed in 0ea444d.
