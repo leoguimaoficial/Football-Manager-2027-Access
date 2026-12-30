@@ -43,6 +43,7 @@ FM.core = {
   // Retain only plain values for the current document and reconcile both
   // the morph and full replacement paths against the native read order.
   liveValues: new Map(),
+  pendingValues: new Map(),
   bodyReadAt: 0,
   applyPlainValue: function (el, text, at) {
     var previous = FM.core.liveValues.get(el.id);
@@ -72,6 +73,20 @@ FM.core = {
       }
       FM.core.applyPlainValue(el, value.text, value.at);
     });
+  },
+  applyPendingValues: function () {
+    var pending = FM.core.pendingValues;
+    if (!pending.size) return;
+    FM.core.pendingValues = new Map();
+    var owner = FM.core.screenIdentity(FMTOKEN);
+    var groups = new Map();
+    pending.forEach(function (value, id) {
+      if (value.owner !== owner || !FM.core.bodyReadAt || value.at <= FM.core.bodyReadAt
+          || !document.getElementById(id)) return;
+      if (!groups.has(value.at)) groups.set(value.at, Object.create(null));
+      groups.get(value.at)[id] = value.text;
+    });
+    groups.forEach(function (values, at) { applyLiveValues(values, at); });
   },
   clearCommentary: function () {
     var live = document.getElementById('fmlive');
@@ -1068,6 +1083,7 @@ FM.core = {
       }
       if (b.t) { FMTOKEN = b.t; }
       FM.core.reconcilePlainValues(b, changedOwner);
+      FM.core.applyPendingValues();
       FM.core.applyScore();
       FM.core.acknowledgeScreen(b, changedOwner, hard, neutral);
       var openingMessage = FM.msgview && FM.msgview.acknowledgeOpen(b, hard, neutral);
@@ -1168,6 +1184,7 @@ FM.core = {
       // The native screen may already have changed. Retain the old index
       // for cursor memory, but require a fresh observation before navigation.
       FM.core.historyReady = false;
+      FM.core.pendingValues.clear();
       FM.core.refreshing = false;
       FM.core.refreshFails++;
       FM.core.pendingHard = FM.core.pendingHard || !!hard;
@@ -6843,6 +6860,7 @@ FMES.addEventListener('screen', function (e) {
   if (owner !== FM.core.screenEventOwner) {
     FM.core.score = null;
     FM.core.liveValues.clear();
+    FM.core.pendingValues.clear();
     FM.core.screenEventOwner = owner;
     FM.core.screenEventRevision++;
   }
@@ -7001,11 +7019,23 @@ FMES.addEventListener('values', function (e) {
   var valueAt = m.__fm_value_at === undefined ? 0 : Number(m.__fm_value_at);
   if (!Number.isSafeInteger(valueAt) || valueAt < 0) return;
   delete m.__fm_value_at;
+  applyLiveValues(m, valueAt);
+});
+function applyLiveValues(m, valueAt) {
   var missing = Object.create(null), heal = false;
   var sortedAttributes = new Map();
+  var current = FM.core.screenIdentity(FMTOKEN);
+  var owner = FM.core.screenEventOwner || current;
   for (var id of Object.keys(m)) {
     if (typeof m[id] !== 'string') continue;
     var el = document.getElementById(id);
+    // A new control may be registered before its HTTP body reaches the
+    // browser. Do not patch an old element with the new screen's value.
+    if (FM.core.refreshing && valueAt && (!el || owner !== current)) {
+      var previous = FM.core.pendingValues.get(id);
+      if (!previous || previous.at <= valueAt) FM.core.pendingValues.set(id, {owner:owner, at:valueAt, text:m[id]});
+      continue;
+    }
     if (!el) {
       // A non-empty value for an id this DOM lacks means the page is behind the server's last
       // compose. One miss can be the race with an in-flight refresh (the morph lands a beat
@@ -7095,7 +7125,7 @@ FMES.addEventListener('values', function (e) {
       FM.core.refreshOrDefer(true);
     }
   }
-});
+}
 
 // Dev surface: mirror the LIVE #fmroot DOM back to the server (POST /rendered/report) after every
 // change, so an agent can read exactly what this companion renders via GET /rendered — the served

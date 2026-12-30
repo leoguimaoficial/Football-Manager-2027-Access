@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Apply current values to newly loaded controls when updates arrive before the page.
 - Keep current player labels, text and search values when older updates arrive after a refresh.
 - Keep valid live updates working when an incomplete or malformed update arrives.
 - Reduce the work needed to assign stable focus IDs to repeated controls and labels.

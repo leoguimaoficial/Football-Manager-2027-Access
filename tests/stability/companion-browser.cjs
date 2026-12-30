@@ -1709,6 +1709,29 @@ async function run() {
     await stream('values', JSON.stringify({__fm_value_at:'229',city:'Overwrite'}));
     assert.equal(await page.locator('#city').inputValue(), 'Edit');
     assert.equal(await focus(), 'city');
+    await page.evaluate(() => FM.core.refresh());
+    await stream('values', JSON.stringify({__fm_value_at:'232',newLabel:'Newest label'}));
+    await stream('values', JSON.stringify({__fm_value_at:'231',newLabel:'Stale label'}));
+    await stream('values', JSON.stringify({__fm_value_at:'233',newOption:'Updated',gone:'Removed'}));
+    await reply('/body', liveBody + '<p id="newLabel">Previous label</p>',
+      {'X-FM-Token':'another-card','X-FM-Screen-At':'231','X-FM-History-Index':'4'});
+    assert.equal(await page.locator('#newLabel').innerText(), 'Newest label');
+    assert.equal(await page.locator('#city').inputValue(), 'Edit');
+    assert.equal(await page.evaluate(() => FM.core.pendingValues.size), 0);
+    await stream('screen', 'another-report', '234');
+    await stream('values', JSON.stringify({__fm_value_at:'236',ana:'New report',newOption:'Updated'}));
+    assert.equal(await page.locator('#ana').innerText(), 'Base');
+    await reply('/body', liveBody + '<select id="newOption" data-dd="1"><option>Initial</option></select>',
+      {'X-FM-Token':'another-report','X-FM-Screen-At':'235','X-FM-History-Index':'4'});
+    assert.equal(await page.locator('#ana').innerText(), 'New report');
+    assert.equal(await page.locator('#newOption').innerText(), 'Updated');
+    assert.equal(await page.evaluate(() => FM.core.pendingValues.size), 0);
+    await page.evaluate(() => FM.core.refresh());
+    await stream('values', JSON.stringify({__fm_value_at:'237',newLabel:'Old report'}));
+    await reply('/body', liveBody + '<p id="newLabel">Newest body</p>',
+      {'X-FM-Token':'another-report','X-FM-Screen-At':'238','X-FM-History-Index':'4'});
+    assert.equal(await page.locator('#newLabel').innerText(), 'Newest body');
+    assert.equal(await page.evaluate(() => FM.core.pendingValues.size), 0);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
