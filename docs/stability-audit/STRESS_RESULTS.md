@@ -416,3 +416,14 @@ EXP-013 and EXP-014 from codex/stability-panel-callbacks at 5e52a96 integrated a
 - {"seed":3332,"count":10000,"totals":[1251,1217,1219,1257,1236,1276,1256,1288],"reads":13749,"updates":18820,"maxRetained":2}
 - elapsedMs=5014 rounds=149 executed=1008 expected=1008 expired=120 rejected=64 thrown=22 peak=8 pending=0 p95ms=53.578 handles=331 privateBytes=9703424 cpuMs=250 gc2=0
 - {"seed":3334,"count":1000,"events":14000,"frames":512000,"p50ms":0.40000003576278687,"p95ms":0.6000000238418579}
+
+## Integration 11 — 667e807
+
+EXP-015 from codex/stability-edit-owner at eb770c0 integrated at 667e807. 45 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree cb988cfa9bc32ac45b59ee103ec3e4ae9f0632a8. Logs artifacts/stability-gatemerge11-*.log and stability-merge11-build.log. All ten editor models passed. Undo, Redo and an observed clean Revert renewed the values once. A changed command, detached button, moved control, changed panel or pending Revert issued no renewal.
+
+- seed=3335 frames=50000 valid=19800 rejected=30200 elapsedMs=913
+- seed=3337 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4629 handles=275
+- {"seed":3338,"count":2000,"totals":[233,229,270,257,244,255,264,248],"pauses":0,"idleMs":0,"reads":3730,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3037.3919}
+- {"seed":3339,"count":10000,"totals":[1283,1224,1248,1279,1260,1218,1251,1237],"reads":13763,"updates":18730,"maxRetained":2}
+- elapsedMs=5027 rounds=188 executed=1216 expected=1216 expired=168 rejected=120 thrown=20 peak=8 pending=0 p95ms=45.933 handles=348 privateBytes=10465280 cpuMs=453 gc2=0
+- {"seed":3341,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
