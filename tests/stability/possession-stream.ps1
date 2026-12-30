@@ -10,6 +10,11 @@ function Extract([string]$start, [string]$stop) {
     if ($end -le $begin) { throw "Cannot locate $stop" }
     $source.Substring($begin, $end - $begin)
 }
+$streamSource = $source
+$source = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/TouchSampler.cs')
+$tickBody = Extract '    private static void TickBody(' '    private static void Scan('
+$shutdown = Extract '    internal static void Shutdown()' "`n}"
+$source = $streamSource
 $fields = Extract '    private static readonly PossessionArbiter SharedPossession' '    // Each stream must consume'
 $update = Extract '                PossessionHolder holderNow;' '                var (touchHolder, touchRestarter, touchFresh)'
 $replay = Extract '                // Replay start/end markers:' '                // Ball stereo pan:'
@@ -31,6 +36,43 @@ $project = @'
 '@
 $program = @'
 using FM27Access.Plugin.Server;
+namespace SI.Match.Anim { enum MatchID { None, First, Second } }
+static class MainThreadDispatcher { public static bool Ready => true; }
+static class TouchSampler
+{
+    internal static bool Available = true;
+    internal static SI.Match.Anim.MatchID Id = SI.Match.Anim.MatchID.First;
+    internal static int Mode;
+    private sealed class View
+    {
+        public SI.Match.Anim.MatchID CurrentMatchID => Id;
+        public int CurrentMatchPlaybackMode => Mode;
+        public int CurrentTimeSlice => 16;
+        public float CurrentTime => 4;
+    }
+    private static View _ctrl = new(), _match = new();
+    private static object _matches, _players;
+    private static int _histLen, _windowResets;
+    private static float _lastScannedT = float.NaN, _replayScannedT, _lastTouchT, _replayTouchT;
+    private static bool _replayPass, _wasFastForward;
+    private static SI.Match.Anim.MatchID _activeMatch = SI.Match.Anim.MatchID.None;
+    private static string _lastDegradeReason;
+    private const float MaxCatchupSeconds = 2, BackfillSeconds = 1, ScanStep = 0.25f;
+    private const int MaxStepsPerFrame = 20;
+    private static bool TryResolve()
+    {
+        if (!Available) return false;
+        _ctrl ??= new();
+        _match ??= new();
+        return true;
+    }
+    internal static void Tick(long now) => TickBody(now);
+    internal static bool Idle => _matches == null && _players == null && _histLen == 0 && _lastDegradeReason == null;
+    private static void RecordPlayers(float now) { }
+    private static void Scan(SI.Match.Anim.MatchID id, ref float cursor, ref float touch, float time, long now) { }
+'@
+$afterSampler = @'
+}
 static class MatchBallLocation
 {
     public static PossessionHolder Confirmed;
@@ -132,6 +174,38 @@ $cases = @'
         Check("same pass still accepts current read", TouchPossession.Snapshot(10009).Holder == opp);
     }
 
+    private static void TestMatchDisappearance()
+    {
+        foreach (string transition in new[] { "exit", "no-id", "shutdown", "new-id" })
+        {
+            TouchSampler.Id = SI.Match.Anim.MatchID.First;
+            TouchSampler.Mode = 1;
+            TouchSampler.Available = true;
+            TouchSampler.Tick(20000);
+            TouchPossession.ObserveStream(NativeValueRevision.Next(), 20001, PossessionHolder.Opposition, null, CueControl.None, CueControl.None);
+            long late = NativeValueRevision.Next();
+            if (transition == "exit") TouchSampler.Available = false;
+            if (transition == "no-id") TouchSampler.Id = SI.Match.Anim.MatchID.None;
+            if (transition == "new-id") TouchSampler.Id = SI.Match.Anim.MatchID.Second;
+            if (transition == "shutdown") TouchSampler.Shutdown();
+            else TouchSampler.Tick(20002);
+            if (transition == "shutdown" || transition == "exit") Check(transition + " releases handles", TouchSampler.Idle);
+            TouchPossession.ObserveStream(late, 20003, PossessionHolder.Opposition, null, CueControl.None, CueControl.None);
+            Check(transition + " retires old evidence", TouchPossession.Snapshot(20003).Holder == PossessionHolder.None);
+            TouchSampler.Available = true;
+            TouchSampler.Id = SI.Match.Anim.MatchID.Second;
+            TouchSampler.Mode = 3;
+            TouchSampler.Tick(20004);
+            TouchPossession.ObserveStream(NativeValueRevision.Next(), 20005, PossessionHolder.Reference, null, CueControl.None, CueControl.None);
+            TouchSampler.Mode = 1;
+            TouchSampler.Tick(20006);
+            TouchSampler.Mode = 3;
+            TouchSampler.Tick(20007);
+            Check(transition + " keeps new live claim", TouchPossession.Snapshot(20007).Holder == PossessionHolder.Reference);
+            TouchSampler.Shutdown();
+        }
+    }
+
     private static int Main()
     {
         const CueControl none = CueControl.None, own = CueControl.InControl, loss = CueControl.HardLoss;
@@ -162,11 +236,12 @@ $cases = @'
         Check("dead period clears replay state", !Replay(ref last, -1, false, 6) && last == null);
         TestInterleavedSamples();
         TestPassBoundaries();
+        TestMatchDisappearance();
         return failures;
     }
 }
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
-Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program,$fields,$sample,$update,$middle,$replay,$cases -join [Environment]::NewLine) -Encoding utf8
+Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program,$tickBody,$shutdown,$afterSampler,$fields,$sample,$update,$middle,$replay,$cases -join [Environment]::NewLine) -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
 exit $LASTEXITCODE

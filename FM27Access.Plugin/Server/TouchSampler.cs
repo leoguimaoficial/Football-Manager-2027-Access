@@ -120,7 +120,7 @@ internal static class TouchSampler
     // than every frame of the skip. Only fast-forward sets it: a replay is scanned, not skipped, and a
     // replay running straight into a fast-forward must still forfeit.
     private static bool _wasFastForward;
-    private static bool _hadMatch;
+    private static SI.Match.Anim.MatchID _activeMatch = SI.Match.Anim.MatchID.None;
 
     // Player position history (see HistoryFrames): a ring of frames, each the rendered match time and
     // the on-pitch players' ground positions and teams at it. Positions are re-read live every frame;
@@ -182,23 +182,14 @@ internal static class TouchSampler
     private static void TickBody(long now)
     {
         if (!MainThreadDispatcher.Ready) return;
-        if (!TryResolve())
+        // A controller can outlive the match or start serving a new match
+        // without first disappearing from the scene.
+        var matchID = TryResolve() ? _ctrl.CurrentMatchID : SI.Match.Anim.MatchID.None;
+        if (matchID != _activeMatch)
         {
-            if (_hadMatch)
-            {
-                _hadMatch = false;
-                _lastScannedT = float.NaN;
-                _replayScannedT = float.NaN;
-                _replayPass = false;
-                _players = null;
-                _histLen = 0;
-                TouchPossession.Reset("match gone");
-            }
-            return;
+            if (_activeMatch != SI.Match.Anim.MatchID.None) ClearMatch("match changed");
+            _activeMatch = matchID;
         }
-        _hadMatch = true;
-
-        var matchID = _ctrl.CurrentMatchID;
         if (matchID == SI.Match.Anim.MatchID.None) return;
 
         TouchPossession.Heartbeat(now);
@@ -256,6 +247,19 @@ internal static class TouchSampler
 
         Scan(matchID, ref _lastScannedT, ref _lastTouchT, nowT, now);
         _lastDegradeReason = null;
+    }
+
+    private static void ClearMatch(string reason)
+    {
+        _activeMatch = SI.Match.Anim.MatchID.None;
+        _players = null;
+        _histLen = 0;
+        _lastScannedT = _replayScannedT = float.NaN;
+        _lastTouchT = _replayTouchT = float.NegativeInfinity;
+        _wasFastForward = false;
+        _replayPass = false;
+        TouchPossession.SetReplayPass(false);
+        TouchPossession.Reset(reason);
     }
 
     /// <summary>
@@ -483,11 +487,6 @@ internal static class TouchSampler
         _ctrl = null;
         _match = null;
         _matches = null;
-        _players = null;
-        _histLen = 0;
-        _lastScannedT = float.NaN;
-        _replayScannedT = float.NaN;
-        _replayPass = false;
-        TouchPossession.Reset("shutdown");
+        ClearMatch("shutdown");
     }
 }
