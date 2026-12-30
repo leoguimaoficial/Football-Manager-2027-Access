@@ -30,8 +30,7 @@ public sealed class Fixture : IDisposable
     public DistributionManifest Build(string version)
     {
         if (File.Exists(Zip)) File.Delete(Zip);
-        // The staging directory is the exact payload; logging staging is produced later by the service.
-        var files = Directory.EnumerateFiles(Staged, "*", SearchOption.AllDirectories).Where(p => !p.EndsWith("logging-production.cfg", StringComparison.Ordinal))
+        var files = Directory.EnumerateFiles(Staged, "*", SearchOption.AllDirectories)
             .Select(p => { string relative = Path.GetRelativePath(Staged, p).Replace('\\', '/'); return new PackageFile(relative, Distribution.Hash(p), new FileInfo(p).Length,
                 relative.StartsWith(Distribution.PluginRoot, StringComparison.Ordinal) ? "mod" : relative == "BepInEx/config/BepInEx.cfg" ? "config" : "loader"); }).ToArray();
         using (var zip = ZipFile.Open(Zip, ZipArchiveMode.Create)) foreach (var f in files) zip.CreateEntryFromFile(Distribution.Target(Staged, f.Path), f.Path);
@@ -419,6 +418,51 @@ public sealed class InstallationTests
         var before = File.ReadAllBytes(path);
         await Assert.ThrowsAsync<InvalidDataException>(() => f.Service().RecoverAsync(f.Game, default));
         Assert.Equal(before, File.ReadAllBytes(path));
+        Assert.Equal("other mod", File.ReadAllText(Distribution.Target(f.Game, "BepInEx/plugins/UserMod/mod.dll")));
+    }
+
+    [Theory]
+    [InlineData("install")]
+    [InlineData("remove")]
+    [InlineData("recover")]
+    public async Task TransactionsPreserveUnrelatedScratchFiles(string operation)
+    {
+        using var f = new Fixture();
+        const string config = "BepInEx/config/BepInEx.cfg";
+        const string original = "[Logging.Console]\r\nEnabled = true\r\n";
+        const string foreign = "unrelated bytes";
+        Fixture.Write(f.Game, config, original);
+        Fixture.Write(f.Game, ".fm27access/logging-restore.cfg", foreign);
+        Fixture.Write(f.Game, ".fm27access/recovery-tmp.bin", foreign);
+        if (operation == "install") Fixture.Write(f.Staged, "logging-production.cfg", foreign);
+        var service = f.Service();
+        await service.InstallAsync(f.Game, f.Staged, f.Manifest, null, default);
+        if (operation == "remove")
+        {
+            await service.UninstallAsync(f.Game, null, default);
+            Assert.Equal(original, File.ReadAllText(Distribution.Target(f.Game, config)));
+        }
+        if (operation == "recover")
+        {
+            string file = Distribution.PluginRoot + "FM27Access.Plugin.dll";
+            string before = Distribution.Hash(Distribution.Target(f.Game, file));
+            Fixture.Write(f.Staged, file, "replacement");
+            f.Build("0.2.0");
+            var interrupted = new InstallationService(_ => { }, _ => { },
+                validateFinal: (_, _) => throw new IOException("Interrupted update"));
+            await Assert.ThrowsAsync<IOException>(() => interrupted.InstallAsync(f.Game, f.Staged, f.Manifest, null, default));
+            Assert.Equal(before, Distribution.Hash(Distribution.Target(f.Game, file)));
+        }
+        var expected = operation switch
+        {
+            "install" => Path.Combine(f.Staged, "logging-production.cfg"),
+            "remove" => InstallationStateService.StatePath(f.Game, "logging-restore.cfg"),
+            _ => InstallationStateService.StatePath(f.Game, "recovery-tmp.bin")
+        };
+        Assert.True(File.Exists(expected));
+        Assert.Equal(foreign, File.ReadAllText(expected));
+        Assert.Empty(Directory.EnumerateFiles(f.Root, ".fm27access-*.tmp", SearchOption.AllDirectories));
+        Assert.Equal("private save", File.ReadAllText(Distribution.Target(f.Game, "saves/career.fm")));
         Assert.Equal("other mod", File.ReadAllText(Distribution.Target(f.Game, "BepInEx/plugins/UserMod/mod.dll")));
     }
 

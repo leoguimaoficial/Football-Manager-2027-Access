@@ -245,10 +245,10 @@ public sealed class InstallationService
             File.Copy(loggingState, InstallationStateService.StatePath(root, "logging-history-" + Guid.NewGuid().ToString("N") + ".json"), false);
             logReceipt = new(File.Exists(config), original, "");
         }
-        string configStage = Path.Combine(staged, "logging-production.cfg");
-        File.WriteAllBytes(configStage, production);
-        operations.Add("BepInEx/config/BepInEx.cfg", configStage);
-        logReceipt = logReceipt with { AppliedHash = Distribution.Hash(configStage) };
+        using var configStage = new ScratchFile(staged);
+        configStage.Write(production);
+        operations.Add("BepInEx/config/BepInEx.cfg", configStage.Path);
+        logReceipt = logReceipt with { AppliedHash = Distribution.Hash(configStage.Path) };
         ct.ThrowIfCancellationRequested(); assertClosed(root);
         Transact(root, operations, () =>
         {
@@ -276,28 +276,56 @@ public sealed class InstallationService
         }
         string logging = InstallationStateService.StatePath(root, "logging.json");
         string config = Distribution.Target(root, "BepInEx/config/BepInEx.cfg");
-        string? configStage = null;
+        using var configStage = new ScratchFile(Path.GetDirectoryName(logging)!);
         if (File.Exists(logging))
         {
             var log = Distribution.Read<LoggingReceipt>(logging);
             if (File.Exists(config) && Distribution.Hash(config).Equals(log.AppliedHash, StringComparison.OrdinalIgnoreCase))
             {
-                if (log.Existed) { configStage = InstallationStateService.StatePath(root, "logging-restore.cfg"); File.WriteAllBytes(configStage, log.Original); }
-                changes.Add("BepInEx/config/BepInEx.cfg", configStage);
+                if (log.Existed) configStage.Write(log.Original);
+                changes.Add("BepInEx/config/BepInEx.cfg", log.Existed ? configStage.Path : null);
             }
         }
-        try
+        ct.ThrowIfCancellationRequested(); assertClosed(root);
+        Transact(root, changes, () =>
         {
-            ct.ThrowIfCancellationRequested(); assertClosed(root);
-            Transact(root, changes, () =>
-            {
-                File.Delete(InstallationStateService.StatePath(root, "installation.json"));
-                File.Delete(logging);
-            }, progress, ct);
-        }
-        finally { if (configStage is not null && File.Exists(configStage)) File.Delete(configStage); }
+            File.Delete(InstallationStateService.StatePath(root, "installation.json"));
+            File.Delete(logging);
+        }, progress, ct);
         // Deliberately retain the shared loader and generated files/configuration, even when installed by us.
     }, ct);
+
+    private sealed class ScratchFile(string directory) : IDisposable
+    {
+        public string Path { get; } = System.IO.Path.Combine(directory, ".fm27access-" + Guid.NewGuid().ToString("N") + ".tmp");
+        private bool created;
+
+        private FileStream Create()
+        {
+            var stream = new FileStream(Path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            created = true;
+            return stream;
+        }
+
+        public void Write(byte[] bytes)
+        {
+            using var stream = Create();
+            stream.Write(bytes);
+        }
+
+        public void Restore(string backup, string target)
+        {
+            using (var input = File.OpenRead(backup))
+            using (var output = Create()) input.CopyTo(output);
+            File.Move(Path, target, true);
+            created = false;
+        }
+
+        public void Dispose()
+        {
+            if (created) File.Delete(Path);
+        }
+    }
 
     private static FileStream Lock(string root)
     {
@@ -409,9 +437,8 @@ public sealed class InstallationService
             else
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                string restored = InstallationStateService.StatePath(root, "recovery-tmp.bin");
-                File.Copy(InstallationStateService.StatePath(root, entry.Backup), restored, true);
-                File.Move(restored, target, true);
+                using var restored = new ScratchFile(Path.GetDirectoryName(path)!);
+                restored.Restore(InstallationStateService.StatePath(root, entry.Backup), target);
             }
         }
         Distribution.RestoreState(InstallationStateService.StatePath(root, "installation.json"), journal.Receipt);

@@ -10,6 +10,7 @@ Version 0.1.0 is the first public release.
 
 - Confirm the Position or Player choice in opposition instructions before announcing it and refuse disabled options.
 - Verify the selected Calendar fixture after an interrupted selection or label read, including the match identity and row.
+- Preserve unrelated temporary files when installing, removing or recovering an interrupted update.
 - Preserve existing BepInEx configuration encoding and stop before changing a file that cannot be decoded.
 - Start the installer with the system language or bundled guide when the corresponding saved record is empty.
 - Verify the date on the original field after a late error from the calendar confirmation button.
