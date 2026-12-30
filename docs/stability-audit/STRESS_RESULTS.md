@@ -493,3 +493,14 @@ EXP-026 and EXP-027 from codex/stability-team-form at 57c4f22 integrated at 53ab
 - {"seed":3381,"count":10000,"totals":[1268,1258,1273,1222,1236,1274,1196,1273],"reads":13629,"updates":18747,"maxRetained":2}
 - elapsedMs=5041 rounds=207 executed=1336 expected=1336 expired=176 rejected=144 thrown=16 peak=8 pending=0 p95ms=36.030 handles=270 privateBytes=10625024 cpuMs=266 gc2=0
 - {"seed":3383,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Integration 18 — e88b2e2
+
+EXP-028 and EXP-029 from codex/stability-position-picker at 4d80b9f integrated at e88b2e2. 52 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 97993aa2dcd73ad2ad11be56a5ecbf43101c71a5. Logs artifacts/stability-gatemerge18-*.log and stability-merge18-build.log. All eight picker cases passed. Valid and hidden cases retained the correct DC and DCR controls, empty slots stayed empty and duplicate or unrecognized visible controls retained their original controls.
+
+- seed=3384 frames=50000 valid=19902 rejected=30098 elapsedMs=469
+- seed=3386 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4565 handles=275
+- {"seed":3387,"count":2000,"totals":[229,254,257,260,241,249,250,260],"pauses":0,"idleMs":0,"reads":3743,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3058.4085000000005}
+- {"seed":3388,"count":10000,"totals":[1259,1341,1215,1240,1229,1237,1215,1264],"reads":13660,"updates":18664,"maxRetained":2}
+- elapsedMs=5042 rounds=220 executed=1360 expected=1360 expired=216 rejected=184 thrown=21 peak=8 pending=0 p95ms=33.549 handles=282 privateBytes=11038720 cpuMs=234 gc2=0
+- {"seed":3390,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
