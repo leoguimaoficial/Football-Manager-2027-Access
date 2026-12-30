@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Finish closing a search before opening a player card, with Escape available to cancel the pending card.
 - Remove earlier player menus during rapid card switches so an old button cannot act on the new player.
 - Keep an active search open if a delayed close arrives for a previous dropdown.
 - Reopen the confirmed tactical instruction for review on the next Enter without applying it twice.

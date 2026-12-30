@@ -616,6 +616,7 @@ FM.core = {
     }
     if (FM.date) { FM.date.teardown(); }
     if (FM.search) { FM.search.abandon(); }
+    if (FM.player) { FM.player.waiting = null; }
     if (FM.messages) {
       FM.messages.cancelRead();
       FM.messages.current = null;
@@ -2423,8 +2424,26 @@ FM.search = {
 // other open panel first). Committing a sub-menu value refreshes the panel in place (re-reads
 // fresh values); committing an actionable leaf navigates, so the screen refreshes instead.
 FM.player = {
+  waiting: null,
   toggle: function (id) {
     if (FM.dropdown.committing || FM.dropdown.pending) { return; }
+    var selection = FM.search?.committing;
+    var search = selection || FM.search?.closing;
+    if (search) {
+      // Tab already started the search close. Let its body arrive before
+      // opening the card, so it cannot erase a newly adopted menu.
+      var request = { id: id, revision: FM.core.screenEventRevision, owner: FM.core.screenIdentity(FMTOKEN) };
+      FM.player.waiting = request;
+      return search.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
+        if (FM.player.waiting !== request) return;
+        FM.player.waiting = null;
+        var button = document.activeElement;
+        if ((!selection || selection.accepted) && request.revision === FM.core.screenEventRevision
+            && request.owner === FM.core.screenIdentity(FMTOKEN) && button.id === id && !button.disabled
+            && button.matches('button[onclick^="fmplayer("]')) FM.player.toggle(id);
+      });
+    }
+    FM.player.waiting = null;
     if (FM.core.player === id) { FM.player.collapse(id); return; }
     if (!FM.core.dd) { FM.player.open(id); return; }
     // Some other session is open (another card, or a stray dropdown): close it, then open this.
@@ -2547,6 +2566,11 @@ FM.player = {
 
   key: function (e) {
     if (e.code !== 'Escape' || e.altKey || e.ctrlKey || e.metaKey) { return false; }
+    if (FM.player.waiting && FM.player.waiting.id === e.target.id) {
+      e.preventDefault();
+      FM.player.waiting = null;
+      return true;
+    }
     var opening = FM.dropdown.pending;
     if (opening && opening.card && opening.el === e.target) {
       e.preventDefault();

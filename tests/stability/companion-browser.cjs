@@ -1598,6 +1598,49 @@ async function run() {
     await page.keyboard.press('Escape');
     await reply('/dropdown/close?id=cai', '');
     assert.equal(await page.evaluate(() => FM.core.dd), null);
+    const cardSearch = threeCards.replace('<button id="ana"', '<input id="city" data-sdd="1" role="combobox" aria-label="City" ' +
+      'oninput="fmsearch(this)"><ul id="city-lb" role="listbox" hidden></ul><button id="ana"');
+    await page.evaluate(() => FM.core.refresh());
+    await body(cardSearch, 'cards');
+    await page.locator('#city').fill('Lis');
+    await page.keyboard.press('ArrowDown');
+    await reply('/searchdropdown/open', '');
+    await reply('/searchdropdown/filter', '<li role="option" data-index="0">Lisbon</li>');
+    const startSearchClose = await page.evaluate(() => window.requests.length);
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'ana');
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await page.evaluate(i => window.requests.slice(i).map(r => r.url), startSearchClose),
+      ['/searchdropdown/close?id=city']);
+    await reply('/searchdropdown/close?id=city', 'Search closed.');
+    await body(cardSearch, 'cards');
+    await reply('/player/panel?id=ana', leaf('Ana'));
+    assert.equal(await focus(), 'ana');
+    assert.equal(await page.evaluate(() => FM.core.dd), 'ana');
+    await page.keyboard.press('Escape');
+    await reply('/dropdown/close?id=ana', '');
+    for (const cancel of ['Escape', 'Tab', null]) {
+      await page.locator('#city').fill('Por');
+      await page.keyboard.press('ArrowDown');
+      await reply('/searchdropdown/open', '');
+      await reply('/searchdropdown/filter', '<li role="option" data-index="0">Porto</li>');
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      const start = await page.evaluate(() => window.requests.length);
+      if (cancel) await page.keyboard.press(cancel);
+      await reply('/searchdropdown/select', 'Porto selected');
+      await reply('/speak?text=Porto%20selected', '');
+      await body(cardSearch, 'cards');
+      const opened = await page.evaluate(i => window.requests.slice(i).filter(r => r.url.startsWith('/player/panel')).length, start);
+      assert.equal(opened, cancel ? 0 : 1);
+      if (!cancel) {
+        await reply('/player/panel?id=ana', leaf('Ana'));
+        await page.keyboard.press('Escape');
+        await reply('/dropdown/close?id=ana', '');
+      }
+      assert.equal(await page.evaluate(() => FM.core.dd), null);
+    }
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
