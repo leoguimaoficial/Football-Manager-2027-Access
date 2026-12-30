@@ -960,3 +960,14 @@ The candidate showed higher median page p95, with overlapping ranges. The four a
 - {"seed":3784,"count":10000,"totals":[1240,1303,1263,1208,1194,1294,1256,1242],"reads":13707,"updates":18699,"maxRetained":2}
 - elapsedMs=5023 rounds=198 executed=1320 expected=1320 expired=128 rejected=136 thrown=26 peak=8 pending=0 p95ms=35.935 handles=268 privateBytes=10657792 cpuMs=344 gc2=0
 - {"seed":3786,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate liveGap — 22d38e3
+
+78 commands and Release passed. 1760 mod, seven script suites, 73 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The controlled browser held a failed read between retries, checked the visible page and then reconciled a newer update with the incoming body. The separate resource run continued on b0a7045. Staged tree b4c2d30b0930451e567ce02b822d945ac1a2866d. Logs artifacts/stability-gateliveGap-*.log and stability-liveGap-build.log.
+
+- seed=3795 frames=50000 valid=19753 rejected=30247 elapsedMs=463
+- seed=3797 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4620 handles=275
+- {"seed":3798,"count":2000,"totals":[243,253,240,236,253,274,243,258],"pauses":0,"idleMs":0,"reads":3760,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3064.1245}
+- {"seed":3799,"count":10000,"totals":[1252,1218,1280,1261,1265,1299,1182,1243],"reads":13632,"updates":18776,"maxRetained":2}
+- elapsedMs=5030 rounds=214 executed=1408 expected=1408 expired=176 rejected=128 thrown=22 peak=8 pending=0 p95ms=36.518 handles=267 privateBytes=10670080 cpuMs=359 gc2=0
+- {"seed":3801,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

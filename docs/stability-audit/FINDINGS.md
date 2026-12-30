@@ -1379,3 +1379,7 @@ P1 controlled Companion, FM.core.preserveCheckedValue. A pending edit carried it
 ## A11Y-083 — A changed range or step could leave an impossible value caption
 
 P1 controlled Companion, FM.core.preserveCheckedValue. A narrower range clamped the pending choice and retained its old label. Compare the browser-normalized position and restore the native default when it differs. Fixed in eeea33c.
+
+## RACE-146 — A failed body read exposed an incoming label on the previous page
+
+P1 controlled Companion, applyLiveValues. When a read failed, the previous page remained visible but no request was in flight. A new label then patched its reused id. Ignore foreign values during that gap and keep versioned updates for the new page only during an active read. Fixed in 22d38e3.
