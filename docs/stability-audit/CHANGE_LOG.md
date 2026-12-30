@@ -1852,3 +1852,7 @@ Origin be9e4b5. Run `./.tools/dotnet/dotnet.exe test installer/FM27Access.Instal
 ## BUG-056 — Match indented sections and keys while preserving their indentation
 
 Origin be9e4b5. The same logging profile commands reproduced duplicate entries with spaces and tabs, and accepted an ambiguous repeated setting. Four of five installer cases and the script failed before correction. All five and the script passed after correction. The synthetic configuration preserved its unrelated Portuguese value and exact original bytes. Duplicate sections and keys were refused. No production configuration used. Rollback with git revert c86f5d1.
+
+## BUG-057 — Reject malformed version fields with the same validation result
+
+Origin c86f5d1. Run `./.tools/dotnet/dotnet.exe test installer/FM27Access.Installer.Tests -c Release --filter "FullyQualifiedName~SemanticVersionRejectsMalformedComponents|FullyQualifiedName~OfficialVersionsSortSemantically"`. All six checks failed before correction. The corrected parser rejected the five malformed values with InvalidDataException. A synthetic catalog retained its three valid releases in semantic order and skipped the bad entries. See artifacts/stability-version-before.log and stability-version-after.log. The test used only a local in-memory handler. Rollback with git revert 179ef09.

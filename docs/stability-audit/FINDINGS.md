@@ -1407,3 +1407,7 @@ P1 isolated installer and player scripts. Decoding a configuration beginning wit
 ## BUG-056 — Indented logging settings were duplicated or missed by ambiguity checks
 
 P1 isolated installer and player scripts. The parser only recognized a section or setting at the start of a line. Include horizontal whitespace in both types of boundary and preserve the key prefix during replacement. Fixed in c86f5d1.
+
+## BUG-057 — A malformed version tag could interrupt a valid release catalog
+
+P1 isolated installer, SemVersion.Parse and GitHubReleaseService.GetAsync. A mixed-script number passed the lexical check but failed numeric conversion with a different exception. A trailing line feed was accepted and huge components overflowed. Require ASCII digits, complete input and representable components before returning the version. Fixed in 179ef09.

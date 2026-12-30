@@ -1094,3 +1094,14 @@ Run `pwsh -NoProfile -File artifacts/stability-transaction-matrix.ps1`. The fixt
 Run `pwsh -NoProfile -File tests/stability/dispatcher-concurrency.ps1 -Seconds 1800 -Workers 8 -Seed 3831`. Started 2026-12-30 at 12:01:32 UTC−03. The compiled fixture used the frozen dispatcher and a controlled main thread while the separate audit continued. The run completed 1800036 ms and 85689 batches. All 549656 expected executions occurred once, including 8444 deliberate callback exceptions. There were 67168 expired requests and 68688 shutdown rejections. All 685512 attempts were accounted for. Queue peak eight and zero outstanding work at all 60 samples.
 
 Interval p95 31.599–36.541 ms with injected frame withholding. Process handles 250–850, private bytes 17293312–23867392, CPU 47016 ms and 1 generation-two collections. The fixture includes its own barriers, latency storage and worker tasks. Log artifacts/stability-dispatch3831.log.
+
+## Combined gate semanticVersion — 179ef09
+
+79 commands and Release passed. 1760 mod, seven script suites, 84 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Five invalid inputs and the mixed release catalog passed using an in-memory HTTP handler. The Windows installer also compiled in Release. Staged tree 9f33981f20ceca75ee7eaa76cfa048601c45b5e9. Logs artifacts/stability-gatesemanticVersion-*.log and stability-semanticVersion-build.log.
+
+- seed=3915 frames=50000 valid=20136 rejected=29864 elapsedMs=418
+- seed=3917 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4612 handles=275
+- {"seed":3918,"count":2000,"totals":[227,250,273,253,225,263,241,268],"pauses":0,"idleMs":0,"reads":3727,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3034.7217}
+- {"seed":3919,"count":10000,"totals":[1227,1218,1277,1226,1276,1219,1266,1291],"reads":13814,"updates":18849,"maxRetained":2}
+- elapsedMs=5030 rounds=217 executed=1368 expected=1368 expired=200 rejected=168 thrown=26 peak=8 pending=0 p95ms=33.332 handles=274 privateBytes=10772480 cpuMs=562 gc2=0
+- {"seed":3921,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
