@@ -487,3 +487,7 @@ P1, FM.navigator.changeModal and FM.core. Returning to the same screen allowed a
 ## RACE-057 — The menu accepts an extra command before the new body appears
 
 P1, FM.navigator. The command guard ended at the reply, permitting another Enter, Alt+M or Escape before the next screen appeared. Fixed in af1e3b3.
+
+## A11Y-057 — A zero-result filter leaves Alt+M without a keyboard target
+
+P1, FM.navigator.focusMenuTree and focusBox. The browser treated a filtered title-bar tree as absent and tried to open a modal. Fixed in 743af9f.

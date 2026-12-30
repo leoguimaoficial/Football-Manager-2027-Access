@@ -777,3 +777,9 @@
 - P1, origin 3ce89d7, candidate af1e3b3. Run `node tests/stability/navigator-browser.cjs`. Acknowledge a destination change and press Enter before delivering the body. Exit 1, four requests instead of three (artifacts/stability-navigatorbefore.log).
 - Keep the acknowledged request until a body started after the reply is applied or the visit ends. Refusals and uncertain commands retain their existing recovery.
 - After, the duplicate destination, open and close commands were absent. Fresh visits and later actions worked. Gate 36 passed. Native menu and manual NVDA pending. Rollback with git revert af1e3b3.
+
+## A11Y-057 — Restore the menu browser search when no items are visible
+
+- P1, origin af1e3b3, candidate 743af9f. Run `node tests/stability/navigator-browser.cjs`. Filter for xyz, Tab beyond the tree and press Alt+M. Exit 1, next instead of fmnavq (artifacts/stability-filteredbefore.log).
+- The shortcut tested visible entries instead of widget presence. Focus the existing input when all entries are hidden. Apply the same fallback on a modal that restores a zero-result filter.
+- After, the query remained editable, no unnecessary modal opened, Escape cleared the filter and Down reached the tree. 71 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Browser, navigator, dropdown, seed 2902 and Release passed. Native menu and manual NVDA pending. Rollback with git revert 743af9f.
