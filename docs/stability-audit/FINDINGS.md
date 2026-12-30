@@ -707,3 +707,7 @@ P1, FM.core.sayPost. Two intentional text submissions produced two acknowledgeme
 ## EXP-011 — An ordinary button can overtake a pending edit
 
 P0, FM.core.requestText. Tab submitted the text and Enter sent Confirm before the edit reply. The two requests could arrive out of order. Candidate 3fbee89 on codex/stability-form-order. The test proves the ordering risk without observing a native write.
+
+## EXP-012 — A closed or changed calendar still receives confirmation
+
+P0, DateSelectorSession.Apply. Between selecting a day and confirming it, the simulated widget closed, the date became unavailable or the field was replaced. All three cases sent Confirm and returned success. Candidate 8596553 on codex/stability-date-owner.
