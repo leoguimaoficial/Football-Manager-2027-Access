@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep live search results out of ordinary and protected text fields that reuse a search control's identifier.
 - Keep a previous menu or simulation arrival from changing focus after another page has already appeared.
 - Clear a draft when a field switches between protected and ordinary text or a different protected field takes its place.
 - Keep the latest confirmed possession when two viewers receive match updates out of order.

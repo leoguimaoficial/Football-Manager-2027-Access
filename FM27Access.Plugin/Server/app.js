@@ -53,6 +53,12 @@ FM.core = {
     var previous = FM.core.liveValues.get(el.id);
     if (at && (at <= FM.core.bodyReadAt || previous && previous.at > at)) return false;
     if (el.tagName === 'INPUT') {
+      // Only searchable dropdowns are live text inputs. Disabled search
+      // boxes render as plain disabled inputs without the interactive marker.
+      if (el.type !== 'text' || (!el.disabled && !el.hasAttribute('data-sdd'))) {
+        FM.core.liveValues.delete(el.id);
+        return false;
+      }
       if (document.activeElement === el || FM.core.dd === el.id) return false;
       el.value = text;
     } else {
