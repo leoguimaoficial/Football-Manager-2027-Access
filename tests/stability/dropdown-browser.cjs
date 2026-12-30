@@ -1,0 +1,100 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {execFileSync} = require('node:child_process');
+const {chromium} = require('../companion/node_modules/playwright');
+
+const root = path.resolve(__dirname, '../..');
+const source = name => fs.readFileSync(path.join(root, 'FM27Access.Plugin/Server', name), 'utf8');
+const options = JSON.parse(execFileSync('pwsh', ['-NoProfile', '-Command', [
+  "$ErrorActionPreference = 'Stop'",
+  "Add-Type -Path (Resolve-Path 'FM27Access.Navigation/bin/Release/net6.0/FM27Access.Navigation.dll')",
+  '$menu = [FM27Access.Navigation.DropdownHtml]',
+  '$initial = $menu::BuildOptionsFragment([string[]]@("World","Europe"),[bool[]]@($true,$true),0,4)',
+  '$more = $menu::BuildMoreItems([string[]]@("World","Europe","Asia","Africa"),2,[bool[]]@($true,$true,$false,$false),0,4)',
+  '$child = $menu::BuildOptionsFragment([string[]]@("Brazil","Portugal"),$null,0,2)',
+  '@{initial=$initial;more=$more;child=$child} | ConvertTo-Json -Compress'
+].join('\n')], {cwd:root, encoding:'utf8', timeout:15000}));
+
+async function run() {
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/*', route => route.abort());
+    await page.setContent('<!doctype html><html lang="en"><title>World</title><main id="fmroot">' +
+      '<h1>World</h1><p><select id="region" data-dd="1" aria-label="Region"><option>World</option></select></p>' +
+      '<button id="next" type="button">Next</button></main></html>');
+    await page.evaluate(() => {
+      window.FMTOKEN = 'team';
+      window.FM_CAPABILITIES = {matchAudio:false};
+      window.EventSource = class extends EventTarget {};
+      window.requests = [];
+      window.fetch = url => new Promise((resolve, reject) => requests.push({
+        url, reject, reply: text => resolve({ok:true, headers:new Headers(), text:async () => text})
+      }));
+    });
+    await page.addScriptTag({content:source('idiomorph.min.js')});
+    await page.addScriptTag({content:source('app.js')});
+    const urls = () => page.evaluate(() => requests.map(r => r.url));
+    const reply = async (index, text) => {
+      await page.waitForFunction(i => requests.length > i, index, {timeout:2000});
+      await page.evaluate(({index,text}) => requests[index].reply(text), {index,text});
+    };
+    const region = page.locator('#region');
+    const child = page.locator('select[data-chain]');
+    async function open(index) {
+      await region.press('Enter');
+      await reply(index, options.initial);
+      await reply(index+1, '');
+    }
+    await open(0);
+    await region.press('End');
+    await region.press('Enter');
+    await region.press('Enter');
+    assert.deepEqual((await urls()).slice(2), ['/dropdown/more?id=region']);
+    await reply(2, options.more);
+    assert.deepEqual(await region.locator('option').allTextContents(), ['World, submenu','Europe, submenu','Asia','Africa']);
+    assert.equal(await region.inputValue(), '2');
+    await region.press('Home');
+    await region.press('ArrowRight');
+    await region.press('ArrowRight');
+    assert.deepEqual((await urls()).slice(3), ['/dropdown/expand?path=&index=0&id=region']);
+    await reply(3, options.child);
+    assert.equal(await child.count(), 1);
+    assert.equal(await child.evaluate(el => el === document.activeElement), true);
+    await child.press('ArrowLeft');
+    await child.press('ArrowLeft');
+    assert.deepEqual((await urls()).slice(4), ['/dropdown/collapse?path=&id=region']);
+    await reply(4, 'Submenu closed.');
+    assert.equal(await child.count(), 0);
+    assert.equal(await region.evaluate(el => el === document.activeElement), true);
+    await region.press('ArrowRight');
+    await region.press('Escape');
+    await reply(6, '');
+    await open(7);
+    await reply(5, options.child);
+    assert.equal(await child.count(), 0);
+    assert.equal(await region.evaluate(el => el === document.activeElement), true);
+    assert.equal(await region.locator('option').count(), 3);
+    await region.press('ArrowRight');
+    await page.evaluate(() => requests[9].reject(new Error('Lost response')));
+    await reply(10, '');
+    await reply(11, '');
+    assert.equal(await page.evaluate(() => FM.dropdown.levelRequest), null);
+    assert.equal(await region.evaluate(el => el === document.activeElement), true);
+    await region.press('Escape');
+    await reply(12, '');
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
+    assert.equal(await region.innerText(), 'World');
+    assert.equal((await urls()).filter(url => url.startsWith('/dropdown/expand')).length, 3);
+    assert.equal((await urls()).some(url => url.startsWith('/dropdown/select')), false);
+    assert.deepEqual(errors, []);
+    console.log('PASS: dropdown continuation, expand, collapse, cancellation and same-owner reopen');
+  } finally {
+    await browser.close();
+  }
+}
+
+run().catch(error => { console.error(error); process.exitCode=1; });

@@ -535,6 +535,7 @@ FM.core = {
     if (FM.dropdown) {
       FM.dropdown.gen++;
       FM.dropdown.committing = null;
+      FM.dropdown.levelRequest = null;
     }
     if (FM.spmove) {
       FM.spmove.committing = null;
@@ -1420,6 +1421,7 @@ FM.dropdown = {
   // Start tracking an open/expand request for el. The slow cue speaks only if this request is
   // still the live one after 400ms, so normal opens stay silent.
   begin: function (el, keys) {
+    FM.dropdown.levelRequest = null;
     var p = { id: el.id || '', el: el, gen: ++FM.dropdown.gen, keys: keys || [], cancelled: false, timer: 0 };
     p.timer = setTimeout(function () {
       if (FM.dropdown.pending === p && !p.cancelled) { FM.core.say('Loading'); }
@@ -1553,6 +1555,7 @@ FM.dropdown = {
   // A close may finish after another menu opened or the screen changed.
   // Only the interaction that sent it can update the controls on return.
   closeSession: function (id, onClosed, searchable) {
+    FM.dropdown.levelRequest = null;
     var generation = ++FM.dropdown.gen;
     var screen = FM.core.screenIdentity(FMTOKEN);
     var url = (searchable ? '/searchdropdown/close' : '/dropdown/close') + (id ? '?id=' + encodeURIComponent(id) : '');
@@ -1610,14 +1613,32 @@ FM.dropdown = {
     }
   },
 
+  // The server's top level changes during these requests. A second press
+  // must wait for the first reply, and a reopened control can reuse its id.
+  levelRequest: null,
+  changeLevel: function (s, url, action, apply) {
+    var request = { owner: FM.dropdown.own(), generation: FM.dropdown.gen };
+    FM.dropdown.levelRequest = request;
+    function current() {
+      return FM.dropdown.levelRequest === request && request.generation === FM.dropdown.gen
+        && request.owner === FM.dropdown.own() && s.isConnected;
+    }
+    return FM.core.requestText(url).then(function (text) {
+      if (current()) { apply(text); }
+    }).catch(function (err) {
+      if (current()) { FM.dropdown.failed(request.owner, action, err); }
+    }).finally(function () {
+      if (FM.dropdown.levelRequest === request) { FM.dropdown.levelRequest = null; }
+    });
+  },
+
   resolve: function (s) {
-    if (FM.dropdown.committing) { return; }
+    if (FM.dropdown.committing || FM.dropdown.levelRequest) { return; }
     var o = s.options[s.selectedIndex];
     if (!o || o.disabled) { return; }
     var owner = FM.dropdown.own();
     if (o.getAttribute('data-more')) {
-      FM.core.requestText('/dropdown/more?id=' + FM.dropdown.own()).then(function (h) {
-        if (owner !== FM.dropdown.own()) { return; }
+      FM.dropdown.changeLevel(s, '/dropdown/more?id=' + owner, 'The dropdown options', function (h) {
         if (h.charAt(0) !== '<') { FM.core.say(h); return; }
         var first = s.options.length - 1;
         s.remove(first);
@@ -1626,14 +1647,13 @@ FM.dropdown = {
         while (tmp.options.length) { var op = tmp.options[0]; tmp.remove(0); s.add(op); }
         s.selectedIndex = first;
         s.focus();
-      }).catch(function (err) { FM.dropdown.failed(owner, 'The dropdown options', err); });
+      });
       return;
     }
     var path = s.getAttribute('data-path') || '';
     var i = o.value;
     if (o.getAttribute('data-sub')) {
-      FM.core.requestText('/dropdown/expand?path=' + path + '&index=' + i + '&id=' + FM.dropdown.own()).then(function (h) {
-        if (owner !== FM.dropdown.own()) { return; }
+      FM.dropdown.changeLevel(s, '/dropdown/expand?path=' + path + '&index=' + i + '&id=' + owner, 'The dropdown options', function (h) {
         if (h.charAt(0) !== '<') { FM.core.say(h); return; }
         FM.dropdown.prune(s);
         var cp = path ? path + '.' + i : '' + i;
@@ -1650,7 +1670,7 @@ FM.dropdown = {
         var host = s.parentNode;
         host.parentNode.insertBefore(np, host.nextSibling);
         c.focus();
-      }).catch(function (err) { FM.dropdown.failed(owner, 'The dropdown options', err); });
+      });
       return;
     }
     FM.dialog.rememberOrigin(FM.core.dd);
@@ -1771,12 +1791,10 @@ FM.dropdown = {
   // Left arrow: dig out one submenu level. Focus the parent BEFORE removing the chained select
   // so the focusout handler sees a dropdown-to-dropdown move and doesn't resolve or cancel.
   back: function (s) {
-    if (!s.getAttribute('data-chain')) { return; }
-    var owner = FM.dropdown.own();
+    if (!s.getAttribute('data-chain') || FM.dropdown.levelRequest || FM.dropdown.committing) { return; }
     var path = s.getAttribute('data-path') || '';
     var pp = path.indexOf('.') >= 0 ? path.substring(0, path.lastIndexOf('.')) : '';
-    FM.core.requestText('/dropdown/collapse?path=' + pp + '&id=' + FM.dropdown.own()).then(function (t) {
-      if (owner !== FM.dropdown.own()) { return; }
+    FM.dropdown.changeLevel(s, '/dropdown/collapse?path=' + pp + '&id=' + FM.dropdown.own(), 'The dropdown level', function (t) {
       var all = document.querySelectorAll('select[data-dd][data-loaded]');
       var parent = null;
       for (var k = 0; k < all.length; k++) {
@@ -1784,7 +1802,7 @@ FM.dropdown = {
       }
       if (parent) { parent.focus(); }
       var p = s.parentNode; p.parentNode.removeChild(p);
-    }).catch(function (err) { FM.dropdown.failed(owner, 'The dropdown level', err); });
+    });
   },
 
   // Populate on first interaction, NOT on focus: focus alone (C quick-nav passing through, or
@@ -1862,6 +1880,9 @@ FM.dropdown = {
     // (leaf commit, submenu chain, or load-more). Escape cancels the whole session without
     // committing, reverting the display to what the game is showing.
     if (FM.dropdown.is(e.target) && e.target.getAttribute('data-loaded')) {
+      if (FM.dropdown.levelRequest && /^(Enter|Space|Home|End|Arrow(Up|Down|Left|Right))$/.test(e.code)) {
+        e.preventDefault(); return true;
+      }
       if (FM.dropdown.committing && /^(Enter|Space|Escape|Home|End|Arrow(Up|Down|Left|Right))$/.test(e.code)) {
         e.preventDefault(); return true;
       }
