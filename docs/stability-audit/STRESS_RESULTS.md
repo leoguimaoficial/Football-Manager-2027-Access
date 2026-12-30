@@ -903,3 +903,14 @@ The Chromium client on 8982ee4 passed `node tests/stability/form-browser.cjs 366
 ## Body recovery — e3a7bef
 
 `pwsh -NoProfile -File tests/stability/body-recovery.ps1` compiled the production body handler, response headers and breaker with controlled panel and history reads. Ten checks passed. A timeout produced the status fragment and the next request skipped the walk. At the cooldown boundary one intentionally held reader kept the compose bracket active while all 32 other requests received the busy fragment. After release the successful response carried its screen revision. A history timeout reopened the breaker, a non-timeout probe failure allowed a subsequent read and the compose count returned to zero. Logs artifacts/stability-body-probe1.log and stability-body-probe2.log. No actual game dispatch or TCP transport in this fixture.
+
+## Combined gate composeReceipt — 71dd603
+
+77 commands and Release passed. 1757 mod, seven script suites, 73 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 33 focused shape and native-binding checks and all 12 body recovery checks passed. The frozen browser resource run continued independently. Staged tree 9cb89363639a414d8cc76e75805c121f39fa0a3e. Logs artifacts/stability-gatecomposeReceipt-*.log and stability-composeReceipt-build.log.
+
+- seed=3725 frames=50000 valid=20005 rejected=29995 elapsedMs=435
+- seed=3727 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4554 handles=275
+- {"seed":3728,"count":2000,"totals":[252,238,256,274,253,250,224,253],"pauses":0,"idleMs":0,"reads":3744,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3035.8057}
+- {"seed":3729,"count":10000,"totals":[1262,1259,1226,1200,1304,1247,1259,1243],"reads":13823,"updates":18722,"maxRetained":2}
+- elapsedMs=5024 rounds=206 executed=1384 expected=1384 expired=128 rejected=136 thrown=20 peak=8 pending=0 p95ms=37.398 handles=268 privateBytes=10575872 cpuMs=219 gc2=0
+- {"seed":3731,"count":1000,"events":14000,"frames":512000,"p50ms":0.40000003576278687,"p95ms":0.6000000238418579}

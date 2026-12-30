@@ -1359,3 +1359,11 @@ P1 model, ComposeBreaker. A timeout from the previous panel could reopen the bre
 ## RACE-143 — An older successful compose cleared a newer timeout
 
 P1 model, ComposeBreaker. A concurrent success could clear an already recorded timeout. Advance the generation on timeout and accept recovery only after building the full response header. Fixed in 8f47362.
+
+## RACE-144 — A failed body could suppress later structural recovery
+
+P1 model, AccessibilityServer.BuildBody. A failed history read replaced the page with a busy fragment after the server already recorded a complete shape. The stream could suppress a necessary refresh. Publish the receipt after the header is ready. Fixed in 71dd603.
+
+## RACE-145 — A future shape receipt suppressed an earlier observation
+
+P1 model, ComposedShape. A receipt issued after a tick was sampled passed the freshness test with negative age. Require a nonnegative age and retain the existing inclusive limit. Fixed in 71dd603.

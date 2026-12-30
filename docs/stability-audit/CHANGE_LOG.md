@@ -1804,3 +1804,11 @@ The previous screen timeout used to close the new screen for 15 seconds. A panel
 ## RACE-143 — Apply completion only to the matching recovery attempt
 
 Two live requests began before one reported a timeout. The other completion previously cleared the cooldown. The corrected breaker kept the refusal and released only the matching probe. Run `pwsh -NoProfile -File tests/stability/compose-breaker.ps1`. See artifacts/stability-breaker-epoch-before.log and stability-breaker-final.log. The fixture uses a controlled monotonic clock and the actual breaker. Native compose duration pending. Rollback with git revert 8f47362.
+
+## RACE-144 — Publish the composed shape only after completing the response header
+
+Before, a third receipt was recorded despite a timeout while building the history header. After, only two successful bodies were recorded, and the failure still produced a status fragment. Run `pwsh -NoProfile -File tests/stability/body-recovery.ps1`. See artifacts/stability-body-mark-before.log and stability-body-mark-after.log. Rollback with git revert 71dd603.
+
+## RACE-145 — Restrict shape reuse to the sampled time window
+
+The one-millisecond future receipt was previously accepted. The corrected fixture rejected it and preserved the exact TTL boundary and partial-body behavior. Run `./.tools/dotnet/dotnet.exe test FM27Access.Tests --filter FullyQualifiedName~ComposedShapeTests`. See artifacts/stability-shape-age-before.log and stability-shape-age-after.log. Native timing pending. Rollback with git revert 71dd603.
