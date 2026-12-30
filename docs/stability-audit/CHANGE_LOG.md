@@ -771,3 +771,9 @@
 - P1, origin 34d0478, candidate 3ce89d7. Run `node tests/stability/navigator-browser.cjs`. Hold the second menu open, leave, return and press Alt+M again. Exit 1 with only two requests instead of three (artifacts/stability-navmodalbefore.log).
 - The modal guard outlived its originating visit. Retire that request on screen or body transition. Preserve the pending focus handoff into an actual modal.
 - After, the old refusal produced no speech or read. The new modal received focus, closed normally and retained duplicate guards within a visit. 71 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Navigator, browser, dropdown, seed 2897 and Release passed. Native browser and manual NVDA pending. Rollback with git revert 3ce89d7.
+
+## RACE-057 — Guard acknowledged menu navigation through the first fresh body
+
+- P1, origin 3ce89d7, candidate af1e3b3. Run `node tests/stability/navigator-browser.cjs`. Acknowledge a destination change and press Enter before delivering the body. Exit 1, four requests instead of three (artifacts/stability-navigatorbefore.log).
+- Keep the acknowledged request until a body started after the reply is applied or the visit ends. Refusals and uncertain commands retain their existing recovery.
+- After, the duplicate destination, open and close commands were absent. Fresh visits and later actions worked. Gate 36 passed. Native menu and manual NVDA pending. Rollback with git revert af1e3b3.

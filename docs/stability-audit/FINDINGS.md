@@ -483,3 +483,7 @@ A controlled response with a different message id consumed the client's handoff 
 ## RACE-056 — An old menu browser request blocks a new visit
 
 P1, FM.navigator.changeModal and FM.core. Returning to the same screen allowed a previous menu request to block Alt+M. Fixed in 3ce89d7.
+
+## RACE-057 — The menu accepts an extra command before the new body appears
+
+P1, FM.navigator. The command guard ended at the reply, permitting another Enter, Alt+M or Escape before the next screen appeared. Fixed in af1e3b3.
