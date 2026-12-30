@@ -733,6 +733,25 @@ test('names preceding a native overlay preserve the cursor and ordering of its o
   assert.equal(core.coversScreen(current.replace('names:30','names:30a'), first), false);
  }
 });
+test('changing overlay signatures cannot exhaust native or message history', () => {
+ const {core} = create();
+ const inbox = '42#binding:1';
+ const message = inbox + '\x1fmsgview:open';
+ core.rememberHistoryFocus(8, inbox, 'row');
+ core.rememberHistoryFocus(8, message, 'reply', '45');
+ const first = message + '\x1fmenu:0:details';
+ core.rememberHistoryFocus(8, first, 'details', '45');
+ for (let i = 0; i < 512; i++) {
+  const signature = ['filterpopup:team|','menu:0:','bmedit:'][i % 3] + i;
+  core.rememberHistoryFocus(8, inbox + '\x1f' + signature, 'item-' + i);
+ }
+ assert.equal(Object.keys(core.historyPos).length, 514);
+ assert.equal(core.historyTarget(8, first, ''), undefined);
+ assert.equal(core.historyMessagePos[core.historyKey(8, first)], undefined);
+ assert.equal(core.historyTarget(8, inbox, ''), 'row');
+ assert.equal(core.historyTarget(8, message, '<span data-fm-message-view-id="45">'), 'reply');
+ assert.equal(core.historyTarget(8, inbox + '\x1fmenu:0:511', ''), 'item-511');
+});
 test('recent cursor positions stay bounded while exact history survives eviction', () => {
  const {core} = create();
  core.rememberPosition('old','first');

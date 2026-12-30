@@ -229,6 +229,9 @@ FM.core = {
   historyWaiters: [],
   historyPos: {},
   historyMessagePos: {},
+  // A single native slot can host many distinct menu and filter snapshots.
+  // Bound only those temporary signatures, preserving the native destinations.
+  overlayHistory: new Set(),
   historyMove: null,
   historyFocus: null,
   nativeReturn: null,
@@ -251,6 +254,12 @@ FM.core = {
   },
   rememberHistoryFocus: function (index, token, id, messageId, returnState) {
     var key = FM.core.historyKey(index, token);
+    if (/(?:^|\x1F)(?:filterpopup|menu|bmedit):/.test(token)) {
+      var overlays = FM.core.overlayHistory;
+      overlays.delete(key);
+      overlays.add(key);
+      if (overlays.size > 512) FM.core.forgetHistoryFocus(overlays.values().next().value);
+    }
     FM.core.historyPos[key] = id;
     if (messageId) {
       var previous = FM.core.historyMessagePos[key];
@@ -259,6 +268,11 @@ FM.core = {
           : previous && previous.message === messageId ? previous.returnState : null };
     }
     else { delete FM.core.historyMessagePos[key]; }
+  },
+  forgetHistoryFocus: function (key) {
+    delete FM.core.historyPos[key];
+    delete FM.core.historyMessagePos[key];
+    FM.core.overlayHistory.delete(key);
   },
   historyTarget: function (index, token, html) {
     var key = FM.core.historyKey(index, token);
@@ -978,6 +992,7 @@ FM.core = {
         FM.core.nativeReturn = null;
         FM.core.historyPos = {};
         FM.core.historyMessagePos = {};
+        FM.core.overlayHistory.clear();
         if (FM.msgview) { FM.msgview.searchReturn = null; }
       }
       FM.core.historyReady = b.history !== null && !isNaN(b.history);
@@ -1012,8 +1027,7 @@ FM.core = {
           // old cursor merely because its slot and panel type are reused.
           Object.keys(FM.core.historyPos).forEach(function (key) {
             if (parseInt(key, 10) >= b.history) {
-              delete FM.core.historyPos[key];
-              delete FM.core.historyMessagePos[key];
+              FM.core.forgetHistoryFocus(key);
             }
           });
           FM.core.historyMove = null;

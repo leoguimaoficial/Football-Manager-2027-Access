@@ -10,6 +10,7 @@ const digest = text => createHash('sha256').update(text).digest('hex');
 const seed = Number(process.argv[2] ?? 2731);
 const count = Number(process.argv[3] ?? 128);
 const uniqueReports = process.argv[4] === 'reports';
+const overlays = process.argv[4] === 'overlays';
 const paced = process.argv[4] === 'paced';
 const timed = process.argv[4] === 'soak' || paced;
 const profile = process.argv[4] === 'profile';
@@ -106,9 +107,10 @@ async function run() {
       const mode = next() >>> 29;
       totals[mode]++;
       const first = 'Report' + (index % 7);
-      const last = mode === 0 ? owner : uniqueReports ? '42#binding:' + index : 'Page' + (index % 13);
-      const step = {index, mode, owner, first, last, soak, paced};
-      const result = await page.evaluate(async ({index,mode,owner,first,last,soak,paced}) => {
+      const last = mode === 0 ? owner : overlays ? '42#binding:1\x1ffilterpopup:team|' + index
+        : uniqueReports ? '42#binding:' + index : 'Page' + (index % 13);
+      const step = {index, mode, owner, first, last, soak, paced, overlays};
+      const result = await page.evaluate(async ({index,mode,owner,first,last,soak,paced,overlays}) => {
         const initial = performance.now();
         const clock = index * 10 + 1;
         const screen = (token, at) => FMES.dispatchEvent(new MessageEvent('screen', {data:token,lastEventId:String(at)}));
@@ -120,17 +122,17 @@ async function run() {
           else request.resolve({
             ok:true,
             headers:new Headers({
-              'X-FM-Token':encodeURIComponent(token), 'X-FM-Title':encodeURIComponent(token),
+              'X-FM-Token':encodeURIComponent(token), 'X-FM-Title':encodeURIComponent(token.replaceAll('\x1f', ' ')),
               // Reuse a bounded history after it fills, without simulating a
               // Back command every time the test sequence wraps.
-              'X-FM-History-Index':String(soak ? Math.min(index,20) : index % 20),
+              'X-FM-History-Index':String(overlays ? 8 : soak ? Math.min(index,20) : index % 20),
               'X-FM-Screen-At':String(at), 'X-FM-Language':'pt-BR'
             }),
             text:async () => {
               const rows = soak ? '<table><thead><tr><th scope="col">Jogador</th><th scope="col">Nota</th></tr></thead><tbody>' +
                 Array.from({length:50}, (_,i) => '<tr><td>Jogador ' + i + '</td><td' + (paced ? ' id="rating' + i + '"' : '') + '>' + ((index+i)%20) + '</td></tr>').join('') +
                 '</tbody></table>' : '';
-              return '<main><h1>' + token + '</h1><button type="button" id="focus"' + (soak ? ' onclick="act(\'focus\')"' : '') + '>Ação ' +
+              return '<main><h1>' + token.replaceAll('\x1f', ' ') + '</h1><button type="button" id="focus"' + (soak ? ' onclick="act(\'focus\')"' : '') + '>Ação ' +
                 index + '</button>' + rows + '</main>';
             }
           });
@@ -160,7 +162,8 @@ async function run() {
           throw Error('Superseded response changed the page');
         }
         if (waiting.length) await deliver(last, clock + 5);
-        if (FMTOKEN !== last || document.title !== last || document.querySelector('h1')?.textContent !== last ||
+        const title = last.replaceAll('\x1f', ' ');
+        if (FMTOKEN !== last || document.title !== title || document.querySelector('h1')?.textContent !== title ||
             FM.core.pending || FM.core.refreshing || waiting.length || !FM.core.historyReady || FM.core.refreshFails) {
           throw Error('Unsettled body ' + JSON.stringify({token:FMTOKEN, title:document.title,expected:last,waiting:waiting.length}));
         }
@@ -213,7 +216,7 @@ async function run() {
       if (index % 100 === 99 || index === count - 1 || finished || paced && now - lastReport >= 30000) {
         if (timed && now - lastReport < 30000 && !finished && index !== count - 1) continue;
         lastReport = now;
-        if (uniqueReports && (index % 1000 === 999 || index === count - 1)) {
+        if ((uniqueReports || overlays) && (index % 1000 === 999 || index === count - 1)) {
           await tools.send('HeapProfiler.collectGarbage');
         }
         const {metrics} = await tools.send('Performance.getMetrics');
@@ -228,6 +231,7 @@ async function run() {
         assert.ok(rss < 512*1024*1024 && stats.JSHeapUsedSize < 256*1024*1024 && stats.Nodes < 200000);
         assert.equal(queued, 0);
         assert.ok(positions <= 512);
+        if (overlays) assert.ok(history <= 512);
         assert.deepEqual(errors, []);
         const resources = paced ? await sampleProcesses(browserTools) : {};
         console.log(JSON.stringify({seed, index:index+1, ...stats, ...resources, positions, history, queued, rss,
