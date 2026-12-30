@@ -756,7 +756,8 @@ internal static class ServerHandles
                     deferred = h.ForAction(expectedScreen);
                     return null;
                 }
-                return action(h);
+                // An inline callback can also change screens before its result is read.
+                return action(activating && h is StopHandle ? h.ForAction(expectedScreen) : h);
             });
             return deferred != null ? action(deferred) : result;
         }
@@ -1567,9 +1568,50 @@ internal static class ServerHandles
             if (El is Adapters.ContextMenuButtonAdapter) return OpenStandaloneMenu(this);
             if (ServerText.IsDisabled(El)) return "That control is disabled.";
             if (!El.CanActivate) return ServerText.Clean(El.GetAnnouncement()) + " is not activatable.";
+            if (El is Adapters.CheckBoxAdapter
+                or Adapters.ToggleAdapter { IsSingleSelectDisclosure: false, IsMultiSelectRowSelector: false })
+                return ActivateToggle();
             var ann = ServerText.Clean(El.GetAnnouncement());
             MessageViewSurface.BeforeNativeContentAction(El);
             return ContinueSurface.Activate(El, "Activated " + ann);
+        }
+
+        private string ActivateToggle()
+        {
+            const string unconfirmed = "The change could not be confirmed. Check the current control before trying again.";
+            var expected = El.GetState() switch
+            {
+                "checked" => "unchecked",
+                "unchecked" => "checked",
+                "expanded" => "collapsed",
+                "collapsed" => "expanded",
+                _ => null
+            };
+            if (expected == null) return "That control's state is unavailable. Refresh before trying again.";
+            var name = ServerText.Clean(El.GetLabel());
+            var role = El.Role;
+            MessageViewSurface.BeforeNativeContentAction(El);
+            try { El.Activate(); }
+            catch (Exception ex)
+            {
+                // The native callback may have changed the state before it threw.
+                Degrade.Note($"Toggle interrupted ({ex.GetType().Name}).");
+            }
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                try
+                {
+                    if (!ValidateActionOwner(out _) || !TryValidate(out _) || El.GetState() != expected)
+                        return unconfirmed;
+                    return "Activated " + (string.IsNullOrEmpty(name) ? "" : name + ", ") + role + ", " + expected;
+                }
+                catch (Exception ex)
+                {
+                    Degrade.Note($"Toggle readback interrupted ({ex.GetType().Name}).");
+                    if (ex is ObjectDisposedException or TimeoutException) break;
+                }
+            }
+            return unconfirmed;
         }
 
         public override VisualElement ContextMenuElement()

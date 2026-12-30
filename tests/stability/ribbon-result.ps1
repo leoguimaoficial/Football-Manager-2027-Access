@@ -23,10 +23,22 @@ $project = @'
 $program = @'
 using static Fixture;
 using IAccessibleElement = Element;
-namespace Adapters { class ContextMenuButtonAdapter : Element {} }
+namespace Adapters
+{
+    class ContextMenuButtonAdapter : Element {}
+    class CheckBoxAdapter : Element {}
+    class ToggleAdapter : Element
+    {
+        public bool IsSingleSelectDisclosure => false;
+        public bool IsMultiSelectRowSelector => false;
+    }
+}
 class Element
 {
     public bool CanActivate => Mode != "disabled";
+    public string Role => "button";
+    public string GetLabel() => "Continue";
+    public string GetState() => null;
     public string GetAnnouncement() => "Continue";
     public void Activate()
     {
@@ -81,6 +93,8 @@ class Fixture : Base
     public static string Mode;
     readonly Element El = new();
     readonly string HistoryDirection = null, ActionOwner = null;
+    bool ValidateActionOwner(out string error) { error = null; return true; }
+    bool TryValidate(out string error) { error = null; return true; }
     string History(string dir,string owner) => "";
     string OpenStandaloneMenu(Fixture f) => "";
 '@
