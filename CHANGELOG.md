@@ -38,6 +38,7 @@ Version 0.1.0 is the first public release.
 - Move focus to the Navigator search box when typing in the tree leaves no matches, so the query can be corrected or cleared.
 - Stop a pending Navigator result count from interrupting the next screen's announcement.
 - Prevent repeated Enter presses from opening the same Navigator destination while its request is pending.
+- Keep checking for delayed screen changes after an action completes even if its reply is lost.
 
 ## [0.10.0] - 2026-12-29
 

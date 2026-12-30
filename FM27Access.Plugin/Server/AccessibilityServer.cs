@@ -366,9 +366,16 @@ internal static class AccessibilityServer
 
         var (body, header) = route.Handler(query, requestBody);
         if(path=="/")header=(string.IsNullOrEmpty(header)?"":header+"\r\n")+RuntimeSurface.Cookie;
-        response.Write(route.ContentType, body, header);
-        // Arm a settle window after an in-panel mutation so its follow-up is re-read.
-        if (mutating) SseStreamer.ArmSettleAfterAction(settleBaseline);
+        try
+        {
+            response.Write(route.ContentType, body, header);
+        }
+        finally
+        {
+            // A lost reply cannot undo the action. Keep watching for its
+            // follow-up even when the client disconnected during the write.
+            if (mutating) SseStreamer.ArmSettleAfterAction(settleBaseline);
+        }
         return false;
     }
 
