@@ -703,3 +703,7 @@ P1, FM.core.settext and refresh. Tab submitted a text edit and focus returned be
 ## RACE-079 — An older reply announces a superseded edit
 
 P1, FM.core.sayPost. Two intentional text submissions produced two acknowledgements. The reply for Alpha arrived after Beta and spoke the obsolete choice over the newer result. Fixed in b6f0cb4.
+
+## EXP-011 — An ordinary button can overtake a pending edit
+
+P0, FM.core.requestText. Tab submitted the text and Enter sent Confirm before the edit reply. The two requests could arrive out of order. Candidate 3fbee89 on codex/stability-form-order. The test proves the ordering risk without observing a native write.
