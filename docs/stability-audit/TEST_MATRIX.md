@@ -9,7 +9,7 @@
 | Dialogs, dropdowns, player cards | Focus isolation, Escape, late replies, correct action owner | Controlled browser and unit coverage of player cards, menu closes, search, tabs, calendar and tactical choices. Native validation pending. |
 | Matches and processing | Score, goal, VAR, audio, substitutions and Continue | Unit and Chromium checks for sound settings, Continue and match shortcuts. Real speech and audio pending. |
 | Transport and session changes | Complete framing, no replay, FIFO, cancellation, new session isolation | Seeded HTTP and dispatcher cases, listener restart and lost quick-save response. Slow clients and reconnection pending. |
-| Resources | Bounded queues, handles, latency and memory | Five-minute and 30-minute dispatcher runs passed. Two-hour run underway. Limited CPU and memory trials pending. |
+| Resources | Bounded queues, handles, latency and memory | Five-minute, 30-minute and two-hour dispatcher runs passed. Limited CPU and memory trials pending. |
 | Installation and updates | Ownership, rollback, compatible API and exact payload | Installer and script fixtures. Candidate package pending. |
 | Language and accessibility | Unicode, names, roles, live regions, keyboard, NVDA | Guide and synthetic Companion Chromium checks. WebView2 and manual NVDA pending. |
 

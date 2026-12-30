@@ -255,3 +255,7 @@ P2, test fixture. Windows reported 10054 during a deliberately interrupted reque
 ## A11Y-025 — Changed attributes violate the announced sort order
 
 P1, FM.attrs and FMES values. A live stat update left a lower value before a higher one while the column still reported descending order. Fixed in 4b7721e.
+
+## RACE-034 — An uncertain continuation can skip choices
+
+P1, FM.dropdown.changeLevel. A second Enter sent another continuation after the first response was lost. The native offset may already have advanced. Fixed in 58f86f2.

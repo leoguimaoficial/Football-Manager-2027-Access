@@ -435,3 +435,9 @@
 - P1, origin a3e0103, candidate 4b7721e. Run `node tests/stability/companion-browser.cjs`. Sort a report by Stat, then change Pace from 11 to 13 through a value event. Passing 12 stayed first under a descending header.
 - Cause — only the button sorted rows. Apply the selected direction once per affected report after each update batch. Move only rows out of place. Preserve the full-body reset.
 - Verification — Chromium passed ascending and descending changes, associated monthly change text, retained keyboard focus and reset on refresh. 220 JS, nine distribution, 1720 mod, seven script suites and the pager fixture passed. Release clean. Native reporting and manual NVDA pending. Rollback with git revert 4b7721e.
+
+## RACE-034 — Require a fresh session after a lost level response
+
+- P1, origin bf6690d, candidate 58f86f2. Run `node tests/stability/dropdown-browser.cjs`. Reject a continuation response, press Enter again and observe another /dropdown/more request. The server's next slice starts at its current harvested count.
+- Cause — a level request failure cleared the pending flag while leaving the session actionable. Mark it uncertain and use the existing Escape recovery with a fresh body. Do not dispatch more choices against that session.
+- Verification — no second continuation, one explicit cancellation, current Asia value and restored focus. Lost expansion also recovered. Forty-nine focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Full client, player and search fixtures passed. Release clean. Native popup recovery and manual NVDA pending. Rollback with git revert 58f86f2.
