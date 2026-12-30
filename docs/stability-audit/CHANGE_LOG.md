@@ -1034,3 +1034,9 @@
 
 - P0, origin e672e0a, candidate cffd91c. The same fixture disabled the control after opening. Before, both the retry and scroll preparation succeeded. After, neither ran and all twelve scenarios passed (artifacts/stability-dropdisabled-before and stability-dropdisabled-after).
 - Recheck availability before a retry and during path resolution. Apply the initial availability check to player cards as well. That initial card check is source-reviewed and compiled. Native disabled controls and player cards require confirmation. Rollback with git revert cffd91c.
+
+## PERF-001 — Preserve stable focus IDs with a counter per base
+
+- P2, origin 97f6706, candidate 6f713da. Run `pwsh -NoProfile -File tests/stability/id-registry.ps1 -Samples 15`. The original scanned suffixes from 2 each time. The base has nine characters and no hyphen, so a suffix cannot be another base. Count allocations per base, preserving all ordinal output and clearing the pool at the original boundary.
+- The fixture compares the exact unique output against 573003e, including after each reset. Regression coverage interleaves two keys through 1000 occurrences in two successive renders. Results and sample dispersion are in the stress record.
+- All 17 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response, ID comparison and seed 2997. Release passed. No native frame measurements. Rollback with git revert 6f713da.

@@ -667,3 +667,7 @@ P0, DropdownSessionManager.ResolveAndPop. The old owner could still scroll and r
 ## EXP-008 — A disabled dropdown can reopen and prepare a selection
 
 P0, DropdownSessionManager. A control disabled after initial opening still accepted a retry and row preparation. Candidate cffd91c on codex/stability-dropdown-owner.
+
+## PERF-001 — Repeated screen IDs scan every previous suffix
+
+P2, IdRegistry.Allocate. The per-render shared pool performed a quadratic number of lookups and string allocations for repeated element keys. In a synthetic 2000-key repetition the baseline allocated 146,604,032 bytes. Fixed in 6f713da.
