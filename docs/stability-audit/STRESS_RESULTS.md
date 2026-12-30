@@ -1403,3 +1403,14 @@ The synthetic browser driver `node tests/stability/journey-browser.cjs 4223 512`
 Started 2026-12-30T17:09:35.964Z on Chromium 149.0.7827.55. `node tests/stability/journey-browser.cjs 4243 100000 300` passed in 300.006 s. Client 1c59618 SHA256 431ff6aaea0d2b981861982a3f285478e6c15534b793c7a789e2cc145b76207b. Harness SHA256 131346b86d0770745d31b1210d7aa109fce0f12461400dbb35c61487f6d0891f, generated Calendar fixture SHA256 949ae865da7f7b67b94ff92f99c31353791383d2763e856acb6db9075db78bbf and morph SHA256 1acff8c8dd54939e4d3d4452014bbffe1fdd0be0cfb9a890b07318a58047b4b9. See artifacts/stability-journey-pilot.log.
 
 The five screen families ran 103, 104, 104, 109, 96 times in message, form, Calendar, pitch and reconnect order. All 25 ordered pairs were covered. 369/369 activations, 104 field writes, 28 message closes, 1184 body reads, 477 speech requests and 52 diagnostic requests. The final frame had no pending actions. 43 intentional idle intervals totaled 190.190 s. Median 1.80 ms, p95 3.60 ms excluding the pacing delays. 10 samples, runner RSS 105992192–107356160 bytes, JS heap 2423476–3853368 bytes, nodes 20–18992 and listeners 49–388. Builds and independent fixtures overlapped, so latency is descriptive.
+
+## Combined gate config-encoding — d8ac340
+
+91 commands and Release passed. 1765 mod, seven script suites, 129 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The installer checked valid Unicode configuration, rejected invalid bytes and restored the original settings after removal. Staged tree 7d05199f3808fa78aad6b2f6e199f3c256ddc681. Logs artifacts/stability-gateconfig-encoding-*.log and stability-config-encoding-build.log.
+
+- seed=4310 frames=50000 valid=20085 rejected=29915 elapsedMs=413
+- seed=4312 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4566 handles=275
+- {"seed":4313,"count":2000,"totals":[270,272,273,226,239,220,249,251],"pauses":0,"idleMs":0,"reads":3727,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3076.1522}
+- {"seed":4314,"count":10000,"totals":[1272,1223,1231,1282,1290,1181,1297,1224],"reads":13890,"updates":18732,"maxRetained":2}
+- elapsedMs=5026 rounds=223 executed=1408 expected=1408 expired=216 rejected=160 thrown=31 peak=8 pending=0 p95ms=33.693 handles=273 privateBytes=10641408 cpuMs=547 gc2=0
+- {"seed":4316,"count":1000,"events":14000,"frames":512000,"p50ms":0.40000003576278687,"p95ms":0.6000000238418579}

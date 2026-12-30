@@ -1587,3 +1587,11 @@ P1 offline, LocalizationService. Distribution.Read rejects a null document with 
 ## BUG-078 — A null guide origin prevented the bundled guide from loading
 
 P1 offline, InstallerForm startup. An empty JSON origin record fell outside the malformed-document handler. Use the existing bundled guide path and verify the saved origin against the actual guide hash. Fixed in a700991.
+
+## BUG-079 — The installer decoded an existing UTF-16 configuration as UTF-8
+
+P1 offline, InstallationService.InstallAsync. Reading an existing configuration as UTF-8 unconditionally corrupted a UTF-16 file. Decode its known encoding before applying the logging settings and retain the original bytes for removal. Fixed in d8ac340.
+
+## BUG-080 — Unreadable configuration bytes were silently replaced during installation
+
+P1 offline, InstallationService.InstallAsync. The default UTF-8 decoder silently substituted replacement characters in a damaged file. Report invalid data before creating or changing the logging receipt. Fixed in d8ac340.

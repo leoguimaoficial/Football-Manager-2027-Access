@@ -2032,3 +2032,11 @@ Origin a461b32. Run `pwsh -NoProfile -File tests/stability/installer-locale.ps1`
 ## BUG-078 — Use the existing bundled guide recovery for invalid origin data
 
 Origin a461b32. Run the same fixture. The original null origin interrupted startup. Recovery now uses the bundled guide and matching receipt. The malformed document, remote guide and bundled guide controls passed. See artifacts/stability-locale-extended-before.log and stability-locale-after.log. All guide writes were inside disposable test directories. Rollback with git revert a700991.
+
+## BUG-079 — Respect the configuration byte-order mark when applying logging settings
+
+Origin a700991. Run the installer tests with FullyQualifiedName~InstallerProtectsExistingConfigurationEncoding. The original UTF-16 fixture lost its accented text. The revised tests retained the setting, BOM and byte order, then exactly restored the original after removal. The first expanded run exposed big-endian UTF-32. The final run passed both UTF-16 orders, both UTF-32 orders and UTF-8 with BOM. The PowerShell player path originally converted the UTF-16 file to UTF-8. It now preserves its encoding and rejects invalid input before writing. See artifacts/stability-config-before.log, stability-config-enc-more.log, stability-config-enc-final.log, stability-config-ps-before.log and stability-config-ps-after.log. Rollback with git revert d8ac340.
+
+## BUG-080 — Refuse an undecodable configuration before changing files
+
+Origin a700991. Run the same filter. The invalid byte case originally installed with a modified configuration. The corrected test rejected it and preserved the exact previous file without a new installation receipt. The standalone player package test also checked the original bytes and an absent logging receipt. See artifacts/stability-config-before.log and stability-config-after.log. Rollback with git revert d8ac340.
