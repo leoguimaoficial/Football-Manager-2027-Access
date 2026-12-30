@@ -14,6 +14,9 @@ const pageMarkup = `<!doctype html><html lang="en"><title>Search</title>
   <main id="fmroot"><p><input role="combobox" id="picker" data-sdd="1" aria-expanded="false"
     aria-autocomplete="list" aria-controls="picker-lb" aria-label="City">
     <ul role="listbox" id="picker-lb" data-sdd-lb hidden></ul></p>
+    <p><input role="combobox" id="country" data-sdd="1" aria-expanded="false"
+      aria-autocomplete="list" aria-controls="country-lb" aria-label="Country">
+      <ul role="listbox" id="country-lb" data-sdd-lb hidden></ul></p>
     <button id="next" style="min-height:24px">Next</button></main></html>`;
 
 async function run() {
@@ -43,7 +46,7 @@ async function run() {
       document.addEventListener('input', e => FM.search.onInput(e.target));
       document.addEventListener('focusout', e => { if (FM.search.is(e.target)) FM.search.cancel(e.target); });
     });
-    const input = page.getByRole('combobox');
+    const input = page.getByRole('combobox', {name:'City'});
     const reply = async (index, text) => {
       await page.waitForFunction(index => calls.length > index, index, {timeout: 2000});
       await page.evaluate(({index,text}) => calls[index].reply(text), {index, text});
@@ -87,6 +90,56 @@ async function run() {
     await reply(6, 'Lisboa selected');
     await page.waitForFunction(() => !FM.search.committing);
     assert.equal(await input.inputValue(), 'Lisboa');
+    await input.fill('Port');
+    await page.keyboard.press('ArrowDown');
+    await reply(7, '');
+    await page.waitForFunction(() => calls.length === 9);
+    const before = await page.evaluate(() => [speech.length, reads.length]);
+    await input.fill('Rio');
+    await page.keyboard.press('ArrowDown');
+    await page.evaluate(() => calls[8].reject(Error('Lost old filter reply')));
+    await reply(9, 'Search closed.');
+    await reply(10, '');
+    await reply(11, '<li role="option" data-index="0">Rio</li>');
+    await page.waitForFunction(() => document.activeElement.getAttribute('aria-activedescendant') === 'picker-lb-o0');
+    assert.deepEqual(await page.evaluate(() => [speech.length, reads.length]), before);
+    assert.equal(await page.getByRole('option').innerText(), 'Rio');
+    assert.equal(await page.evaluate(() => FM.core.dd), 'picker');
+    await input.fill('Braga');
+    await page.keyboard.press('ArrowDown');
+    await page.waitForFunction(() => calls.length === 13);
+    await page.locator('#next').focus();
+    await page.evaluate(() => calls[12].reject(Error('Lost filter during blur')));
+    await reply(13, 'Search closed.');
+    await page.waitForFunction(() => !FM.search.closing || calls.length > 14);
+    assert.equal(await page.evaluate(() => calls.length), 14);
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'next');
+    await input.fill('Lima');
+    await page.keyboard.press('ArrowDown');
+    await reply(14, '');
+    await page.waitForFunction(() => calls.length === 16);
+    const country = page.getByRole('combobox', {name:'Country'});
+    await country.fill('Bra');
+    await page.keyboard.press('ArrowDown');
+    await reply(15, '<li role="option" data-index="0">Lima</li>');
+    await reply(16, 'Search closed.');
+    await reply(17, '');
+    await reply(18, '<li role="option" data-index="0">Brazil</li>');
+    await page.waitForFunction(() => document.activeElement.getAttribute('aria-activedescendant') === 'country-lb-o0');
+    assert.deepEqual(await page.getByRole('option').allTextContents(), ['Brazil']);
+    assert.equal(await page.evaluate(() => FM.core.dd), 'country');
+    assert.equal(await input.getAttribute('aria-expanded'), 'false');
+    assert.equal(await country.getAttribute('aria-expanded'), 'true');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => calls.length === 20);
+    await page.evaluate(() => calls[19].reject(Error('Lost current selection reply')));
+    await reply(20, 'Search closed.');
+    await page.waitForFunction(() => !FM.search.committing);
+    assert.equal(await page.evaluate(() => calls.length), 21);
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
+    assert.equal(await page.evaluate(() => speech.at(-1)), 'The action could not be confirmed. Check the current game state before trying again.');
+    assert.equal(await page.evaluate(() => reads.at(-1)), true);
     assert.deepEqual(errors, []);
     console.log('PASS: stale response, Unicode, active descendant, single selection, focus and axe');
   } finally {

@@ -51,6 +51,8 @@ Version 0.1.0 is the first public release.
 - Apply screen updates deferred while browsing tactical instructions when you press Escape or move focus away.
 - Show the confirmed short value for a tactical instruction and respect a new focus choice while its reply is pending.
 - Keep the first search result highlighted until a separate Enter press confirms it.
+- Keep typing in a search field when an obsolete query fails, without interrupting the newer results.
+- Close a search list once when a filter fails as you move focus away.
 
 ## [0.10.0] - 2026-12-29
 

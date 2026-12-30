@@ -1068,11 +1068,13 @@ FM.core = {
     if (targetId) { FM.core.rememberRow(document.getElementById(targetId)); }
     FM.dialog.rememberOrigin();
     return FM.core.requestText(u, options).then(function (t) { result(t); return t; }).catch(function (err) {
-      if (failed) { failed(err, owner === FM.core.screenIdentity(FMTOKEN)); }
+      // A superseded interaction can decline the generic feedback while
+      // still recording the failure and completing its own cleanup.
+      var reportFailure = !failed || failed(err, owner === FM.core.screenIdentity(FMTOKEN)) !== false;
       // Query strings can contain personal form values; diagnostics need only
       // the route. A late failure must not speak over a different native screen.
       FM.core.clog(u.split('?')[0] + ' response failed: ' + (err && err.message ? err.message : err));
-      if (owner === FM.core.screenIdentity(FMTOKEN)) {
+      if (reportFailure && owner === FM.core.screenIdentity(FMTOKEN)) {
         FM.core.say('The action could not be confirmed. Check the current game state before trying again.');
         // Re-read optimistic checkbox/radio state instead of leaving a rejected
         // browser choice checked. Ordinary text edits retain the existing morph.
@@ -1891,9 +1893,12 @@ FM.search = {
     return job.intent === FM.search.intent && job.owner === FM.core.screenIdentity(FMTOKEN)
       && job.input.isConnected && document.getElementById(job.input.id) === job.input;
   },
-  request: async function (url) {
+  request: async function (url, job) {
     var text, error;
-    await FM.core.command(url, function (t) { text = t; }, function (err) { error = err; });
+    await FM.core.command(url, function (t) { text = t; }, function (err) {
+      error = err;
+      return FM.search.current(job);
+    });
     if (error) { throw error; }
     return text;
   },
@@ -1901,8 +1906,14 @@ FM.search = {
   // session, then observe the real value; never repeat a selection automatically.
   recover: async function (job) {
     if (job.owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
+    // A focus loss can queue the close behind this failing request. Let that
+    // queued operation release the session once it reaches the front.
+    var closing = FM.search.closing;
+    if (closing && closing.input === job.input && closing.owner === job.owner) { return; }
     if (FM.search.session && FM.search.session.input === job.input) { FM.search.session = null; }
-    await FM.core.command('/searchdropdown/close?id=' + encodeURIComponent(job.input.id), function () {});
+    await FM.core.command('/searchdropdown/close?id=' + encodeURIComponent(job.input.id), function () {}, function () {
+      return FM.search.current(job);
+    });
     if (!FM.search.current(job)) { return; }
     clearTimeout(FM.search.timer); FM.search.timer = null;
     FM.search.clearList(job.input); FM.core.dd = null; FM.core.ddpend = false;
@@ -1958,7 +1969,7 @@ FM.search = {
       try {
         var session = FM.search.session;
         if (!session || session.input !== input || session.owner !== job.owner) {
-          var t = await FM.search.request('/searchdropdown/open?id=' + encodeURIComponent(input.id) + '&screen=' + encodeURIComponent(job.token));
+          var t = await FM.search.request('/searchdropdown/open?id=' + encodeURIComponent(input.id) + '&screen=' + encodeURIComponent(job.token), job);
           if (t) { if (FM.search.current(job)) { FM.core.say(t); } await FM.search.recover(job); return; }
           if (job.owner !== FM.core.screenIdentity(FMTOKEN) || !input.isConnected) { return; }
           FM.search.session = { input: input, owner: job.owner };
@@ -1974,7 +1985,7 @@ FM.search = {
   },
 
   filter: async function (input, q, job) {
-      var h = await FM.search.request('/searchdropdown/filter?q=' + encodeURIComponent(q) + '&id=' + encodeURIComponent(input.id));
+      var h = await FM.search.request('/searchdropdown/filter?q=' + encodeURIComponent(q) + '&id=' + encodeURIComponent(input.id), job);
       if (!FM.search.current(job) || input.value !== q) { return; }
       var lb = FM.search.listbox(input);
       if (!lb) { return; }
@@ -2045,7 +2056,7 @@ FM.search = {
     selection.promise = FM.search.enqueue(async function () {
       if (!FM.search.current(job) || input.value !== query) { return; }
       try {
-        var t = await FM.search.request('/searchdropdown/select?index=' + i + '&id=' + encodeURIComponent(input.id));
+        var t = await FM.search.request('/searchdropdown/select?index=' + i + '&id=' + encodeURIComponent(input.id), job);
         if (!FM.search.current(job)) { return; }
         FM.search.session = null;
         FM.core.say(t);
