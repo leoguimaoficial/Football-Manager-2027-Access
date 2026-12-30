@@ -1153,13 +1153,24 @@ FM.core = {
       FM.core.say('Navigation is still loading. Try again when the current page is ready.');
     });
   },
-  failPost: function (u) {
+  failPost: function (u, suppressOpening) {
     var history = /^\/history\?dir=(back|forward)$/.exec(u);
     var send = function () {
+      var owner = FM.core.screenIdentity(FMTOKEN), revision = FM.core.screenEventRevision;
+      function current() {
+        return !!history || (revision === FM.core.screenEventRevision && owner === FM.core.screenIdentity(FMTOKEN));
+      }
       return FM.core.command(u, function (t) {
+        if (suppressOpening && t && t.indexOf('Opening ') === 0) { t = ''; }
+        if (!current()) {
+          // A successful shortcut may itself have brought us here. Let its
+          // destination settle without repeating a confirmed body read.
+          if (!t) { FM.core.refreshNavigation(owner, revision); }
+          return;
+        }
         if (t) { FM.core.say(t); }
         FM.core.refresh();
-      });
+      }, current);
     };
     return history ? FM.core.historyCommand(history[1], send) : send();
   },
@@ -2877,10 +2888,7 @@ FM.bookmarks = {
     var slot = FM.bookmarks.slotFor(e.code);
     if (!slot) { return false; }
     e.preventDefault();
-    FM.core.command('/bookmark?slot=' + slot, function (t) {
-      if (t && t.indexOf('Opening ') !== 0) { FM.core.say(t); }
-      FM.core.refresh();
-    });
+    FM.core.failPost('/bookmark?slot=' + slot, true);
     return true;
   },
 };
