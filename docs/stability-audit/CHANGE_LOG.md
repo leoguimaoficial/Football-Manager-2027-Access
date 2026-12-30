@@ -1554,3 +1554,16 @@
 
 - P0 model, origin de986e7 with 3fbee89. Run the Unverified fixture. Deliver a successful edit followed by a failed body. In an isolated copy with the new read-state guard removed, the old button posted /activate?id=saveText (artifacts/stability-merge08-failed-body-before3.log). The harness first required correction for shell quoting, truncated input and cross-realm comparisons. The final runner used the original browser fixture and a single controlled mutation.
 - Suppress the activation while the read is pending, failed or still refreshing. The normal client announced the unresolved form, made no activation, read the recovery body and released the pending set. All 41 integration checks and Release passed on the combined source. Native FM27, a real form and manual NVDA remain pending. No native action was executed. Rollback with git revert -m 1 e737e49.
+
+## BUG-025 — Ignore hidden ancestor subtrees
+
+- P1, origin ade7d24 with the initial 20c9cdb integration. Run `pwsh -NoProfile -File tests/stability/mentoring-matrix.ps1`. The hidden parent case originally rejected a valid two-player matrix. Check each ancestor before visiting slots and arrows. The same visible two-player names, labels and legend disposition now pass. Rollback with git revert -m 1 914ef53.
+
+## BUG-026 — Retain original controls for unbound slots
+
+- P1, same origin and fixture. The unbound-player case incorrectly returned a two-row table and suppressed the key. Decline synthesis with an unresolved id, unreadable name or unresolved profile link. Preserve the documented unavailable personality and unknown grade markers. Ordinary complete two- and three-player matrices still pass. Rollback with git revert -m 1 914ef53.
+
+## BUG-027 — Preserve the diagram when a relationship cannot be inspected
+
+- P1, same origin and fixture. The deep-arrow case exposed a duplicate relationship beyond the traversal depth. The first three failures are recorded in artifacts/stability-merge16-before.log. A conservative first pass also declined a harmless decorative leaf. The final guard checks for a player, arrow or unvisited subtree at the boundary. The additional case passed and all fifteen controls passed (stability-merge16-final.log).
+- The combined 50-command gate and Release passed. This model adds visibility checks to the diagram walk and can retain raw controls on an incomplete native graph. Real native layouts, link resolution and NVDA require separate qualification. Rollback with git revert -m 1 914ef53.

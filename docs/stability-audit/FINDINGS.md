@@ -1107,3 +1107,15 @@ P0 model, Companion. A successful text reply removed the pending edit while the 
 ## RACE-115 — A failed form read authorizes a queued activation
 
 P0 model, Companion. A successful edit and a failed authoritative body left the old control readable. Without checking the body result, the queued activation reached transport even though the target was unresolved. Fixed in e737e49.
+
+## BUG-025 — A hidden mentoring group invalidates the visible matrix
+
+P1, MentoringDiagram. A hidden group retained a duplicate arrow and a stale player. The controlling subtree was hidden, while the descendants still had visible flags. The visible table now remains complete. Fixed in 914ef53.
+
+## BUG-026 — An incomplete mentoring player disappears from the matrix
+
+P1, MentoringDiagram. A visible third player without a readable identity was omitted while the remaining two generated a confident matrix. The original diagram and legend now remain available. Fixed in 914ef53.
+
+## BUG-027 — A relationship outside the traversal budget disappears
+
+P1, MentoringDiagram. A visible nested arrow beyond the traversal cap was skipped while a partial matrix still hid the legend. The incomplete graph now retains its original representation. Fixed in 914ef53.
