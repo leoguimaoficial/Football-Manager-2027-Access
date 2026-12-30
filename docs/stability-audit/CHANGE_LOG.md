@@ -1212,3 +1212,9 @@
 - P1, origin 0b1e1b8, candidate 1ce576d on codex/stability-sort-feedback. Run `pwsh -NoProfile -File tests/stability/sort-feedback.ps1` there. The actual delayed callback and ActionScreen ran with disposable column and dispatcher models. Four stale callbacks announced Age and a repeated sort spoke the final direction twice (artifacts/stability-sort-feedback-before.log).
 - Preserve the existing 250 ms settle and game click. Check the current screen, visible header, caption and newest sort revision on the main thread before reading the direction.
 - After, all eight cases passed. No stale reads occurred. Two clicks produced one announcement. A name-only revision retained its feedback, and both sorted and unsorted states passed. All 20 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3089 and 10,000 value transitions at seed 3090. Both Release builds passed. Verify real table ownership and speech before integration. Rollback with git revert 1ce576d.
+
+## RACE-087 — Retire page turns on screen departure
+
+- P1, origin abed770, candidate f720d2e. Run `node tests/stability/pager-browser.cjs`. Turn the page, leave the screen, return and deliver the first reply. It announced Page 2 of 3 and requested another body (artifacts/stability-pager-visit-before.log).
+- Clear outstanding turns when the owner changes through either a screen event or a body. A reply or transport failure must still own its turn to affect the browser.
+- After, both round trips kept their focus and the first row. A name-only change preserved the later valid turn. The first cumulative run exposed an absent pager in the standalone core fixture (artifacts/stability-gate56-0.log). Made the cleanup conditional. All 28 commands and Release passed on repeat. Controlled Chromium only. Rollback with git revert f720d2e.

@@ -799,3 +799,7 @@ P1, HeaderHandle.Activate. The delayed callback read and announced a detached or
 ## EXP-021 — Two quick sorts interrupt speech with the same result twice
 
 P1, HeaderHandle.Activate. Two handles observed the final sort state independently. Candidate 1ce576d on codex/stability-sort-feedback.
+
+## RACE-087 — A delayed page turn returned to a new visit
+
+P1, the table pager checked only its owner token. Leaving and returning to the same table allowed a stale response to speak and trigger another body read. Clear outstanding turns at a screen transition and accept each remaining reply once. Fixed in f720d2e.
