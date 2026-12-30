@@ -479,3 +479,7 @@ P1, FM.messages and FM.core. A screen round trip let an unrelated button with th
 ## Rejected hypothesis — Wrong first modal message
 
 A controlled response with a different message id consumed the client's handoff (artifacts/stability-modalbefore.log). That test bypassed the actual server contract. MessageViewSurface.OpenNow records the verification key. TryBuildSection waits for a matching first delivery, and AccessibilityServer checks the streamed delivery before completing it. The injected first-body mismatch is therefore insufficient evidence of a reachable defect. Removed that temporary scenario. Retained the valid provisional-pane and delayed focus checks. No product change for this hypothesis.
+
+## RACE-056 — An old menu browser request blocks a new visit
+
+P1, FM.navigator.changeModal and FM.core. Returning to the same screen allowed a previous menu request to block Alt+M. Fixed in 3ce89d7.

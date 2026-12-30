@@ -765,3 +765,9 @@
 - P1, origin 25f4b30, candidate 34d0478. Run `node tests/stability/inbox-browser.cjs`. Open an email, visit a different panel and return to a reading pane reusing the label id. Press Alt+Left. Exit 1, mail instead of list (artifacts/stability-returnbefore.log).
 - The label survived departure. Clear it when the screen changes through either notification or body delivery. The current visit still returns to its selected email.
 - After, 115 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Browser, inbox, dropdown, seed 2896 and Release passed. Native message return and manual NVDA pending. Rollback with git revert 34d0478.
+
+## RACE-056 — Release the modal request with the departing screen
+
+- P1, origin 34d0478, candidate 3ce89d7. Run `node tests/stability/navigator-browser.cjs`. Hold the second menu open, leave, return and press Alt+M again. Exit 1 with only two requests instead of three (artifacts/stability-navmodalbefore.log).
+- The modal guard outlived its originating visit. Retire that request on screen or body transition. Preserve the pending focus handoff into an actual modal.
+- After, the old refusal produced no speech or read. The new modal received focus, closed normally and retained duplicate guards within a visit. 71 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Navigator, browser, dropdown, seed 2897 and Release passed. Native browser and manual NVDA pending. Rollback with git revert 3ce89d7.
