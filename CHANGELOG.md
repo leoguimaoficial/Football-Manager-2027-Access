@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Give returning interview and team talk answers time to load their labels after the game replaces controls in place.
 - Ask for a fresh calendar selection if the game replaces a date rule while another field is closing.
 - Require a fresh Enter or Space press to retry a refused calendar date.
 - Keep Alt+Enter available for Continue and reserve Alt+Left and Alt+Right for navigation when a calendar day has focus.

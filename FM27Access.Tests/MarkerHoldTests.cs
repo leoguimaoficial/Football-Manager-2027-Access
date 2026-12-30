@@ -108,6 +108,24 @@ public class MarkerHoldTests
     }
 
     [Fact]
+    public void ReturningIdGetsFullGraceAfterAnEqualSizePanelRebuild()
+    {
+        var hold = NewHold();
+        var baseline = Snap(("answer", "Old answer"), ("other", "Neutral"));
+        for (int i = 0; i < Grace; i++)
+            baseline = hold.Apply(Snap(("answer", Marker), ("other", "Neutral")), baseline);
+
+        var replacement = hold.Apply(Snap(("new", "Other answer"), ("other", "Neutral")), baseline);
+        for (int i = 0; i < Grace; i++)
+        {
+            replacement = hold.Apply(Snap(("answer", Marker), ("other", "Neutral")), replacement);
+            Assert.False(replacement.ContainsKey("answer"));
+        }
+        var persistent = hold.Apply(Snap(("answer", Marker), ("other", "Neutral")), replacement);
+        Assert.Equal(Marker, persistent["answer"]);
+    }
+
+    [Fact]
     public void RetiredIdsArePrunedOnceTheMapOutgrowsTheLiveSet()
     {
         // A panel rebuilding in place keeps its screen token, so Reset never runs. Without the

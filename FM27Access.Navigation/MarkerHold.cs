@@ -74,19 +74,19 @@ public sealed class MarkerHold
             else held.Remove(pair.Key);
         }
 
-        // A panel that rebuilds in place keeps its screen token, so Reset never runs and ids
-        // retired by the rebuild would accumulate. Drop them once the map outgrows the live set —
-        // a stale count would otherwise shorten the grace of an id that comes back.
-        if (_held.Count > snapshot.Count) PruneRetired(snapshot);
+        // A panel can replace an answer without changing its screen token or
+        // number of controls. A missing sample breaks the consecutive run.
+        if (_held.Count != 0) PruneRetired(snapshot);
 
         return held ?? snapshot;
     }
 
     private void PruneRetired(Dictionary<string, string> snapshot)
     {
-        var retired = new List<string>();
+        List<string> retired = null;
         foreach (var entry in _held)
-            if (!snapshot.ContainsKey(entry.Key)) retired.Add(entry.Key);
+            if (!snapshot.ContainsKey(entry.Key)) (retired ??= new List<string>()).Add(entry.Key);
+        if (retired == null) return;
         foreach (var key in retired) _held.Remove(key);
     }
 }
