@@ -635,3 +635,11 @@ P1, FM.search.run. Tab to City and type before Role finishes. The search claimed
 ## RACE-071 — A late player panel takes ownership back from the current search
 
 P1, FM.player.open and FM.search.run. An open panel returned after the search list appeared. It replaced the search owner with the card id, keeping obsolete menu controls on the page. Fixed in b27e25d.
+
+## EXP-004 — A closed search is dereferenced on the next dispatched slice
+
+P1, SearchDropdownSession.Open and Filter. A controlled render between dispatches cleared the search adapter. The visibility check, initial filter and legacy row read each produced a null reference. Isolated candidate 0434ead on codex/stability-search-session.
+
+## EXP-005 — A closed search publishes retired choices
+
+P1, SearchDropdownSession.Filter. The legacy search returned a selectable Porto item and retained one choice after teardown between reading and publishing. The closed session rejected the later selection. Isolated candidate 0434ead on codex/stability-search-session.
