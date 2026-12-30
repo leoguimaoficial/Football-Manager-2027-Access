@@ -627,3 +627,9 @@
 - P1, origin 3f6ddb8, candidate 0911a07. Run `node tests/stability/tactics-browser.cjs` and `node --test tests/companion/set-piece-move.test.cjs`. Put Box Threats Extra before Box Threats and move an instruction. Focus landed on the similar category. Moving to Next during a pending transfer also lost the user’s chosen focus.
 - Cause — the lookup matched the first prefix and ignored intervening focus. Require a unique complete name with an optional category count and verify the cursor before and after the body read.
 - Verification — five focused cases, nine tactics browser paths and gate 28 passed. Native labels, moves and manual NVDA pending. Rollback with git revert 0911a07.
+
+## A11Y-047 — Wait for the new condition order before restoring focus
+
+- P1, origin 455ff09, candidate bded835. Run `node tests/stability/companion-browser.cjs`. Move a search condition and deliver a neutral body before confirmation. Focus moved to the table instead of staying on Move up.
+- Cause — the handoff ran before the command’s authoritative body. Retain it while the existing button guard is live and the original control can still take focus.
+- Verification — early refresh, disabled edge action, deletion and response preceding the old body passed. 75 focused, 224 JS, nine distribution, 1720 mod and seven script suites passed. Search and seed 2844 passed. Release clean. Native filter and manual NVDA pending. Rollback with git revert bded835.

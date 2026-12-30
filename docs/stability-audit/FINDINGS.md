@@ -383,3 +383,7 @@ P1, FM.takers. Two presses sent two priority actions. A delayed success could st
 ## A11Y-046 — A set-piece move focuses a similar category or overrides later input
 
 P1, FM.spmove. A shorter name matched a different category first. A successful move also stole focus after the user left the select. Fixed in 0911a07.
+
+## A11Y-047 — Search condition focus moves before the command settles
+
+P1, FM.core.restoreActionFocus. An unrelated body returned during a pending rule action and consumed the intended focus transfer. Fixed in bded835.
