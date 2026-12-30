@@ -651,3 +651,7 @@ P1, FM.search.waitForDropdown and FM.core.replaceBody. A new search took ownersh
 ## RACE-073 — A rejected date still opens the next dropdown
 
 P1, FM.dropdown.load. Enter on Role during a date change sent an open request after the date was refused. A successful hard refresh could also cancel the pending intent during DOM replacement. Fixed in 559917e.
+
+## RACE-074 — A player card sends a close command for a calendar
+
+P1, FM.player.toggle. Activating Ana while a date was being committed emitted a dropdown close for the calendar. The player card also needed to verify its label after a full rebuild. Fixed in 2c8030c.

@@ -1017,3 +1017,9 @@
 - P1, origin 885a9c7, candidate 559917e. Run `node tests/stability/calendar-browser.cjs`. Press Enter on a date and then Role. The refusal still sent /dropdown/open?id=role&screen=calendar (artifacts/stability-race73-before.log).
 - Use the existing selection and body handoff. The first correction exposed a second failure on hard replacement, where blur cancelled the queued keyboard action (artifacts/stability-race73-after, after2 and debug logs). Rebind the pending field to its replacement before the old node leaves and check live context before the open.
 - After, refusal, Escape and a changed command context suppressed opening. A successful date restored focus, opened one menu and replayed Down. All 16 targeted commands passed including 1742 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response and seed 2986. Release passed. Controlled Chromium only. Rollback with git revert 559917e.
+
+## RACE-074 — Keep date and player menu ownership separate
+
+- P1, origin f7f8777, candidate 2c8030c. Run `node tests/stability/calendar-browser.cjs`. Press Enter on a date and then Ana. The client sent /dropdown/close?id=when before the date reply (artifacts/stability-race74-before.log).
+- Close an idle calendar locally. For a pending date, wait for confirmation and the refreshed body, then verify focus, visit, control and player label. Reject the delayed opening if the card now shows another player.
+- After, five cases passed covering refusal, confirmation, Escape, a different player with the same id and an idle calendar. All 16 targeted commands passed with seed 2987. Release and cumulative gate 49 passed. Controlled Chromium only. Rollback with git revert 2c8030c.
