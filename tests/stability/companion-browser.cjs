@@ -1732,6 +1732,22 @@ async function run() {
       {'X-FM-Token':'another-report','X-FM-Screen-At':'238','X-FM-History-Index':'4'});
     assert.equal(await page.locator('#newLabel').innerText(), 'Newest body');
     assert.equal(await page.evaluate(() => FM.core.pendingValues.size), 0);
+    await page.evaluate(() => FM.core.refresh());
+    await reply('/body', liveBody, {'X-FM-Token':'optimistic','X-FM-Screen-At':'240','X-FM-History-Index':'4'});
+    await page.evaluate(() => FM.core.refresh());
+    await stream('values', JSON.stringify({__fm_value_at:'242',ana:'Latest card'}));
+    await reply('/body', liveBody, {'X-FM-Token':'optimistic','X-FM-Screen-At':'241','X-FM-History-Index':'4'});
+    assert.equal(await page.locator('#ana').innerText(), 'Latest card');
+    await stream('screen', 'optimistic', '239');
+    if (await page.evaluate(() => FM.core.refreshing)) {
+      await reply('/body', liveBody, {'X-FM-Token':'optimistic','X-FM-Screen-At':'241','X-FM-History-Index':'4'});
+    }
+    assert.equal(await page.locator('#ana').innerText(), 'Latest card');
+    await stream('screen', 'new-visit', '243');
+    await stream('values', JSON.stringify({__fm_value_at:'245',ana:'New visit'}));
+    assert.equal(await page.locator('#ana').innerText(), 'Latest card');
+    await reply('/body', liveBody, {'X-FM-Token':'new-visit','X-FM-Screen-At':'244','X-FM-History-Index':'4'});
+    assert.equal(await page.locator('#ana').innerText(), 'New visit');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

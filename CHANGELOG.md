@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Preserve newer live values when a page finishes loading before its screen notification.
 - Apply current values to newly loaded controls when updates arrive before the page.
 - Keep current player labels, text and search values when older updates arrive after a refresh.
 - Keep valid live updates working when an incomplete or malformed update arrives.

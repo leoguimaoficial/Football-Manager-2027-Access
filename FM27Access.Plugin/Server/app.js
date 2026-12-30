@@ -6859,8 +6859,13 @@ FMES.addEventListener('screen', function (e) {
   if (FM.sim.token && FM.sim.token !== owner) { FM.sim.cancel(); }
   if (owner !== FM.core.screenEventOwner) {
     FM.core.score = null;
-    FM.core.liveValues.clear();
-    FM.core.pendingValues.clear();
+    var eventAt = Number(e.lastEventId);
+    var alreadyRendered = owner === FM.core.screenIdentity(FMTOKEN)
+      && Number.isSafeInteger(eventAt) && eventAt > 0 && eventAt < FM.core.bodyReadAt;
+    if (!alreadyRendered) {
+      FM.core.liveValues.clear();
+      FM.core.pendingValues.clear();
+    }
     FM.core.screenEventOwner = owner;
     FM.core.screenEventRevision++;
   }
@@ -7025,7 +7030,10 @@ function applyLiveValues(m, valueAt) {
   var missing = Object.create(null), heal = false;
   var sortedAttributes = new Map();
   var current = FM.core.screenIdentity(FMTOKEN);
-  var owner = FM.core.screenEventOwner || current;
+  // An optimistic body can publish a newer owner before its screen
+  // notification arrives. Use the more recent native observation.
+  var owner = FM.core.screenEventAt && FM.core.screenEventAt < FM.core.bodyReadAt
+    ? current : FM.core.screenEventOwner || current;
   for (var id of Object.keys(m)) {
     if (typeof m[id] !== 'string') continue;
     var el = document.getElementById(id);
