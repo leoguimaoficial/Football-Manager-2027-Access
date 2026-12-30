@@ -1040,3 +1040,9 @@
 - P2, origin 97f6706, candidate 6f713da. Run `pwsh -NoProfile -File tests/stability/id-registry.ps1 -Samples 15`. The original scanned suffixes from 2 each time. The base has nine characters and no hyphen, so a suffix cannot be another base. Count allocations per base, preserving all ordinal output and clearing the pool at the original boundary.
 - The fixture compares the exact unique output against 573003e, including after each reset. Regression coverage interleaves two keys through 1000 occurrences in two successive renders. Results and sample dispersion are in the stress record.
 - All 17 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response, ID comparison and seed 2997. Release passed. No native frame measurements. Rollback with git revert 6f713da.
+
+## BUG-011 — Validate live update payloads before writing to the page
+
+- P2, origin 16e5767, candidate ff0b2c0. Run `node tests/stability/companion-browser.cjs`. Inject null, a JSON array, a shadowed hasOwnProperty, a null label and a nested object. The first run raised two browser errors (artifacts/stability-values-before.log).
+- Require a map, string display values and a valid optional revision. Iterate own keys and avoid treating inherited property names as evidence of an earlier missing element.
+- After, malformed values caused no errors, commands or label changes. A later valid update still changed the intended label, including in a mixed payload. All 16 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response and seed 2998. Release passed. Controlled Chromium only. Rollback with git revert ff0b2c0.

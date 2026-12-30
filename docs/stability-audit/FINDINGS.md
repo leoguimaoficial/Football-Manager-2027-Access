@@ -671,3 +671,7 @@ P0, DropdownSessionManager. A control disabled after initial opening still accep
 ## PERF-001 — Repeated screen IDs scan every previous suffix
 
 P2, IdRegistry.Allocate. The per-render shared pool performed a quadratic number of lookups and string allocations for repeated element keys. In a synthetic 2000-key repetition the baseline allocated 146,604,032 bytes. Fixed in 6f713da.
+
+## BUG-011 — Malformed live updates disrupt the Companion listener
+
+P2, the values event listener. JSON null and an unexpected property name caused two unhandled exceptions. Non-string entries could also replace a label with invalid text. Fixed in ff0b2c0.
