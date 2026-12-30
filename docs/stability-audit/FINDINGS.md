@@ -263,3 +263,7 @@ P1, FM.dropdown.changeLevel. A second Enter sent another continuation after the 
 ## A11Y-026 — Enter cannot reopen an unchanged search after Escape
 
 P1, FM.search. Closing the list retained a marker for results that no longer existed. The next Enter sent no request and did not highlight an option. Fixed in 473d804.
+
+## A11Y-027 — A delayed player card takes focus back after Tab
+
+P1, FM.player.open and FM.player.key. The delayed menu focused its original card even after Tab moved to another action. Escape during opening had no effect. Fixed in 23bffd0.

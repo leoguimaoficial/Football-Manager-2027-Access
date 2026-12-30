@@ -447,3 +447,9 @@
 - P1, origin 625661a, candidate 473d804. Run `node tests/stability/search-browser.cjs`. Filter Madrid, press Escape, then Enter. The request count stayed at 24 instead of opening the next session.
 - Cause — clearList removed the options while retaining the query marker. Clear both together. Preserve the text and record a current empty result only when the server has confirmed it.
 - Verification — Chromium reopened Madrid and highlighted its first option without selecting it. An empty result kept the marker until Escape and retained the typed text. Axe, 49 focused cases and gate 18 passed. Live search and manual NVDA pending. Rollback with git revert 473d804.
+
+## A11Y-027 — Honor keyboard navigation during player-card opening
+
+- P1, origin 82b9fc4, candidate 23bffd0. Run `node tests/stability/companion-browser.cjs`. Press Enter on the player card and Tab before the reply. Focus moved back from Other to the card. Pressing Escape during a second open also failed to cancel it.
+- Cause — opening focused the card unconditionally and Escape only recognized an already expanded card. Retain the initial focus and use the pending request's cancellation flag. Close the original session if it opened after cancellation.
+- Verification — Chromium kept the new focus, cancelled a delayed open, ignored a repeated press during cancellation and reopened normally. Seed 2781 passed 10,000 controlled panel responses. Forty-nine focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Dropdown and player browser cases passed. Release clean. Native match cards and manual NVDA pending. Rollback with git revert 23bffd0.
