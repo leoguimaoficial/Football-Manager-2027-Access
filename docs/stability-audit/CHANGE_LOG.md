@@ -88,3 +88,11 @@
 - Cause — the fallback stored only a DOM id. The original-message path already used the actual native record.
 - Fix — store the identity from the row that received focus. Preserve the existing first landing, next unread position, ambiguity protection and explicit user choice cancellation.
 - Verification — 37 focused, 175 JS, 9 distribution, 1711 mod and seven script suites passed. Release build clean. Six tactics browser cases and seed 2712 passed. Native inbox and NVDA pending. Rollback with git revert 19c5e57. Next investigate message close and delayed replies.
+
+## A11Y-006 — Speech acceptance and elapsed time
+
+- P1, origin e63fa3b, candidate 221bb94. A repeat could be silently dropped even when the initial call failed.
+- Reproduce with `./.tools/dotnet/dotnet.exe test FM27Access.Tests --filter FullyQualifiedName~FilterChainEndToEndTests --nologo`. Fail the first output and explicitly repeat at the same time. Expected two backend calls, observed one. A backward clock jump also dropped an expected call. Exit 1, nine passed and two failed. See artifacts/stability-speech-red.log.
+- Cause — dedup history and diagnostics were written before output. The wall clock could move backward.
+- Fix — use monotonic elapsed time and retain only successful output. Keep the 50 ms window, filtering, queued versus interrupt behavior and exception propagation. No automatic retry.
+- Verification — 11 focused, 1713 mod, seven script suites, 175 JS and nine distribution cases passed. Release build clean. The regression checks 49 ms, 50 ms, a backward jump, failure, repeat and the observer. Real Prism and NVDA pending. Rollback with git revert 221bb94.

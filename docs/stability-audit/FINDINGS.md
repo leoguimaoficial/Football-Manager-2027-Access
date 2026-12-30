@@ -39,3 +39,7 @@ P1, Companion FM.spmove. Two Enter presses sent two move requests and an unrelat
 ## A11Y-005 — Recycled unread row after a second reorder
 
 P1, Companion FM.msgview.restoreUnreadFocus. After the unread origin disappeared, a second reorder could recover focus on an unrelated message. Fixed in 19c5e57. Live inbox and NVDA pending.
+
+## A11Y-006 — Failed speech suppressed the next request
+
+P1, SpeechPipeline. A failed output attempt was recorded before the backend accepted it. An explicit repeat within 50 ms was suppressed. Backward clock changes could also suppress speech beyond that window. Fixed in 221bb94. Confirmed with controlled speech output and a synthetic clock.
