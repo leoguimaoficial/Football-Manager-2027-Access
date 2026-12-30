@@ -634,6 +634,7 @@ FM.core = {
     if (FM.dropdown) {
       FM.dropdown.gen++;
       FM.dropdown.committing = null;
+      FM.dropdown.waiting = null;
       FM.dropdown.levelRequest = null;
     }
     if (FM.spmove) {
@@ -1613,8 +1614,7 @@ FM.dropdown = {
   // A key pressed while the options are loading: arrows/Home/End queue for replay, Escape
   // cancels the open. Enter and Space drop - committing an option the user has never heard
   // is never safe.
-  buffer: function (code) {
-    var p = FM.dropdown.pending;
+  buffer: function (code, p = FM.dropdown.pending) {
     if (!p) { return; }
     if (code === 'Escape') { p.cancelled = true; return; }
     if ((code === 'ArrowDown' || code === 'ArrowUp' || code === 'Home' || code === 'End')
@@ -1994,6 +1994,29 @@ FM.dropdown = {
   // the post-refresh focus restore) must not open game popups. The priming keypress is
   // consumed into the replay buffer; keys pressed during the load buffer too.
   load: function (s, keys) {
+    var selection = FM.search.committing || FM.dropdown.committing;
+    var previous = selection || FM.search.closing;
+    if (previous) {
+      // The previous interaction still owns the native session and its
+      // refresh. Opening now would let its reply clear this new dropdown.
+      var request = { id: s.id, keys: keys, context: s.getAttribute('data-fm-command-context'),
+        revision: FM.core.screenEventRevision, owner: FM.core.screenIdentity(FMTOKEN) };
+      FM.dropdown.waiting = request;
+      return previous.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
+        if (FM.dropdown.waiting !== request) return;
+        FM.dropdown.waiting = null;
+        var field = document.activeElement;
+        if ((selection && !selection.accepted) || request.revision !== FM.core.screenEventRevision
+            || request.owner !== FM.core.screenIdentity(FMTOKEN) || field.id !== request.id) return;
+        if (!FM.dropdown.is(field) || field.disabled || field.hasAttribute('data-player-sub')
+            || field.getAttribute('data-fm-command-context') !== request.context) {
+          FM.core.say('The dropdown changed. Check the current field before trying again.');
+          return;
+        }
+        FM.dropdown.load(field, request.keys);
+      });
+    }
+    FM.dropdown.waiting = null;
     var p = FM.dropdown.begin(s, keys);
     // An opening can park a body read before it owns a session. If it
     // never becomes browsable there is no later commit or Escape to drain it.
@@ -2046,9 +2069,9 @@ FM.dropdown = {
   // this select, further presses buffer instead of re-firing the open.
   prime: function (s, code) {
     if (FM.core.blur === s.id) FM.core.blur = null;
-    var p = FM.dropdown.pending;
+    var p = FM.dropdown.pending || FM.dropdown.waiting;
     if (s.hasAttribute('data-player-sub') && !FM.core.dd) { return; }
-    if (p && (p.el === s || (p.id && p.id === s.id))) { FM.dropdown.buffer(code); return; }
+    if (p && (p.el === s || (p.id && p.id === s.id))) { FM.dropdown.buffer(code, p); return; }
     var keys = (code === 'ArrowDown' || code === 'ArrowUp' || code === 'Home' || code === 'End') ? [code] : [];
     if (s.getAttribute('data-player-sub')) { FM.player.subload(s, keys); } else { FM.dropdown.load(s, keys); }
   },
@@ -2067,9 +2090,12 @@ FM.dropdown = {
       }
       if (e.code === 'ArrowDown' || e.code === 'ArrowUp' || e.code === 'Home' || e.code === 'End'
         || e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); FM.dropdown.prime(e.target, e.code); return true; }
-      var lp = FM.dropdown.pending;
+      var lp = FM.dropdown.pending || FM.dropdown.waiting;
       if (e.code === 'Escape' && lp && (lp.el === e.target || (lp.id && lp.id === e.target.id))) {
-        e.preventDefault(); FM.dropdown.buffer('Escape'); return true;
+        e.preventDefault();
+        if (lp === FM.dropdown.waiting) FM.dropdown.waiting = null;
+        else FM.dropdown.buffer('Escape', lp);
+        return true;
       }
     }
     // Enter on a populated dropdown select is the only commit: it resolves the current option
@@ -5135,6 +5161,7 @@ document.addEventListener('mousedown', function (e) {
 // never touches the game.
 document.addEventListener('focusout', function (e) {
   var s = e.target;
+  if (FM.dropdown.waiting && FM.dropdown.waiting.id === s.id) FM.dropdown.waiting = null;
   if (!FM.dropdown.is(s) || !FM.core.dd || !s.getAttribute('data-loaded')) { return; }
   // Player sub-selects commit on Enter only: a cancel on every blur would thrash focus and could
   // fire while moving between sibling boxes. Leaving a sub-select just closes it; the next

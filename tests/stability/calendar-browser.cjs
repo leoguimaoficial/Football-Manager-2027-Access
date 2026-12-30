@@ -290,6 +290,54 @@ async function run() {
     await page.keyboard.press('Escape');
     await reply('/searchdropdown/close', 'Search closed.');
     await reply('/body', withSearch);
+    await city.fill('Por');
+    await page.keyboard.press('ArrowDown');
+    await reply('/searchdropdown/open', '');
+    await reply('/searchdropdown/filter', '<li role="option" data-index="0">Porto</li>');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await focused(), 'role');
+    const beforeRole = (await urls()).length;
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    assert.deepEqual((await urls()).slice(beforeRole), []);
+    await reply('/searchdropdown/close', 'Search closed.');
+    await reply('/body', withSearch);
+    await reply('/dropdown/open', '<option value="0">New</option><option value="1">Next</option>');
+    await reply('/speak?text=Next', '');
+    assert.equal(await page.evaluate(() => FM.core.dd), 'role');
+    assert.equal(await page.locator('#role').inputValue(), '1');
+    await page.keyboard.press('Escape');
+    await reply('/dropdown/close', 'Closed.');
+    for (const mode of ['Escape', 'Tab', 'refused', 'commit', 'replacement']) {
+      await city.fill('Por');
+      await page.keyboard.press('ArrowDown');
+      await reply('/searchdropdown/open', '');
+      await reply('/searchdropdown/filter', '<li role="option" data-index="0">Porto</li>');
+      if (mode === 'commit' || mode === 'refused') await page.keyboard.press('Enter');
+      await page.keyboard.press('Shift+Tab');
+      const before = (await urls()).length;
+      await page.keyboard.press('Enter');
+      if (mode === 'Escape' || mode === 'Tab') await page.keyboard.press(mode);
+      if (mode === 'commit' || mode === 'refused') {
+        await reply('/searchdropdown/select', mode === 'commit' ? 'Porto selected' : 'Unavailable');
+        await reply('/speak', '');
+      } else {
+        await reply('/searchdropdown/close', 'Search closed.');
+      }
+      const body = mode === 'replacement' ? withSearch.replace('id="role"', 'id="role" data-fm-command-context="different"') : withSearch;
+      await reply('/body', body);
+      if (mode === 'commit') {
+        await reply('/dropdown/open', '<option value="0">New</option>');
+        await reply('/speak?text=New', '');
+        assert.equal(await page.evaluate(() => FM.core.dd), 'role');
+        await page.keyboard.press('Escape');
+        await reply('/dropdown/close', 'Closed.');
+      } else {
+        if (mode === 'replacement') await reply('/speak?text=The%20dropdown%20changed', '');
+        assert.deepEqual((await urls()).slice(before).filter(url => url.startsWith('/dropdown/')), []);
+      }
+      assert.equal(await page.evaluate(() => FM.dropdown.waiting), null);
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
   } finally {

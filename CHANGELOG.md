@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep a newly opened dropdown usable when the preceding search closes or saves a choice.
 - Keep the announced cursor position when the game rebuilds a panel more than once.
 - Remember the last visited row when another dialog opens before the row finishes loading.
 - Avoid returning to a closed window after cycling between panels with the keyboard.
