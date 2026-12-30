@@ -1015,3 +1015,11 @@ P2, applyLiveValues. The default false branch interpreted an unrecognized state 
 ## BUG-024 — Invalid slider bounds replace an audible value
 
 P2, applyLiveValues. Reversed bounds or an out-of-range value could make the browser clamp a slider while it reported a contradictory caption. Fixed in acdbcf4.
+
+## EXP-046 — A mismatched answer can consume the next name request
+
+P1, PlayerNameRequests.OnName. The controlled source returned a foreign reference on a pending key. Removing the request before verifying the record caused its later valid response to disappear. Candidate 15480d8 on codex/stability-name-callbacks.
+
+## EXP-047 — Two controlled requests on one key can lose their answers
+
+P1, PlayerNameRequests.NameFor and OnName. A synchronous cached answer on a reused key displaced the pending request for a different record. Candidate 15480d8 on codex/stability-name-callbacks.

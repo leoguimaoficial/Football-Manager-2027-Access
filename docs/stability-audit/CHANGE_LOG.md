@@ -1439,3 +1439,11 @@
 ## BUG-024 — Validate the live slider range before applying it
 
 - P2, origin 5b56a28. With bounds 7 and 1 and value 9 the slider read 7, Invalid instead of 2, Medium (artifacts/stability-live-controls-model-before.log). After, the old value and caption survive and the next valid update succeeds. All 29 cumulative commands and Release passed. Controlled Chromium only. Rollback with git revert acdbcf4.
+
+## EXP-046 — Match the callback to the exact record before consuming it
+
+- P1, origin 0b75fe8. Run `pwsh -NoProfile -File tests/stability/name-callbacks.ps1` on codex/stability-name-callbacks. A mock callback conversion was added after the first compile failure. In the original model the foreign answer was ignored but also consumed the matching pending entry. A new root had the same symptom (artifacts/stability-name-callback-model-before.log). Verify the parsed record before removing its request. Rollback with git revert 15480d8.
+
+## EXP-047 — Separate binding keys by record identity
+
+- P1, origin 0b75fe8. The original model lost both names on an immediate callback followed by an earlier delayed reply. Track the native key and verified record together. All eleven checks passed, including 10,000 shuffled names at seed 3211 with injected foreign and duplicate replies. The key reuse is simulated. Confirm actual key lifetime, native callbacks and language renewal in an isolated session before integrating. Rollback with git revert 15480d8.
