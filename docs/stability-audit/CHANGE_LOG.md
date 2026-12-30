@@ -597,3 +597,9 @@
 - P1, origin 373f060, candidate ab89e06. Run `node tests/stability/inbox-browser.cjs`. Open a message with a delayed body, Tab from Close to Attachment and deliver the complete page. The reading pane took focus.
 - Cause — user input cancelled the pending open and return but left the body handoff active. Clear it after the modal is visible, retaining the normal close path.
 - Verification — attachment focus, return to the next unread item and uninterrupted email focus passed. A 2048-repeat multilingual paragraph with escaped text matched exactly in the DOM and Chromium accessibility tree. Axe clean. 114 focused, 222 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2832 passed 2000 transitions. Release clean. Native rendering and manual NVDA pending. Rollback with git revert ab89e06.
+
+## A11Y-043 — Keep the new position after the unread filter settles
+
+- P1, origin 1282d92, candidate b1ac8f1. Run `node tests/stability/inbox-browser.cjs`. Close a message, accept the native Unread filter and Tab to Later before the 400 ms callback. The new body reset focus to the older message.
+- Cause — the callback tracked only the screen and open state. Record the focus revision and retire the handoff on input, retaining the required filter read.
+- Verification — ordinary return, deliberate movement and the pending filter callback passed. 115 focused, 223 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2833 passed 2000 transitions. Release clean. Native filter timing and manual NVDA pending. Rollback with git revert b1ac8f1.

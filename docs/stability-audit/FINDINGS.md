@@ -363,3 +363,7 @@ P1, FM.msgview. A late inbox reorder kept the focused button connected while reb
 ## A11Y-042 — A delayed reading pane steals attachment focus
 
 P1, FM.msgview. Tab reached an attachment while the body was loading. The subsequent body update moved focus back to the reading pane. Fixed in ab89e06.
+
+## A11Y-043 — The unread filter steals a newer cursor choice
+
+P1, FM.msgview. A delayed unread refresh moved focus away from the player’s chosen control after the inbox had already returned. Fixed in b1ac8f1.
