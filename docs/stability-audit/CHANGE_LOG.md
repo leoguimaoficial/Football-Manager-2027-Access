@@ -1152,3 +1152,9 @@
 - P1, origin 0b5e60a, candidate d1f1069. Run `node tests/stability/pitch-browser.cjs`. Move Ana, replace the grid and deliver the swap. Focus ended on the document instead of bc-MCR (artifacts/stability-pitch-pending-before.log).
 - Resolve the destination cell through the actual current pitch after its source has been revalidated. Preserve deliberate focus changes.
 - After, a confirmed move reached Ana, a refusal returned to the source and a user who pressed Tab retained Next. All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3063 and 10,000 value transitions at seed 3064. Release passed. Controlled Chromium only. Rollback with git revert d1f1069.
+
+## A11Y-075 — Follow a confirmed swap after an early update
+
+- P1, origin 091e4fc, candidate 3d1152c. Run `node tests/stability/pitch-browser.cjs`. The changed lineup arrived before the swap reply. Expected bc-MCR, observed bc-MC (artifacts/stability-pitch-early-swap-before.log).
+- The pending request remembers the focus restored during the early update. Only a confirmed move in that pitch with focus still there follows the destination.
+- After, focus followed Ana to bc-MCR. Tab stayed on Next and refusal kept the source. All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3065 and 10,000 value transitions at seed 3066. Release passed. Controlled Chromium only. Rollback with git revert 3d1152c.

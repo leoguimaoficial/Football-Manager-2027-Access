@@ -751,3 +751,7 @@ P1, FM.pitch. Tab reached the next control, but both the local menu and the move
 ## A11Y-074 — A replaced destination cell loses focus after a move
 
 P1, FM.pitch.doMove. The destination grid was rebuilt while a response was outstanding. Its focused replacement was treated as a focus departure and the confirmed move left focus on the document. Fixed in d1f1069.
+
+## A11Y-075 — Early lineup update left focus on the origin
+
+P1, FM.pitch.restoreMove returned to the origin as the move identity changed. The later confirmation lost its destination. Preserve the temporary focus for the outstanding request and follow the confirmed destination while the user stays there. Fixed in 3d1152c.
