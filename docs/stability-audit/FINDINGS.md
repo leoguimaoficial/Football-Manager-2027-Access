@@ -863,3 +863,11 @@ P1, MatchStatsTableReader. Hidden rows, team headers, labels and value container
 ## EXP-031 — An incomplete comparison silently omits information
 
 P1, MatchStatsTableReader.TryReadRow accepted a missing team value, extra wrapper or second visible label. Candidate bd0703d on codex/stability-match-stat-reader.
+
+## EXP-032 — A missing player rating shifts the remaining history
+
+P1, FormRatingsReader.TryReadModel. Missing ratings and absent positions were discarded. Duplicate and invalid indices read as valid matches. Candidate e65ea4c on codex/stability-player-form.
+
+## EXP-033 — A hidden player form can supply a previous rating
+
+P1, FormRatingsReader. Hidden streamed lists and hidden realized bindings could override the active display or the column caption. Candidate e65ea4c on codex/stability-player-form.
