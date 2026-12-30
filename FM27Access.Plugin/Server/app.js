@@ -6085,6 +6085,7 @@ FM.soundsettings = {
   pending: {},
   versions: {},
   writes: Promise.resolve(),
+  noticeReply: null,
 
   amp: function (key) {
     var pct = FM.soundsettings.levels[key];
@@ -6120,6 +6121,11 @@ FM.soundsettings = {
   // A body can arrive before a debounced write, or after an unsuccessful save.
   // The edited value remains authoritative for this page's audio session.
   restoreEdits: function () {
+    // An older body can arrive after a write has changed the persistence
+    // notice. Only the read already in flight needs the local result.
+    var reply = FM.soundsettings.noticeReply;
+    FM.soundsettings.noticeReply = null;
+    if (reply && reply.seq === FM.core.fetchSeq) FM.soundsettings.persistenceNotice(reply.text);
     Object.keys(FM.soundsettings.versions).forEach(function (key) {
       var input = document.getElementById('fmsnd_' + key);
       if (!input || input.tagName !== 'INPUT') { return; }
@@ -6169,6 +6175,11 @@ FM.soundsettings = {
     note.textContent = text;
   },
 
+  recordNotice: function (text) {
+    FM.soundsettings.noticeReply = FM.core.refreshing ? { seq: FM.core.fetchSeq, text: text } : null;
+    FM.soundsettings.persistenceNotice(text);
+  },
+
   // Persist, coalesced per key. A drag fires oninput per pixel and every one of those would otherwise
   // be a request and a file write; the audio has already moved by the time this runs.
   save: function (key, value) {
@@ -6181,14 +6192,14 @@ FM.soundsettings = {
         if (version !== FM.soundsettings.versions[key]) { return; }
         return FM.core.requestText('/soundsetting?key=' + encodeURIComponent(key) + '&value=' + encodeURIComponent(value)).then(function (t) {
           if (version === FM.soundsettings.versions[key]) {
-            FM.soundsettings.persistenceNotice(t === 'ok' ? null : t);
+            FM.soundsettings.recordNotice(t === 'ok' ? null : t);
             if (t !== 'ok') { FM.core.say(t); }
           }
         }).catch(function () {
           FM.core.clog('audio: could not confirm saved sound setting ' + key);
           if (version === FM.soundsettings.versions[key]) {
             var notice = 'The sound setting could not be confirmed as saved. It remains applied in this session.';
-            FM.soundsettings.persistenceNotice(notice);
+            FM.soundsettings.recordNotice(notice);
             FM.core.say(notice);
           }
         });

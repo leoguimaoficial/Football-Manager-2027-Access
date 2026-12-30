@@ -159,15 +159,33 @@ async function run() {
       assert.equal(await page.locator('#fmsnd_pressureon').isChecked(), true);
     }
     await reply('/soundsetting?key=master&value=95', 'ok');
+    await page.evaluate(() => FM.core.refresh(false, true));
     await reply('/soundsetting?key=pressureon&value=1', 'The sound setting applies to this session, but could not be saved for the next session.');
     await page.locator('#fmsnd_save_notice').waitFor({timeout:2000});
     await reply('/speak', '');
+    await body(settings, 'sound');
+    const warning = 'The sound setting applies to this session, but could not be saved for the next session.';
+    const warningAfterBody = await page.locator('#fmsnd_save_notice').allTextContents();
+    await page.locator('#fmsnd_master').press('ArrowLeft');
+    const write = '/soundsetting?key=master&value=90';
+    await page.waitForFunction(path => requests.some(r => r.url === path), write);
+    await page.evaluate(() => FM.core.refresh(true));
+    await reply(write, 'ok');
+    const oldSettings = settings.replace('<h1>Sound</h1>', '<h1>Sound</h1><p id="fmsnd_save_notice">' + warning + '</p>');
+    await body(oldSettings, 'sound');
+    assert.deepEqual([warningAfterBody, await page.locator('#fmsnd_save_notice').count()], [[warning], 0]);
+    assert.equal(await focus(), 'fmsnd_master');
+    // A later authoritative read can still report a new persistence failure.
+    await page.evaluate(() => FM.core.refresh(false, true));
+    await body(oldSettings, 'sound');
+    assert.deepEqual(await page.locator('#fmsnd_save_notice').allTextContents(), [warning]);
+    assert.equal(await focus(), 'fmsnd_master');
     await page.evaluate(() => FM.core.refresh(false));
     await body(inbox, 'inbox');
     await page.evaluate(() => FM.core.refresh(false));
     await body(settings, 'sound');
     assert.equal(await page.locator('#fmsnd_pressureon').isChecked(), true);
-    assert.equal(await page.locator('#fmsnd_master').inputValue(), '95');
+    assert.equal(await page.locator('#fmsnd_master').inputValue(), '90');
     // All requests go to the in-memory transport. No game or save file is involved.
     await page.keyboard.down('Alt');
     await page.keyboard.down('s');
@@ -2279,7 +2297,7 @@ async function run() {
       assert.equal(await page.evaluate(() => FM.core.historyMove), null);
     }
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
-    assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
+    assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 3);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
     assert.ok(requests.every(([url]) => !url.startsWith('/rendered/report')));
     assert.deepEqual(errors, []);

@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep sound-setting save warnings accurate when an older page refresh finishes after the save response.
 - Cancel a queued history shortcut if a different page appears before the history position is ready.
 - Preserve inbox focus when Enter stays held while a message opens. Discard queued selections on leaving the inbox, even when the same list returns.
 - Keep a held Enter key from reversing an attribute sort or dismissing a calendar or player card as it opens.
