@@ -52,6 +52,50 @@ function setup({ card = true, change = true } = {}) {
   return { context, core, dropdown, player, field, button, document, panel, calls, speech, refreshes, refresh };
 }
 
+for (const kind of ['dropdown', 'searchdropdown']) {
+  test('calendar opens after an acknowledged ' + kind + ' close', async () => {
+    const s = setup({card: false});
+    if (kind === 'searchdropdown') {
+      s.field.tagName = 'INPUT';
+      s.field.hasAttribute = key => key === 'data-sdd';
+      s.field.removeAttribute = () => {};
+    }
+    s.context.FM.date.openCal('date', 0, 0);
+    assert.equal(s.calls[0].url, '/' + kind + '/close?id=picker');
+    s.calls[0].reply('');
+    await new Promise(setImmediate);
+    assert.equal(s.calls[1].url, '/date/cal?id=date&screen=42');
+    assert.equal(s.core.dd, 'date');
+    s.calls[1].reply('Unavailable');
+    await new Promise(setImmediate);
+    assert.equal(s.core.dd, null);
+    assert.deepEqual(s.speech, ['Unavailable']);
+  });
+}
+
+for (const change of ['screen', 'newer calendar']) {
+  test('a late dropdown close cannot open an obsolete calendar after a ' + change, async () => {
+    const s = setup();
+    const { date } = s.context.FM;
+    date.openCal('date', 0, 0);
+    assert.equal(s.calls[0].url, '/dropdown/close?id=card');
+    if (change === 'screen') {
+      s.core.abandonInteractionForScreenChange();
+      s.context.FMTOKEN = '43';
+    } else {
+      date.openCal('other', 2026, 9);
+    }
+    s.calls[0].reply('');
+    await new Promise(setImmediate);
+    assert.equal(date.openId, change === 'screen' ? null : 'other');
+    assert.equal(s.calls.length, change === 'screen' ? 1 : 2);
+    if (change !== 'screen') {
+      s.calls[1].reply('Unavailable');
+      await new Promise(setImmediate);
+    }
+  });
+}
+
 for (const outcome of ['confirmed', 'refused', 'lost', 'navigation']) {
   test('calendar protects a subsequent activation after a ' + outcome + ' date change', async () => {
     const s = setup();

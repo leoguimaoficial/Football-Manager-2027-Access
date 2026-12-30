@@ -45,6 +45,7 @@ Version 0.1.0 is the first public release.
 - Keep a new player menu open and preserve keyboard focus when an earlier close request finishes late.
 - Keep a held Back or Forward key from skipping multiple screens or interrupting focus restoration.
 - Open Calendar, the vacation dialog or a bookmark only once per held shortcut.
+- Keep an older menu close from opening a date picker after you change screens or choose another calendar.
 
 ## [0.10.0] - 2026-12-29
 

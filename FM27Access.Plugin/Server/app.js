@@ -1526,10 +1526,10 @@ FM.dropdown = {
 
   // A close may finish after another menu opened or the screen changed.
   // Only the interaction that sent it can update the controls on return.
-  closeSession: function (id, onClosed) {
+  closeSession: function (id, onClosed, searchable) {
     var generation = ++FM.dropdown.gen;
     var screen = FM.core.screenIdentity(FMTOKEN);
-    var url = '/dropdown/close' + (id ? '?id=' + encodeURIComponent(id) : '');
+    var url = (searchable ? '/searchdropdown/close' : '/dropdown/close') + (id ? '?id=' + encodeURIComponent(id) : '');
     FM.core.command(url, function () {
       if (generation !== FM.dropdown.gen || screen !== FM.core.screenIdentity(FMTOKEN) || FM.core.dd) { return; }
       onClosed();
@@ -3762,12 +3762,13 @@ FM.date = {
     if (FM.core.dd && FM.core.dd !== id) {
       var previous = document.getElementById(FM.core.dd), oldId = FM.core.dd;
       FM.core.dd = null;
-      FM.core.command((FM.search.is(previous) ? '/searchdropdown/close?id=' : '/dropdown/close?id=') + encodeURIComponent(oldId), function () {
+      FM.dropdown.closeSession(oldId, function () {
         if (previous && FM.search.is(previous)) { FM.search.clearList(previous); }
         FM.dropdown.teardown(); FM.date.openCal(id, y, m);
-      });
+      }, FM.search.is(previous));
       return;
     }
+    FM.dropdown.gen++;
     FM.date.fetchMonth(id, y, m, function (panel) {
       var btn = document.getElementById(id);
       if (btn) { btn.setAttribute('aria-expanded', 'true'); }
