@@ -1028,13 +1028,13 @@ FM.core = {
           if (preserveEdit && FM.core.screenIdentity(b.t || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)) {
             preserveEdit = false;
           }
-          // Enter commits a number without moving focus. Allow the first
-          // post-reply body to reconcile a clamp or refusal, while protecting
-          // a newer draft the player has started since that submission.
-          if (preserveEdit && activeEdit.type === 'number') {
-            var numberEdit = FM.core.toggles[activeEdit.id];
-            if (numberEdit && numberEdit.owner === FM.core.screenIdentity(FMTOKEN)
-                && numberEdit.numberValue === activeEdit.value && !FM.core.toggleGuarded(activeEdit.id, seq, b.t)) {
+          // A submitted field may regain focus before its reply. Let the
+          // first post-reply body reconcile a correction or refusal, while
+          // preserving any newer draft.
+          if (preserveEdit && (activeEdit.type === 'number' || activeEdit.type === 'text')) {
+            var submitted = FM.core.toggles[activeEdit.id];
+            if (submitted && submitted.owner === FM.core.screenIdentity(FMTOKEN)
+                && submitted.submittedValue === activeEdit.value && !FM.core.toggleGuarded(activeEdit.id, seq, b.t)) {
               preserveEdit = false;
             }
           }
@@ -1490,14 +1490,17 @@ FM.core = {
     var field = document.getElementById(id);
     if (field && field.type === 'text' && field.hasAttribute('data-fm-command-context') && field.defaultValue === v) return;
     var path = '/settext?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN);
-    return protectedValue ? FM.core.sayPost(path + '&protected=1', { body: v })
-      : FM.core.sayPost(path + '&value=' + encodeURIComponent(v));
+    if (protectedValue) return FM.core.sayPost(path + '&protected=1', { body: v });
+    var edit = field && field.type === 'text'
+      && FM.core.beginValueEdit(id, FM.core.screenIdentity(FMTOKEN), field.getAttribute('data-fm-command-context'));
+    if (edit) edit.guard.submittedValue = v;
+    return FM.core.sayPost(path + '&value=' + encodeURIComponent(v), null, edit);
   },
   setvalue: function (id, v) {
     var field = document.getElementById(id);
     var edit = field && (field.type === 'range' || field.type === 'number')
       && FM.core.beginValueEdit(id, FM.core.screenIdentity(FMTOKEN));
-    if (edit && field.type === 'number') edit.guard.numberValue = field.value;
+    if (edit && field.type === 'number') edit.guard.submittedValue = field.value;
     return FM.core.sayPost('/setvalue?id=' + encodeURIComponent(id) + '&value=' + encodeURIComponent(v)
       + '&screen=' + encodeURIComponent(FMTOKEN), null, edit);
   },
