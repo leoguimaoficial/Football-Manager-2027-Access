@@ -963,3 +963,9 @@
 - P1, origin 16a35ec, candidate d363c66. Run the focused cursor tests from A11Y-068. Save Beta, return to a temporary header, open a second dialog before Beta binds and then return after it binds. Twenty passed and one failed. The cursor landed on text instead of the saved button (artifacts/stability-quickreturnbefore.log).
 - A provisional first stop replaced the saved entry on departure. Leave the entry intact while the same native panel still has a pending restore. Retire outgoing requests on fresh entry or clear. Explicit moves continue to save the new position.
 - After, 40 focused cursor, loading and identity checks passed. The next visit restored Beta immediately with no pending retry. 1741 mod, seven scripts, 115 focused JS, 227 JS, nine distribution, Companion, calendar, dropdown, player panel, navigator, search, popup and failed-response fixtures, seed 2964 and Release passed. Native cursor and manual NVDA pending. Rollback with git revert d363c66.
+
+## A11Y-070 — Remember the announced replacement after a panel rebuild
+
+- P1, origin d363c66, candidate 1fc4ca5. Run the focused cursor tests from A11Y-068. Move to Beta, rebuild with Filter and Gamma, then rebuild with Filter and Beta. Twenty-one passed and one failed. The second rescan restored Beta instead of Filter (artifacts/stability-rescanbefore.log).
+- The fallback changed the cursor and speech but left the old announcement in memory. Record the new first stop when no saved row is pending. Keep successful matches silent and preserve the deferred retry window.
+- After, all 41 focused cases passed including duplicate labels, repeated detachment and manual movement. Gate 47 passed. Native speech and manual NVDA pending. Rollback with git revert 1fc4ca5.

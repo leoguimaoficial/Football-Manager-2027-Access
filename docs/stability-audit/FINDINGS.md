@@ -611,3 +611,7 @@ P1, PanelTracker.OnPanelClosed. Cycling to a stacked window or jumping to its Co
 ## A11Y-069 — A short visit overwrites the saved row with a loading fallback
 
 P1, CursorMemory.CommitCursorPosition and NavigationSession. A second dialog opened during deferred restoration. The temporary header replaced the original saved row and the next return lost that row. Fixed in d363c66.
+
+## A11Y-070 — A second rescan silently jumps to an obsolete control
+
+P1, CursorNavigator.RescanPanel. The cursor moved from a vanished button to Filter and announced it. A second rebuild reused the old label and pulled the cursor back without an announcement. Fixed in 1fc4ca5.
