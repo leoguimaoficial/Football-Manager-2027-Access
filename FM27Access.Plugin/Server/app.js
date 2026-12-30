@@ -6353,6 +6353,7 @@ FM.audio = {
   tickBus: null,      // GainNode for the possession metronomes (ducked under event sounds)
   eventBus: null,     // GainNode for one-shots + the contested/air clips
   buffers: Object.create(null), // name -> decoded AudioBuffer
+  failedBeds: new Set(),
 
   init: function () {
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -6365,10 +6366,14 @@ FM.audio = {
       FM.audio.connectGraph(ctx);
     } catch (error) {
       FM.core.clog('audio: startup failed: ' + error.message);
-      FM.audio.panner = null;
-      FM.audio.cueGate = null;
+      ['master', 'panner', 'cueGate', 'possessionGroup', 'tickBus', 'sustainBus', 'eventBus',
+        'playbackBus', 'droneBus', 'pressureBus'].forEach(function (name) { FM.audio[name] = null; });
       if (ctx) {
-        ctx.close().catch(function (err) { FM.core.clog('audio: cleanup failed: ' + err.message); });
+        try {
+          Promise.resolve(ctx.close()).catch(function (err) { FM.core.clog('audio: cleanup failed: ' + err.message); });
+        } catch (err) {
+          FM.core.clog('audio: cleanup failed: ' + err.message);
+        }
       }
       return;
     }
@@ -6424,6 +6429,41 @@ FM.audio = {
     // so the bed localises to the ball.
     FM.audio.pressureBus = ctx.createGain();
     FM.audio.pressureBus.connect(FM.audio.cueGate);
+  },
+
+  // Publish a bed only once every source has started. A partial start
+  // must not leave a silent loop behind on each subsequent level update.
+  startBed: function (names, bus, time) {
+    var ctx = FM.audio.ctx;
+    if (!ctx || names.some(function (name) { return !FM.audio.buffers[name]; })) return null;
+    var sources = [], gains = [];
+    try {
+      names.forEach(function (name) {
+        var src = ctx.createBufferSource();
+        sources.push(src);
+        src.buffer = FM.audio.buffers[name];
+        src.loop = true;
+        var gain = ctx.createGain();
+        gains.push(gain);
+        gain.gain.value = 0;
+        src.connect(gain);
+        gain.connect(bus);
+        src.start(time);
+      });
+      FM.audio.failedBeds.delete(names[0]);
+      return gains;
+    } catch (err) {
+      sources.forEach(function (src) {
+        try { src.stop(0); } catch (_) {}
+        try { src.disconnect(); } catch (_) {}
+      });
+      gains.forEach(function (gain) { try { gain.disconnect(); } catch (_) {} });
+      if (!FM.audio.failedBeds.has(names[0])) {
+        FM.audio.failedBeds.add(names[0]);
+        FM.core.clog('audio: ' + names[0] + ' startup failed: ' + err.message);
+      }
+      return null;
+    }
   },
 
   loadSounds: function () {
@@ -6752,25 +6792,11 @@ FM.drone = {
   start: function () {
     if (FM.drone.started) { return; }
     if (!FM.soundsettings.enabled()) { return; }   // switched off: never open the sources at all
-    var ctx = FM.audio.ctx;
-    if (!ctx || !FM.audio.buffers['dronenear'] || !FM.audio.buffers['dronefar']) { return; }  // not loaded yet
-    FM.drone.near = FM.drone.open('dronenear');
-    FM.drone.far = FM.drone.open('dronefar');
-    FM.drone.started = !!(FM.drone.near && FM.drone.far);
-  },
-
-  // One looping source at silence, ready to be faded up.
-  open: function (name) {
-    var ctx = FM.audio.ctx;
-    var src = ctx.createBufferSource();
-    src.buffer = FM.audio.buffers[name];
-    src.loop = true;
-    var g = ctx.createGain();
-    g.gain.value = 0;
-    src.connect(g);
-    g.connect(FM.audio.droneBus);
-    src.start(0);
-    return g;
+    var gains = FM.audio.startBed(['dronenear', 'dronefar'], FM.audio.droneBus, 0);
+    if (!gains) return;
+    FM.drone.near = gains[0];
+    FM.drone.far = gains[1];
+    FM.drone.started = true;
   },
 
   // Fade both drones out and leave them there. Used when the player switches the drones off: the bus
@@ -6847,24 +6873,11 @@ FM.pressure = {
     if (!FM.soundsettings.pressureEnabled()) { return; }   // switched off: never open the sources at all
     var ctx = FM.audio.ctx;
     if (!ctx) { return; }
-    for (var i = 0; i < FM.pressure.STEMS.length; i++) {
-      if (!FM.audio.buffers[FM.pressure.STEMS[i]]) { return; }   // not all loaded yet; try again next update
-    }
     // One start time for all three, a hair in the future so the scheduling is sample-accurate rather than
     // "whenever each createBufferSource call happened to land".
     var t0 = ctx.currentTime + 0.05;
-    var gains = [];
-    for (var j = 0; j < FM.pressure.STEMS.length; j++) {
-      var src = ctx.createBufferSource();
-      src.buffer = FM.audio.buffers[FM.pressure.STEMS[j]];
-      src.loop = true;
-      var g = ctx.createGain();
-      g.gain.value = 0;
-      src.connect(g);
-      g.connect(FM.audio.pressureBus);
-      src.start(t0);
-      gains.push(g);
-    }
+    var gains = FM.audio.startBed(FM.pressure.STEMS, FM.audio.pressureBus, t0);
+    if (!gains) return;
     FM.pressure.gains = gains;
     FM.pressure.started = true;
   },

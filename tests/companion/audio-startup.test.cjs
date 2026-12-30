@@ -244,6 +244,87 @@ async function delayedBeds(loadSettings = false) {
   return {FM, decoders, starts, load, resolveSettings, events:result.events};
 }
 
+for (const kind of ['drone','pressure']) {
+  test('a failed ' + kind + ' startup releases partial sources before the next reading', async () => {
+    const active = new Set();
+    let attempts = 0;
+    const result = start(class {
+      state = 'running';
+      currentTime = 10;
+      createGain() {
+        return {connect() {}, disconnect() {}, gain: {setTargetAtTime() {}}};
+      }
+      async decodeAudioData() { return {}; }
+      createBufferSource() {
+        return {connect() {}, disconnect() {}, stop() { active.delete(this); }, start() {
+          if (++attempts === 2) throw new Error('Interrupted source');
+          active.add(this);
+        }};
+      }
+    });
+    await new Promise(setImmediate);
+    const {FM} = result.context;
+    FM.soundsettings.wingdrones = true;
+    FM.soundsettings.pressureon = true;
+    const signal = () => kind === 'drone' ? FM.drone.set(-0.7) : FM.pressure.level(0.9);
+    let failed = false;
+    try { signal(); } catch (_) { failed = true; }
+    const retained = active.size;
+    signal();
+    assert.deepEqual({failed, retained, active: active.size, running: FM[kind].started},
+      {failed:false, retained:0, active:kind === 'drone' ? 2 : 3, running:true});
+    assert.equal(result.logs.filter(x => x.includes('Interrupted source')).length, 1);
+  });
+}
+
+test('a failed audio cleanup cannot block screen events or retain partial graph nodes', () => {
+  const result = start(class {
+    createGain() { return {connect() {}}; }
+    createStereoPanner() { throw Error('No routing'); }
+    close() { throw Error('Cleanup unavailable'); }
+  });
+  assert.deepEqual(result.streams, ['/events']);
+  assert.equal(result.audio.master, null);
+  assert.equal(result.audio.ctx, null);
+  assert.equal(result.logs.filter(x => x.includes('Cleanup unavailable')).length, 1);
+});
+
+test('repeated failed bed setup leaves no sources and reports once per failure episode', async () => {
+  const active = new Set();
+  let attempts = 0, failing = true;
+  const result = start(class {
+    state = 'running';
+    currentTime = 10;
+    createGain() { return {connect() {}, disconnect() {}, gain: {setTargetAtTime() {}}}; }
+    async decodeAudioData() { return {}; }
+    createBufferSource() {
+      return {
+        connect() {}, disconnect() {}, stop() { active.delete(this); },
+        start() {
+          if (++attempts % 2 === 0 && failing) throw Error('Unavailable stem');
+          active.add(this);
+        }
+      };
+    }
+  });
+  await new Promise(setImmediate);
+  const {FM} = result.context;
+  FM.soundsettings.pressureon = true;
+  for (let i = 0; i < 1000; i++) {
+    FM.pressure.level(0.8);
+    assert.equal(active.size, 0);
+    assert.equal(FM.pressure.started, false);
+  }
+  assert.equal(result.logs.filter(text => text.includes('Unavailable stem')).length, 1);
+  result.events.get('error')();
+  assert.equal(FM.pressure.pending, null);
+  failing = false;
+  FM.pressure.level(0.9);
+  assert.equal(active.size, 3);
+  assert.equal(FM.pressure.stage, 3);
+  assert.equal(FM.audio.failedBeds.size, 0);
+});
+
 test('a fresh event stream discards the previous stream’s pending levels', async () => {
   const {events, decoders, starts} = await delayedBeds();
   events.get('open')();
