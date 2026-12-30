@@ -1411,3 +1411,11 @@ P1 isolated installer and player scripts. The parser only recognized a section o
 ## BUG-057 — A malformed version tag could interrupt a valid release catalog
 
 P1 isolated installer, SemVersion.Parse and GitHubReleaseService.GetAsync. A mixed-script number passed the lexical check but failed numeric conversion with a different exception. A trailing line feed was accepted and huge components overflowed. Require ASCII digits, complete input and representable components before returning the version. Fixed in 179ef09.
+
+## BUG-058 — A failed download deleted an existing partial file
+
+P1 isolated installer, DownloadService.DownloadAsync. A failure before opening the file could remove an earlier partial download. Record ownership after successful creation and relinquish it after publication. Fixed in 645e692.
+
+## BUG-059 — Guide refresh removed an earlier staged document
+
+P1 isolated installer, DocumentationService.GetAsync. Guide refresh used one fixed staging path and cleaned it even after an offline response. Use a private name for each fetch, keeping the last guide until validation succeeds. Fixed in 645e692.

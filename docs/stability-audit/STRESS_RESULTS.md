@@ -1105,3 +1105,14 @@ Interval p95 31.599–36.541 ms with injected frame withholding. Process handles
 - {"seed":3919,"count":10000,"totals":[1227,1218,1277,1226,1276,1219,1266,1291],"reads":13814,"updates":18849,"maxRetained":2}
 - elapsedMs=5030 rounds=217 executed=1368 expected=1368 expired=200 rejected=168 thrown=26 peak=8 pending=0 p95ms=33.332 handles=274 privateBytes=10772480 cpuMs=562 gc2=0
 - {"seed":3921,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate downloadOwner — 645e692
+
+79 commands and Release passed. 1760 mod, seven script suites, 90 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Six synthetic download and guide checks passed. The installer binary compiled in Release. Staged tree a0f6d88e43606c9251e8bfe6bfd7ff4d405c5341. Logs artifacts/stability-gatedownloadOwner-*.log and stability-downloadOwner-build.log.
+
+- seed=3923 frames=50000 valid=20058 rejected=29942 elapsedMs=500
+- seed=3925 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4587 handles=275
+- {"seed":3926,"count":2000,"totals":[223,250,276,263,233,262,262,231],"pauses":0,"idleMs":0,"reads":3724,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":2999.4362}
+- {"seed":3927,"count":10000,"totals":[1240,1256,1310,1220,1215,1272,1247,1240],"reads":13715,"updates":18747,"maxRetained":2}
+- elapsedMs=5023 rounds=203 executed=1344 expected=1344 expired=136 rejected=144 thrown=24 peak=8 pending=0 p95ms=33.471 handles=265 privateBytes=10559488 cpuMs=188 gc2=0
+- {"seed":3929,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

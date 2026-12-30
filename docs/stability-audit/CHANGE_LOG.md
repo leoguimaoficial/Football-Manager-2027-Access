@@ -1856,3 +1856,11 @@ Origin be9e4b5. The same logging profile commands reproduced duplicate entries w
 ## BUG-057 — Reject malformed version fields with the same validation result
 
 Origin c86f5d1. Run `./.tools/dotnet/dotnet.exe test installer/FM27Access.Installer.Tests -c Release --filter "FullyQualifiedName~SemanticVersionRejectsMalformedComponents|FullyQualifiedName~OfficialVersionsSortSemantically"`. All six checks failed before correction. The corrected parser rejected the five malformed values with InvalidDataException. A synthetic catalog retained its three valid releases in semantic order and skipped the bad entries. See artifacts/stability-version-before.log and stability-version-after.log. The test used only a local in-memory handler. Rollback with git revert 179ef09.
+
+## BUG-058 — Remove a partial file only when this attempt created it
+
+Origin 179ef09. Run `./.tools/dotnet/dotnet.exe test installer/FM27Access.Installer.Tests -c Release --filter "FullyQualifiedName~DownloadPreservesExistingPartial|FullyQualifiedName~CancelledDownload"`. Both the unsuccessful response and a file collision deleted an earlier .part file. The corrected tests preserved its bytes and the previous download. Cancellation after the first write still cleaned its own file. See artifacts/stability-download-before.log and stability-download-final.log. Rollback with git revert 645e692.
+
+## BUG-059 — Give each guide request a unique staging path
+
+Origin 179ef09. Run `./.tools/dotnet/dotnet.exe test installer/FM27Access.Installer.Tests -c Release --filter "FullyQualifiedName~GuideRefreshDoesNotTouch|FullyQualifiedName~InvalidGuideLeaves"`. The original online and offline fixtures both lost the earlier guide staging file. The corrected cases preserved the earlier file and removed their own temporary files. An invalid document left the old guide intact. All six download and guide checks passed using only a local handler. See artifacts/stability-download-before.log and stability-download-final.log. Rollback with git revert 645e692.
