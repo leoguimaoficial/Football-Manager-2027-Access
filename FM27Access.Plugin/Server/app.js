@@ -961,6 +961,9 @@ FM.core = {
       // server log is the only place a companion-side failure can be seen.
       clearTimeout(abortTimer);
       FM.core.clog('refresh failed: ' + (err && err.message ? err.message : err));
+      // The native screen may already have changed. Retain the old index
+      // for cursor memory, but require a fresh observation before navigation.
+      FM.core.historyReady = false;
       FM.core.refreshing = false;
       FM.core.refreshFails++;
       FM.core.pendingHard = FM.core.pendingHard || !!hard;

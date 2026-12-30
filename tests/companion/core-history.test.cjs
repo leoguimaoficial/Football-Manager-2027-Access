@@ -609,6 +609,24 @@ test('a superseded retry cannot replace a newer screen after recovery', async ()
  assert.equal(replacements,1);
 });
 
+test('failed body reads cannot authorize a history command from the former index', async () => {
+ const s = create(true);
+ s.context.AbortController = AbortController;
+ s.context.FMTOKEN = 'old-inbox';
+ s.core.historyReady = true;
+ s.context.fetch = async () => { throw Error('Disconnected'); };
+ s.core.refresh();
+ await s.core.bodyRequest;
+ let sends = 0;
+ const move = s.core.historyCommand('back', () => sends++);
+ await Promise.resolve();
+ assert.equal(sends,0);
+ s.land(4);
+ await move;
+ assert.equal(sends,1);
+ assert.equal(s.core.historyMove.from,4);
+});
+
 test('a transient failure still receives its scheduled retry without another read', async () => {
  const s = create(true);
  s.context.AbortController = AbortController;

@@ -27,6 +27,7 @@ Version 0.1.0 is the first public release.
 - Keep the inbox search return intact when closing a message with Escape or its Close button, even during repeated key presses.
 - Close a search list once when Escape and focus loss overlap, and recover from a lost reply without repeating the close.
 - Prevent an old retry from replacing the screen after a newer refresh succeeds.
+- Wait for a confirmed history position after a failed screen read before sending Back or Forward.
 
 ## [0.10.0] - 2026-12-29
 
