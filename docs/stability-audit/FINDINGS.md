@@ -603,3 +603,7 @@ P1, PanelTracker. When an inner loading screen closed, the outer one acquired an
 ## EXP-001 — Dialog close clears the restored reading profile
 
 P1, PanelClosedPatch.Postfix. The test host restored Home and activated its profile. The hook then cleared the active profile. Isolated 6f3539b on codex/stability-panel-profile. No change to the audit candidate pending native qualification.
+
+## BUG-010 — Closing a browsed window restores its closed instance
+
+P1, PanelTracker.OnPanelClosed. Cycling to a stacked window or jumping to its Continue control left that window in history. The next close restored its own stale entry. Fixed in 16a35ec.
