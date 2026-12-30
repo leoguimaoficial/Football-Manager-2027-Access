@@ -44,7 +44,7 @@ internal static class PlayerNameRequests
     // Flag links and scatter points can coexist; one must not reset the other's requests.
     private static readonly SessionState Players = new();
     private static readonly SessionState Entities = new();
-    private static readonly Dictionary<ulong, (SessionState State, string Session, int Reference)> Pending = new();
+    private static readonly Dictionary<(ulong Key, int Reference), (SessionState State, string Session, int Reference)> Pending = new();
     // A cached native property can call back inside Request, before it returns
     // the temporary key. Unity calls and these requests run on the main thread.
     private static (SessionState State, string Session, int Reference)? Issuing;
@@ -126,7 +126,7 @@ internal static class PlayerNameRequests
                 state.Names.Clear();
                 state.Asked.Clear();
                 state.Unanswered.Clear();
-                foreach (var key in new List<ulong>(Pending.Keys))
+                foreach (var key in new List<(ulong Key, int Reference)>(Pending.Keys))
                     if (ReferenceEquals(Pending[key].State, state)) Pending.Remove(key);
             }
             if (state.Names.TryGetValue(id, out var name)) return name;
@@ -154,7 +154,7 @@ internal static class PlayerNameRequests
             if (nameNode != null)
                 lock (Gate)
                     if (!state.Names.ContainsKey(id))
-                        Pending[nameNode.Key.m_key] = (state, session, id);
+                        Pending[(nameNode.Key.m_key, id)] = (state, session, id);
         }
         catch (Exception ex)
         {
@@ -184,16 +184,6 @@ internal static class PlayerNameRequests
     {
         try
         {
-            (SessionState State, string Session, int Reference) request;
-            lock (Gate)
-            {
-                if (!Pending.Remove(key.m_key, out request))
-                {
-                    if (!Issuing.HasValue) return;
-                    request = Issuing.Value;
-                }
-                if (request.State.Session != request.Session) return;
-            }
             string link = value?.AsString();
             if (!EntityLinkName.TryParse(link, out int reference, out string name))
             {
@@ -201,14 +191,16 @@ internal static class PlayerNameRequests
                 return;
             }
             string clean = SyntheticTables.CleanOrNull(name);
-            if (clean == null || reference != request.Reference)
-            {
-                Degrade.Note($"[PlayerNameRequests] name answer reference 0x{reference:x8} does not identify request 0x{request.Reference:x8}; ignored");
-                return;
-            }
+            if (clean == null) return;
             lock (Gate)
             {
-                // Both the one-shot request and its answer identify this exact record/session.
+                // A late callback can share a recycled node key with a new
+                // request. Only consume the entry belonging to the answer.
+                if (!Pending.Remove((key.m_key, reference), out var request))
+                {
+                    if (!Issuing.HasValue || Issuing.Value.Reference != reference) return;
+                    request = Issuing.Value;
+                }
                 if (request.State.Session != request.Session) return;
                 request.State.Names[reference] = clean;
                 _lastAnswerAt = NativeValueRevision.Next();
