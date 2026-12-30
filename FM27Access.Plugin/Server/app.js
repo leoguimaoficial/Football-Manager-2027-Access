@@ -36,6 +36,7 @@ FM.core = {
   deliveredScreen: null,
   confirmedScreen: null,
   screenEventRevision: 0,
+  bodyVisit: 0,
   // A reconnect can confirm the same owner after an unobserved visit.
   // Track all observations for body ordering, separately from visit changes.
   screenObservation: 0,
@@ -1077,6 +1078,7 @@ FM.core = {
       if (!document.getElementById('fmscore')) FM.core.clearCommentary();
       var changedOwner = b.t && FM.core.screenIdentity(b.t) !== FM.core.screenIdentity(FMTOKEN);
       if (changedOwner) {
+        FM.core.bodyVisit++;
         // A body can also cross screens without a preceding notification.
         // A late page turn must not survive a return to the old token.
         FM.tablepager?.turns?.clear();
@@ -1278,12 +1280,22 @@ FM.core = {
     }).finally(function () { clearTimeout(timer); });
   },
 
+  // HTTP can reveal a departure and return between two stream ticks.
+  // Both observations belong to the command's originating visit.
+  captureVisit: function () {
+    var owner = FM.core.screenIdentity(FMTOKEN);
+    var revision = FM.core.screenEventRevision;
+    var bodyVisit = FM.core.bodyVisit;
+    return function () {
+      return owner === FM.core.screenIdentity(FMTOKEN) && revision === FM.core.screenEventRevision
+        && bodyVisit === FM.core.bodyVisit;
+    };
+  },
   command: function (u, result, failed, options) {
     // A local calendar must not keep deferring the result of another command.
     // Its native popup was already closed after reading the controller.
     if (FM.date && FM.date.openId && !FM.date.picking && !/^\/date\/(cal|set)(\?|$)/.test(u)) { FM.date.teardown(); }
-    var owner = FM.core.screenIdentity(FMTOKEN);
-    var revision = FM.core.screenEventRevision;
+    var currentVisit = FM.core.captureVisit();
     var target = /[?&]id=([^&]*)/.exec(u), targetId = target ? decodeURIComponent(target[1]) : null;
     if (/^\/activate(\?|$)/.test(u)) {
       // The pager owns the handoff when a page edge disables its button.
@@ -1295,7 +1307,7 @@ FM.core = {
     return FM.core.requestText(u, options).then(function (t) { result(t); return t; }).catch(function (err) {
       // A superseded interaction can decline the generic feedback while
       // still recording the failure and completing its own cleanup.
-      var current = owner === FM.core.screenIdentity(FMTOKEN) && revision === FM.core.screenEventRevision;
+      var current = currentVisit();
       var reportFailure = !failed || failed(err, current) !== false;
       // Query strings can contain personal form values; diagnostics need only
       // the route. A late failure must not speak over a different native screen.
@@ -1396,8 +1408,7 @@ FM.core = {
   // An action whose reply IS the feedback (a stepper's new value, a slider's clamped value,
   // "Set to X", or an error). Speak the reply and resync while the same screen is current.
   sayPost: function (u, options, edit) {
-    var owner = FM.core.screenIdentity(FMTOKEN);
-    var revision = FM.core.screenEventRevision;
+    var currentVisit = FM.core.captureVisit();
     function latest() {
       return !edit || FM.core.toggles[edit.id] === edit.guard && edit.guard.latest === edit.order;
     }
@@ -1405,7 +1416,7 @@ FM.core = {
       if (edit) { FM.core.answerToggle(edit.id, edit.guard); }
       // A completed edit on a departed form must not speak over the new
       // screen or start a second read there. Name updates keep the same owner.
-      if (owner !== FM.core.screenIdentity(FMTOKEN) || revision !== FM.core.screenEventRevision) { return; }
+      if (!currentVisit()) { return; }
       // Earlier submissions can finish after a newer edit. Preserve the
       // authoritative read, but only announce the latest submitted value.
       if (latest()) FM.core.say(t);
@@ -1456,7 +1467,7 @@ FM.core = {
     if (document.querySelector('table[data-takers]')) { return FM.takers.panelAct(id); }
     var send = function () {
       var owner = FM.core.screenIdentity(FMTOKEN);
-      var revision = FM.core.screenEventRevision;
+      var currentVisit = FM.core.captureVisit();
       var buttonAction = FM.core.beginButtonAction(history, owner);
       FM.core.rememberNativeAction(id);
       var edit = history && history.type === 'checkbox'
@@ -1473,7 +1484,7 @@ FM.core = {
         if (edit) { FM.core.answerToggle(id, edit.guard); }
         // The new screen may already have an action on the same id. Complete
         // the original bookkeeping without clearing its successor's handoff.
-        if (owner !== FM.core.screenIdentity(FMTOKEN) || revision !== FM.core.screenEventRevision) {
+        if (!currentVisit()) {
           if (menuMove || closingMessage) { FM.core.refresh(); }
           return t;
         }
@@ -1512,10 +1523,9 @@ FM.core = {
   // screen, the SSE screen event refreshes on its own. Only an error (the element vanished) is
   // surfaced and resynced, so a checked radio the game rejected can never be left showing.
   actradio: function (id, refreshResult) {
-    var owner = FM.core.screenIdentity(FMTOKEN);
-    var revision = FM.core.screenEventRevision;
+    var currentVisit = FM.core.captureVisit();
     return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
-      if (owner !== FM.core.screenIdentity(FMTOKEN) || revision !== FM.core.screenEventRevision) { return; }
+      if (!currentVisit()) { return; }
       if (FM.core.actResult(t)) { FM.core.refresh(); }
       // Competition metrics replace a same-screen ranking. Read it in this
       // document as well as through the server's native settle notifications.
