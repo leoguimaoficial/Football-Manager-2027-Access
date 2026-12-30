@@ -41,9 +41,8 @@ public sealed class StreamedTableReader<TRow>
     public sealed class Result
     {
         public readonly List<TRow> Rows;
-        // The read stopped short of the rows it was asked for because a budget ran out: this window
-        // is INCOMPLETE, and the rows missing from it are missing from the surface with no other
-        // signal. Distinct from MoreRows, which is the ordinary "the table continues past here".
+        // A spent budget or a row recycled before capture left a gap in this
+        // window. MoreRows is the ordinary "the table continues past here".
         public readonly bool Incomplete;
         // A row exists immediately past the window that was read. For an unpaged caller that means
         // the table was cut off; for a paged one it just means there is a next page.
@@ -86,16 +85,20 @@ public sealed class StreamedTableReader<TRow>
         {
             if (ops.NowMs() - start >= _totalBudgetMs) { incomplete = true; break; }
             int pending0 = ops.ScrollAndCheckReady(idx);
-            if (pending0 < 0) return new Result(rows, false, false); // past the last row
+            if (pending0 < 0) return new Result(rows, incomplete, false); // past the last row
             var (row, captured) = SettleRow(ops, idx, pending0, start);
             // Not captured means the row was already ready at scroll, a budget was spent before a
             // poll, or a budget cut a stuck row off: all three read once, at the row's honest
             // current state.
-            rows.Add(captured ? row : ops.ReadRow(idx));
+            var model = captured ? row : ops.ReadRow(idx);
+            // Keep a missing row's position for consumers that use native
+            // indices. The renderer skips the null and reports the gap.
+            if (model is null) incomplete = true;
+            rows.Add(model);
         }
         // Stopped at the cap (not a missing row, not the budget): more rows only if a further row
         // actually exists, so a window ending exactly on the last row does not falsely claim more.
-        bool moreRows = !incomplete && idx == end && ops.ScrollAndCheckReady(end) >= 0;
+        bool moreRows = idx == end && ops.ScrollAndCheckReady(end) >= 0;
         return new Result(rows, incomplete, moreRows);
     }
 

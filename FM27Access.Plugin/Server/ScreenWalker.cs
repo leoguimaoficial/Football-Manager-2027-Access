@@ -1989,6 +1989,7 @@ internal static class ScreenWalker
                 if (t.Rows == null || into.Rows == null) continue;
                 if (!SameColumns(into, t)) continue;
                 into.Rows.AddRange(t.Rows);
+                into.Truncated |= t.Truncated;
                 items.RemoveAt(i);
             }
 

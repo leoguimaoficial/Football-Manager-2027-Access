@@ -7,6 +7,27 @@ namespace FM27Access.Tests;
 
 public class StreamedTableReaderTests
 {
+    [Theory]
+    [InlineData(true, 50, false)]
+    [InlineData(false, 50, false)]
+    [InlineData(true, 3, true)]
+    public void ARecycledRowIsAnOmissionAndDoesNotHideLaterRows(bool recycledDuringPoll, int limit, bool moreRows)
+    {
+        var reader = new StreamedTableReader<string?>(limit, 300, 8000);
+        var result = reader.Read(new StreamedTableReader<string?>.Ops
+        {
+            ScrollAndCheckReady = index => index >= (moreRows ? 4 : 3) ? -1 : index == 1 && recycledDuringPoll ? 1 : 0,
+            PollAndRead = index => (0, null),
+            ReadRow = index => index == 1 ? null : $"Player {index}",
+            Sleep = () => { },
+            NowMs = () => 0,
+        });
+
+        Assert.True(result.Incomplete);
+        Assert.Equal(moreRows, result.MoreRows);
+        Assert.Equal(new[] { "Player 0", null, "Player 2" }, result.Rows);
+    }
+
     // A scripted harness: a virtual clock that Sleep advances, ScrollAndCheckReady gated by a row
     // count, and per-row "not-ready cell" sequences. Each row's sequence is consumed first by
     // ScrollAndCheckReady (the initial pending count) then by PollAndRead (subsequent polls), repeating

@@ -2906,7 +2906,7 @@ internal static class HtmlRenderer
         // is none. An incomplete page IS a gap in what the player can read, so it still says so.
         if (t.Truncated)
             sb.Append("<p>").Append(ServerText.Escape(Speech.Degrade.Unreadable))
-              .Append(" all of this page, showing ").Append(t.Rows.Count).Append(" rows.</p>");
+              .Append(" all of this page, showing ").Append(t.Rows.Count(row => row != null)).Append(" rows.</p>");
         sb.Append(BuildPager(tablePath, t.Page, t.PageCount, "b", tableId));
     }
 
@@ -2922,7 +2922,7 @@ internal static class HtmlRenderer
             if (!IsBlankHeader(header.Text) || header.HeaderButton != null) return;
         foreach (var row in table.Rows)
         {
-            if (row.Cells.Count != 3 || row.Cells[0].Elements.Count != 1
+            if (row == null || row.Cells.Count != 3 || row.Cells[0].Elements.Count != 1
                 || !row.Cells[0].Elements[0].CanActivate || row.Cells[1].Elements.Count != 1
                 || row.Cells[2].Elements.Count != 1 || row.Cells[1].Elements[0].CanActivate
                 || row.Cells[2].Elements[0].CanActivate) return;
@@ -3858,7 +3858,7 @@ internal static class HtmlRenderer
         }
         sb.Append("</tbody></table>");
         if (t.Truncated)
-            sb.Append("<p>Table truncated to the first ").Append(t.Rows.Count).Append(" nations.</p>");
+            sb.Append("<p>Nation list incomplete. Showing ").Append(t.Rows.Count(row => row != null)).Append(" nations.</p>");
     }
 
     // The Player Search condition list as one semantic table: Enabled | If/And | Condition |
@@ -3964,7 +3964,7 @@ internal static class HtmlRenderer
         }
         sb.Append("</tbody></table>");
         if (t.Truncated)
-            sb.Append("<p>Table truncated to the first ").Append(t.Rows.Count).Append(" conditions.</p>");
+            sb.Append("<p>Condition list incomplete. Showing ").Append(t.Rows.Count(row => row != null)).Append(" conditions.</p>");
     }
 
     // One element of a condition row's Value cell: a dropdown (and a combobox, which opens its
@@ -4127,10 +4127,10 @@ internal static class HtmlRenderer
 
         if (f.LoadFailed)
             sb.Append("<p>").Append(ServerText.Escape(Degrade.Unreadable)).Append(" fixture list</p>");
-        // The schedule is read whole, so this is not a page boundary — it fires only when the read
-        // ran out of budget, which means fixtures really are missing from both tables above.
+        // The schedule is read whole. A truncated read means fixtures are
+        // missing from the combined tables, including a recycled row.
         if (f.Truncated)
-            sb.Append("<p>Fixture list incomplete: only the first ")
+            sb.Append("<p>Fixture list incomplete: only ")
               .Append(played.Count + upcoming.Count).Append(" fixtures could be read.</p>");
     }
 
