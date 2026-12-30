@@ -1263,3 +1263,7 @@ P1 model, AccessibilityServer. The event loop probed only the server-wide runnin
 ## RACE-127 — An abandoned screen walk left the wrong speech profile active
 
 P1 model, AccessibilityServer. An interrupted multi-panel read left the first walked panel active for speech after the caller timed out. A thrown adapter had the same effect. Restore the current navigation owner when the walk or render exits. Fixed in 2067c88.
+
+## RACE-128 — Streamed table reads used an unrelated speech profile
+
+P1 model, StreamedTableLoader and FixtureScheduleLoader. A second panel could restore its speech profile between frames, leaving the first table’s rows and headers under the wrong rules. Each load now passes its owner to the dispatcher wrapper, which restores current speech in a finally scope. Fixed in 31e8c9a.

@@ -718,3 +718,14 @@ Run `node tests/stability/navigation-browser.cjs 3510 1000000 paced 300` from 10
 - {"seed":3542,"count":10000,"totals":[1208,1340,1299,1209,1242,1268,1213,1221],"reads":13669,"updates":18673,"maxRetained":2}
 - elapsedMs=5030 rounds=202 executed=1344 expected=1344 expired=112 rejected=160 thrown=16 peak=8 pending=0 p95ms=35.945 handles=272 privateBytes=10764288 cpuMs=250 gc2=0
 - {"seed":3544,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## Combined gate streamProfiles — 31e8c9a
+
+69 commands and Release passed. 1755 mod, seven script suites, 73 installer, 271 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The table ownership fixture covered all 20 changing-window cases and the failing read. Zero wrong profile reads or leaked speech profiles. Explicit Debug with developer tools also compiled the census path. Production Release was rebuilt separately. Staged tree 5d18a47b71f74714ed725ede88b577be94a94150. Logs artifacts/stability-gatestreamProfiles-*.log and stability-streamProfiles-build.log.
+
+- seed=3545 frames=50000 valid=19956 rejected=30044 elapsedMs=421
+- seed=3547 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4597 handles=275
+- {"seed":3548,"count":2000,"totals":[221,241,244,253,283,255,265,238],"pauses":0,"idleMs":0,"reads":3756,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3022.9022}
+- {"seed":3549,"count":10000,"totals":[1213,1220,1230,1314,1257,1263,1269,1234],"reads":13796,"updates":18801,"maxRetained":2}
+- elapsedMs=5035 rounds=203 executed=1336 expected=1336 expired=168 rejected=120 thrown=26 peak=8 pending=0 p95ms=35.094 handles=266 privateBytes=10559488 cpuMs=203 gc2=0
+- {"seed":3551,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
