@@ -1164,3 +1164,9 @@
 - P1, origin 85981d5, candidate f6bb2b6. Run `node tests/stability/pitch-browser.cjs`. On a cell with role and instructions but no move handle, a hard refresh closed the menu. Expected visible, observed hidden (artifacts/stability-pitch-role-only-before.log).
 - Keep the menu only when its owner and highlighted command still match. With the same handles, the instructions item retained focus. When its handle changed, focus returned to the player.
 - All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3067 and 10,000 value transitions at seed 3068. Release passed. Controlled Chromium only. Rollback with git revert f6bb2b6.
+
+## RACE-081 — Honor renewed intent during a remote instruction read
+
+- P1, origin c791962, candidate 5e6f5ac. Run `node tests/stability/companion-browser.cjs`. Press Down, Escape and Home before the remote read returns. Expected the first setting, observed a collapsed control (artifacts/stability-remote-reopen-before.log).
+- Treat focus loss as cancellation. Start a fresh key buffer on renewed input while keeping the same pending read. Limit loading feedback to the active control.
+- After, Home selected Hold once. Tab and return without input stayed collapsed. A new Enter loaded the actual option and ignored the earlier End. All 28 commands and Release passed in cumulative gate 54. Controlled Chromium only. Rollback with git revert 5e6f5ac.

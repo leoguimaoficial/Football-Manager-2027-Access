@@ -759,3 +759,7 @@ P1, FM.pitch.restoreMove returned to the origin as the move identity changed. Th
 ## A11Y-076 — Refresh dismissed the pitch menu without a move handle
 
 P1, FM.pitch.restoreMenu required a move handle even for an unchanged role or instructions menu. Use the first available command identity, and verify that the selected action still matches. Fixed in f6bb2b6.
+
+## RACE-081 — A cancelled instruction read ignored new input
+
+P1, Escape marked the in-flight read cancelled and a new key could not reactivate it. Leaving the select also left old movement keys eligible on return. Discard abandoned keys and reuse the read only on renewed input. Fixed in 5e6f5ac.
