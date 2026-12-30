@@ -187,8 +187,10 @@ internal sealed class SetPieceFrequencyHandle : ServerHandles.Handle
         return true;
     }
 
-    public override string Activate()
+    private string ResolveChecks(out List<VisualElement> checks)
     {
+        checks = null;
+        if (!TryValidate(out var error)) return error;
         var rows = SetPieceFrequencies.CollectRows(Table);
         if (Row < 0 || Row >= rows.Count)
             return "That routine is no longer listed. Refresh.";
@@ -196,32 +198,44 @@ internal sealed class SetPieceFrequencyHandle : ServerHandles.Handle
         if (SetPieceFrequencies.FirstRowText(row) != ServerText.Clean(Routine))
             return "The routines changed. Refresh.";
 
-        var checks = SetPieceFrequencies.CollectCheckboxes(row);
+        checks = SetPieceFrequencies.CollectCheckboxes(row);
         if (checks.Count != 3)
         {
             Degrade.Note($"set-piece frequency: row holds {checks.Count} checkboxes, expected 3; refusing");
             return "The game did not expose that setting. Refresh.";
         }
 
+        if (Col < 0 || Col >= checks.Count) return "That setting is no longer listed. Refresh.";
+        return null;
+    }
+
+    public override string Activate()
+    {
+        var error = ResolveChecks(out var checks);
+        if (error != null) return error;
         var target = checks[Col].Cast<SI.Bindable.SICheckBox>();
         if (target.value) return "Activated " + Option;   // already the game's selection: no-op
+        if (!target.enabledInHierarchy) return "That frequency is disabled.";
 
         // The game's own commit path: the checkbox click dispatches the frequency event. Clicking
         // an UNCHECKED box always sets its frequency; only un-checking commits nothing, and this
         // handle never un-checks.
-        target.SimulateCheckboxClick();
-        if (!target.value)
+        try { target.SimulateCheckboxClick(); }
+        catch (System.Exception ex) { ServerText.LogBackground("Routine frequency click interrupted: " + ex.Message); }
+        // A callback can commit the tick, rebuild the row or close the popup.
+        // Never clear siblings belonging to a different routine or control.
+        if (ResolveChecks(out var current) != null || current[Col].Pointer != target.Pointer || !target.value)
         {
-            Degrade.Note("set-piece frequency: click did not tick the target checkbox");
-            return "The game did not apply " + Option + ". Reopen the popup.";
+            Degrade.Note("set-piece frequency: could not verify the original checkbox after the click");
+            return "Could not confirm " + Option + ". Reopen the popup to check the frequency.";
         }
 
         // The game re-syncs sibling ticks only when the popup is rebuilt; mirror that state now so
         // the next read shows the one frequency the model holds.
-        for (int i = 0; i < checks.Count; i++)
+        for (int i = 0; i < current.Count; i++)
         {
             if (i == Col) continue;
-            var sibling = checks[i].Cast<SI.Bindable.SICheckBox>();
+            var sibling = current[i].Cast<SI.Bindable.SICheckBox>();
             if (sibling.value) sibling.SetValueWithoutNotify(false);
         }
         return "Activated " + Option;
