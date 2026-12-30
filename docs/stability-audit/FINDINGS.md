@@ -807,3 +807,7 @@ P1, the table pager checked only its owner token. Leaving and returning to the s
 ## RACE-088 — An HTTP-only screen round trip revived an old action
 
 P1, FM.core.act and related feedback relied on the screen token and the stream revision. Two intervening bodies could expose another page and return before the stream tick. Bind replies to both kinds of observation. Fixed in b05f8fc.
+
+## RACE-089 — Delayed readouts interrupted a subsequent visit
+
+P1, Alt+I, Continue status and match readouts accepted old speech after a body-only screen round trip. A tap from the earlier visit could also turn a fresh press into a double tap. Reuse the visit guard for all three. Fixed in ac3f8a7.

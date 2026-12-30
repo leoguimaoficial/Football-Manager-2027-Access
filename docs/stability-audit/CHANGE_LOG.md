@@ -1224,3 +1224,9 @@
 - P1, origin 1560642, candidate b05f8fc. Run `node tests/stability/companion-browser.cjs`. Hold an activation, deliver two bodies that leave and return to the report, then refuse the action. The refusal spoke and triggered another body (artifacts/stability-visit-only-body-before.log).
 - Capture the document visit alongside the stream revision for form actions, edit replies and failures. A name-only revision remains eligible.
 - After, old button, radio, text and lost-response cases produced no stale speech or refresh. The current refusal remained audible. The expanded fixture first reused an existing identifier, then mistakenly awaited its deliberately held edit. Renamed the fixture and corrected dispatch. Stopped the obsolete isolated browser run and verified its child exited. All 19 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3096 and 10,000 value transitions at seed 3097. Release passed. Controlled Chromium only. Rollback with git revert b05f8fc.
+
+## RACE-089 — Scope status, descriptions and match taps to a visit
+
+- P1, origin bac4df0, candidate ac3f8a7. Run `node tests/stability/companion-browser.cjs`. Hold three readouts while two bodies leave and return to the same page. All three old replies spoke (artifacts/stability-visit-readout-before.log).
+- Capture the visit for each read and tap. Keep the existing double-tap timing and order for a continuous visit.
+- After, all three old replies stayed silent. Fresh readings and name-only updates worked. The command fixture verified a new tap did not inherit a previous visit. All 20 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3098 and 10,000 value transitions at seed 3099. Release passed. Controlled Chromium only. Rollback with git revert ac3f8a7.
