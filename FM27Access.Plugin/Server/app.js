@@ -5191,6 +5191,7 @@ FM.navigator = {
     FM.navigator.wantFocus = false;
     var first = FM.navigator.treeItems()[0];
     if (first) { FM.navigator.focusTreeItem(first); }
+    else if (input) { input.focus(); }
   },
 
 
@@ -5322,6 +5323,10 @@ FM.navigator = {
       FM.navigator.focusTreeItem(cur && items.indexOf(cur) >= 0 ? cur : items[0]);
       return;
     }
+    // A query can hide the whole tree. In that case this page still owns
+    // the browser. Let the player revise the filter without opening a modal.
+    var input = FM.navigator.input();
+    if (input) { input.focus(); return; }
     FM.navigator.changeModal(true);
   },
 

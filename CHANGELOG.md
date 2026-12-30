@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Focus the menu search field with Alt+M when the current filter has no results.
 - Prevent repeated menu navigation, open and close commands while the next screen is still loading.
 - Let Alt+M open the menu browser after returning to a screen while a previous request is still pending.
 - Return to the message list with Alt+Left when a new inbox visit reuses the previous email button's ID.
