@@ -911,3 +911,15 @@ P1, FM.core.requestText and FM.dropdown.resolve. In the command model a token ro
 ## RACE-097 — The final squad read can follow a player into a later visit
 
 P2, FM.dropdown.resolve. The last role update remained eligible after a body-only departure and return. Use the selection visit for the delayed reread. Fixed in 05730b1.
+
+## BUG-015 — A malformed audio switch enables a pending sound
+
+P2, FM.soundsettings.load. Coercing a string such as false to truthy could enable the wing drones and activate pending levels. Require a real boolean and finite slider values. Fixed in 3e8711e.
+
+## BUG-016 — An inherited name can schedule a phantom metronome
+
+P2, FM.metronome.set. A property inherited from the object prototype could start a beat chain for an unknown zone. Check the map's own keys. Fixed in 3e8711e.
+
+## BUG-017 — An inherited name reaches the sound source
+
+P2, FM.audio.play and playDirect. A prototype property could be passed as a decoded buffer. Store decoded buffers in a dictionary without inherited keys. Fixed in 3e8711e.

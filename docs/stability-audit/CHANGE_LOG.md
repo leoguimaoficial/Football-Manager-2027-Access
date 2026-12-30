@@ -1325,3 +1325,15 @@
 ## RACE-097 — Retire the delayed squad read on a screen change
 
 - P2, origin 65728f6. Run `node tests/stability/companion-browser.cjs`. The captured two-second callback issued request 254 after the return at request 253 (artifacts/stability-final-read-before.log). After, the callback makes no extra request. A names-only update still refreshes the squad and preserves focus. Controlled Chromium only. Rollback with git revert 05730b1.
+
+## BUG-015 — Respect the saved audio switch type
+
+- P2, origin 7a7806a. Run `node --test tests/companion/audio-startup.test.cjs`. The delayed settings model enabled wingdrones for the string false (artifacts/stability-bad-cues-model-before.log). After, both switches stay off, no source starts and the nonfinite master value is ignored. Rollback with git revert 3e8711e.
+
+## BUG-016 — Use only mapped possession zones
+
+- P2, origin 7a7806a. The first model lacked timer stubs (artifacts/stability-bad-cues-before.log). With a controlled timer, constructor set the timer to 1 instead of null (artifacts/stability-bad-cues-model-before.log). After, three such labels schedule no beats. Rollback with git revert 3e8711e.
+
+## BUG-017 — Restrict playback to decoded buffers
+
+- P2, origin 7a7806a. A controlled audio graph rejected the unexpected source creation (artifacts/stability-bad-cues-model-before.log). After, unknown cues and replay markers create no sources. All 17 audio cases passed. All 20 targeted commands passed including 1747 mod, seven scripts, 232 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3144 and 10,000 value transitions at seed 3145. Release passed. No real device or game audio was used. Rollback with git revert 3e8711e.
