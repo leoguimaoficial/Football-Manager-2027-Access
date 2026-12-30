@@ -356,6 +356,72 @@ public sealed class InstallationTests
         Assert.Null(new InstallationStateService().Read(f.Game));
         Assert.False(File.Exists(Distribution.Target(f.Game, Distribution.PluginRoot + "FM27Access.Host.dll")));
     }
+    [Theory]
+    [InlineData("files")]
+    [InlineData("item")]
+    [InlineData("path")]
+    [InlineData("kind")]
+    public void DamagedReceiptIsReportedBeforeAnyFileChanges(string failure)
+    {
+        using var f = new Fixture();
+        var state = new InstallationStateService();
+        var path = InstallationStateService.StatePath(f.Game, "installation.json");
+        var item = new InstalledFile(Distribution.PluginRoot + "FM27Access.Plugin.dll", new string('0', 64), "mod", true);
+        InstalledFile[] files = failure switch
+        {
+            "files" => null!,
+            "item" => [null!],
+            "path" => [item with { Path = null! }],
+            _ => [item with { Kind = null! }]
+        };
+        Distribution.Save(path, new InstallationReceipt(1, "0.10.0", files, DateTimeOffset.UnixEpoch));
+        var before = File.ReadAllBytes(path);
+        Assert.Throws<InvalidDataException>(() => state.Read(f.Game));
+        Assert.Equal(before, File.ReadAllBytes(path));
+    }
+
+    [Theory]
+    [InlineData("item")]
+    [InlineData("path")]
+    [InlineData("kind")]
+    public void MalformedPackageEntryIsRejectedAsInvalidData(string failure)
+    {
+        using var f = new Fixture();
+        var item = f.Manifest.Files[0];
+        var malformed = failure switch
+        {
+            "item" => null!,
+            "path" => item with { Path = null! },
+            _ => item with { Kind = null! }
+        };
+        var manifest = f.Manifest with { Files = [malformed, .. f.Manifest.Files[1..]] };
+        Assert.Throws<InvalidDataException>(() => Distribution.Validate(manifest));
+    }
+
+    [Theory]
+    [InlineData("entries")]
+    [InlineData("item")]
+    [InlineData("path")]
+    [InlineData("backup")]
+    public async Task DamagedJournalRemainsAvailableForRecovery(string failure)
+    {
+        using var f = new Fixture();
+        var path = InstallationStateService.StatePath(f.Game, "journal.json");
+        var item = new JournalEntry(Distribution.PluginRoot + "FM27Access.Plugin.dll", null, new string('0', 64), "transaction/0.bin");
+        JournalEntry[] entries = failure switch
+        {
+            "entries" => null!,
+            "item" => [null!],
+            "path" => [item with { Path = null! }],
+            _ => [item with { Backup = null! }]
+        };
+        Distribution.Save(path, new TransactionJournal(1, "applying", null, null, entries));
+        var before = File.ReadAllBytes(path);
+        await Assert.ThrowsAsync<InvalidDataException>(() => f.Service().RecoverAsync(f.Game, default));
+        Assert.Equal(before, File.ReadAllBytes(path));
+        Assert.Equal("other mod", File.ReadAllText(Distribution.Target(f.Game, "BepInEx/plugins/UserMod/mod.dll")));
+    }
+
     [Fact] public async Task RecoveryRestoresInterruptedDurableJournal()
     {
         using var f = new Fixture(); string relative = Distribution.PluginRoot + "FM27Access.Plugin.dll";

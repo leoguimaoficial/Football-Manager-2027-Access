@@ -106,6 +106,7 @@ public static class Distribution
         long total = 0;
         foreach (var f in m.Files)
         {
+            if (f is null) throw new InvalidDataException("Invalid managed file entry.");
             Relative(f.Path);
             if (!paths.Add(f.Path) || !IsHash(f.Sha256) || f.Size < 0 || f.Size > 1024L * 1024 * 1024
                 || (f.Kind switch { "mod" => !IsModPath(f.Path), "loader" => !IsLoaderPath(f.Path), "config" => f.Path != "BepInEx/config/BepInEx.cfg", _ => true })

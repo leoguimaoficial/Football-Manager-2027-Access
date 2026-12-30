@@ -26,11 +26,11 @@ public sealed class InstallationStateService
         string path = StatePath(root, "installation.json");
         if (!File.Exists(path)) return null;
         var receipt = Distribution.Read<InstallationReceipt>(path);
-        if (receipt.Schema != 1 || receipt.Files.Length == 0) throw new InvalidDataException("Invalid installation receipt.");
+        if (receipt.Schema != 1 || receipt.Files is not { Length: > 0 }) throw new InvalidDataException("Invalid installation receipt.");
         SemVersion.Parse(receipt.Version);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var f in receipt.Files)
-            if (!seen.Add(Distribution.Relative(f.Path)) || !Distribution.IsHash(f.Sha256) || (f.Kind == "mod" ? !Distribution.IsModPath(f.Path)
+            if (f is null || !seen.Add(Distribution.Relative(f.Path)) || !Distribution.IsHash(f.Sha256) || (f.Kind == "mod" ? !Distribution.IsModPath(f.Path)
                 : f.Kind != "loader" || !Distribution.IsLoaderPath(f.Path))) throw new InvalidDataException("Unsafe installation receipt.");
         return receipt;
     }
@@ -366,11 +366,14 @@ public sealed class InstallationService
         string path = InstallationStateService.StatePath(root, "journal.json");
         if (!File.Exists(path)) return;
         var journal = Distribution.Read<TransactionJournal>(path);
-        if (journal.Schema != 1 || journal.Phase is not ("preparing" or "applying" or "committed")) throw new InvalidDataException("Unknown recovery journal.");
+        if (journal.Schema != 1 || journal.Phase is not ("preparing" or "applying" or "committed") || journal.Entries is null)
+            throw new InvalidDataException("Unknown recovery journal.");
         if (journal.Phase is "committed" or "preparing") { CleanupTransaction(root); return; }
         var changed = new List<JournalEntry>();
         foreach (var entry in journal.Entries)
         {
+            if (entry is null || string.IsNullOrWhiteSpace(entry.Path) || string.IsNullOrWhiteSpace(entry.Backup))
+                throw new InvalidDataException("Invalid recovery entry.");
             if (entry.Path != "BepInEx/config/BepInEx.cfg" && !Distribution.IsModPath(entry.Path) && !Distribution.IsLoaderPath(entry.Path))
                 throw new InvalidDataException("Unsafe recovery target.");
             if (!Regex.IsMatch(entry.Backup, @"^transaction/\d+\.bin$") || (entry.BeforeHash is not null && !Distribution.IsHash(entry.BeforeHash))
