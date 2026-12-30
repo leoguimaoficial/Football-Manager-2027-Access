@@ -1295,3 +1295,15 @@ P2, Companion. A completed flight retained its source and gain until an off sign
 ## BUG-052 — A completed preview retained its source
 
 P2, Companion. The preview controller kept the last source after natural completion. Clear its reference on the matching end event. Fixed in 05e7824.
+
+## RACE-130 — A stale source notification reached only the first stream
+
+P1 model, LiveValues and SseStreamer. A destructive counter let the first SSE connection consume a stale-source notice. Other clients could retain an obsolete native caption. Record a main-thread revision alongside the snapshot and acknowledge it independently per stream on successful full ticks. Fixed in 1eedb9d.
+
+## RACE-131 — An unchanged screen remained unavailable after a successful watch
+
+P1 model, InteractivePanels. The background watcher could recover without a new render, so the unavailable page could remain until manual refresh. Publish one recovery revision after the first good watch or render while preserving the render-only failure threshold. Fixed in 1eedb9d.
+
+## RACE-132 — A recovered panel notification was consumed by a single stream
+
+P1 model, SseStreamer. When another render recovered the panel query, a shared flag allowed only one stream to reread the same screen. Track the recovery revision per connection. Fixed in 1eedb9d.

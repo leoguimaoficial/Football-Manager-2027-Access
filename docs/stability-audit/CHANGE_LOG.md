@@ -1740,3 +1740,15 @@ The finished flight fixture previously retained both graph nodes. A duplicate on
 ## BUG-052 — Release previews when playback finishes
 
 The preview fixture previously retained the ended source. A delayed completion from a replaced preview now leaves the new source intact and the active preview releases on its own completion. See artifacts/stability-cue-preview-before.log and stability-cue-final.log. Controlled Web Audio only. Rollback with git revert 05e7824.
+
+## RACE-130 — Track source invalidation per connection
+
+Run `pwsh -NoProfile -File tests/stability/stale-source.ps1`. Before, only the first client refreshed for both a detached marker and a detached failure. After, both refreshed once. A failed full sample and a partial tick left the notice available. The 32-reader test covered 3,200 observations without a duplicate. See artifacts/stability-stale-multiple-before.log and stability-stale-multiple-final.log. Rollback with git revert 1eedb9d.
+
+## RACE-131 — Publish recovery on the first successful panel read
+
+Run `pwsh -NoProfile -File tests/stability/panel-recovery.ps1`. A failed render followed by a successful watch previously left the screen unchanged. Both clients now request a fresh body once, with no duplicate on the next render. Five consecutive render failures still halt the fixture despite successful watches. See artifacts/stability-panel-watch-before.log and stability-panel-watch-after.log. Rollback with git revert 1eedb9d.
+
+## RACE-132 — Acknowledge panel recovery independently for each connected client
+
+The panel-recovery fixture previously notified only one of two clients following successful rendering. Both now receive a refresh and neither repeats it. The six assertions passed in the controlled model. Actual native and concurrent Companion sessions remain pending. Rollback with git revert 1eedb9d.

@@ -763,3 +763,14 @@ Run started 2026-12-30T13:59:14.897Z with Chromium 149.0.7827.55. `node tests/st
 - Client SHA256 25fe92a0293772b1b164437e655cf6dbb9bd5581bee9fe9558114a9864b0829b and harness SHA256 3477e1b6f3f479e1c9ed9aa8689b3327eca027e5e3ad9c5dc8463f109ad6a81b. Morph SHA256 1acff8c8dd54939e4d3d4452014bbffe1fdd0be0cfb9a890b07318a58047b4b9.
 - 637 transitions, 88/88 activations, 79 injected failures, 1199 reads and 39 intentional pauses totaling 174.300 s. Median 1.60 ms and p95 2.80 ms excluding pauses. Runner CPU 1.03 s and browser CPU 5.04 s.
 - 10 samples. Queue 0–0, positions 13–13, history 33–33, runner handles 247–249, browser handles 1674–1696, sampled processes 4–4, pipes 6–6, runner timers 0–0 and listeners 51–66. Runner private memory 109342720–110731264 bytes, heap 52416944–53859064 bytes, external 4317263–4513871 bytes, buffers 150922–347530 bytes and 637 retained latency observations. Browser private memory 104087552–105050112 bytes, renderer backing 413018–447210 bytes, embedder heap 1503104–7824208 bytes. The short pilot validates measurement coverage. Concurrent independent fixtures and builds ran during the soak. Treat latency as descriptive. Offline navigation only.
+
+## Combined gate streamRecoveryFinal — 1eedb9d
+
+70 commands and Release passed. 1755 mod, seven script suites, 73 installer, 280 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. An earlier run passed all 70 commands and Release. The staged tree changed when the independent sampler and its evidence were committed during that run. The complete gate was repeated on the final tree. Seed 3591 covered 100 stale drops across 32 simulated streams. 2,378 refreshes and 822 already covered notifications accounted for all 3,200 observations. Six panel recovery assertions passed including the five-failure halt threshold. Staged tree d54287c10814910995ac07cb353c57a684776623. Logs artifacts/stability-gatestreamRecoveryFinal-*.log and stability-streamRecoveryFinal-build.log.
+
+- seed=3598 frames=50000 valid=20017 rejected=29983 elapsedMs=417
+- seed=3600 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4541 handles=275
+- {"seed":3601,"count":2000,"totals":[243,249,246,264,259,251,224,264],"pauses":0,"idleMs":0,"reads":3754,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3064.5001}
+- {"seed":3602,"count":10000,"totals":[1210,1299,1276,1239,1227,1243,1250,1256],"reads":13728,"updates":18747,"maxRetained":2}
+- elapsedMs=5038 rounds=215 executed=1320 expected=1320 expired=176 rejected=224 thrown=17 peak=8 pending=0 p95ms=36.060 handles=264 privateBytes=10969088 cpuMs=453 gc2=0
+- {"seed":3604,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
