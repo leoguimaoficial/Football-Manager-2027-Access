@@ -24,7 +24,8 @@ public sealed class InstallerUpdateService(DownloadService download, string cach
                     if (asset.ValueKind == JsonValueKind.Undefined) continue;
                     var manifest = await download.JsonAsync<InstallerUpdate>(new(asset.GetProperty("browser_download_url").GetString()!), temp, ct);
                     var executable = assets.SingleOrDefault(a => a.GetProperty("name").GetString() == "FM27Access-Installer.exe");
-                    if (manifest.Schema != 1 || !Distribution.IsHash(manifest.Sha256) || manifest.Size <= 0 || manifest.Size > 256 * 1024 * 1024
+                    if (manifest.Schema != 1 || manifest.Url is null || !manifest.Url.IsAbsoluteUri
+                        || !Distribution.IsHash(manifest.Sha256) || manifest.Size <= 0 || manifest.Size > 256 * 1024 * 1024
                         || executable.ValueKind == JsonValueKind.Undefined || executable.GetProperty("size").GetInt64() != manifest.Size
                         || executable.GetProperty("browser_download_url").GetString() != manifest.Url.AbsoluteUri)
                         throw new InvalidDataException("Invalid installer update metadata.");
@@ -36,6 +37,8 @@ public sealed class InstallerUpdateService(DownloadService download, string cach
             }
             throw new InvalidDataException("Installer catalog pagination limit reached.");
         }
+        catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or FormatException or ArgumentException)
+        { throw new InvalidDataException("Malformed installer update metadata.", ex); }
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }
     public async Task StageAsync(InstallerUpdate update, IProgress<OperationProgress>? progress, CancellationToken ct)

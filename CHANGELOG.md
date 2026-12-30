@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep installer discovery available when a local package, release list or installer update record is invalid.
 - Verify row selections after interrupted checkbox callbacks and report uncertainty when the current state is unavailable.
 - Confirm value adjustments after late callback errors and require a readable starting value for search conditions.
 - Keep the Calendar's played and upcoming headings available while individual fixture results are still unconfirmed.

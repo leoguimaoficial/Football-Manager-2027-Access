@@ -208,7 +208,8 @@ internal sealed class InstallerForm : Form
                 string zip = Path.Combine(folder, local.Package);
                 if (File.Exists(zip)) version.Items.Add(new VersionChoice(null, local, zip));
             }
-            catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException) { log.Write("Local package: " + ex.Message); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException)
+            { log.Write("Local package: " + ex.Message); }
         if (version.Items.Count > 0)
             version.SelectedIndex = Math.Max(0, version.Items.Cast<VersionChoice>().ToList().FindIndex(r => r.Version == previous));
         UpdateState();
@@ -217,13 +218,14 @@ internal sealed class InstallerForm : Form
     {
         SetStatus(text["checking"]);
         try { catalog = await releases.GetAsync(ct); }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or System.Text.Json.JsonException)
         { log.Write(ex.Message); catalog = new([], false, DateTimeOffset.UtcNow); }
         BindVersions();
         SetStatus(!catalog.Online ? text["offline"] : version.Items.Count == 0 ? text["noReleases"] : text["ready"]);
         installerUpdate = null;
         try { installerUpdate = await new InstallerUpdateService(download, cache).FindAsync(ct); }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or System.Text.Json.JsonException) { log.Write("Installer update check: " + ex.Message); }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or System.Text.Json.JsonException)
+        { log.Write("Installer update check: " + ex.Message); }
         UpdateInstallerLabel();
     }
     private void UpdateInstallerLabel() => selfUpdate.Text = selfUpdate.AccessibleName =
