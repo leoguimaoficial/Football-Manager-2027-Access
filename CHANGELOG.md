@@ -33,6 +33,7 @@ Version 0.1.0 is the first public release.
 - Keep cancelled tactical reads quiet and report an unavailable setting when the returned option is missing from the current list.
 - Send one set-piece taker action per pending button. Preserve a later focus choice and ignore outdated replies after navigation.
 - Match the full destination name after moving a set-piece instruction. Keep the player's new focus if they have already moved on.
+- Keep focus on the active search condition while a move or deletion is pending. Follow the changed row after the result is confirmed.
 - Start still-active match cues when their audio finishes loading, without replaying completed events.
 - Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
 - Close connections accepted during server shutdown instead of starting workers for the retired session.

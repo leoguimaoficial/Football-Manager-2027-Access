@@ -1021,6 +1021,43 @@ async function run() {
     await reply('/activate?id=remove0','Activated Remove');
     await body(takers(['Bia']), 'takers');
     assert.equal(await page.locator(':focus').innerText(), 'Bia');
+    const conditions = names => '<main><h1 id="fmsec0-h" tabindex="-1">Conditions</h1>' +
+      '<table id="conditions"><thead><tr><th scope="col">Condition</th><th scope="col">Value</th>' +
+      '<th scope="col">Actions</th></tr></thead><tbody>' + names.map((name, index) => {
+        const command = kind => {
+          const id = name + kind;
+          if (kind === 'up' && !index) return '<button type="button" disabled>Move up</button>';
+          return '<button type="button" id="' + id + '" data-fm-command-context="' + id + index +
+            '" data-fm-row-action="' + kind + '" onclick="act(\'' + id + '\')">' + kind + '</button>';
+        };
+        return '<tr data-fm-row-context="' + name + '"><th scope="row">' + name + '</th>' +
+          '<td><input type="text" id="' + name + 'Value" aria-label="' + name + ' value" value="1"></td><td>' +
+          command('up') + command('delete') + '</td></tr>';
+      }).join('') + '</tbody></table></main>';
+    const originalRules = conditions(['Goals','Assists','Tackles']);
+    await stream('screen', 'rules');
+    await body(originalRules, 'rules');
+    await page.locator('#Assistsup').press('Enter');
+    await page.evaluate(() => FM.core.refresh(false, true));
+    await body(originalRules, 'rules');
+    assert.equal(await focus(), 'Assistsup');
+    await reply('/activate?id=Assistsup', 'Activated Move up');
+    await body(conditions(['Assists','Goals','Tackles']), 'rules');
+    assert.equal(await focus(), 'AssistsValue');
+    await page.locator('#Goalsdelete').press('Enter');
+    await page.evaluate(() => FM.core.refresh(false, true));
+    await body(conditions(['Assists','Goals','Tackles']), 'rules');
+    assert.equal(await focus(), 'Goalsdelete');
+    await reply('/activate?id=Goalsdelete','Activated Delete');
+    await body(conditions(['Assists','Tackles']), 'rules');
+    assert.equal(await focus(), 'TacklesValue');
+    await page.locator('#Tacklesup').press('Enter');
+    await page.evaluate(() => FM.core.refresh(false, true));
+    await reply('/activate?id=Tacklesup', 'Activated Move up');
+    await reply('/body', conditions(['Assists','Tackles']), {'X-FM-Token':'rules'});
+    assert.equal(await focus(), 'Tacklesup');
+    await body(conditions(['Tackles','Assists']), 'rules');
+    assert.equal(await focus(), 'TacklesValue');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

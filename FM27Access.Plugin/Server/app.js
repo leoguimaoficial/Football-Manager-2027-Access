@@ -434,6 +434,10 @@ FM.core = {
     // Restore only focus lost by this exact action's morph, never a later user
     // choice or a neutral refresh which started with no focused control.
     if (active !== document.body && active.id !== previous) { return; }
+    // A body that started before the acknowledgement cannot settle the
+    // reorder or deletion. Keep the handoff until the button guard retires.
+    if ((saved.rowMove || saved.rowRemoval) && FM.core.buttonActions.has(saved.id)
+        && active.id === saved.id && FM.core.canFocus(active)) { return; }
     if (saved.rowRemoval) {
       var removal = saved.rowRemoval, remainingTable = document.getElementById(removal.table);
       var remaining = remainingTable && remainingTable.tBodies[0] ? Array.from(remainingTable.tBodies[0].rows) : [];
