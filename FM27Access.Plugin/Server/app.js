@@ -1626,7 +1626,7 @@ FM.dropdown = {
     return FM.core.requestText(url).then(function (text) {
       if (current()) { apply(text); }
     }).catch(function (err) {
-      if (current()) { FM.dropdown.failed(request.owner, action, err); }
+      if (current()) { FM.dropdown.failed(request.owner, action, err, true); }
     }).finally(function () {
       if (FM.dropdown.levelRequest === request) { FM.dropdown.levelRequest = null; }
     });
@@ -1634,6 +1634,9 @@ FM.dropdown = {
 
   resolve: function (s) {
     if (FM.dropdown.committing || FM.dropdown.levelRequest) { return; }
+    // A lost continuation may already have advanced the server's offset.
+    // Require a close and fresh read before choosing from that session again.
+    if (FM.dropdown.uncertainOwner && FM.dropdown.uncertainOwner === FM.core.dd) { return; }
     var o = s.options[s.selectedIndex];
     if (!o || o.disabled) { return; }
     var owner = FM.dropdown.own();
@@ -1792,6 +1795,7 @@ FM.dropdown = {
   // so the focusout handler sees a dropdown-to-dropdown move and doesn't resolve or cancel.
   back: function (s) {
     if (!s.getAttribute('data-chain') || FM.dropdown.levelRequest || FM.dropdown.committing) { return; }
+    if (FM.dropdown.uncertainOwner && FM.dropdown.uncertainOwner === FM.core.dd) { return; }
     var path = s.getAttribute('data-path') || '';
     var pp = path.indexOf('.') >= 0 ? path.substring(0, path.lastIndexOf('.')) : '';
     FM.dropdown.changeLevel(s, '/dropdown/collapse?path=' + pp + '&id=' + FM.dropdown.own(), 'The dropdown level', function (t) {

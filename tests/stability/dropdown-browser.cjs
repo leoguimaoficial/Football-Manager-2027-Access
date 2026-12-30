@@ -86,26 +86,40 @@ async function run() {
     assert.equal(await region.evaluate(el => el === document.activeElement), true);
     await region.press('Escape');
     await reply(12, '');
+    await reply(13, '<main><h1>World</h1><p><select id="region" data-dd="1" aria-label="Region"><option>World</option></select></p></main>');
     assert.equal(await page.evaluate(() => FM.core.dd), null);
     assert.equal(await region.innerText(), 'World');
     assert.equal((await urls()).filter(url => url.startsWith('/dropdown/expand')).length, 3);
     assert.equal((await urls()).some(url => url.startsWith('/dropdown/select')), false);
-    await open(13);
+    await open(14);
     await region.press('ArrowRight');
-    await reply(15, options.child);
+    await reply(16, options.child);
     await child.press('ArrowLeft');
-    await reply(16, 'No dropdown is open. Refresh the screen.');
-    assert.deepEqual((await urls()).slice(17), [
+    await reply(17, 'No dropdown is open. Refresh the screen.');
+    assert.deepEqual((await urls()).slice(18), [
       '/speak?text=No%20dropdown%20is%20open.%20Refresh%20the%20screen.',
       '/dropdown/close?id=region'
     ]);
-    await reply(17, '');
     await reply(18, '');
-    await reply(19, '<main><h1>World</h1><p><select id="region" data-dd="1" aria-label="Region"><option>Europe</option></select></p></main>');
+    await reply(19, '');
+    await reply(20, '<main><h1>World</h1><p><select id="region" data-dd="1" aria-label="Region"><option>Europe</option></select></p></main>');
     assert.equal(await region.innerText(), 'Europe');
     assert.equal(await region.evaluate(el => el === document.activeElement), true);
     assert.equal(await child.count(), 0);
     assert.equal(await page.evaluate(() => FM.core.dd), null);
+    await open(21);
+    await region.press('End');
+    await region.press('Enter');
+    await page.evaluate(() => requests[23].reject(new Error('Lost continuation')));
+    await reply(24, '');
+    await reply(25, '');
+    await region.press('Enter');
+    assert.equal((await urls()).filter(url => url.startsWith('/dropdown/more')).length, 2);
+    await region.press('Escape');
+    await reply(26, '');
+    await reply(27, '<main><h1>World</h1><p><select id="region" data-dd="1" aria-label="Region"><option>Asia</option></select></p></main>');
+    assert.equal(await region.innerText(), 'Asia');
+    assert.equal(await region.evaluate(el => el === document.activeElement), true);
     assert.deepEqual(errors, []);
     console.log('PASS: dropdown continuation, expand, collapse, cancellation and same-owner reopen');
   } finally {
