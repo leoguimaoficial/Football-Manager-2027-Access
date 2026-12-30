@@ -52,6 +52,90 @@ function setup({ card = true, change = true } = {}) {
   return { context, core, dropdown, player, field, button, document, panel, calls, speech, refreshes, refresh };
 }
 
+for (const outcome of ['confirmed', 'refused', 'lost', 'navigation']) {
+  test('a root player selection protects a later command through ' + outcome, async () => {
+    const s = setup();
+    s.button.getAttribute = () => null;
+    s.button.matches = () => false;
+    s.player.select(0);
+    s.player.select(1);
+    const activation = s.core.command('/activate?id=card', () => {});
+    assert.deepEqual(s.calls.map(c => c.url), ['/dropdown/select?path=&index=0&id=card']);
+    assert.equal(s.document.activeElement, s.button);
+    if (outcome === 'navigation') s.core.bodyVisit += 2;
+    if (outcome === 'lost') s.calls[0].reject(new Error('Lost response'));
+    else s.calls[0].reply(outcome === 'refused' ? 'Menu unavailable' : 'Profile selected');
+    await new Promise(setImmediate);
+    assert.equal(s.dropdown.committing, null);
+    if (outcome === 'confirmed') {
+      assert.equal(s.calls[1].url, '/activate?id=card');
+      s.calls[1].reply('Activated');
+    } else {
+      assert.equal(s.calls.length, 1);
+    }
+    await activation;
+    assert.equal(s.refreshes.length, outcome === 'navigation' ? 0 : 1);
+  });
+}
+
+for (const outcome of ['destination', 'failed read', 'pending read', 'same page']) {
+  test('a root selection rechecks the queued action after ' + outcome, async () => {
+    const s = setup();
+    s.button.getAttribute = () => null;
+    let deliver;
+    s.core.refresh = () => {
+      s.core.refreshing = true;
+      s.core.bodyRequest = new Promise(resolve => { deliver = resolve; });
+    };
+    s.player.select(0);
+    const activation = s.core.command('/activate?id=card', () => {});
+    s.calls[0].reply('Profile selected');
+    await new Promise(setImmediate);
+    const beforeBody = s.calls.map(c => c.url);
+    if (outcome === 'destination') {
+      s.context.FMTOKEN = 'profile';
+      s.core.bodyVisit++;
+    }
+    if (outcome === 'failed read') s.core.refreshFails = 1;
+    if (outcome === 'pending read') s.core.pending = true;
+    s.core.refreshing = false;
+    deliver();
+    await new Promise(setImmediate);
+    if (s.calls[1]) s.calls[1].reply('Activated');
+    await activation;
+    assert.deepEqual(beforeBody, ['/dropdown/select?path=&index=0&id=card']);
+    assert.equal(s.calls.length, outcome === 'same page' ? 2 : 1);
+    assert.equal(s.dropdown.committing, null);
+  });
+}
+
+for (const [change, replacement] of [
+  ['name', {textContent: 'Open player B'}],
+  ['accessible name', {getAttribute: name => name === 'aria-label' ? 'Player B' : null}],
+  ['context', {getAttribute: name => name === 'data-fm-command-context' ? 'B' : null}],
+  ['availability', {disabled: true}],
+  ['removal', null],
+  ['equivalent replacement', {}]
+]) {
+  test('a root selection checks a queued command after ' + change, async () => {
+    const s = setup();
+    const original = { id: 'target', textContent: 'Open player A', getAttribute: () => null };
+    const lookup = s.document.getElementById;
+    let target = original;
+    s.document.getElementById = id => id === 'target' ? target : lookup(id);
+    s.player.select(0);
+    const activation = s.core.command('/activate?id=target', () => {});
+    target = replacement && { ...original, ...replacement };
+    s.calls[0].reply('Profile selected');
+    await new Promise(setImmediate);
+    if (s.calls[1]) s.calls[1].reply('Activated');
+    await activation;
+    const expected = ['/dropdown/select?path=&index=0&id=card'];
+    if (change === 'equivalent replacement') expected.push('/activate?id=target');
+    assert.deepEqual(s.calls.map(c => c.url), expected);
+  });
+}
+
 for (const kind of ['dropdown', 'searchdropdown']) {
   test('calendar opens after an acknowledged ' + kind + ' close', async () => {
     const s = setup({card: false});

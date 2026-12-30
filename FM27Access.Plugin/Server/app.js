@@ -1267,6 +1267,11 @@ FM.core = {
     if (selection && (playback || activation || /^\/(?:dropdown\/open|searchdropdown\/open|player\/panel|date\/cal)(\?|$)/.test(u))) {
       if (selection.playerChange && (playback || activation)) selection.followUp = true;
       var selectionVisit = FM.core.captureVisit();
+      // A root player command can replace the controls before this queued
+      // activation is released. Retain the original target's visible name.
+      var checkTarget = selection.rootLeaf && activation;
+      var label = checkTarget && control && control.textContent;
+      var accessibleName = checkTarget && control && control.getAttribute('aria-label');
       return selection.promise.then(function () {
         if (!selectionVisit()) {
           return 'The current screen changed. Try again.';
@@ -1274,6 +1279,14 @@ FM.core = {
         if (!selection.accepted && (playback || activation)) {
           return selection.date ? 'The date change could not be confirmed. Check the current game state before trying again.'
             : 'The dropdown selection could not be confirmed. Check the current game state before trying again.';
+        }
+        if (checkTarget) {
+          var target = control && document.getElementById(control.id);
+          if (!target || target.disabled || target.textContent !== label
+              || target.getAttribute('aria-label') !== accessibleName
+              || target.getAttribute('data-fm-command-context') !== context) {
+            return 'The action changed. Check the current control before trying again.';
+          }
         }
         return FM.core.requestText(u, options, timeout);
       });
@@ -2838,14 +2851,30 @@ FM.player = {
   // page) and ends the session, so clear the session state and let the resulting navigation
   // drive a full screen refresh. No path: these are root choices.
   select: function (idx) {
-    if (!FM.core.player || FM.core.player !== FM.core.dd) { return; }
+    if (!FM.core.player || FM.core.player !== FM.core.dd || FM.dropdown.committing || FM.dropdown.pending) { return; }
     // Inline leaves have no stable id after the panel is torn down. Commit
     // the card as the outgoing history/focus anchor before native navigation.
     var card = document.getElementById(FM.core.player);
     if (card) { card.focus(); FM.core.rememberNativeAction(card.id); }
     var own = encodeURIComponent(FM.core.dd);
-    FM.core.dd = null; FM.core.player = null; FM.core.ddpend = false;
-    FM.core.sayPost('/dropdown/select?path=&index=' + idx + '&id=' + own);
+    FM.core.dd = null; FM.core.ddpend = false;
+    FM.player.teardownPanels();
+    // The native root can still be closing even though its inline menu is
+    // gone. Use the shared selection gate until the reply has settled.
+    var selection = { accepted: false, promise: null, rootLeaf: true };
+    var currentVisit = FM.core.captureVisit();
+    FM.dropdown.committing = selection;
+    selection.promise = FM.core.sayPost('/dropdown/select?path=&index=' + idx + '&id=' + own).then(async function (text) {
+      // The leaf can navigate. A successful reply alone cannot establish
+      // that a command waiting behind this choice still has the same owner.
+      if (!currentVisit() || !/ (selected|checked|unchecked)$/.test(text)) return;
+      await FM.core.bodyRequest;
+      selection.accepted = FM.dropdown.committing === selection && currentVisit()
+        && !FM.core.refreshing && !FM.core.pending && !FM.core.refreshFails;
+    }).finally(function () {
+      if (FM.dropdown.committing === selection) FM.dropdown.committing = null;
+    });
+    return selection.promise;
   },
 
   // A player sub-select opens its own submenu (a child of the already-open root session) on
