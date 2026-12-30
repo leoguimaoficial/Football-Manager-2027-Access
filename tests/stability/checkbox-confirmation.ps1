@@ -13,6 +13,12 @@ function Extract($from, $to, $offset = 0) {
 $run = Extract '    internal static string Run(string id' '    // --- Navigation (main thread)'
 $handle = Extract '    internal abstract class Handle' '        public abstract bool TryValidate(out string error);'
 $activate = Extract '        public override string Activate()' '        public override VisualElement ContextMenuElement()' ($source.IndexOf('    internal sealed class StopHandle'))
+$conditionStart = $source.IndexOf('    internal sealed class ConditionRowHandle')
+$rule = Extract '        public override bool DispatchesAcrossFrames => true;' '        public override string SetText(' $conditionStart
+$validation = Extract '        internal Func<string> CaptureValueValidation()' '        internal string ValidateSelectionContext()' $conditionStart
+$source = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Contexts/ConditionTableContext.cs')
+$model = Extract '    internal sealed class Row' '    // The value slot families'
+$context = Extract '    internal static string AdjustmentContext(' '    private static string ValueContext('
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -29,6 +35,41 @@ $project = @'
 $program = @'
 using FM27Access.Navigation;
 using static ServerHandles;
+using Contexts = Model;
+enum ElementClassification { Checkbox, Button }
+class VisualElement { public object panel = new(); }
+static class ElementBridge
+{
+    public static bool IsVisibleInHierarchy(VisualElement element)
+        => Attached && !(element == CurrentCell && Clicks > 0 && Mode == "cell-hidden");
+    public static IAccessibleElement CreateAdapter(VisualElement element, ElementClassification kind)
+        => kind == ElementClassification.Checkbox ? new Adapters.CheckBoxAdapter() : new Adapters.ToggleAdapter();
+}
+static class Model
+{
+    public class ConditionTableContext
+    {
+        // Model
+        // Context
+        public ConditionTableContext(object list) {}
+        public Row ReadRow(int index) => new()
+        {
+            NativeIdentity = Clicks > 0 && Mode == "replaced" ? "other" : "rule",
+            NativeValueContext = Clicks > 0 && Mode == "changed-binding" ? "another" : "original",
+            DataIndex = index, Name = "Age", Comparator = "At least", CommandContext = "current",
+            FocusContext = "focus", ComparatorEnabled = true, ConnectorIsToggle = Slot == "andor",
+            HasReorder = true, HasDelete = true, CanMoveUp = false, CanMoveDown = true,
+            Enabled = Slot == "enabled" ? Checked : true,
+            Connector = Slot == "andor" ? (Checked ? "And" : "Or") : "And",
+            Values = { new() { SlotKey = "age", Kind = "combobox", Enabled = true, CanIncrement = true,
+                CanDecrement = true, Value = Clicks > 0 && Mode == "changed-value" ? "22" : "21" } }
+        };
+        public bool MatchesRowIdentity(int index, string identity) => ReadRow(index).NativeIdentity == identity;
+        public bool MatchesRowContext(int index, string identity, string context)
+            => MatchesRowIdentity(index, identity) && ReadRow(index).CommandContext == context;
+        public VisualElement RealizeControl(int index, string slot, string identity, string context) => CurrentCell = new();
+    }
+}
 static class MainThreadDispatcher { public static T Invoke<T>(Func<T> action) => action(); }
 static class InteractivePanels { public static string Current() => Screen; }
 static class ActionScreen { public static bool Matches(string a, string b) => a == b; }
@@ -112,6 +153,7 @@ static class ServerHandles
     public static int Clicks, Reads;
     public static string Mode, Screen;
     public static bool Checked, Attached;
+    public static VisualElement CurrentCell;
     static Dictionary<string,Handle> _handles = new();
     static string History(string direction, string owner) => "history";
     static string OpenStandaloneMenu(StopHandle handle) => "menu";
@@ -122,7 +164,17 @@ static class ServerHandles
         public virtual bool TryValidate(out string error) { error = null; return true; }
     }
     sealed class LeagueRowHandle : Handle { public string ClientContext => "league"; }
-    sealed class ConditionRowHandle : Handle { public string ClientContext => "condition"; }
+    public static string Slot;
+    sealed class ConditionRowHandle : Handle
+    {
+        public string ClientContext => "condition";
+        readonly string NativeIdentity = "rule", RuleContext = "current";
+        readonly int Row = 0;
+        readonly string ColumnKey = Slot;
+        readonly VisualElement List = new();
+        // Rule
+        // Validation
+    }
     sealed class TableSelectionHandle : Handle
     {
         public string PageTablePath => "players";
@@ -170,11 +222,34 @@ static class ServerHandles
             Console.WriteLine($"kind={kind} initial={initial} mode={mode} clicks={Clicks} reads={Reads} reply={result} pass={ok}");
             if (!ok) failures++;
         }
+        foreach (var slot in new[]{"enabled","andor"})
+        foreach (var mode in new[]{"normal","after","before","unchanged","disabled","screen","detached","cell-hidden","replaced","changed-value","changed-binding","read","read-after","read-screen","persistent","disposed"})
+        {
+            Mode = mode;
+            Slot = slot;
+            Clicks = Reads = 0;
+            Screen = "screen";
+            Checked = false;
+            Attached = true;
+            _handles["rule"] = new ConditionRowHandle();
+            var result = Run("rule", h => h.Activate(), "screen", "condition", activating: true);
+            bool success = mode is "normal" or "after" or "read" or "read-after";
+            bool ok = Clicks == (mode == "disabled" ? 0 : 1)
+                && (success ? result == "Activated Option, checkbox, checked"
+                    : mode == "disabled" ? result.Contains("disabled") : result.Contains("could not be confirmed"))
+                && (mode is not ("replaced" or "changed-value" or "changed-binding" or "screen" or "detached" or "cell-hidden") || Reads == 0)
+                && (mode is not ("read-screen" or "disposed") || Reads == 1)
+                && (mode != "persistent" || Reads == 2)
+                && (mode is not ("read" or "read-after") || Reads == 2);
+            Console.WriteLine($"rule={slot} mode={mode} clicks={Clicks} reads={Reads} reply={result} pass={ok}");
+            if (!ok) failures++;
+        }
         return failures;
     }
 }
 '@
 $program = $program.Replace('// Run', $run).Replace('// Handle', $handle).Replace('// Activate', $activate)
+$program = $program.Replace('// Model', $model).Replace('// Context', $context).Replace('// Rule', $rule).Replace('// Validation', $validation)
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
 Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value $program -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release

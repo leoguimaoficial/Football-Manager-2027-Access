@@ -1570,16 +1570,16 @@ internal static class ServerHandles
             if (!El.CanActivate) return ServerText.Clean(El.GetAnnouncement()) + " is not activatable.";
             if (El is Adapters.CheckBoxAdapter
                 or Adapters.ToggleAdapter { IsSingleSelectDisclosure: false, IsMultiSelectRowSelector: false })
-                return ActivateToggle();
+                return ActivateToggle(El, () => ValidateActionOwner(out _) && TryValidate(out _));
             var ann = ServerText.Clean(El.GetAnnouncement());
             MessageViewSurface.BeforeNativeContentAction(El);
             return ContinueSurface.Activate(El, "Activated " + ann);
         }
 
-        private string ActivateToggle()
+        internal static string ActivateToggle(IAccessibleElement control, Func<bool> stillCurrent)
         {
             const string unconfirmed = "The change could not be confirmed. Check the current control before trying again.";
-            var expected = El.GetState() switch
+            var expected = control.GetState() switch
             {
                 "checked" => "unchecked",
                 "unchecked" => "checked",
@@ -1588,10 +1588,10 @@ internal static class ServerHandles
                 _ => null
             };
             if (expected == null) return "That control's state is unavailable. Refresh before trying again.";
-            var name = ServerText.Clean(El.GetLabel());
-            var role = El.Role;
-            MessageViewSurface.BeforeNativeContentAction(El);
-            try { El.Activate(); }
+            var name = ServerText.Clean(control.GetLabel());
+            var role = control.Role;
+            MessageViewSurface.BeforeNativeContentAction(control);
+            try { control.Activate(); }
             catch (Exception ex)
             {
                 // The native callback may have changed the state before it threw.
@@ -1601,7 +1601,7 @@ internal static class ServerHandles
             {
                 try
                 {
-                    if (!ValidateActionOwner(out _) || !TryValidate(out _) || El.GetState() != expected)
+                    if (!stillCurrent() || control.GetState() != expected)
                         return unconfirmed;
                     return "Activated " + (string.IsNullOrEmpty(name) ? "" : name + ", ") + role + ", " + expected;
                 }
@@ -2450,6 +2450,13 @@ internal static class ServerHandles
                     var adapter = ElementBridge.CreateAdapter(el,
                         isCheckbox ? ElementClassification.Checkbox : ElementClassification.Button);
                     if (adapter == null || !adapter.CanActivate) return null;
+                    if (ServerText.IsDisabled(adapter)) return "That condition control is disabled.";
+                    if (isCheckbox)
+                    {
+                        var validate = CaptureValueValidation();
+                        return StopHandle.ActivateToggle(adapter, () => validate() == null
+                            && el.panel != null && ElementBridge.IsVisibleInHierarchy(el));
+                    }
                     var ann = ServerText.Clean(adapter.GetAnnouncement());
                     adapter.Activate();
                     return "Activated " + ann;

@@ -66,6 +66,7 @@ internal sealed class ConditionTableContext
     {
         public int DataIndex;
         public string NativeIdentity;
+        public string NativeValueContext;
         public string CommandContext;
         public string FocusContext;
         public bool? Enabled;          // enable checkbox; null when unreadable (rendered as a marker)
@@ -271,7 +272,11 @@ internal sealed class ConditionTableContext
     {
         if (row == null) return null;
         var sb = new System.Text.StringBuilder();
-        foreach (var value in new[] { row.NativeIdentity, row.Name, row.Comparator, row.Enabled?.ToString(), row.Connector })
+        // A toggle changes only its own state. The original rule's native
+        // values still have to match, even when two options share a caption.
+        if (slot is "enabled" or "andor") ContextPart(sb, row.NativeValueContext);
+        foreach (var value in new[] { row.NativeIdentity, row.Name, row.Comparator,
+            slot == "enabled" ? null : row.Enabled?.ToString(), slot == "andor" ? null : row.Connector })
             ContextPart(sb, value);
         foreach (var part in row.Values)
         {
@@ -404,7 +409,8 @@ internal sealed class ConditionTableContext
             && FindDescendantNamed(del, "buttons-controls-pc-default") != null;
 
         var context = new System.Text.StringBuilder();
-        ContextPart(context, ReadValueContext(rowEl));
+        row.NativeValueContext = ReadValueContext(rowEl);
+        ContextPart(context, row.NativeValueContext);
         ContextPart(context, row.Name);
         ContextPart(context, row.Comparator);
         ContextPart(context, row.Enabled?.ToString());
