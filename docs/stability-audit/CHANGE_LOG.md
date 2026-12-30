@@ -1100,3 +1100,13 @@
 - P0, origin 8728135, candidate 8596553 on codex/stability-date-owner. Run `pwsh -NoProfile -File tests/stability/date-owner.ps1`. The real date orchestration ran with a controlled adapter. The old handler sent confirmation in three invalid states, while a changed screen correctly refused it (artifacts/stability-date-owner-before.log).
 - Revalidate the ordinary field through its registered native pointer and retain the existing non-scrolling guard for a virtual condition. Check popup visibility and the exact day before confirming. Use the same ownership check before cleanup and readback.
 - After, seven cases passed, including normal and conditional selection, changed screen and row, closure, disabled day and replacement. The disabled day cancelled once. No stale control was confirmed or cancelled. All 18 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response, seed 3031 and 10,000 value transitions at seed 3032. Isolated and restored audit Release builds passed. Actual popup lifetime, date readback and NVDA require validation. Rollback with git revert 8596553.
+
+## EXP-013 — Isolate the first native attachment read
+
+- P1, origin b42e0a1, candidate 78a0170 on codex/stability-panel-callbacks. Run `pwsh -NoProfile -File tests/stability/panel-callbacks.ps1`. Exercise the observer queue and guarded entry with a failing attachment, a detached panel and a live one. Before, the exception escaped, two items remained and neither follow-up ran on that frame (artifacts/stability-observer-before.log).
+- Use the existing guarded attachment read in AnnounceOpened instead of reading it first outside the guard. After, the error was isolated, the live panel was observed once, the queue drained and both follow-ups ran. No same-frame reentry. All 18 targeted commands passed, including seeds 3033 and 3034 and Release. Actual Unity lifetime and speech pending. Revert 78a0170 after the dependent change.
+
+## EXP-014 — Bound an explicit Back permit
+
+- P1, origin 78a0170, candidate 5e52a96. Run `pwsh -NoProfile -File tests/stability/back-window.ps1`. The production prefix admitted a late event at frames 20 and 30 after unused allowances at 12 and 25. See stability-back-before and stability-back-after.
+- Consume the explicit allowance once within the existing three-frame button budget. Keep the independent button window and inactive pass-through. All 15 cases passed including immediate and deferred actions, expiry, clearing and a frame reset. Native delayed Back callbacks and real navigation require confirmation. Rollback with git revert 5e52a96.

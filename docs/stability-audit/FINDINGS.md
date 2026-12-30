@@ -711,3 +711,11 @@ P0, FM.core.requestText. Tab submitted the text and Enter sent Confirm before th
 ## EXP-012 — A closed or changed calendar still receives confirmation
 
 P0, DateSelectorSession.Apply. Between selecting a day and confirming it, the simulated widget closed, the date became unavailable or the field was replaced. All three cases sent Confirm and returned success. Candidate 8596553 on codex/stability-date-owner.
+
+## EXP-013 — A destroyed panel interrupts all pending callbacks
+
+P1, PanelOpenedObserver.DrainPending. A failed attachment read escaped the per-panel failure boundary and delayed two queued callbacks and both follow-up drains. Candidate 78a0170 on codex/stability-panel-callbacks.
+
+## EXP-014 — A missed Back click authorizes an unrelated later event
+
+P1, PanelHistoryBackPatch. An unused explicit permit survived the click window indefinitely. This also occurred when a button armed both allowances. Candidate 5e52a96 on codex/stability-panel-callbacks.
