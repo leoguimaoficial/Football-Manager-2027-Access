@@ -1659,3 +1659,7 @@ P1 model, MatchPlayerChange.Observe. A read failure escaped immediately even whe
 ## RACE-175 — A late menu cleanup could reverse a confirmed substitution announcement
 
 P1 model, DropdownSession.Select. The cleanup dispatcher could time out after verifying the selected player. Keep the verified result and use the existing idempotent close on failure. Fixed in c76cfb1.
+
+## RACE-176 — A completed dropdown choice could report an error if its first value read failed
+
+P1 controlled, DropdownReadback.Confirm. A transient read exception escaped after the selection was already applied. Retain the exact index and caption checks, clear stale data and bound observation to the existing 2500 ms. Stop on disposal, timeout or a missing owner. Fixed in 9dd5321.

@@ -1508,3 +1508,14 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4413,"count":10000,"totals":[1263,1251,1220,1245,1237,1238,1312,1234],"reads":13867,"updates":18723,"maxRetained":2}
 - elapsedMs=5025 rounds=212 executed=1328 expected=1328 expired=208 rejected=160 thrown=9 peak=8 pending=0 p95ms=33.729 handles=268 privateBytes=10805248 cpuMs=234 gc2=0
 - {"seed":4415,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate dropdown-readback — 9dd5321
+
+94 commands and Release passed. 1767 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The shared readback tests and 22 search cases exercised current, replaced and temporarily unreadable controls. Staged tree 6d4a4007e08972b4f97494ce984bff8fe247be1f. Logs artifacts/stability-gatedropdown-readback-*.log and stability-dropdown-readback-build.log.
+
+- seed=4427 frames=50000 valid=19708 rejected=30292 elapsedMs=416
+- seed=4429 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4589 handles=275
+- {"seed":4430,"count":2000,"totals":[263,267,261,260,233,234,253,229],"pauses":0,"idleMs":0,"reads":3739,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3090.2419999999997}
+- {"seed":4431,"count":10000,"totals":[1282,1226,1301,1300,1232,1215,1177,1267],"reads":13592,"updates":18762,"maxRetained":2}
+- elapsedMs=5033 rounds=219 executed=1320 expected=1320 expired=232 rejected=200 thrown=24 peak=8 pending=0 p95ms=33.416 handles=263 privateBytes=10788864 cpuMs=203 gc2=0
+- {"seed":4433,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

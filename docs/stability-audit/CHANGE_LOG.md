@@ -2104,3 +2104,7 @@ Origin 2a01aee. Run `pwsh -NoProfile -File tests/stability/substitution-outcomes
 ## RACE-175 — Preserve the observed player outcome when closing the menu fails
 
 The quick menu originally returned an error after observing the correct player. The new case returned the verified selection with one dispatch, one hide and no remaining session. All 31 cases passed, including the ordinary dropdown controls. Native match and manual speech checks remain open. Rollback with git revert c76cfb1.
+
+## RACE-176 — Retry only the observed dropdown value within the original budget
+
+Origin c76cfb1. Run `./.tools/dotnet/dotnet.exe test FM27Access.Tests -c Release --filter FullyQualifiedName~DropdownReadbackTests` and `pwsh -NoProfile -File tests/stability/search-session.ps1`. Two of nine unit cases and four of 22 search cases failed initially. The fixture needed the production Degrade dependency. All passed on repeat. One interrupted read recovered after 50 ms. A persistent failure ended at 2500 ms after 51 reads and no retained caption. Both search paths dispatched one choice each. See artifacts/stability-readback-unit-before.log, stability-readback-unit-after.log, stability-readback-before.log, stability-readback-after.log and stability-readback-retest.log. Native binding behavior remains pending. Rollback with git revert 9dd5321.
