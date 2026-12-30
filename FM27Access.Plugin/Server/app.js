@@ -4219,6 +4219,7 @@ FM.pitch = {
 // but inert.
 FM.date = {
   openId: null,
+  waiting: null,
   generation: 0,
   pendingMonth: false,
   picking: false,
@@ -4259,6 +4260,22 @@ FM.date = {
   },
 
   openCal: function (id, y, m) {
+    var selection = FM.dropdown.committing || FM.search.committing;
+    if (selection) {
+      // Closing the current popup immediately would invalidate the selection
+      // before its reply. Let the commit and its body finish before opening.
+      var request = { id: id, revision: FM.core.screenEventRevision, owner: FM.core.screenIdentity(FMTOKEN) };
+      FM.date.waiting = request;
+      return selection.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
+        if (FM.date.waiting !== request) return;
+        FM.date.waiting = null;
+        if (selection.accepted && request.revision === FM.core.screenEventRevision
+            && request.owner === FM.core.screenIdentity(FMTOKEN) && document.activeElement.id === id) {
+          FM.date.openCal(id, y, m);
+        }
+      });
+    }
+    FM.date.waiting = null;
     if (FM.core.dd && FM.core.dd !== id) {
       var previous = document.getElementById(FM.core.dd), oldId = FM.core.dd;
       FM.core.dd = null;
@@ -4452,6 +4469,11 @@ FM.date = {
   key: function (e) {
     // Escape closes an open calendar when focus is inside its panel.
     if (e.code === 'Escape') {
+      if (FM.date.waiting && e.target.id === FM.date.waiting.id) {
+        e.preventDefault();
+        FM.date.waiting = null;
+        return true;
+      }
       var p = e.target && e.target.closest ? e.target.closest('.fm-date-panel') : null;
       var pendingButton = FM.date.openId && e.target && e.target.id === FM.date.openId;
       if ((!p || !p.firstChild) && !pendingButton) { return false; }

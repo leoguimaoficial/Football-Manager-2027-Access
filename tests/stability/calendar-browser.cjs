@@ -140,6 +140,43 @@ async function run() {
     await page.keyboard.press('Enter');
     await reply('/date/cal', feb);
     assert.equal(await page.getByRole('grid').count(), 0);
+    await page.evaluate(() => document.getElementById('when').insertAdjacentHTML('beforebegin',
+      '<select id="role" data-dd="1" aria-label="Role"><option>Current</option></select>'));
+    await page.locator('#role').press('Enter');
+    await reply('/dropdown/open', '<option value="0">Current</option><option value="1">New</option>');
+    await reply('/speak?text=Current', '');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    assert.equal(await focused(), 'when');
+    const beforeDate = (await urls()).length;
+    await page.keyboard.press('Enter');
+    assert.deepEqual((await urls()).slice(beforeDate), []);
+    await reply('/dropdown/select', 'New selected');
+    await reply('/speak?text=New%20selected', '');
+    const settled = '<h1>Calendar</h1><select id="role" data-dd="1" aria-label="Role"><option>New</option></select>' +
+      '<button id="when" type="button" aria-expanded="false" onclick="fmdate(\'when\')" data-fm-command-context="window">29/02/2028</button>' +
+      '<div id="when-panel" class="fm-date-panel"></div><button id="next" type="button">Next</button>';
+    await reply('/body', settled);
+    await reply('/date/cal', feb);
+    assert.equal(await focused(), '29');
+    await page.keyboard.press('Escape');
+    for (const cancel of ['Escape', 'Tab']) {
+      await page.locator('#role').press('Enter');
+      await reply('/dropdown/open', '<option value="0">New</option>');
+      await reply('/speak?text=New', '');
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      await page.keyboard.press(cancel);
+      await reply('/dropdown/select', 'New selected');
+      await reply('/speak?text=New%20selected', '');
+      await reply('/body', settled);
+      assert.equal(await focused(), cancel === 'Tab' ? 'next' : 'when');
+      assert.equal(await page.evaluate(() => FM.date.waiting), null);
+      assert.equal(await page.evaluate(() => FM.core.dd), null);
+      assert.equal(await page.evaluate(() => requests.some(r => !r.done && r.url.startsWith('/date/cal'))), false);
+    }
     assert.ok((await urls()).filter(url => url.startsWith('/date/cal')).every(url => url.includes('context=window')));
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
