@@ -38,6 +38,7 @@ internal static class SearchDropdownSession
     // every entry point here holds too (the two session types close each other on open, so
     // their orchestrations must not interleave).
     private static SearchableDropdownAdapter _adapter;
+    internal static bool HasOpenSession => _adapter != null;
     private static List<string> _choices = new();
     private static SearchFilterProgress _lastFilter;
     private static IntPtr _filterOwner;

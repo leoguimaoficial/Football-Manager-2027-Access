@@ -79,6 +79,7 @@ internal static class DropdownSessionManager
     // Touched only on the main thread (inside Invoke) except for null checks on request
     // threads, which SessionGate serializes.
     private static List<Level> _levels;
+    internal static bool HasOpenSession => _levels != null || SearchDropdownSession.HasOpenSession;
 
     // Handle id the live session was opened for (the standalone dropdown's id, or the player
     // card's). Set with _levels, nulled with it in CloseCurrentOnMainThread.

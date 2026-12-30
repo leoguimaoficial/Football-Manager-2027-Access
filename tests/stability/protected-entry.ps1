@@ -141,7 +141,8 @@ static class ServerHandles
         // Condition
     }
     internal static Handle Current;
-    public static string Run(string id, Func<Handle,string> action, string screen, string context) => action(Current);
+    public static string Run(string id, Func<Handle,string> action, string screen, string context, bool editing)
+        => editing ? action(Current) : throw new InvalidOperationException("Missing edit owner");
 }
 static class Program
 {

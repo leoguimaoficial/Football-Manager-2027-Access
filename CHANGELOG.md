@@ -17,6 +17,7 @@ Version 0.1.0 is the first public release.
 - Confirm the new state of checkboxes, switches and expandable statistics categories after a native callback, including a callback that reports an error after applying the change.
 - Confirm changes to search conditions and their And/Or switches only while the original rule and its values are still current.
 - Check that a selected row still belongs to the same player before announcing the result, even when the table updates during selection.
+- Check the target again when closing a menu changes the screen or replaces a control. Keep edit confirmations tied to the original screen.
 - Keep focus on the loading screen when using panel navigation or Shift+Tab, and restore the waiting screen when loading finishes.
 - Recover the updated value after a temporary read error in a stepper or search condition.
 - Confirm a pitch or set-piece move after a temporary read error, with a single drop and a check of the updated position or category.

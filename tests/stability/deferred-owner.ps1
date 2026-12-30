@@ -91,13 +91,24 @@ static class ActionScreen
 }
 static class ContinueSurface
 {
-    public static bool IsRibbonContext(string value) => false;
-    public static bool WasRibbonActionDispatched(string value) => false;
-    public static bool IsCurrentRibbonAction(object el, string value) => false;
+    public static bool Dispatched, Changed;
+    public static bool IsRibbonContext(string value) => value == "ribbon";
+    public static bool WasRibbonActionDispatched(string value) => Dispatched;
+    public static bool IsCurrentRibbonAction(object el, string value) => !Changed;
     public static string RibbonChanged => "Changed";
 }
 static class NativeDestinationTab { public static void RememberHistorySelection() { } }
-static class DropdownSessionManager { public static void CloseCurrentOnMainThread() { } }
+static class DropdownSessionManager
+{
+    public static Action OnClose;
+    public static bool HasOpenSession => OnClose != null;
+    public static void CloseCurrentOnMainThread()
+    {
+        var close = OnClose;
+        OnClose = null;
+        close?.Invoke();
+    }
+}
 static class ServerHandles
 {
     static readonly Dictionary<string,Handle> _handles = new();
@@ -133,6 +144,7 @@ static class ServerHandles
     sealed class StopHandle : Handle
     {
         public object El => null;
+        public bool Visible = true;
         public string HistoryDirection;
         public override bool DispatchesAcrossFrames => HistoryDirection != null;
         public override string Activate()
@@ -140,7 +152,12 @@ static class ServerHandles
             // HistoryAction
             return "Not a history control";
         }
-        public override bool TryValidate(out string error) => ValidateActionOwner(out error);
+        public override bool TryValidate(out string error)
+        {
+            if (Visible) return ValidateActionOwner(out error);
+            error = "Control removed.";
+            return false;
+        }
     }
     sealed class ConditionRowHandle : Handle
     {
@@ -206,6 +223,42 @@ static class ServerHandles
         Check("wrong owner", Run("row", h => "Activated", "A").Contains("screen changed"));
         Check("ordinary synchronous handle", Run("ordinary", h => ReferenceEquals(h, _handles["ordinary"])
             ? "ok" : "unexpected copy", "B") == "ok");
+        var button = (StopHandle)_handles["ordinary"];
+        foreach (var mode in new[]{"normal", "changed-screen", "removed", "replaced"})
+        {
+            int dispatched = 0;
+            DropdownSessionManager.OnClose = () =>
+            {
+                if (mode == "changed-screen") InteractivePanels.Token = "A";
+                if (mode == "removed") button.Visible = false;
+                if (mode == "replaced") _handles["ordinary"] = new StopHandle();
+            };
+            var result = Run("ordinary", h => { dispatched++; return "Activated"; }, "B", activating: true);
+            Check("popup close " + mode, mode == "normal" ? dispatched == 1 && result == "Activated"
+                : dispatched == 0 && result != "Activated");
+            button.Visible = true;
+            InteractivePanels.Token = "B";
+            _handles["ordinary"] = button;
+        }
+        Check("edit action owner", Run("ordinary", h =>
+        {
+            InteractivePanels.Token = "A";
+            return h.TryValidate(out _) ? "stale success" : "invalidated";
+        }, "B", editing: true) == "invalidated");
+        InteractivePanels.Token = "B";
+        foreach (var mode in new[]{"normal", "changed", "dispatched"})
+        {
+            int dispatched = 0;
+            DropdownSessionManager.OnClose = () =>
+            {
+                ContinueSurface.Changed = mode == "changed";
+                ContinueSurface.Dispatched = mode == "dispatched";
+            };
+            var result = Run("ordinary", h => { dispatched++; return "Activated"; }, "B", "ribbon", activating: true);
+            Check("ribbon after popup close " + mode, mode == "normal" ? dispatched == 1 && result == "Activated"
+                : dispatched == 0 && result == (mode == "dispatched" ? "" : "Changed"));
+            ContinueSurface.Changed = ContinueSurface.Dispatched = false;
+        }
         _handles["league"] = new LeagueRowHandle();
         Check("league mismatched context", Run("league", h => "Activated", "B", "old").Contains("nation"));
         Check("league missing context", Run("league", h => "Activated", "B").Contains("nation"));

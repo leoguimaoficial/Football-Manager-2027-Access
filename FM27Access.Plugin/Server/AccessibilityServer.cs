@@ -443,8 +443,9 @@ internal static class AccessibilityServer
                 h => Query.Str(q, "protected") == "1"
                     ? h.SetProtectedText(body, Query.Str(q, "context"))
                     : h.SetPublicText(Query.Str(q, "value")),
-                Query.Str(q, "screen"), Query.Str(q, "context"))),
-            ["/setvalue"] = Action(q => ServerHandles.Run(Query.Str(q, "id"), h => h.SetValue(Query.Str(q, "value")), Query.Str(q, "screen"), Query.Str(q, "context"))),
+                Query.Str(q, "screen"), Query.Str(q, "context"), editing: true)),
+            ["/setvalue"] = Action(q => ServerHandles.Run(Query.Str(q, "id"), h => h.SetValue(Query.Str(q, "value")),
+                Query.Str(q, "screen"), Query.Str(q, "context"), editing: true)),
             ["/step"] = Action(q => ServerHandles.Step(Query.Str(q, "id"), Query.Int(q, "dir"), Query.Str(q, "screen"), Query.Str(q, "context"))),
             // Commit for a two-option segmented cell browsed through the shared data-ti widget
             // (FM.ti, via data-ti-set). Same shape as the team-instruction commit: "ok" or a

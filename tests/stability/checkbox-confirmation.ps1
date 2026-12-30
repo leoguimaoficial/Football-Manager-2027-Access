@@ -95,7 +95,11 @@ static class ContinueSurface
     }
 }
 static class NativeDestinationTab { public static void RememberHistorySelection() {} }
-static class DropdownSessionManager { public static void CloseCurrentOnMainThread() {} }
+static class DropdownSessionManager
+{
+    public static bool HasOpenSession => false;
+    public static void CloseCurrentOnMainThread() {}
+}
 static class MessageViewSurface { public static void BeforeNativeContentAction(IAccessibleElement element) {} }
 static class Adapters
 {

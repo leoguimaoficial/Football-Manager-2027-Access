@@ -17,6 +17,9 @@ $search = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/SearchDrop
 $regularClose = Extract $dropdown '    public static string Close(string owner = null)' '    public static string More('
 $teardown = Extract $dropdown '    public static void CloseCurrentOnMainThread()' '    // --- Level reading'
 $searchClose = Extract $search '    public static string Close(string owner = null)' '    private static bool WaitFor('
+$searchActive = ($search -split '\r?\n' | Where-Object { $_.Contains('bool HasOpenSession =>') })
+$active = ($dropdown -split '\r?\n' | Where-Object { $_.Contains('bool HasOpenSession =>') })
+if (!$searchActive -or !$active) { throw 'Missing popup ownership checks.' }
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -100,12 +103,15 @@ static class Program
             var old = new Adapter();
             var current = new Adapter();
             DropdownSessionManager.Open("region", old);
+            if (!DropdownSessionManager.HasOpenSession) throw new InvalidOperationException("Missing menu");
             SearchDropdownSession.Open(id, current);
+            if (!DropdownSessionManager.HasOpenSession) throw new InvalidOperationException("Missing search");
             Check("opening search closes regular menu", old, 1);
             DropdownSessionManager.Close("region");
             Check("old regular close after search " + id, current, 0);
             SearchDropdownSession.Close(id);
             Check("owner closes search", current, 1);
+            if (DropdownSessionManager.HasOpenSession) throw new InvalidOperationException("Stale search");
             if (!SearchDropdownSession.Cleared) throw new InvalidOperationException("Search screen not cleared");
             SearchDropdownSession.Close(id);
             Check("repeat close is harmless", current, 1);
@@ -117,6 +123,7 @@ static class Program
         Check("unrelated closes leave role available", regular, 0);
         DropdownSessionManager.Close("role");
         Check("owner closes role", regular, 1);
+        if (DropdownSessionManager.HasOpenSession) throw new InvalidOperationException("Stale menu");
         if (!DropdownSessionManager.Cleared) throw new InvalidOperationException("Owner context not cleared");
         var legacy = new Adapter();
         SearchDropdownSession.Open("city", legacy);
@@ -127,6 +134,6 @@ static class Program
 }
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
-Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program, $searchClose, $manager, $regularClose, $teardown, $tests -join [Environment]::NewLine) -Encoding utf8
+Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program, $searchActive, $searchClose, $manager, $active, $regularClose, $teardown, $tests -join [Environment]::NewLine) -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
 exit $LASTEXITCODE

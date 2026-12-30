@@ -709,7 +709,7 @@ internal static class ServerHandles
     }
 
     internal static string Run(string id, Func<Handle, string> action, string expectedScreen = null,
-        string expectedContext = null, bool activating = false)
+        string expectedContext = null, bool activating = false, bool editing = false)
     {
 #if FM27_DEVELOPER_TOOLS
         var handleTiming = System.Diagnostics.Stopwatch.StartNew();
@@ -750,14 +750,30 @@ internal static class ServerHandles
 #if FM27_DEVELOPER_TOOLS
                 if (messageTiming) Log.Debug($"[MessageTiming] historyRemembered={handleTiming.ElapsedMilliseconds}ms");
 #endif
+                bool hadPopup = DropdownSessionManager.HasOpenSession;
                 DropdownSessionManager.CloseCurrentOnMainThread();
+                if (hadPopup)
+                {
+                    // Closing a popup can synchronously change the screen or
+                    // recycle the target. Resolve ownership again before dispatch.
+                    if (!_handles.TryGetValue(id, out var current) || !ReferenceEquals(h, current))
+                        return "That control changed. Refresh before trying again.";
+                    if (ribbonAction)
+                    {
+                        if (ContinueSurface.WasRibbonActionDispatched(expectedContext)) return "";
+                        if (!ContinueSurface.IsCurrentRibbonAction(((StopHandle)h).El, expectedContext))
+                            return ContinueSurface.RibbonChanged;
+                    }
+                    else if (ValidateScreen(expectedScreen) is { } changed) return changed;
+                    if (!h.TryValidate(out err)) return err;
+                }
                 if (h.DispatchesAcrossFrames)
                 {
                     deferred = h.ForAction(expectedScreen);
                     return null;
                 }
                 // An inline callback can also change screens before its result is read.
-                return action(activating && h is StopHandle ? h.ForAction(expectedScreen) : h);
+                return action((activating || editing) && h is StopHandle ? h.ForAction(expectedScreen) : h);
             });
             return deferred != null ? action(deferred) : result;
         }
