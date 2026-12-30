@@ -1,4 +1,4 @@
-param([switch]$Transport, [switch]$Restart)
+param([switch]$Transport, [switch]$Restart, [switch]$Readers)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '../..')
 $source = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/AccessibilityServer.cs')
@@ -16,6 +16,8 @@ $routes = Extract $source '    private static readonly HashSet<string> MutatingP
 $server = Extract $source '    public static void Start()' '    // --- Route table ---'
 $headers = Extract $streamer '            var stream = client.GetStream();' '            string lastToken = null;'
 $writer = Extract $streamer '    private static void WriteSse(' '    /// <summary>'
+$refresh = Extract $streamer '                bool staleSources = fullTick' '                bool sent = false;'
+$refresh += Extract $streamer '                    if (!sent && staleSources)' '                    // Follow these late native changes'
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -62,7 +64,7 @@ static class RuntimeSurface
 static class MainThreadDispatcher
 {
     static int attempts;
-    public static bool Ready => Fixture.Restart || Fixture.Transport || Interlocked.Increment(ref attempts) > 1;
+    public static bool Ready => Fixture.Restart || Fixture.Transport || Fixture.Readers || Interlocked.Increment(ref attempts) > 1;
     public static SurfaceHealth.State Health() => SurfaceHealth.State.Live;
     public static string HealthMessage() => "";
 }
@@ -74,6 +76,7 @@ static class Query
 {
     public static string Str(string query, string key) => throw new InvalidOperationException();
 }
+static class EventLog { public static void Record(string name, string reason) { } }
 static class SseStreamer
 {
     public static int Connections;
@@ -95,6 +98,24 @@ static class SseStreamer
 '@
 $feed = @'
             int connection = Interlocked.Increment(ref Connections);
+            if (Fixture.Readers)
+            {
+                long seenStaleRevision = 0;
+                WriteSse(stream, "id: 0\nevent: screen\ndata: squad\n\n");
+                Fixture.Connected.Signal();
+                if (!Fixture.ReleaseReaders.Wait(5000)) throw new TimeoutException("No reader release");
+                for (int i = 0; i < 2 && running(); i++)
+                {
+                    var lastSnapshot = new Dictionary<string,string>();
+                    var snapshot = new Dictionary<string,string>();
+                    bool fullTick = true, sent = false;
+                    long sampledStaleRevision = 1;
+'@
+$readerFeed = @'
+                }
+                WriteSse(stream, ": finished\n\n");
+                return;
+            }
             if (Fixture.Restart)
             {
                 Fixture.Pause("stream");
@@ -160,6 +181,9 @@ static class Fixture
     }
     private static int Reads;
     public static bool Transport;
+    public static bool Readers;
+    public static readonly CountdownEvent Connected = new(8);
+    public static readonly ManualResetEventSlim ReleaseReaders = new();
     private static int Executions;
     private static readonly ManualResetEventSlim Rejected = new();
     private static int Registered() { lock (ClientsGate) return Clients.Count; }
@@ -200,6 +224,46 @@ static class Fixture
         client.GetStream().Write("GET /events HTTP/1.1\r\nHost: localhost\r\n\r\n"u8);
         if (!SseStreamer.Writing.Wait(3000)) throw new TimeoutException("Stream did not start");
         return client;
+    }
+
+    private static void TestReaders()
+    {
+        var clients = new List<TcpClient>();
+        try
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                var client = new TcpClient { ReceiveTimeout = 4000 };
+                clients.Add(client);
+                client.Connect((IPEndPoint)_listener.LocalEndpoint);
+                client.GetStream().Write("GET /events HTTP/1.1\r\nHost: localhost\r\n\r\n"u8);
+            }
+            if (!Connected.Wait(3000) || Registered() != 8)
+                throw new InvalidOperationException("Reader registration incomplete");
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+            http.DefaultRequestHeaders.ConnectionClose = true;
+            var origin = "http://127.0.0.1:" + ((IPEndPoint)_listener.LocalEndpoint).Port;
+            if (!http.GetStringAsync(origin + "/body").GetAwaiter().GetResult().Contains("First"))
+                throw new InvalidOperationException("Body read failed while readers were connected");
+            ReleaseReaders.Set();
+            foreach (var client in clients)
+            {
+                using var reader = new StreamReader(client.GetStream());
+                var response = reader.ReadToEnd();
+                if (!response.StartsWith("HTTP/1.1 200 OK") ||
+                    !response.EndsWith("event: screen\ndata: squad\n\nevent: restructure\ndata: 1\n\n: finished\n\n") ||
+                    response.Split("event: restructure").Length != 2)
+                    throw new InvalidOperationException("Expected one refresh per stream");
+            }
+            if (!SpinWait.SpinUntil(() => Registered() == 0, 3000))
+                throw new InvalidOperationException("Retained reader after disconnect");
+            Console.WriteLine($"streams={SseStreamer.Connections} refreshes=8 bodies={Reads} clients={Registered()}");
+        }
+        finally
+        {
+            ReleaseReaders.Set();
+            foreach (var client in clients) client.Dispose();
+        }
     }
 
     private static void TestTransport()
@@ -276,9 +340,15 @@ static class Fixture
     {
         Transport = args.Length == 1 && args[0] == "transport";
         Restart = args.Length == 1 && args[0] == "restart";
+        Readers = args.Length == 1 && args[0] == "readers";
         Start();
         try
         {
+            if (Readers)
+            {
+                TestReaders();
+                return;
+            }
             if (Restart)
             {
                 foreach (var stage in new[] { "trace", "baseline", "handler", "stream" }) TestRestart(stage);
@@ -312,7 +382,7 @@ static class Fixture
     }
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
-Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program, $headers, $feed, $writer, $fixture, $routes, $server, '}' -join [Environment]::NewLine) -Encoding utf8
-$mode = if ($Restart) { 'restart' } elseif ($Transport) { 'transport' } else { 'browser' }
+Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program, $headers, $feed, $refresh, $readerFeed, $writer, $fixture, $routes, $server, '}' -join [Environment]::NewLine) -Encoding utf8
+$mode = if ($Restart) { 'restart' } elseif ($Transport) { 'transport' } elseif ($Readers) { 'readers' } else { 'browser' }
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release -- $mode
 exit $LASTEXITCODE
