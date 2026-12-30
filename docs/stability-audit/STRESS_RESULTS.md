@@ -579,3 +579,14 @@ EXP-040 and EXP-041 from codex/stability-league-owner at 8cdad0f integrated at b
 - {"seed":3437,"count":10000,"totals":[1281,1230,1204,1266,1211,1300,1216,1292],"reads":13644,"updates":18781,"maxRetained":2}
 - elapsedMs=5039 rounds=224 executed=1424 expected=1424 expired=256 rejected=112 thrown=26 peak=8 pending=0 p95ms=33.450 handles=281 privateBytes=10653696 cpuMs=188 gc2=0
 - {"seed":3439,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Integration 25fix — ba913c2
+
+EXP-042 from codex/stability-deferred-owner at 92e8e54 integrated at ba913c2. 59 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 5e2f9028a2b23516731b386d2c7485642e7d37e3. Logs artifacts/stability-gatemerge25fix-*.log and stability-merge25fix-build.log. All 26 cases and 10,000 overlaps at seed 3175 passed. Three stale actions now check the originating screen before dispatch. The first Release build caught CS0272 in SingleAttributeChart. Its reduction now uses ForAction and the chart model exercises the production guard. All six chart checks, the repeated full gate and Release passed.
+
+- seed=3447 frames=50000 valid=19910 rejected=30090 elapsedMs=418
+- seed=3449 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4591 handles=275
+- {"seed":3450,"count":2000,"totals":[237,258,242,247,262,259,260,235],"pauses":0,"idleMs":0,"reads":3758,"p50ms":0.30000001192092896,"p95ms":0.6000000238418579,"elapsedMs":2965.2454}
+- {"seed":3451,"count":10000,"totals":[1227,1247,1316,1192,1258,1268,1221,1271],"reads":13701,"updates":18797,"maxRetained":2}
+- elapsedMs=5017 rounds=212 executed=1336 expected=1336 expired=208 rejected=152 thrown=24 peak=8 pending=0 p95ms=33.704 handles=264 privateBytes=10518528 cpuMs=359 gc2=0
+- {"seed":3453,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
