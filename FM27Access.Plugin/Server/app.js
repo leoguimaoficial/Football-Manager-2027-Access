@@ -470,6 +470,16 @@ FM.core = {
       FM.core.preserveCheckedValue(previous, next, seq, token);
       var password = FM.core.localPasswordValue(previous, next, token);
       if (password !== null) { next.value = password; }
+      // An accepted date forces a fresh document. Carry a search typed
+      // during that commit only to the same focused, live field.
+      var search = FM.search && FM.search.waiting;
+      if (search && previous === active && search.input === previous && FM.search.current(search)
+          && FM.core.screenIdentity(token) === search.owner && FM.search.is(next) && !next.disabled
+          && next.getAttribute('data-fm-command-context') === previous.getAttribute('data-fm-command-context')) {
+        next.value = previous.value;
+        next.setSelectionRange(previous.selectionStart, previous.selectionEnd);
+        search.input = next;
+      }
     });
     fragment.content.querySelectorAll('[data-fm-continue]').forEach(function (next) {
       FM.core.preserveContinueValue(document.getElementById(next.id), next, token);
@@ -2152,7 +2162,7 @@ FM.search = {
   closing: null,
   waiting: null,
   waitForDropdown: function (input, focusFirst) {
-    var selection = FM.dropdown.committing;
+    var selection = FM.dropdown.committing || (FM.date && FM.date.committing);
     var previous = selection || FM.dropdown.pending;
     var pending = FM.search.waiting;
     if (!previous && !pending) return false;
@@ -2171,6 +2181,7 @@ FM.search = {
     previous.promise.then(function () { return FM.core.bodyRequest; }).then(function () {
       if (FM.search.waiting !== job) return;
       FM.search.waiting = null;
+      input = job.input;
       if ((selection && !selection.accepted) || !FM.search.current(job) || input !== document.activeElement
           || input.disabled || input.value !== job.query) return;
       if (job.focusFirst) FM.search.run(input, job.query, true);

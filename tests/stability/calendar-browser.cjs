@@ -409,6 +409,44 @@ async function run() {
       }
       assert.equal(await page.evaluate(() => FM.search.waiting), null);
     }
+    await page.locator('#when').press('Enter');
+    await reply('/date/cal', feb);
+    await page.keyboard.press('Enter');
+    await city.fill('Lond');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.evaluate(() => FM.core.dd), 'when');
+    await reply('/date/set', 'Set to 29/02/2028');
+    await reply('/speak?text=Set%20to', '');
+    await reply('/body', withSearch);
+    await reply('/searchdropdown/open', '');
+    await reply('/searchdropdown/filter?q=Lond', '<li role="option" data-index="0">London</li>');
+    assert.equal(await city.inputValue(), 'Lond');
+    assert.equal(await city.evaluate(input => input.selectionStart), 3);
+    assert.equal(await page.evaluate(() => FM.core.dd), 'city');
+    await page.keyboard.press('Escape');
+    await reply('/searchdropdown/close', 'Search closed.');
+    await reply('/body', withSearch);
+    for (const mode of ['refused', 'escape', 'changed']) {
+      await page.locator('#when').press('Enter');
+      await reply('/date/cal', feb);
+      await page.keyboard.press('Enter');
+      await city.fill('Lyon');
+      await page.keyboard.press('ArrowDown');
+      if (mode === 'escape') await page.keyboard.press('Escape');
+      const start = (await urls()).length;
+      await reply('/date/set', mode === 'refused' ? 'Unavailable' : 'Set to 29/02/2028');
+      await reply('/speak', '');
+      if (mode === 'refused') {
+        assert.equal(await page.evaluate(() => FM.core.dd), 'when');
+        await page.locator('#when').press('Escape');
+      } else {
+        await reply('/body', mode === 'changed' ? withSearch.replace('id="city"', 'id="city" data-fm-command-context="new"') : withSearch);
+      }
+      assert.deepEqual((await urls()).slice(start).filter(url => url.startsWith('/searchdropdown/')), []);
+      assert.equal(await page.evaluate(() => FM.search.waiting), null);
+      if (mode === 'changed') assert.equal(await city.inputValue(), '');
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: calendar labels, leap day, disabled date, cross-month focus, Escape and axe');
   } finally {
