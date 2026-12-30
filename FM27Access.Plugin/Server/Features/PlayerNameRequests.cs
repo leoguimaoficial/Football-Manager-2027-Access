@@ -176,8 +176,15 @@ internal static class PlayerNameRequests
     {
         if (previous == null || !ActionScreen.Matches(previous, current)) return sampledAt;
         lock (Gate)
-            return _received > 0 && current.EndsWith("\u001fnames:" + _received, StringComparison.Ordinal)
+        {
+            if (_received <= 0) return sampledAt;
+            // A Navigator or filter popup can follow the names segment.
+            // Match the full segment, never a partial revision such as 3 in 30.
+            string revision = "\u001fnames:" + _received;
+            return current.EndsWith(revision, StringComparison.Ordinal)
+                || current.IndexOf(revision + "\u001f", StringComparison.Ordinal) >= 0
                 ? _lastAnswerAt : sampledAt;
+        }
     }
 
     private static void OnName(SI.Bindable.Bindings.Key key, SI.Core.TypedValue value)
