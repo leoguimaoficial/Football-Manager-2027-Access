@@ -1575,3 +1575,7 @@ P1 offline, InstallerUpdateService.FindAsync and InstallerForm.Refresh. Missing 
 ## A11Y-089 — A held Continue shortcut canceled the new-message handoff
 
 P1 browser, app.js keydown and FM.msgview.cancelPendingFocus. A repeated Alt+Enter passed through focus cancellation before the shortcut handler rejected the duplicate. The action executed once but the cursor returned to the old row. Ignore held and already-pending Continue chords before resetting focus. Fresh input still cancels the handoff. Fixed in 1c59618.
+
+## RACE-165 — Date confirmation could report an error after the selected day was applied
+
+P1 model, DateSelectorSession.Apply. The callback could update the date and close the popup before throwing. Preserve the single click and use the existing owner, screen and date checks to confirm the result. Leave uncertain results unconfirmed. Fixed in a461b32.

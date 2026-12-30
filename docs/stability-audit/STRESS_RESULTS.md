@@ -1375,3 +1375,14 @@ The harness reached 1,227 handles and nine threads after cycle 25. The diagnosti
 ## Mixed navigation — 1c59618
 
 The synthetic browser driver `node tests/stability/journey-browser.cjs 4223 512` ran all 25 ordered pairs of messages, forms, Calendar, pitch and reconnect. The original run failed at index 3 with the old inbox row focused. After correcting the client, the driver needed two explicit screen observations to test a superseded response, a task boundary for a repeated message-body announcement and a final read after a rejected form action. See artifacts/stability-journey-second.log, stability-journey-modal-cross.log and stability-journey-smoke.log. The corrected 512-step run completed 355 actions, 101 writes, 18 modal closes and 1,170 reads. The 10,000-step run with seed 4225 on the same client and earlier harness 58b3a4f7 completed 6,996 actions, 2,018 writes, 543 closes and 23,097 reads in 17.588 s. The 1,042 diagnostic requests followed injected transport failures. See artifacts/stability-journey-verified.log and stability-journey10k.log.
+
+## Combined gate date-result — a461b32
+
+90 commands and Release passed. 1765 mod, seven script suites, 123 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The date ownership model tested late confirmation, refusals, disabled dates and changed controls. Staged tree eaf9c30c72a41898a24bb140b67860d6e27ff800. Logs artifacts/stability-gatedate-result-*.log and stability-date-result-build.log.
+
+- seed=4257 frames=50000 valid=20043 rejected=29957 elapsedMs=428
+- seed=4259 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4605 handles=275
+- {"seed":4260,"count":2000,"totals":[242,269,241,244,237,235,282,250],"pauses":0,"idleMs":0,"reads":3759,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3021.1684999999998}
+- {"seed":4261,"count":10000,"totals":[1302,1268,1262,1205,1233,1244,1254,1232],"reads":13747,"updates":18665,"maxRetained":2}
+- elapsedMs=5012 rounds=205 executed=1336 expected=1336 expired=112 rejected=192 thrown=15 peak=8 pending=0 p95ms=36.042 handles=277 privateBytes=10678272 cpuMs=328 gc2=0
+- {"seed":4263,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

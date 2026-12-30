@@ -2020,3 +2020,7 @@ Origin 4712f22. Run the same fixture. The malformed installer entry, mismatched 
 ## A11Y-089 — Preserve the pending Continue focus request before handling a repeated key
 
 Origin 7301e72. Run `node tests/stability/continue-inbox.cjs`. The failing held-key case landed on message 33 instead of 44 after one request. Four new cases covered a held shortcut, delayed arrival, modal return and a second press while pending. All 19 passed. See artifacts/stability-continue-held-before.log and stability-continue-held-after.log. The mixed fixture first reproduced the lost focus at seed 4223, index 3. See artifacts/stability-journey-first.log and stability-journey-verified.log. Native and manual NVDA checks remain open. Rollback with git revert 1c59618.
+
+## RACE-165 — Read back the selected date after an interrupted confirmation
+
+Origin 1c59618. Run `pwsh -NoProfile -File tests/stability/date-owner.ps1`. The interrupted commit previously escaped before the readback. The labelled date now matches the selected field. A failure before commit produced no confirmation, one cancel and no duplicate click. The original owner, condition and disabled-date cases still passed. See artifacts/stability-date-result-before.log and stability-date-result-after.log. Native date-popup checks remain pending. Rollback with git revert a461b32.
