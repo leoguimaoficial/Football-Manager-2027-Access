@@ -503,3 +503,7 @@ P1, FM.describe and FM.continuebtn. Returning to the same screen and command mad
 ## BUG-005 — A recycled table row disappears from a supposedly complete window
 
 P1, StreamedTableReader, HtmlRenderer and ScreenWalker. A row that became unavailable after scrolling returned a null model. A missing row was skipped by the renderer without an incomplete status. Fixed in 1036e2f.
+
+## BUG-006 — A short page is reported complete despite the known native count
+
+P1, StreamedTableReader, StreamedTableLoader and FixtureScheduleLoader. The first failed row realization was treated as a normal end even when the observed count required more rows. Fixed in 3457c59.
