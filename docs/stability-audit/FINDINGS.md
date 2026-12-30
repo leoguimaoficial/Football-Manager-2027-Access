@@ -271,3 +271,7 @@ P1, FM.player.open and FM.player.key. The delayed menu focused its original card
 ## BUG-003 — A rebuilt player submenu loses the native choice index
 
 P1, FM.dropdown.restore. After switching from Role to Duty, the rebuilt Role select lacked its submenu flag, card and index. Fixed in 7846d4c.
+
+## RACE-035 — A late player menu reply interrupts the destination profile
+
+P1, FM.player.select. A completed root command announced its result and read the body again after the profile was already visible. Fixed in b224120.

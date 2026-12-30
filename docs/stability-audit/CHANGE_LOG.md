@@ -459,3 +459,9 @@
 - P1, origin 65aaa22, candidate 7846d4c. Run `node tests/stability/companion-browser.cjs`. Open Role at index 2 and then Duty at index 4 on a card. The rebuilt Role lost its data-player-sub marker. The ordinary dropdown route would have been used when reopening it.
 - Cause — restore copied general attributes only. Preserve the native submenu marker, parent card and root index on the new select.
 - Verification — Chromium returned to Role through the correct card and index, restored Duty and kept focus. Seed 2787 passed 10,000 panel responses. Forty-nine focused, 220 JS, nine distribution, 1720 mod, seven script suites and both dropdown and player browser checks passed. Release clean. Live player selection and manual NVDA pending. Rollback with git revert 7846d4c.
+
+## RACE-035 — Keep player leaf feedback with the originating card
+
+- P1, origin b48033a, candidate b224120. Run `node tests/stability/companion-browser.cjs`. Choose Profile on a player card, deliver the profile screen and move to Back before the original reply. The old response sent /speak and another /body.
+- Cause — the leaf callback ignored the initiating screen and used any outstanding dropdown. Require the active player card and route feedback through the existing owner-aware command. Keep the native return anchor.
+- Verification — no old requests after navigation. A current refusal spoke once, closed the panel and restored the card. Gate 19 passed. Actual native profile navigation and NVDA pending. Rollback with git revert b224120.
