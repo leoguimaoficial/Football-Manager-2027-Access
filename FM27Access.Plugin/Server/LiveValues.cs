@@ -141,7 +141,13 @@ internal static class LiveValues
                 // render, so drop quietly. Only an ATTACHED element failing its read is a
                 // defect worth a warning.
                 if (IsDetached(el))
+                {
                     Log.Debug($"[LiveValues] Dropping tracked element '{f.Key}': left the live tree.");
+                    // A failed read omits this id from the snapshot. ValueDiff
+                    // ignores removals, so signal the same structural refresh
+                    // as for a detached source that returned a marker.
+                    System.Threading.Interlocked.Increment(ref _staleDrops);
+                }
                 else
                 {
                     var role = el != null ? ServerText.SafeRole(el) : "?";
@@ -149,6 +155,7 @@ internal static class LiveValues
                 }
                 _sources.Remove(f.Key);
                 _contractValueSources.Remove(el);
+                _pendingSubjectHeals.Remove(f.Key);
             }
         CheckSources(snap);
         return snap;
