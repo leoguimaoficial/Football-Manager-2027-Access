@@ -3658,13 +3658,24 @@ FM.msgview = {
     var remembered = FM.msgview.returnFocus;
     if (remembered && remembered.token !== FM.msgview.returnScreen(FMTOKEN)) { FM.msgview.returnFocus = null; remembered = null; }
     if (!FM.msgview.restoreUnreadRow) {
-      // A final native settle can replace the returned row after its first
-      // arrival. Repair only lost body focus, until the next user interaction.
-      if (remembered && document.activeElement === document.body && !FM.msgview.active()) {
+      // A later settle can leave the focused node connected but bind a
+      // different message to it. Follow the record until the user moves.
+      var active = document.activeElement;
+      var recycled = remembered && remembered.messageId && active.id === remembered.id;
+      if (recycled) {
+        var activeRow = active.closest('tr[data-fm-message-id]');
+        recycled = !activeRow || activeRow.getAttribute('data-fm-message-id') !== remembered.messageId;
+      }
+      if (remembered && (active === document.body || recycled) && !FM.msgview.active()) {
         var target = remembered.messageId
           ? FM.msgview.messageRow(document.querySelectorAll('table button[onclick^="FM.msgview.open"]'), remembered.messageId)
           : document.getElementById(remembered.id);
         if (target) { target.focus(); remembered.id = target.id; }
+        else if (recycled) {
+          var filter = document.querySelector('[data-fm-msg-unread-filter]');
+          if (FM.core.canFocus(filter)) { filter.focus(); }
+          else { active.blur(); }
+        }
       }
       return;
     }

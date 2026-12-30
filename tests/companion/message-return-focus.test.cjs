@@ -134,6 +134,17 @@ test('a departed next unread message cannot steal focus through a reused id',()=
  s.view.restoreUnreadFocus();
  assert.equal(s.focus(),'body');
 });
+test('a still-focused recycled subject with no unique record falls back to the inbox filter',()=>{
+ for (const replacements of [[['next-unread','44']],[['next-unread','44'],['one','33'],['two','33']]]) {
+  const s=create({same:true,unread:true});
+  s.context.FM.core.canFocus=control=>control===s.filter;
+  s.open();
+  s.land([['first','11'],['next-unread','33']]);
+  s.setRows(replacements)[0].focus();
+  s.view.restoreUnreadFocus();
+  assert.equal(s.focus(),'unread-filter');
+ }
+});
 test('the final unread message returns to the selected empty native filter',()=>{const s=create({same:true,unread:true});s.open();s.land([]);assert.equal(s.focus(),'unread-filter');});
 test('an ambiguous native identity never arbitrarily chooses one duplicate',()=>{const s=create();s.open();s.land([['first','11'],['duplicate-one','22'],['duplicate-two','22']]);assert.equal(s.focus(),'first');});
 test('late lost focus revalidates the native record instead of a recycled DOM id',()=>{const s=create({same:true});s.open();s.land([['new-first','11'],['returned','22']]);s.setRows([['returned','44'],['actual-message','22']]);s.document.activeElement=s.document.body;s.view.restoreUnreadFocus();assert.equal(s.focus(),'actual-message');});

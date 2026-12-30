@@ -26,6 +26,7 @@ Version 0.1.0 is the first public release.
 - Keep Tab and Shift+Tab inside a dialog when a radio group is at either end. Return to the selected option without changing the choice.
 - Keep focus moving to the new conversation reply when Enter repeats or a modifier key is pressed while the answer is pending.
 - Return to the displayed email with Alt+Left when opening another message fails. Stop polling for an explicitly refused message.
+- Follow the actual inbox message after returning from reading, even when the focused button stays in place and gets another subject.
 - Start still-active match cues when their audio finishes loading, without replaying completed events.
 - Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
 - Close connections accepted during server shutdown instead of starting workers for the retired session.

@@ -67,9 +67,13 @@ async function run() {
     await reply('/activate?id=filter','Activated Unread');
     await reply('/body',inbox([row('new',22)]),'inbox');
     assert.equal(await focus(), 'new');
+    await page.evaluate(() => FM.core.refresh(false, true));
+    await reply('/body',inbox([row('new',44),row('moved',22)]),'inbox');
+    assert.equal(await focus(), 'moved');
+    assert.equal(await page.locator(':focus').innerText(), 'Subject 22');
     await audit();
     await page.keyboard.press('Enter');
-    await reply('/message/open?id=new','');
+    await reply('/message/open?id=moved','');
     await reply('/body',view(22),modal);
     assert.equal(await focus(),'reading');
     await page.keyboard.press('Escape');
@@ -86,7 +90,7 @@ async function run() {
     assert.equal(urls.filter(url => url.startsWith('/message/open')).length, 3);
     assert.equal(urls.filter(url => url.startsWith('/message/close')).length, 2);
     assert.equal(urls.filter(url => url.startsWith('/activate?id=filter')).length, 2);
-    assert.equal(urls.filter(url => url.startsWith('/body')).length, 6);
+    assert.equal(urls.filter(url => url.startsWith('/body')).length, 7);
     const readingPane = (text, label) => '<main><h1>Messages</h1><section data-fm-msg-list tabindex="-1" id="list">' +
       '<button type="button" id="mail" onclick="fmmsg(\'mail\')">' + label + '</button>' +
       '<button type="button" id="next">Next</button></section><p id="content" tabindex="-1" data-fm-msg-body>' + text + '</p></main>';
