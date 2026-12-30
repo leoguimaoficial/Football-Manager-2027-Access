@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep valid versions available in the installer when a catalog entry has a malformed version number.
 - Preserve the existing BepInEx logging sections and indentation when applying the production settings. Reject duplicate entries.
 - Roll back an installation or update if a staged file changes during copying, preserving the previous files and receipts.
 - Retry a busy screen once after the server cooldown, even when the game stays on the same page.

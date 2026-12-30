@@ -387,6 +387,14 @@ public sealed class InstallationTests
         Assert.Equal(new[] { "0.2.0", "0.10.0", "1.0.0-alpha.2", "1.0.0-alpha.10", "1.0.0" }, versions.OrderBy(SemVersion.Parse));
         Assert.Throws<InvalidDataException>(() => SemVersion.Parse("1.0.0-01"));
     }
+    [Theory]
+    [InlineData("1.0.0\n")]
+    [InlineData("1.2\u0661.3")]
+    [InlineData("2147483648.0.0")]
+    [InlineData("1.0.99999999999999999999")]
+    [InlineData(null)]
+    public void SemanticVersionRejectsMalformedComponents(string? version)
+        => Assert.Throws<InvalidDataException>(() => SemVersion.Parse(version!));
     [Fact] public void LoggingProfilePreservesOtherSettingsAndRefusesAmbiguity()
     {
         string value = BepInExService.LoggingText("[Other]\nSetting = true\n");
@@ -458,7 +466,8 @@ public sealed class OnlineTests
             tag_name = "v" + version, draft, prerelease = false, published_at = "2026-11-15T12:00:00Z", body = "Release notes",
             assets = new[] { "FM27Access-Manifest.json", $"FM27Access-v{version}.zip" }.Select(name => new {
                 name, browser_download_url = $"https://github.com/{Distribution.Repository}/releases/download/v{version}/{name}", size = 100L, digest = (string?)null }) };
-        string json = JsonSerializer.Serialize(new[] { Release("0.2.0"), Release("0.10.0"), Release("1.0.0-beta.1"), Release("2.0.0", true), Release("build-101") });
+        string json = JsonSerializer.Serialize(new[] { Release("0.2.0"), Release("0.10.0"), Release("1.0.0-beta.1"),
+            Release("2.0.0", true), Release("build-101"), Release("1.2\u0661.3"), Release("5.0.0\n"), Release("2147483648.0.0") });
         using var download = new DownloadService(new Handler(_ => new(HttpStatusCode.OK) { Content = new StringContent(json) }));
         var result = await new GitHubReleaseService(download, f.Root).GetAsync(default);
         Assert.Equal(new[] { "1.0.0-beta.1", "0.10.0", "0.2.0" }, result.Releases.Select(r => r.Version));
