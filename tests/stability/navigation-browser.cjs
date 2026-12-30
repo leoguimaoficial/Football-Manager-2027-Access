@@ -35,13 +35,15 @@ async function sampleProcesses(browserTools) {
   const ids = [process.pid, ...processInfo.map(item => item.id)];
   assert.ok(ids.every(id => Number.isSafeInteger(id) && id > 0));
   const output = execFileSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command',
-    `Get-Process -Id ${ids.join(',')} -ErrorAction SilentlyContinue | Select-Object Id,Handles,WorkingSet64 | ConvertTo-Json -Compress`],
+    `Get-Process -Id ${ids.join(',')} -ErrorAction SilentlyContinue | Select-Object Id,Handles,WorkingSet64,PrivateMemorySize64 | ConvertTo-Json -Compress`],
     {encoding:'utf8', timeout:5000, windowsHide:true});
   const processes = [JSON.parse(output)].flat();
   const runner = processes.find(item => item.Id === process.pid);
   const children = processes.filter(item => item.Id !== process.pid);
-  return {...sample, runnerHandles:runner.Handles, sampledChildren:children.length,
+  return {...sample, runnerHandles:runner.Handles, runnerPrivate:runner.PrivateMemorySize64,
+    sampledChildren:children.length,
     browserHandles:children.reduce((total, item) => total + item.Handles, 0),
+    browserPrivate:children.reduce((total, item) => total + item.PrivateMemorySize64, 0),
     browserWorkingSet:children.reduce((total, item) => total + item.WorkingSet64, 0)};
 }
 
@@ -226,7 +228,7 @@ async function run() {
         const {positions,history,queued} = await page.evaluate(() => ({
           positions:FM.core.pos.size, history:Object.keys(FM.core.historyPos).length, queued:waiting.length
         }));
-        const rss = process.memoryUsage().rss;
+        const {rss, heapUsed, heapTotal, external, arrayBuffers} = process.memoryUsage();
         const usage = process.cpuUsage(cpu);
         assert.ok(rss < 512*1024*1024 && stats.JSHeapUsedSize < 256*1024*1024 && stats.Nodes < 200000);
         assert.equal(queued, 0);
@@ -234,6 +236,12 @@ async function run() {
         if (overlays) assert.ok(history <= 512);
         assert.deepEqual(errors, []);
         const resources = paced ? await sampleProcesses(browserTools) : {};
+        if (paced) {
+          const heap = await tools.send('Runtime.getHeapUsage');
+          Object.assign(resources, {runnerHeapUsed:heapUsed, runnerHeapTotal:heapTotal,
+            runnerExternal:external, runnerBuffers:arrayBuffers, runnerSamples:samples.length,
+            rendererBacking:heap.backingStorageSize, rendererEmbedder:heap.embedderHeapUsedSize});
+        }
         console.log(JSON.stringify({seed, index:index+1, ...stats, ...resources, positions, history, queued, rss,
           elapsedMs:now-started, cpuMs:(usage.user+usage.system)/1000, activations:result.activations,
           failures:result.failures, pauses, idleMs, expectedActions, reads:await page.evaluate(() => reads),
