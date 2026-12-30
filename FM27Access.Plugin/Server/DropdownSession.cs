@@ -825,6 +825,11 @@ internal static class DropdownSessionManager
             return null;
         }
 
+        // Check again in the same Unity slice as the scroll or selection.
+        // A native transition can happen before the next body clears the stack.
+        error = ServerHandles.ValidateScreen(_ownerScreen);
+        if (error != null) return null;
+
         var parts = string.IsNullOrEmpty(path) ? Array.Empty<string>() : path.Split('.');
         int target = parts.Length;
         if (target >= _levels.Count)
@@ -858,13 +863,35 @@ internal static class DropdownSessionManager
     private static bool WaitForPopupWithReshow()
     {
         long start = Environment.TickCount64;
-        if (WaitFor(() => TopOrNull?.Adapter.IsPopupVisible() ?? false, ShowWaitMs, "popupVisible")) return true;
-        while (Environment.TickCount64 - start < VisibleTimeoutMs)
+        bool retry = false;
+        do
         {
-            Log("popup not visible after ShowPopup, re-invoking");
-            MainThreadDispatcher.Invoke<object>(() => { TopOrNull?.Adapter.ShowPopup(); return null; });
-            if (WaitFor(() => TopOrNull?.Adapter.IsPopupVisible() ?? false, ShowWaitMs, "popupVisibleReshow")) return true;
+            bool first = true;
+            bool visible = false;
+            bool finished = WaitFor(() =>
+            {
+                var level = TopOrNull;
+                if (level == null) return true;
+                // Avoid rebuilding the screen signature on every idle poll.
+                // Revalidate before a retry and again when the popup appears.
+                if (first && ServerHandles.ValidateScreen(_ownerScreen) != null) return true;
+                if (first && retry)
+                {
+                    Log("popup not visible after ShowPopup, re-invoking");
+                    level.Adapter.ShowPopup();
+                }
+                if (level.Adapter.IsPopupVisible())
+                {
+                    visible = first && !retry || ServerHandles.ValidateScreen(_ownerScreen) == null;
+                    return true;
+                }
+                first = false;
+                return false;
+            }, ShowWaitMs, retry ? "popupVisibleReshow" : "popupVisible");
+            if (finished) return visible;
+            retry = true;
         }
+        while (Environment.TickCount64 - start < VisibleTimeoutMs);
         return false;
     }
 
