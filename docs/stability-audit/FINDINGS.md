@@ -127,3 +127,7 @@ P1, FM.navigator. Repeated Enter dispatched overlapping navigation requests from
 ## BUG-002 — Localized idle connection reported as an error
 
 P2, HTTP worker. A normal timeout on an unused connection appeared as a failed request on Portuguese Windows. Corrected in 08d6722. A stalled partial request still reports a failure.
+
+## RACE-017 — Lost response skips action follow-up
+
+P1, AccessibilityServer.HandleRequest. A completed action could lose its structural follow-up if the socket write failed. Corrected in 8741a81 with controlled response failures. The actual game effect remains unqualified.

@@ -250,3 +250,9 @@
 - P2, origin 0ad25f9, candidate 08d6722. Run `pwsh -NoProfile -File tests/stability/loopback.ps1 -Seed 2724 -Rounds 2`. Connect without sending bytes. After 2017 ms the Portuguese timeout was logged as a request failure. Expected an idle close. The red run exited 1.
 - Cause — English message matching. Use the socket error code and the reader's per-request progress in AccessibilityServer and HttpRequestReader. Keep incomplete commands, response write failures and timeouts after partial input distinct.
 - Verification — identical seed passed with idle and stalled reads classified separately. Seed 2725 passed 5376 unique echo requests, zero duplicates and zero retained clients, plus partial headers, body, shutdown and restart. Seed 2726 passed 50,000 frames. 1719 mod, seven script suites, 200 JS, nine distribution and listener lifecycle passed. Release clean. No gameplay or NVDA. Rollback with git revert 08d6722.
+
+## RACE-017 — Preserve follow-up when a response is lost
+
+- P1, origin 2ae02d7, candidate 8741a81. Run `pwsh -NoProfile -File tests/stability/settle.ps1`. The fixture runs the production route handler, response writer and settle arm with a synthetic action. The first fixture build required explicit default route fields. After that correction a failed response write left two completed actions and only one arm. Expected two.
+- Cause — a write exception skipped the post-action notification. Arm in finally after the handler returns. Preserve the pre-action baseline, original success ordering, propagated write failure and no retry. Read-only routes remain unaffected.
+- Verification — five scenarios passed with header and body failures, normal success and two read-only requests. 1719 mod, seven script suites, 200 JS, nine distribution, listener lifecycle, Chromium client and 1280 loopback requests passed. Release clean. No live game or NVDA. Rollback with git revert 8741a81.
