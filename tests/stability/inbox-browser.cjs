@@ -54,9 +54,14 @@ async function run() {
       assert.deepEqual(report.violations.map(v => v.id), []);
     };
     await audit();
-    await page.locator('#first').press('Enter');
-    await page.keyboard.press('Enter');
+    await page.locator('#first').focus();
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
     await reply('/message/open?id=first','');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    assert.equal(await page.evaluate(() => requests.filter(r => r.url.startsWith('/message/open')).length), 1);
+    assert.equal(await page.evaluate(() => FM.msgview.pendingOpen), null);
     await reply('/body',view(11),modal);
     assert.equal(await focus(), 'reading');
     await audit();
@@ -72,6 +77,7 @@ async function run() {
     assert.equal(await focus(), 'moved');
     assert.equal(await page.locator(':focus').innerText(), 'Subject 22');
     await audit();
+    await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
     await reply('/message/open?id=moved','');
     await reply('/body',view(22),modal);
@@ -240,6 +246,13 @@ async function run() {
     const returned = await page.evaluate(() => requests.length);
     await reply('/activate?id=filter','Obsolete filter result');
     assert.deepEqual(await page.evaluate(start => requests.slice(start).map(r => r.url), returned), []);
+    await page.locator('#older').press('Enter');
+    await reply('/message/open?id=older','');
+    await page.keyboard.press('Enter');
+    await reply('/body',view(77),modal);
+    assert.equal(await focus(), 'reading');
+    assert.deepEqual(await page.evaluate(() => requests.filter(r => !r.done).map(r => r.url)), []);
+    assert.equal(await page.evaluate(() => FM.msgview.returnMessageId), '77');
     assert.deepEqual(errors, []);
     console.log('PASS: message return, reused row, unread refresh, new open, conversation replies, keyboard and axe');
   } finally {

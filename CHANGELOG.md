@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Preserve inbox focus when Enter stays held while a message opens. Discard queued selections on leaving the inbox, even when the same list returns.
 - Keep a held Enter key from reversing an attribute sort or dismissing a calendar or player card as it opens.
 - Preserve nested controls, checked states and slider values when an incompatible or invalid live update arrives.
 - Keep live search results out of ordinary and protected text fields that reuse a search control's identifier.

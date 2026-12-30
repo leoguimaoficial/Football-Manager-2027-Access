@@ -3939,12 +3939,14 @@ FM.msgview = {
     // position/caption. This is one delayed dispatch, not a command retry.
     var button = document.getElementById(id), row = button && button.closest('tr[data-fm-message-id]');
     var message = row && row.getAttribute('data-fm-message-id');
-    var request = { owner: FM.msgview.returnScreen(FMTOKEN), message: message, until: Date.now() + 25000 };
+    // An already-opened modal and its inbox share a return screen, but only
+    // the original inbox visit can still authorize a queued selection.
+    var request = { currentVisit: FM.core.captureVisit(), message: message, until: Date.now() + 25000 };
     FM.msgview.pendingOpen = request;
     return FM.core.waitForHistoryBody(request.until).then(function () {
       if (FM.msgview.pendingOpen !== request) { return; }
       FM.msgview.pendingOpen = null;
-      if (request.owner !== FM.msgview.returnScreen(FMTOKEN)) { return; }
+      if (!request.currentVisit()) { return; }
       var matches = Array.prototype.filter.call(document.querySelectorAll('table button[onclick^="FM.msgview.open"]'), function (candidate) {
         var current = candidate.closest('tr[data-fm-message-id]');
         return message && current && current.getAttribute('data-fm-message-id') === message;
@@ -3957,7 +3959,7 @@ FM.msgview = {
     }, function () {
       if (FM.msgview.pendingOpen !== request) { return; }
       FM.msgview.pendingOpen = null;
-      if (request.owner !== FM.msgview.returnScreen(FMTOKEN)) { return; }
+      if (!request.currentVisit()) { return; }
       FM.core.actResult('The message could not be identified. Refresh the inbox before opening it.');
       FM.core.refresh();
     });
@@ -5959,7 +5961,8 @@ document.addEventListener('keydown', function (e) {
   if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'Enter' || e.key === ' ')
       && (FM.core.pendingButtonAction(e.target) || e.repeat && (FM.core.isOrdinaryButton(e.target)
         || e.target.matches?.('button[data-fm-history],button[onclick="fmback()"],button[onclick^="fmmsg("],'
-          + 'button[onclick^="fmattrs("],button[onclick^="fmdate("],button[onclick^="fmplayer("]')))) {
+          + 'button[onclick^="fmattrs("],button[onclick^="fmdate("],button[onclick^="fmplayer("],'
+          + 'button[onclick^="FM.msgview.open("]')))) {
     e.preventDefault();
     return;
   }
