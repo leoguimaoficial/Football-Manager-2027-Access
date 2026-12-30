@@ -4964,6 +4964,7 @@ FM.soundsettings = {
   levels: { master: 100, possession: 100, playback: 100, events: 100, drones: 100, pressure: 100 },
   wingdrones: false,
   pressureon: false,
+  loading: false,
   pending: {},
   versions: {},
   writes: Promise.resolve(),
@@ -5016,6 +5017,7 @@ FM.soundsettings = {
   },
 
   load: function () {
+    FM.soundsettings.loading = true;
     return FM.core.requestText('/soundsettings').then(JSON.parse).then(function (s) {
       if (!s) { return; }
       ['master', 'possession', 'playback', 'events', 'drones', 'pressure'].forEach(function (k) {
@@ -5028,6 +5030,10 @@ FM.soundsettings = {
       // Unreachable settings leave the defaults in place, which is the authored mix with the drones
       // off. Honest and playable; the next page open re-reads.
       FM.core.clog('audio: sound settings unavailable; using defaults');
+    }).finally(function () {
+      FM.soundsettings.loading = false;
+      if (FM.drone && FM.drone.pending != null) { FM.drone.set(FM.drone.pending); }
+      if (FM.pressure && FM.pressure.pending != null) { FM.pressure.level(FM.pressure.pending); }
     });
   },
 
@@ -5206,6 +5212,12 @@ FM.audio = {
           if (name === 'contested' && FM.contested.active) { FM.contested.start(); }
           if (name === 'air' && FM.air.active) { FM.air.start(); }
           if (name === 'fastforwarding' && FM.ff.active) { FM.ff.set('on'); }
+          if (FM.drone && FM.drone.pending != null && (name === 'dronenear' || name === 'dronefar')) {
+            FM.drone.set(FM.drone.pending);
+          }
+          if (FM.pressure && FM.pressure.pending != null && FM.pressure.STEMS.indexOf(name) >= 0) {
+            FM.pressure.level(FM.pressure.pending);
+          }
         })
         .catch(function (err) { FM.core.clog('audio: could not load sound ' + name + ': ' + err.message); });
     });
@@ -5492,6 +5504,7 @@ FM.drone = {
   GLIDE: 0.12,        // seconds; long enough to hide the update steps, short enough to track a cross
   near: null,
   far: null,
+  pending: null,
   started: false,
 
   start: function () {
@@ -5523,6 +5536,7 @@ FM.drone = {
   // put them at, and switching back on would then burst at that stale level before the next update
   // corrected it. Fading the sources too means re-enabling always starts from silence.
   silence: function () {
+    FM.drone.pending = null;
     if (!FM.drone.started) { return; }
     var t = FM.audio.ctx.currentTime;
     FM.drone.near.gain.setTargetAtTime(0, t, FM.drone.GLIDE);
@@ -5531,10 +5545,14 @@ FM.drone = {
 
   // v in -1..+1: sign picks the touchline, magnitude is how near the ball is to it.
   set: function (v) {
-    if (!FM.soundsettings.enabled()) { return; }
-    FM.drone.start();
-    if (!FM.drone.started) { return; }
     if (typeof v !== 'number' || isNaN(v)) { return; }   // no reading: hold the current level
+    if (!FM.soundsettings.enabled()) {
+      FM.drone.pending = FM.soundsettings.loading && !FM.soundsettings.versions.wingdrones ? v : null;
+      return;
+    }
+    FM.drone.start();
+    FM.drone.pending = FM.drone.started ? null : v;
+    if (!FM.drone.started) { return; }
     var ctx = FM.audio.ctx;
     FM.audio.resume();
     var ceiling = Math.pow(10, -FM.drone.MAXDB / 20);
@@ -5578,6 +5596,7 @@ FM.pressure = {
   MARGIN: 0.04,       // hysteresis either side of a band boundary
   gains: null,
   stage: 0,           // how many stems are currently open, 0..3
+  pending: null,
   started: false,
 
   start: function () {
@@ -5611,6 +5630,7 @@ FM.pressure = {
   // alone would silence it, but the per-stem gains would keep whatever level the last carrier put them
   // at, and switching back on would burst at that stale level before the next update corrected it.
   silence: function () {
+    FM.pressure.pending = null;
     if (!FM.pressure.started) { return; }
     var t = FM.audio.ctx.currentTime;
     for (var i = 0; i < FM.pressure.gains.length; i++) {
@@ -5628,10 +5648,14 @@ FM.pressure = {
   // v in 0..1: how pressed the man on the ball is. Resolves to a stage (how many stems are open) and
   // switches only when the stage actually changes.
   level: function (v) {
-    if (!FM.soundsettings.pressureEnabled()) { return; }
-    FM.pressure.start();
-    if (!FM.pressure.started) { return; }
     if (typeof v !== 'number' || isNaN(v)) { return; }   // no reading: hold the current level
+    if (!FM.soundsettings.pressureEnabled()) {
+      FM.pressure.pending = FM.soundsettings.loading && !FM.soundsettings.versions.pressureon ? v : null;
+      return;
+    }
+    FM.pressure.start();
+    FM.pressure.pending = FM.pressure.started ? null : v;
+    if (!FM.pressure.started) { return; }
     var ctx = FM.audio.ctx;
     FM.audio.resume();
     v = Math.max(0, Math.min(1, v));
@@ -5814,6 +5838,8 @@ FMES.addEventListener('open', function () {
   // reconnect. A current contest or flight will arrive as a new on event.
   FM.contested.set('off');
   FM.air.set('off');
+  if (FM.drone) { FM.drone.silence(); }
+  if (FM.pressure) { FM.pressure.silence(); }
   FM.msgview.deliveredOpen = null;
   FM.core.deliveredScreen = null;
   FM.core.confirmedScreen = null;

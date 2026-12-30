@@ -158,3 +158,102 @@ test('late audio decoding starts only the still-active sustained cues', async ()
   assert.equal(FM.ff.src.buffer, FM.audio.buffers.fastforwarding);
   assert.equal(FM.air.src, null);
 });
+
+async function delayedBeds(loadSettings = false) {
+  const decoders = [], starts = [];
+  const result = start(class {
+    state = 'running';
+    currentTime = 1;
+    createGain() {
+      return {connect() {}, gain: {setTargetAtTime(value) { this.value = value; }}};
+    }
+    decodeAudioData() { return new Promise(resolve => decoders.push(resolve)); }
+    createBufferSource() {
+      return {connect() {}, start(time) { starts.push(time); }};
+    }
+  });
+  const begin = source.indexOf('FM.loop = function');
+  vm.runInContext(source.slice(begin, source.indexOf('FM.contested = FM.loop', begin)), result.context);
+  const { FM } = result.context;
+  await new Promise(setImmediate);
+  let load, resolveSettings;
+  if (loadSettings) {
+    FM.core.requestText = () => new Promise(resolve => { resolveSettings = resolve; });
+    load = FM.soundsettings.load();
+  } else {
+    FM.soundsettings.wingdrones = true;
+    FM.soundsettings.pressureon = true;
+  }
+  FM.drone.set(-0.5);
+  FM.drone.set(0.8);
+  FM.pressure.level(0.2);
+  FM.pressure.level(0.9);
+  assert.equal(starts.length, 0);
+  FM.contested = FM.loop('contested', true, 2);
+  FM.air = FM.loop('air', false, 33);
+  return {FM, decoders, starts, load, resolveSettings, events:result.events};
+}
+
+test('a fresh event stream discards the previous stream’s pending levels', async () => {
+  const {events, decoders, starts} = await delayedBeds();
+  events.get('open')();
+  for (const resolve of decoders) resolve({});
+  await new Promise(setImmediate);
+  assert.equal(starts.length, 0);
+});
+
+test('a late settings read also restores the first active levels', async () => {
+  const {FM, decoders, starts, load, resolveSettings} = await delayedBeds(true);
+  for (const resolve of decoders) resolve({});
+  await new Promise(setImmediate);
+  assert.equal(starts.length, 0);
+  resolveSettings('{"wingdrones":true,"pressureon":true}');
+  await load;
+  assert.equal(starts.length, 5);
+  assert.equal(FM.pressure.stage, 3);
+  assert.ok(FM.drone.far.gain.value > 0);
+});
+
+test('disabled saved settings leave no pending sounds when the player opts in later', async () => {
+  const {FM, decoders, starts, load, resolveSettings} = await delayedBeds(true);
+  resolveSettings('{"wingdrones":false,"pressureon":false}');
+  await load;
+  assert.equal(FM.drone.pending, null);
+  assert.equal(FM.pressure.pending, null);
+  FM.soundsettings.wingdrones = true;
+  FM.soundsettings.pressureon = true;
+  for (const resolve of decoders) resolve({});
+  await new Promise(setImmediate);
+  assert.equal(starts.length, 0);
+});
+
+test('enabled beds use the last pressure and wing readings when decoding finishes', async () => {
+  const {FM, decoders, starts} = await delayedBeds();
+  for (const resolve of decoders) resolve({});
+  await new Promise(setImmediate);
+  assert.equal(starts.length, 5);
+  assert.equal(FM.drone.near.gain.value, 0);
+  assert.ok(FM.drone.far.gain.value > 0);
+  assert.equal(FM.pressure.stage, 3);
+  assert.ok(FM.pressure.gains.every(g => g.gain.value > 0));
+  assert.deepEqual(starts.slice(-3), [1.05, 1.05, 1.05]);
+  FM.pressure.level(0.9);
+  FM.drone.set(0.8);
+  assert.equal(starts.length, 5);
+});
+
+test('disabling beds during decoding discards their pending readings', async () => {
+  const {FM, decoders, starts} = await delayedBeds();
+  FM.soundsettings.save = () => {};
+  for (const key of ['wingdrones', 'pressureon']) {
+    FM.soundsettings.setToggle(key, {checked:false});
+    FM.soundsettings.setToggle(key, {checked:true});
+  }
+  for (const resolve of decoders) resolve({});
+  await new Promise(setImmediate);
+  assert.equal(starts.length, 0);
+  FM.drone.set(-0.5);
+  FM.pressure.level(0.2);
+  assert.equal(starts.length, 5);
+  assert.equal(FM.pressure.stage, 1);
+});
