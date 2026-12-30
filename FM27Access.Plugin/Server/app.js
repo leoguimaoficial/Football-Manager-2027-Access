@@ -4034,6 +4034,7 @@ FM.pitch = {
 FM.date = {
   openId: null,
   generation: 0,
+  pendingMonth: false,
   picking: false,
   committing: null,
   pad: function (n) { return n < 10 ? '0' + n : '' + n; },
@@ -4043,7 +4044,7 @@ FM.date = {
     if (FM.date.picking) { return; }
     var panel = document.getElementById(id + '-panel');
     if (!panel) { return; }
-    if (panel.firstChild) { FM.date.close(id); } else { FM.date.openCal(id, 0, 0); }
+    if (FM.date.openId === id) { FM.date.close(id); } else { FM.date.openCal(id, 0, 0); }
   },
 
   // Fetch the grid for a month and run onLoaded(panel) once it is in the DOM.
@@ -4051,9 +4052,11 @@ FM.date = {
     if (FM.date.picking) { return; }
     var owner = FM.core.screenIdentity(FMTOKEN), generation = ++FM.date.generation;
     FM.date.openId = id; FM.core.dd = id;
+    FM.date.pendingMonth = true;
     var url = '/date/cal?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN) + (y ? ('&year=' + y + '&month=' + m) : '');
     FM.core.command(url, function (h) {
       if (generation !== FM.date.generation || FM.date.openId !== id || owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
+      FM.date.pendingMonth = false;
       if (h.charAt(0) !== '<') { FM.date.close(id); FM.core.say(h); return; }
       var panel = document.getElementById(id + '-panel');
       if (!panel) { FM.date.teardown(); return; }
@@ -4064,7 +4067,8 @@ FM.date = {
       if (grid && label) { label.id = id + '-cal-label'; grid.setAttribute('aria-labelledby', label.id); }
       onLoaded(panel, ownsFocus);
     }, function (err, owningScreen) {
-      if (owningScreen && generation === FM.date.generation) { FM.date.close(id, true); }
+      if (!owningScreen || generation !== FM.date.generation) { return false; }
+      FM.date.close(id, true);
     });
   },
 
@@ -4125,6 +4129,11 @@ FM.date = {
   moveTo: function (grid, day) {
     var target = grid.querySelector('[data-day="' + day + '"]');
     if (!target) { return false; }
+    if (FM.date.pendingMonth) {
+      // A newer move within the displayed month supersedes an earlier flip.
+      FM.date.generation++;
+      FM.date.pendingMonth = false;
+    }
     var cells = grid.querySelectorAll('[data-day]');
     for (var i = 0; i < cells.length; i++) { cells[i].setAttribute('tabindex', '-1'); }
     target.setAttribute('tabindex', '0');
@@ -4149,6 +4158,7 @@ FM.date = {
 
   pick: function (id, value) {
     if (FM.date.picking) { return; }
+    if (FM.date.pendingMonth) { FM.core.say('Calendar is still loading.'); return; }
     var generation = FM.date.generation, owner = FM.core.screenIdentity(FMTOKEN);
     FM.date.picking = true;
     var selection = { date: true, accepted: false };
@@ -4173,7 +4183,8 @@ FM.date = {
         }
         // Otherwise the date was refused: spoken above, panel stays open for another pick.
       }, function (err, owningScreen) {
-        if (owningScreen && generation === FM.date.generation && FM.date.openId === id) { FM.date.close(id, true); }
+        if (!owningScreen || generation !== FM.date.generation || FM.date.openId !== id) { return false; }
+        FM.date.close(id, true);
       }).finally(function () {
         if (FM.date.committing === selection) { FM.date.committing = null; }
       });
@@ -4184,6 +4195,7 @@ FM.date = {
   // it also invalidates a late month response, so Escape cannot reopen the grid.
   teardown: function () {
     var id = FM.date.openId;
+    FM.date.pendingMonth = false;
     FM.date.committing = null;
     FM.date.openId = null; FM.date.generation++; FM.date.picking = false;
     if (!id) { return; }
