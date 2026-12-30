@@ -531,6 +531,27 @@ async function run() {
     await stream('screen', 'team');
     await body(base, 'team');
     assert.equal(await focus(), 'edit');
+    const waitingPage = '<main><h1>Waiting for the game to load</h1>' +
+      '<p id="status" role="status" aria-live="polite" data-fm-surface-waiting>Connected. Waiting for the game to be ready.</p></main>';
+    for (const mode of ['return', 'recycled', 'keyboard', 'pointer', 'other history']) {
+      await page.locator('#edit').focus();
+      for (let attempt = 0; attempt < 2; attempt++) {
+        await page.evaluate(() => FM.core.refresh());
+        await reply('/body', waitingPage);
+        await page.waitForFunction(() => !FM.core.refreshing, null, {timeout:3000});
+        assert.equal(await page.getByRole('status').innerText(), 'Connected. Waiting for the game to be ready.');
+        assert.equal(await page.evaluate(() => FM.core.historyReady), false);
+      }
+      if (mode === 'keyboard') await page.keyboard.press('Tab');
+      if (mode === 'pointer') await page.getByRole('status').click();
+      await stream('screen', 'team', '0');
+      const pageHtml = mode === 'recycled' ? base.replace('>Edit<', '>Delete<') : base;
+      await reply('/body', pageHtml, {'X-FM-Token':'team', 'X-FM-History-Index':mode === 'other history' ? '5' : '4'});
+      await page.waitForFunction(() => !FM.core.refreshing, null, {timeout:3000});
+      assert.equal(await focus(), mode === 'return' ? 'edit' : '', mode);
+      assert.equal(await page.getByRole('status').count(), 0);
+    }
+    await page.locator('#edit').focus();
     await stream('screen', 'team\x1fcard');
     await body(card, 'team\x1fcard');
     await page.keyboard.press('Tab');

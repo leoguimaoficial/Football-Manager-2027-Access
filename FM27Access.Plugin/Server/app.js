@@ -357,6 +357,7 @@ FM.core = {
   focusAfter: null,
   actionFocus: null,
   provisionalFocus: null,
+  waitingFocus: null,
   actionRow: null,
   revealedInput: null,
   sectionHeading: function (el) {
@@ -965,6 +966,16 @@ FM.core = {
       }
       if (b.language !== null) { document.documentElement.lang = b.language; }
       var f = document.activeElement ? document.activeElement.id : '';
+      // The dispatcher can temporarily serve a waiting fragment in place
+      // of a live page. Keep only the actual focused control for that visit.
+      var waiting = b.t === null && b.h.includes('data-fm-surface-waiting');
+      var returning = !waiting && FM.core.waitingFocus;
+      if (waiting && f && FM.core.canFocus(document.activeElement)) {
+        FM.core.waitingFocus = { id: f, history: FM.core.historyIndex, visit: FM.core.captureVisit(),
+          matches: FM.core.captureActionTarget(document.activeElement) };
+      } else if (!waiting) {
+        FM.core.waitingFocus = null;
+      }
       var provisional = FM.core.provisionalFocus;
       if (provisional && (provisional.owner !== FM.core.screenIdentity(FMTOKEN) || provisional.target !== f)) {
         FM.core.provisionalFocus = provisional = null;
@@ -1222,6 +1233,12 @@ FM.core = {
         }
       }
       FM.core.blur = null;
+      if (returning && !f && !neutral && b.t && FM.core.historyReady && b.history === returning.history
+          && document.activeElement === document.body
+          && returning.visit() && returning.matches()) {
+        var control = document.getElementById(returning.id);
+        if (FM.core.canFocus(control)) control.focus();
+      }
       FM.conversation.restore();
       if (!restoredPitch) { FM.core.restoreActionFocus(f); }
       // A native command can close a floating picker before its new full-screen
@@ -6102,6 +6119,7 @@ document.addEventListener('keydown', function (e) {
   FM.takers.cancelFocus();
   FM.core.actionFocus = null;
   FM.core.provisionalFocus = null;
+  FM.core.waitingFocus = null;
   FM.tablepager.pending = null;
   if (!document.querySelector('[data-fm-native-loading]')) { FM.dialog.actionOrigin = null; }
   FM.msgview.cancelPendingFocus();
@@ -6122,6 +6140,7 @@ document.addEventListener('pointerdown', function (e) {
   FM.core.nativeReturn = null;
   FM.core.actionFocus = null;
   FM.core.provisionalFocus = null;
+  FM.core.waitingFocus = null;
   FM.tablepager.pending = null;
   FM.dialog.actionOrigin = null;
   FM.msgview.cancelPendingFocus();

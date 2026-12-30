@@ -7,11 +7,17 @@ public static class SurfaceStartupHtml
 {
     public static string Build(string message = null)
     {
+        return "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>FM27 Access</title></head><body>"
+            + Fragment(message) + "<script>" + RecoveryScript + "</script></body></html>";
+    }
+
+    // A running Companion already has its own document and event stream.
+    public static string Fragment(string message = null)
+    {
         string heading = message == null ? "Waiting for the game to load" : "FM27 Access";
         string status = WebUtility.HtmlEncode(message ?? "Connected. Waiting for the game to be ready.");
-        return "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>FM27 Access</title></head><body>"
-            + "<main><h1>" + heading + "</h1><p id=\"status\" role=\"status\" aria-live=\"polite\">" + status + "</p></main>"
-            + "<script>" + RecoveryScript + "</script></body></html>";
+        return "<main><h1>" + heading + "</h1><p id=\"status\" role=\"status\" aria-live=\"polite\" data-fm-surface-waiting>"
+            + status + "</p></main>";
     }
 
     // Read-only health polling must not queue Unity work or reload repeatedly on

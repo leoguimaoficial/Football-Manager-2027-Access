@@ -7,6 +7,14 @@ $start = $source.IndexOf('    private static (string body, string header) BuildB
 $end = $source.IndexOf('    private static (string body, string header) Version(', $start)
 if ($start -lt 0 -or $end -le $start) { throw 'Missing body handlers' }
 $body = $source.Substring($start, $end - $start)
+$routeStart = $source.IndexOf('["/body"] = new Route')
+$routeEnd = $source.IndexOf('["/version"]', $routeStart)
+$pageStart = $source.IndexOf('    private static string UnavailablePage(')
+if ($routeStart -lt 0 -or $routeEnd -lt 0 -or $pageStart -lt 0) { throw 'Missing loading and unavailable routes' }
+$route = $source.Substring($routeStart, $routeEnd - $routeStart)
+$pages = $source.Substring($pageStart, $source.IndexOf('    }', $pageStart) - $pageStart + 5)
+$loadingStart = $source.IndexOf('    private static string LoadingPage()')
+$loading = $source.Substring($loadingStart, $source.IndexOf('    }', $loadingStart) - $loadingStart + 5)
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -18,6 +26,8 @@ $project = @'
     <Compile Include="../../FM27Access.Plugin/Server/ComposeBreaker.cs" />
     <Compile Include="../../FM27Access.Plugin/Server/RuntimeSurface.cs" />
     <Compile Include="../../FM27Access.Navigation/SurfaceHealth.cs" />
+    <Compile Include="../../FM27Access.Navigation/SurfaceStartupHtml.cs" />
+    <Compile Include="../../FM27Access.Plugin/Server/Route.cs" />
   </ItemGroup>
 </Project>
 '@
@@ -96,6 +106,11 @@ namespace FM27Access.Plugin.Server
         }
 '@
 $cases = @'
+        private static readonly Dictionary<string, Route> Routes = new()
+        {
+            ["/health"] = new Route { AlwaysReady = true },
+            BODY_ROUTE
+        };
         private static int failures;
         private static void Check(string label, bool passed)
         {
@@ -106,6 +121,12 @@ $cases = @'
         private static void Advance() => Environment.TickCount64 += ComposeBreaker.CooldownMs;
         private static int Main()
         {
+            var waiting = Routes["/body"].LoadingBody();
+            Check("body waits for the live surface", !Routes["/body"].AlwaysReady);
+            Check("loading body is an accessible fragment", waiting.Contains("<h1>") && waiting.Contains("role=\"status\"")
+                && waiting.Contains("data-fm-surface-waiting")
+                && !waiting.Contains("<script>") && !waiting.Contains("<title>") && !waiting.Contains("<!doctype"));
+            Check("initial page keeps recovery", LoadingPage().Contains("fetch('/health'"));
             mode = "timeout";
             Check("timeout reports status", Read().body.Contains("Read timed out"));
             Check("cooldown avoids another walk", Read().body.Contains("role=\"status\"") && walks == 1);
@@ -141,6 +162,6 @@ $cases = @'
 }
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
-Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program,$body,$cases -join [Environment]::NewLine) -Encoding utf8
+Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program,$body,$pages,$loading,$cases.Replace('BODY_ROUTE', $route) -join [Environment]::NewLine) -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
 exit $LASTEXITCODE

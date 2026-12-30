@@ -532,7 +532,7 @@ internal static class AccessibilityServer
             ["/body"] = new Route
             {
                 ContentType = "text/html",
-                LoadingBody = LoadingPage,
+                LoadingBody = () => SurfaceStartupHtml.Fragment(),
                 UnavailableBody = UnavailablePage,
                 Handler = BuildBody,
             },
