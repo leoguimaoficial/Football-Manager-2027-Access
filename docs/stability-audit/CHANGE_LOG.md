@@ -969,3 +969,15 @@
 - P1, origin d363c66, candidate 1fc4ca5. Run the focused cursor tests from A11Y-068. Move to Beta, rebuild with Filter and Gamma, then rebuild with Filter and Beta. Twenty-one passed and one failed. The second rescan restored Beta instead of Filter (artifacts/stability-rescanbefore.log).
 - The fallback changed the cursor and speech but left the old announcement in memory. Record the new first stop when no saved row is pending. Keep successful matches silent and preserve the deferred retry window.
 - After, all 41 focused cases passed including duplicate labels, repeated detachment and manual movement. Gate 47 passed. Native speech and manual NVDA pending. Rollback with git revert 1fc4ca5.
+
+## EXP-002 — Recheck the row count when harvesting a page
+
+- P0, origin ec0f92b, candidate 7ff93b3 on codex/stability-table-snapshot. Run `pwsh -NoProfile -File tests/stability/streamed-window.ps1`. A disposable model supplies generation-tagged rows to the production loader, slicer, reader and page store. The original failed five scenarios (artifacts/stability-windowbefore3.log). Growth missed a page, shrink retained an obsolete page and an old second page returned zero rows. Two changes produced generations 1 and 2. A separate post-scroll observation mixed generations 0 and 1 (artifacts/stability-windowpostbefore.log). The first driver needed the production tuple names.
+- The harvest checked counts only within one pass. A retry discarded cached rows but retained its original page boundaries. Seed the slicer from the known count, recompute the page on the existing retry and use the provisional table path if a further count change invalidates the cache. Preserve the original timing and row budgets.
+- After, all ten cases passed including stable paging, growth, shrink, first-slice changes and post-scroll invalidation. 1742 mod, seven scripts, 115 focused, 227 JS, nine distribution, eight browser fixtures, popup teardown, failed-response, seed 2969 and Release passed. Native paging and NVDA pending. Roll back with git revert 7ff93b3 after reverting its dependent fixture change.
+
+## EXP-003 — Reconcile the season length after a fixture list changes
+
+- P1, origin 7ff93b3, candidate 992d926. Use the same fixture with the production schedule loader. Five of seven schedule cases failed (artifacts/stability-schedulebefore.log). Growth to 120 left 100 visible, shrink to 20 reported truncation, and repeated changes or scrolling yielded mixed generations.
+- Refresh the full-season limit on the bounded retry. Use the existing unloaded schedule path when a later observation invalidates the data. The ordinary table and fixture budgets and native timings stay intact.
+- After, the stable and changed whole seasons passed, including all 120 rows on growth and 20 on shrink. Unstable cases returned the provisional state. All 17 combined cases passed (artifacts/stability-scheduleafter.log). Seed 2970 and the targeted gate passed, followed by a complete isolated gate. Native fixture rebind and NVDA pending. Rollback with git revert 992d926.

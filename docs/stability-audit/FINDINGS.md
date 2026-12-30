@@ -615,3 +615,11 @@ P1, CursorMemory.CommitCursorPosition and NavigationSession. A second dialog ope
 ## A11Y-070 — A second rescan silently jumps to an obsolete control
 
 P1, CursorNavigator.RescanPanel. The cursor moved from a vanished button to Filter and announced it. A second rebuild reused the old label and pulled the cursor back without an announcement. Fixed in 1fc4ca5.
+
+## EXP-002 — Paged rows and page totals diverge during harvesting
+
+P0, StreamedTableLoader. A controlled change from 100 to 120 rows retained two pages. Shrinking a second page to 20 rows returned an empty page. Two changes or a change during scrolling mixed rows from different generations. Isolated candidate 7ff93b3 on codex/stability-table-snapshot.
+
+## EXP-003 — The full fixture schedule loses rows and combines distinct lists
+
+P1, FixtureScheduleLoader. The schedule kept the initial cap after the list grew, flagged a valid shrink as incomplete and mixed fixture generations on further changes. Isolated candidate 992d926 on codex/stability-table-snapshot.
