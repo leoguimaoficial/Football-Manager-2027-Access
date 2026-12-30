@@ -590,3 +590,14 @@ EXP-042 from codex/stability-deferred-owner at 92e8e54 integrated at ba913c2. 59
 - {"seed":3451,"count":10000,"totals":[1227,1247,1316,1192,1258,1268,1221,1271],"reads":13701,"updates":18797,"maxRetained":2}
 - elapsedMs=5017 rounds=212 executed=1336 expected=1336 expired=208 rejected=152 thrown=24 peak=8 pending=0 p95ms=33.704 handles=264 privateBytes=10518528 cpuMs=359 gc2=0
 - {"seed":3453,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Integration 26 — 4e11e11
+
+EXP-043 and EXP-044 from codex/stability-protected-entry at 3e1006d integrated at 4e11e11. 60 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 618a00b2ef97287c62841ba85ef84d5c483d27a5. Logs artifacts/stability-gatemerge26-*.log and stability-merge26-build.log. All 14 route cases and both controlled browser submits passed. The original field could be replaced by a second protected field or accept an ordinary request. A subsequent Join could also overtake the edit. A field-specific context and the shared write barrier now protect both paths.
+
+- seed=3454 frames=50000 valid=20090 rejected=29910 elapsedMs=378
+- seed=3456 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4567 handles=275
+- {"seed":3457,"count":2000,"totals":[250,235,247,246,268,257,268,229],"pauses":0,"idleMs":0,"reads":3753,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":2960.3993}
+- {"seed":3458,"count":10000,"totals":[1296,1246,1255,1190,1248,1258,1229,1278],"reads":13707,"updates":18736,"maxRetained":2}
+- elapsedMs=5017 rounds=213 executed=1368 expected=1368 expired=240 rejected=96 thrown=18 peak=8 pending=0 p95ms=33.651 handles=277 privateBytes=10641408 cpuMs=266 gc2=0
+- {"seed":3460,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
