@@ -717,3 +717,9 @@
 - P1, origin bd46b27, candidate f6e1378. Run `node tests/stability/companion-browser.cjs`. Begin a match body read, send a 1–0 score and deliver the older 0–0 heading. Exit 1, 0–0 instead of 1–0 (artifacts/stability-scorebefore.log).
 - The client patched only an existing node. Stamp both score render paths with NativeValueRevision and carry the read order in the score event id. Keep one observation for the current visit. Compare it against the displayed heading on event delivery and after each body. Preserve the silent score and separate commentary channels.
 - After, initial arrival, morph and replacement retained the latest observation. A fresh body replaced it, a stale event lost, explicit clears worked and a different match started empty of old state. 77 focused checks, Release, seeds 2877–2878 and gate 33 passed. Native clock, match audio and manual NVDA pending. Rollback with git revert f6e1378.
+
+## RACE-054 — Clear obsolete spatial readings on disconnect
+
+- P1, origin f6e1378, candidate 68ab064. Run `node --test tests/companion/audio-startup.test.cjs`. Use a one-metre distance, right pan and maximum height. Disconnect and reconnect. Exit 1 with 13 passes and one failure, 111.54 ms rather than the base 700 ms (artifacts/stability-panbeforefull.log).
+- Only sources and pending levels were reset. Restore the default cadence, centre pan and minimum height on the same lifecycle. The fixture now loads production tick, loop and height controls together.
+- After, 14 audio cases passed, including the next fresh position and cadence. 78 focused, 227 JS, nine distribution, 1720 mod and seven script suites passed. Release, browser, dropdown and seed 2883 passed. Real devices and native cues pending. Rollback with git revert 68ab064.

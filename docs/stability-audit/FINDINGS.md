@@ -443,3 +443,7 @@ P1, HtmlRenderer and Companion live values. After a newer progress event, a dela
 ## RACE-053 — A delayed match heading loses the latest score
 
 P1, SseStreamer, match score rendering and Companion. A goal reported before the heading appeared was lost. An older report could also replace the current score during a refresh. Fixed in f6e1378.
+
+## RACE-054 — A new match stream inherits the previous possession cadence
+
+P1, resetMatchCues. The first cue on a fresh connection could use the old attacking distance, pan and flight level before the first new readings. Fixed in 68ab064.
