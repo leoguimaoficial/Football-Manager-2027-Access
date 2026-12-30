@@ -1671,3 +1671,11 @@ P1, origin ba913c2 with 3e1006d. Run `node tests/stability/companion-browser.cjs
 ## A11Y-081 — Normalize numeric name revisions anywhere in the screen token
 
 P1, origin 4e11e11 with 37b2909. Run `node --test tests/companion/core-history.test.cjs`. The overlay fixture lost its opener (artifacts/stability-cursor-overlay-before.log). All 66 core checks now pass with filter, Navigator and menu tokens. Newer observations cover older revisions, while changed bindings and other overlays do not. Updated three live drivers to read the new Map and checked their syntax only. The combined 64-command gate and Release passed. Exact native history remains separate. The 512-position limit can evict a long-unused fallback. Native return focus and manual NVDA remain pending. Rollback with git revert -m 1 c3e5c94.
+
+## RACE-120 — Isolate one-shot requests across panel rebindings
+
+P1, origin c3e5c94 with 15480d8. Run `pwsh -NoProfile -File tests/stability/name-callbacks.ps1`. A former answer replaced the new name and remained after the current response. The generation check refuses both ambiguous answers, including reversed and synchronous arrivals. A new key can still resolve the record. The existing one-shot callback exposes no provenance beyond key and reference. An ambiguous row can stay unnamed, and callbacks beyond the five-second retention window need native review. Rollback with git revert -m 1 13ce68d.
+
+## RACE-121 — Share the verified native scope for player and entity names
+
+P1, same origin and command. The three original failures are in artifacts/stability-name-probe.log. The first reader now issues one request and both readers use the verified result. All 23 model checks and 10,000 shuffled answers at seed 3211 passed (artifacts/stability-name-final.log). The 65-command gate and Release passed. Native callback timing, actual one-shot node lifetime and manual NVDA remain pending. Rollback with git revert -m 1 13ce68d.

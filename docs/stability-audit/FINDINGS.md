@@ -1223,3 +1223,11 @@ P1, Companion. A Tab and Enter sequence sent Join before the protected edit fini
 ## A11Y-081 — Name revisions before overlays lost the remembered control
 
 P1, Companion. A name-only revision before a filter, Navigator or menu segment changed the screen identity and hid the opener. Preserve all other token segments and recognize the exact revision for body ordering. Fixed in c3e5c94.
+
+## RACE-120 — A reused record and binding key accepted a former name
+
+P1, PlayerNameRequests. A pending callback from the former scope wrote a stale name when the same key and record were used again. Preserve unresolved pairs across the existing five-second answer interval and reject ambiguous reuse. Fixed in 13ce68d.
+
+## RACE-121 — Two readers competed for a single pending name
+
+P1, PlayerNameRequests. A flag and a scatter point requesting the same record competed for the same binding key. Use one verified name and one request per record in the current panel set and language. Fixed in 13ce68d.
