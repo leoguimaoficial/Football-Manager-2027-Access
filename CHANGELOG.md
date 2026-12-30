@@ -24,6 +24,7 @@ Version 0.1.0 is the first public release.
 - Preserve a confirmed Continue action when its callback reports a late error after processing or a new message begins.
 - Check the current set-piece frequency before changing it and handle an interrupted display update.
 - Verify tactical changes against visible instruction summaries and recover from temporary read errors.
+- Keep installer recovery available for the selected game when an interrupted update leaves an unreadable receipt.
 - Preserve existing BepInEx configuration encoding and stop before changing a file that cannot be decoded.
 - Start the installer with the system language or bundled guide when the corresponding saved record is empty.
 - Verify the date on the original field after a late error from the calendar confirmation button.

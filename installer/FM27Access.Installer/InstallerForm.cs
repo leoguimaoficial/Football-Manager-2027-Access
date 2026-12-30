@@ -232,9 +232,13 @@ internal sealed class InstallerForm : Form
         text["selfUpdate"] + (installerUpdate is null ? "" : " (" + installerUpdate.Version + ")");
     private void UpdateState()
     {
+        // Recovery must remain available even when an interrupted transaction
+        // left a receipt that cannot be read. Recompute it for this game first.
+        recover.Enabled = false;
         try
         {
             var selected = game.SelectedItem as GameInstallation;
+            recover.Enabled = !busy && selected is not null && File.Exists(InstallationStateService.StatePath(selected.Path, "journal.json"));
             var installed = selected is null ? null : state.Read(selected.Path);
             var choice = version.SelectedItem as VersionChoice;
             var release = choice?.Release;
@@ -247,7 +251,6 @@ internal sealed class InstallerForm : Form
             localPackage.Enabled = !busy && selected is not null;
             repair.Enabled = remove.Enabled = !busy && installed is not null;
             repair.Enabled &= version.Items.Cast<VersionChoice>().Any(r => r.Version == installed?.Version);
-            recover.Enabled = !busy && selected is not null && File.Exists(InstallationStateService.StatePath(selected.Path, "journal.json"));
             if (recover.Enabled) primary.Enabled = localPackage.Enabled = repair.Enabled = remove.Enabled = false;
             string? latest = catalog?.Releases.FirstOrDefault(r => !r.Prerelease)?.Version;
             information.Text = string.Join(Environment.NewLine, new[] {
@@ -258,7 +261,13 @@ internal sealed class InstallerForm : Form
                 release is null ? "" : release.Version + " — " + release.Published.ToLocalTime().ToString("d"), ReleaseNotesText.Format(release?.Notes),
                 "" });
         }
-        catch (Exception ex) { log.Write(ex.ToString()); primary.Enabled = repair.Enabled = remove.Enabled = false; SetStatus(text["failed"]); }
+        catch (Exception ex)
+        {
+            log.Write(ex.ToString());
+            primary.Enabled = localPackage.Enabled = repair.Enabled = remove.Enabled = false;
+            information.Text = text["failed"];
+            SetStatus(text["failed"]);
+        }
     }
     private async Task Install(bool installedVersion, CancellationToken ct)
     {
