@@ -117,12 +117,11 @@ internal sealed class PanelTracker
 
     internal bool OnPanelClosed(object panel)
     {
+        // Cycling and the Continue jump can make a stacked panel active
+        // without removing its history entry. It cannot be restored on close.
+        RemoveStackedInstance(panel);
         if (!SameInstance(ActivePanel, panel))
         {
-            // A non-active panel closed (e.g. a panel lower in the stack).
-            // Remove it from the stack if present.
-            RemoveStackedInstance(panel);
-
             Log.Info("[NavigationManager] Non-active panel closed, removed from stack.");
             return false;
         }
@@ -149,6 +148,7 @@ internal sealed class PanelTracker
 
     private bool RestorePreviousPanel()
     {
+        _browsing = false;
         _session.Cursor.Current = null;
         ActivePanel = null;
         ActivePanelTitle = null;

@@ -97,6 +97,36 @@ public class PanelInstanceIdentityTests : IDisposable
         Assert.Same(home, NavigationManager.GetActivePanel());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ClosingABrowsedPanelCannotRestoreTheSameNativeInstance(bool jumpToContinue)
+    {
+        var home = new PanelWrapper("home", new object());
+        var squad = new PanelWrapper("squad", new object());
+        var dialog = new PanelWrapper("dialog", new object());
+        _host.GetAllOpenPanels = () => new List<OpenPanel>
+        {
+            new(home, 1, "Home"), new(squad, 1, "Squad"), new(dialog, 1, "Dialog")
+        };
+        _host.NavigableLayers = new HashSet<int> { 1 };
+        _host.FindContinueButton = () => new ContinueButtonHit(_first, squad, "Squad");
+        _host.Apply();
+        NavigationManager.OnPanelReady(home, "Home", false);
+        NavigationManager.OnPanelReady(squad, "Squad", false);
+        NavigationManager.OnPanelReady(dialog, "Dialog", false);
+        if (jumpToContinue) NavigationManager.JumpToContinueButton();
+        else NavigationManager.CyclePanelBackward();
+        Assert.Same(squad, NavigationManager.GetActivePanel());
+        _spoken.Clear();
+        Assert.True(NavigationManager.OnPanelClosed(new PanelWrapper("squad", squad.Native)));
+        Assert.Same(home, NavigationManager.GetActivePanel());
+        Assert.Equal(new[] { "Home. Alpha, button" }, _spoken);
+        NavigationManager.OnPanelReady(new PanelWrapper("new", new object()), "New", false);
+        NavigationManager.OnPanelClosed(NavigationManager.GetActivePanel());
+        Assert.Same(home, NavigationManager.GetActivePanel());
+    }
+
     [Fact]
     public void ActiveClose_ViaDifferentWrapper_RestoresPreviousPanel()
     {
