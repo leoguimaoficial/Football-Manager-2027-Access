@@ -394,3 +394,14 @@ EXP-011 from codex/stability-form-order at 3fbee89 integrated at e737e49. 41 com
 - {"seed":3320,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
 
 The first controlled failed-read mutation required correcting the isolated script runner. The final isolated version reproduced an unintended activation. The production fixture passed without the mutation.
+
+## Integration 09 — 0545cf2
+
+EXP-012 from codex/stability-date-owner at 8596553 integrated at 0545cf2. 42 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 4611759105ea2c88a9a8218228ad7033390a30bc. Logs artifacts/stability-gatemerge09-*.log and stability-merge09-build.log. Seven date cases passed. The ordinary and condition paths confirmed once. A departed screen, closed popup, disabled date, replacement widget or changed condition produced zero confirmations. Only the still-owned disabled date was cancelled.
+
+- seed=3321 frames=50000 valid=20002 rejected=29998 elapsedMs=833
+- seed=3323 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4550 handles=275
+- {"seed":3324,"count":2000,"totals":[265,250,255,242,246,259,256,227],"pauses":0,"idleMs":0,"reads":3745,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3038.2070999999996}
+- {"seed":3325,"count":10000,"totals":[1234,1261,1266,1233,1256,1258,1243,1249],"reads":13743,"updates":18754,"maxRetained":2}
+- elapsedMs=5036 rounds=175 executed=1168 expected=1168 expired=104 rejected=128 thrown=18 peak=8 pending=0 p95ms=33.696 handles=309 privateBytes=10039296 cpuMs=359 gc2=0
+- {"seed":3327,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
