@@ -31,7 +31,7 @@ async function run() {
       window.EventSource = class extends EventTarget {};
       window.requests = [];
       window.fetch = url => new Promise(resolve => requests.push({
-        url, reply: (text, token) => resolve({ok:true, headers:new Headers({'X-FM-Token':token}), text:async () => text})
+        url, reply: (text, token) => resolve({ok:true, headers:new Headers({'X-FM-Token':encodeURIComponent(token)}), text:async () => text})
       }));
     });
     await page.addScriptTag({content:read('idiomorph.min.js')});
@@ -122,13 +122,13 @@ async function run() {
     await reply('/navigator/go?uid=1', 'Opening Team');
     await reply('/body', tree(), 'report');
     await input.fill('tra');
-    await page.waitForFunction(() => !FM.navigator.sayTimer, null, {timeout:2000});
+    await page.waitForFunction(() => !FM.navigator.sayTimer, null, {timeout:2000, polling:25});
     await reply('/speak?text=1%20match', '');
     const spoken = () => page.evaluate(() => requests.filter(r => r.url.startsWith('/speak')).length);
     const previousCount = await spoken();
     await page.evaluate(() => FM.core.refresh(false,true));
     await reply('/body', tree(), 'report');
-    await page.waitForFunction(() => !FM.navigator.sayTimer, null, {timeout:2000});
+    await page.waitForFunction(() => !FM.navigator.sayTimer, null, {timeout:2000, polling:25});
     assert.equal(await spoken(), previousCount);
     assert.equal(await input.inputValue(), 'tra');
     await page.evaluate(() => FM.core.refresh(false,true));
@@ -142,6 +142,33 @@ async function run() {
     assert.equal(await spoken(), previousCount+2);
     await input.press('Escape');
     assert.equal(await input.inputValue(), '');
+    const pageWithoutTree = '<main><h1>Report</h1><button id="next">Next</button></main>';
+    await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('screen', {data:'empty'})));
+    await reply('/body', pageWithoutTree, 'empty');
+    await page.locator('#next').focus();
+    await page.keyboard.press('Alt+m');
+    await reply('/matchchord?digit=m', 'menubrowser');
+    await page.keyboard.press('Alt+m');
+    await reply('/matchchord?digit=m', 'menubrowser');
+    const count = prefix => page.evaluate(path => requests.filter(r => r.url.startsWith(path)).length, prefix);
+    assert.equal(await count('/navigator/open'), 1);
+    await reply('/navigator/open', '');
+    const modal = tree().replace('data-home="page"', 'data-home="modal"');
+    await reply('/body', modal, 'empty\x1fnavigator:open');
+    assert.equal(await focus(), 'fmnav-t0');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    assert.equal(await count('/navigator/close'), 1);
+    await reply('/navigator/close', '');
+    await reply('/body', pageWithoutTree, 'empty');
+    assert.equal(await page.evaluate(() => FM.navigator.wantFocus), false);
+    await page.keyboard.press('Alt+m');
+    await reply('/matchchord?digit=m', 'menubrowser');
+    await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('screen', {data:'elsewhere'})));
+    await reply('/body', pageWithoutTree, 'elsewhere');
+    await reply('/navigator/open', 'Menu browser unavailable.');
+    assert.equal(await page.evaluate(() => FM.navigator.wantFocus), false);
+    assert.equal(await page.evaluate(() => FM.navigator.modalRequest), null);
     const audit = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
     assert.deepEqual(audit.violations.map(item => item.id), []);
     assert.deepEqual(errors, []);

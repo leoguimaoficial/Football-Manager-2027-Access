@@ -4768,6 +4768,7 @@ document.addEventListener('contextmenu', function (e) {
 // query, then closes the modal.
 FM.navigator = {
   pendingGo: false,
+  modalRequest: null,
   wantFocus: false,
   query: '',
   queryContext: null,
@@ -4805,12 +4806,25 @@ FM.navigator = {
   },
 
 
-  close: function () {
-    FM.core.command('/navigator/close', function (t) {
-      if (t) { FM.core.say(t); }
+  changeModal: function (opening) {
+    var owner = FM.core.screenIdentity(FMTOKEN);
+    if (FM.navigator.modalRequest && FM.navigator.modalRequest.owner === owner) { return; }
+    var request = { owner: owner };
+    FM.navigator.modalRequest = request;
+    FM.navigator.wantFocus = opening ? request : false;
+    FM.core.command(opening ? '/navigator/open' : '/navigator/close', function (t) {
+      if (FM.navigator.modalRequest !== request || owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
+      if (t) { FM.core.say(t); FM.navigator.wantFocus = false; }
       FM.core.refresh();
+    }, function () {
+      if (FM.navigator.modalRequest !== request) { return false; }
+      FM.navigator.wantFocus = false;
+    }).finally(function () {
+      if (FM.navigator.modalRequest === request) { FM.navigator.modalRequest = null; }
     });
   },
+
+  close: function () { FM.navigator.changeModal(false); },
 
   // Post-refresh hook: any refresh while the page is open re-serves the full unfiltered list, so
   // first re-apply the typed filter (a settle-window morph must never silently un-filter under
@@ -4858,7 +4872,11 @@ FM.navigator = {
     // The one-shot focus request from an Alt+M modal open lands focus on the tree itself
     // (not the box — typing works from the tree, so arriving there is "ready to go"). The
     // flag survives refreshes until the modal markup is actually present.
-    if (!FM.navigator.wantFocus || !FM.navigator.modalOpen()) { return; }
+    if (!FM.navigator.wantFocus) { return; }
+    if (!FM.navigator.modalOpen()) {
+      if (FM.navigator.wantFocus.owner !== FM.core.screenIdentity(FMTOKEN)) { FM.navigator.wantFocus = false; }
+      return;
+    }
     FM.navigator.wantFocus = false;
     var first = FM.navigator.treeItems()[0];
     if (first) { FM.navigator.focusTreeItem(first); }
@@ -4992,11 +5010,7 @@ FM.navigator = {
       FM.navigator.focusTreeItem(cur && items.indexOf(cur) >= 0 ? cur : items[0]);
       return;
     }
-    FM.navigator.wantFocus = true;
-    FM.core.command('/navigator/open', function (t) {
-      if (t) { FM.core.say(t); FM.navigator.wantFocus = false; } // non-empty reply = error
-      FM.core.refresh();
-    });
+    FM.navigator.changeModal(true);
   },
 
   treeItems: function () {
