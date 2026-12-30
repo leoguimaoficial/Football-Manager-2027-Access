@@ -24,6 +24,7 @@ Version 0.1.0 is the first public release.
 - Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
 - Close connections accepted during server shutdown instead of starting workers for the retired session.
 - Reject malformed local request targets and headers before they reach game commands.
+- Keep the inbox search return intact when closing a message with Escape or its Close button, even during repeated key presses.
 
 ## [0.10.0] - 2026-12-29
 

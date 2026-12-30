@@ -175,6 +175,61 @@ test('a completed message can cover one delayed opening notification only',()=>{
  assert.equal(s.view.consumeOpenEvent(s.token),false);
 });
 
+test('repeated Escape during a pending close sends one request and keeps the search return',async()=>{
+ const s=searched(),sent=[];
+ let resolve;
+ s.context.FM.core.command=(url,reply)=>{
+  sent.push(url);
+  return new Promise(done=>{resolve=()=>{reply('');done();};});
+ };
+ const event={key:'Escape',preventDefault(){}};
+ assert.equal(s.view.key(event),true);
+ assert.equal(s.view.key({...event,repeat:true}),true);
+ assert.equal(s.view.key(event),true);
+ assert.deepEqual(sent,['/message/close']);
+ assert.equal(s.view.searchReturn.closing,true);
+ resolve();
+ await Promise.resolve();
+ assert.equal(s.view.searchReturn.closing,true);
+});
+
+test('an old close refusal cannot discard a new message search return',async()=>{
+ const s=searched();
+ let resolve;
+ s.context.FM.core.command=(url,reply)=>new Promise(done=>{resolve=()=>{reply('Unavailable');done();};});
+ s.view.close();
+ s.context.FMTOKEN='Other-inbox\x1fmsgview:open';
+ const next={key:'0|Other-inbox',query:'Next',closing:false};
+ s.view.searchReturn=next;
+ resolve();
+ await Promise.resolve();
+ assert.equal(s.view.searchReturn,next);
+});
+
+test('the explicit close button and Escape share a single outstanding request',async()=>{
+ const s=searched(),sent=[];
+ const start=source.indexOf('FM.core = {');
+ vm.runInNewContext(source.slice(start,source.indexOf('\n};',start)+3),s.context);
+ const core=s.context.FM.core;
+ const button={id:'close',hasAttribute:name=>name==='data-fm-message-view-id',matches:()=>true};
+ s.document.getElementById=()=>button;
+ let finish;
+ core.rememberNativeAction=()=>{};
+ core.refresh=()=>{};
+ core.command=(url,reply)=>new Promise(resolve=>{
+  sent.push(url);
+  finish=()=>{reply('Activated Close');resolve();};
+ });
+ const close=core.act('close');
+ s.view.close();
+ core.act('close');
+ assert.equal(sent.length,1);
+ assert.match(sent[0],/^\/activate\?id=close&screen=/);
+ finish();
+ await close;
+ assert.equal(s.view.closing,null);
+});
+
 test('a changed names revision or a close invalidates a delayed notification',()=>{
  for(const close of [false,true]){
   const s=openingDelivery();

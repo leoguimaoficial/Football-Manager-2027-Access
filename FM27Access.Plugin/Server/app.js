@@ -1158,7 +1158,8 @@ FM.core = {
       menuMove = FM.contextmenu.requestOption(history);
       if (!menuMove) { return; }
     }
-    if (history && history.hasAttribute('data-fm-message-view-id')) { FM.msgview.beginClose(); }
+    var closingMessage = history && history.hasAttribute('data-fm-message-view-id');
+    if (closingMessage && FM.msgview.closing) { return; }
     if (FM.conversation) { FM.conversation.begin(history); }
     if (document.querySelector('table[data-takers]')) { return FM.takers.panelAct(id); }
     var send = function () {
@@ -1192,6 +1193,7 @@ FM.core = {
         if (checkbox) { FM.core.answerToggle(id, guard); }
       });
     };
+    if (closingMessage) { return FM.msgview.requestClose(send); }
     return history && history.hasAttribute('data-fm-history')
       ? FM.core.historyCommand(history.getAttribute('data-fm-history'), send) : send();
   },
@@ -3001,6 +3003,7 @@ FM.messages = {
 // the modal keeps Escape for itself.
 FM.msgview = {
   opening: 0, // dispatched opens retain their native handles until the replies finish
+  closing: null,
   deliveredOpen: null, // one matching screen event may still be on its way
   pendingOpen: null, // undispatched intent while an actual body is being replaced
   viewObserved: false,
@@ -3235,13 +3238,28 @@ FM.msgview = {
     FM.messages.refocus(body);
   },
 
+  requestClose: function (send) {
+    if (FM.msgview.closing) { return; }
+    var request = { owner: FM.core.screenIdentity(FMTOKEN) };
+    FM.msgview.closing = request;
+    FM.msgview.beginClose();
+    return send().finally(function () {
+      if (FM.msgview.closing === request) { FM.msgview.closing = null; }
+    });
+  },
+
   close: function () {
     // Match the explicit Close button's authoritative post-action refresh.
     // A close can race an already-running body request and its screen event.
-    FM.msgview.beginClose();
-    FM.core.command('/message/close', function (t) {
-      if (t) { FM.msgview.searchReturn = null; FM.core.actResult(t); }
-      FM.core.refresh();
+    return FM.msgview.requestClose(function () {
+      var request = FM.msgview.closing;
+      return FM.core.command('/message/close', function (t) {
+        if (t && request.owner === FM.core.screenIdentity(FMTOKEN)) {
+          FM.msgview.searchReturn = null;
+          FM.core.actResult(t);
+        }
+        FM.core.refresh();
+      });
     });
   },
 
@@ -3376,7 +3394,7 @@ FM.msgview = {
     if (e.key !== 'Escape' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) { return false; }
     if (!FM.msgview.active() || hasMenu(FMTOKEN)) { return false; }
     e.preventDefault();
-    FM.msgview.close();
+    if (!e.repeat) { FM.msgview.close(); }
     return true;
   },
 };
