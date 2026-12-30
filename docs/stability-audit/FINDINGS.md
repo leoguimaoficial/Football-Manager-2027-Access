@@ -343,3 +343,7 @@ P1, FM.sim. A simulation was overtaken by another screen. Its pending heading fo
 ## A11Y-037 — A shortcut announces a refusal on a different page
 
 P1, FM.bookmarks and FM.core.failPost. The previous page’s bookmark and vacation refusals interrupted the new one and triggered a refresh. Fixed in 5782e4a.
+
+## A11Y-038 — Tab escapes a modal at a radio group
+
+P1, FM.dialog. A selected radio followed by another option at the end of the dialog allowed Tab to move focus out of the modal. Fixed in 77430fc.

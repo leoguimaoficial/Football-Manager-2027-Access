@@ -567,3 +567,9 @@
 - P1, origin 8975b59, candidate 5782e4a. Run `node tests/stability/companion-browser.cjs`. Hold Ctrl+2 and Alt+H responses across a screen change. Deliver both refusals. Speech requests rose from 37 to 39.
 - Cause — the two callbacks spoke and refreshed unconditionally. Share the existing failure path, apply the issuing visit check and preserve successful navigation and history handling.
 - Verification — late refusals and a failed request after a return were quiet. Current refusals remained audible. A fixture timeout was traced to a rejected promise still marked pending. The corrected fixture passed. Seventy-one focused, 221 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2821 passed 2000 transitions. Release clean. Native shortcuts and manual NVDA pending. Rollback with git revert 5782e4a.
+
+## A11Y-038 — Use the native radio group as a single keyboard stop
+
+- P1, origin 309f00d, candidate 77430fc. Run `node tests/stability/companion-browser.cjs`. Use a dialog with Close followed by a two-option native radio group. Select the first radio and press Tab. Focus left the dialog instead of cycling to Close.
+- Cause — the edge check treated every radio as a separate Tab stop. Match a group by name and form. When wrapping to a group, prefer the checked option.
+- Verification — both directions, either edge and no unintended selection passed. A standalone Chromium check reproduced return to the last focused radio in an unchecked group, so the fixture follows this native behavior. Gate 25 passed. WebView2 and manual NVDA pending. Rollback with git revert 77430fc.
