@@ -268,8 +268,10 @@ public static class PanelClosedPatch
                     ? NavigationSpeechMute.Run(() => NavigationManager.OnPanelClosed(panel))
                     : NavigationSpeechMute.PanelEntry(() => Server.ServerText.GetAnnouncementTitle(NavigationManager.GetActivePanel()),
                         () => NavigationManager.OnPanelClosed(panel));
+                // The close may have restored another panel and its profile.
+                // Use the same lookup as the end of a multi-panel read.
                 if (wasActivePanel)
-                    ProfileRegistry.ClearActiveProfile();
+                    Server.AccessibilityServer.ActivateProfileFor(NavigationManager.GetActivePanel());
             }
             catch (Exception ex)
             {

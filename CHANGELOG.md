@@ -60,6 +60,7 @@ Version 0.1.0 is the first public release.
 - Keep the announced cursor position when the game rebuilds a panel more than once.
 - Remember the last visited row when another dialog opens before the row finishes loading.
 - Avoid returning to a closed window after cycling between panels with the keyboard.
+- Preserve the restored panel's reading rules after closing a dialog.
 - Keep the cursor in loading mode when one loading screen closes over another.
 - Restore the correct panel after repeated loading notifications for the same game window.
 - Respect a new cursor position when a previously visited row finishes loading.
