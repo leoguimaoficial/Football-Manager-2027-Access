@@ -527,7 +527,7 @@ async function run() {
     await reply('/date/cal', feb);
     const beforeCard = (await urls()).length;
     await page.locator('#ana').press('Enter');
-    assert.deepEqual((await urls()).slice(beforeCard), ['/player/panel?id=ana']);
+    assert.deepEqual((await urls()).slice(beforeCard), ['/player/panel?id=ana&screen=calendar']);
     await reply('/player/panel?id=ana', '<p>Player details</p>');
     assert.equal(await page.locator('#when').getAttribute('aria-expanded'), 'false');
     await page.keyboard.press('Escape');

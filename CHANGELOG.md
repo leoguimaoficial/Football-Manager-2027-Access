@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Check the originating screen before opening or refreshing a player card.
 - Keep sound-setting save warnings accurate when an older page refresh finishes after the save response.
 - Cancel a queued history shortcut if a different page appears before the history position is ready.
 - Preserve inbox focus when Enter stays held while a message opens. Discard queued selections on leaving the inbox, even when the same list returns.

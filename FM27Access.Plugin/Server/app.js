@@ -2709,7 +2709,7 @@ FM.player = {
     var origin = document.activeElement;
     var opening = FM.dropdown.begin(button);
     opening.card = true;
-    opening.promise = FM.core.requestText('/player/panel?id=' + encodeURIComponent(id)).then(function (h) {
+    opening.promise = FM.core.requestText('/player/panel?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN)).then(function (h) {
       if (!FM.dropdown.adopt(opening)) { return; }
       var panel = document.getElementById(id + '-panel');
       if (opening.cancelled || h.charAt(0) !== '<' || !panel || !button.isConnected) {
@@ -2754,7 +2754,7 @@ FM.player = {
         && screen === FM.core.screenIdentity(FMTOKEN)
         && button && button.isConnected && document.getElementById(id) === button;
     }
-    reopening.promise = FM.core.requestText('/player/panel?id=' + encodeURIComponent(id)).then(function (h) {
+    reopening.promise = FM.core.requestText('/player/panel?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN)).then(function (h) {
       if (!FM.dropdown.adopt(reopening) || !current()) { return; }
       var panel = document.getElementById(id + '-panel');
       if (!panel) { FM.core.player = null; FM.core.dd = null; return; }

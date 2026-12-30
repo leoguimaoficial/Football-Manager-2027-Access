@@ -179,13 +179,15 @@ internal static class DropdownSessionManager
     // Like Open, but returns the in-game player card's inline panel (info rows as text,
     // each selectable sub-menu as its own lazy select) instead of a single select fragment.
     // The root session stays open so the sub-selects can /dropdown/expand their children.
-    public static string OpenPanel(string cardId)
+    public static string OpenPanel(string cardId, string expectedScreen = null)
     {
         lock (SessionGate)
         try
         {
             string err = MainThreadDispatcher.Invoke<string>(() =>
             {
+                var stale = ServerHandles.ValidateScreen(expectedScreen);
+                if (stale != null) return stale;
                 CloseCurrentOnMainThread();
                 var adapter = ServerHandles.ResolveDropdownHandle(cardId, out var error);
                 if (adapter == null) return error;

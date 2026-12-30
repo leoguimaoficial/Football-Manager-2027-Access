@@ -435,10 +435,10 @@ test('a player role selection still refreshes the open card', async () => {
   const commit = s.dropdown.committing.promise;
   s.calls[0].reply('Role selected');
   await commit;
-  assert.equal(s.calls[1].url, '/player/panel?id=card');
   assert.equal(s.refreshes.length, 0);
   s.calls[1].reply('<p>Role</p>');
   await new Promise(setImmediate);
+  assert.equal(s.calls[1].url, '/player/panel?id=card&screen=42');
   assert.equal(s.panel.innerHTML, '<p>Role</p>');
   assert.equal(s.document.activeElement, s.button);
   assert.equal(s.core.dd, 'card');
@@ -528,7 +528,7 @@ test('reopening the same player menu waits for its close', async () => {
   assert.equal(s.calls.length, 1);
   s.calls[0].reply('Dropdown closed.');
   await new Promise(setImmediate);
-  assert.equal(s.calls[1].url, '/player/panel?id=card');
+  assert.equal(s.calls[1].url, '/player/panel?id=card&screen=42');
   s.calls[1].reply('<p>New menu</p>');
   await new Promise(setImmediate);
   assert.equal(s.panel.innerHTML, '<p>New menu</p>');
@@ -650,7 +650,24 @@ test('the player menu holds off refreshes and ignores duplicate opens', async ()
   assert.equal(s.dropdown.pending.id, 'card');
   s.calls[0].reply('<p>Menu</p>');
   await new Promise(setImmediate);
+  assert.equal(s.calls[0].url, '/player/panel?id=card&screen=42');
   assert.equal(s.dropdown.pending, null);
   assert.equal(s.core.dd, 'card');
   assert.equal(s.panel.innerHTML, '<p>Menu</p>');
+});
+
+test('a delayed player request carries its original screen through transport', async () => {
+  const s = setup();
+  s.core.dd = s.core.player = null;
+  s.context.FMTOKEN = 'match#binding:1\x1Fnames:3';
+  s.player.toggle('card');
+  s.context.FMTOKEN = 'match#binding:2';
+  s.core.abandonInteractionForScreenChange();
+  const request = new URL(s.calls[0].url, 'http://localhost');
+  s.calls[0].reply('The screen changed before the action could run.');
+  await new Promise(setImmediate);
+  assert.equal(request.searchParams.get('screen'), 'match#binding:1\x1Fnames:3');
+  assert.equal(s.calls.length, 1);
+  assert.equal(s.core.dd, null);
+  assert.deepEqual(s.speech, []);
 });
