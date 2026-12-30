@@ -71,3 +71,7 @@ P2, HttpRequestReader. Control characters in the request target and at header va
 ## RACE-009 — Duplicate message close
 
 P1, FM.msgview. Repeated Escape submitted three close requests and a delayed refusal could clear a new inbox search intention. Fixed in aefc68c. Controlled transport only.
+
+## RACE-010 — Search cancellation repeated after failure
+
+P1, FM.search.cancel. Repeated cancellation, a lost reply or navigation before a failed reply could send a second close. Fixed in a1a1d92. Controlled transport only.

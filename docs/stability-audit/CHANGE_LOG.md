@@ -151,3 +151,11 @@
 - Cause — Escape bypassed the button guard and the response took ownership of the current search unconditionally.
 - Fix — share the close request across button and keyboard. Ignore key repeats, release the pending request on settlement and scope refusal feedback to the original screen. Keep the authoritative refresh.
 - Verification — 40 focused, 185 JS, nine distribution, 1718 mod and seven script suites passed. Release build clean, ten browser fixtures passed. The extra regression combines button and Escape. Real inbox and NVDA pending. Rollback with git revert aefc68c.
+
+## RACE-010 — One search cancellation
+
+- P1, origin f58a897, candidate a1a1d92. A close can be sent twice while the first reply is pending or lost, even after a screen change.
+- Reproduction — `node --test tests/companion/match-player-change.test.cjs`. Repeat cancellation, reject the close response, or change screens before rejection. Two requests in each case. Exit 1, 37 passed and three failed. See artifacts/stability-search-red.log.
+- Cause — each cancellation queued another job and failed closes entered a recovery path that sent another close.
+- Fix — share the same pending cancellation for the current input and use the common failure handler to resync after releasing ownership. Do not send a second close after an uncertain response. Preserve distinct searches and the separate selection recovery.
+- Verification — 40 focused, 188 JS, nine distribution, 1718 mod and seven script suites passed. Release build clean, ten browser cases passed. Real combobox and NVDA pending. Rollback with git revert a1a1d92.
