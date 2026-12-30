@@ -96,6 +96,23 @@ public class HttpRequestReaderTests
     public void OversizedHeaderIsRejectedBeforeAnyBodyAllocation()
         => Assert.Equal(431, Assert.Throws<HttpRequestReader.ProtocolException>(() => Read("GET / HTTP/1.1\r\nX-Long: " + new string('a', HttpRequestReader.MaxHeaderBytes) + "\r\n\r\n")).Status);
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4096)]
+    [InlineData(4097)]
+    public void ExactHeaderLimitPreservesTheBodyAndFollowingRequest(int fragment)
+    {
+        const string prefix = "POST /settext HTTP/1.1\r\nContent-Length: 3\r\nX-Long: ";
+        string value = new string('a', HttpRequestReader.MaxHeaderBytes - prefix.Length - 4);
+        var frames = prefix + value + "\r\n\r\nabcGET /health HTTP/1.1\r\n\r\n";
+        var reader = new HttpRequestReader.ConnectionReader(new FragmentedStream(Encoding.ASCII.GetBytes(frames), fragment));
+        var request = reader.Read()!;
+        Assert.Equal("X-Long: " + value, request.Lines[^1]);
+        Assert.Equal("abc", request.Body);
+        Assert.Equal("/health", reader.Read()!.Target);
+        Assert.Null(reader.Read());
+    }
+
     [Fact]
     public void ATruncatedUtf8CodePointIsNotSilentlyReplaced()
     {

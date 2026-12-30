@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace FM27Access.Plugin.Server;
@@ -61,8 +62,10 @@ internal static class HttpRequestReader
                 throw new ProtocolException("Request headers are too large.", 431);
         }
 
-        byte[] bytes = data.ToArray();
-        var lines = Encoding.ASCII.GetString(bytes, 0, end).Split(new[] { "\r\n" }, StringSplitOptions.None);
+        // The list is complete and local to this read. Decode only its
+        // header bytes without copying them into a second temporary array.
+        var lines = Encoding.ASCII.GetString(CollectionsMarshal.AsSpan(data)[..end])
+            .Split(new[] { "\r\n" }, StringSplitOptions.None);
         var start = lines[0].Split(' ');
         if (start.Length != 3 || !Token(start[0]) || !start[1].StartsWith("/", StringComparison.Ordinal)
             || !ValidTarget(start[1])
