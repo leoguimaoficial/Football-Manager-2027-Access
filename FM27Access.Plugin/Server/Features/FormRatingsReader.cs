@@ -68,32 +68,29 @@ internal static class FormRatingsReader
 
     private static string ReadTile(VisualElement tile, VisualElement button)
     {
-        // The HasMatches switch and its two branches. Bounded name lookups, not a full walk.
-        var hasMatches = FindDescendantNamed(tile, "HasMatches", 3);
-        if (hasMatches == null)
-            return Degrade.Read("[FormRatings] form tile has no HasMatches switch.");
+        VisualElement hasMatches = null;
+        VisualElement noMatches = null;
+        if (!FindUnique(tile, el => el.name == "HasMatches", 3, ref hasMatches) || hasMatches == null
+            || !FindUnique(hasMatches, el => el.name == "NoMatches", 2, ref noMatches))
+            return Degrade.Read("[FormRatings] missing or ambiguous form switch.");
 
-        var noMatches = FindDescendantNamed(hasMatches, "NoMatches", 2);
-        if (noMatches != null && ElementBridge.IsVisible(noMatches))
+        if (!TryReadSeries(hasMatches, out var ratings, out bool hasList))
+            return Degrade.Read("[FormRatings] incomplete or ambiguous rating series.");
+        if (noMatches != null)
         {
-            // The game's own empty-state text, verbatim.
+            if (hasList || ratings.Count > 0)
+                return Degrade.Read("[FormRatings] conflicting empty and populated form branches.");
             string empty = FirstTextIn(noMatches, 0);
             return string.IsNullOrEmpty(empty)
                 ? Degrade.Read("[FormRatings] NoMatches branch active but its text would not read.")
                 : empty;
         }
-        // Model route first: the pip list's container node holds every pip's record whether or
-        // not the pip elements have bound yet. Falls back to the realized-element walk, which
-        // covers a tile whose list element has not received its container key.
-        var ratings = ReadOrderedSeries(hasMatches);
         if (ratings.Count > 0) return FormRatingsHtml.Format(ratings);
 
         // An unfilled tactics slot has no visible form display. Its button
         // can still open the Form report. Keep the actual column caption as
         // the action's name.
-        var list = FindStreamedList(hasMatches, 0);
-        if (list == null || !ElementBridge.IsVisibleInHierarchy(list))
-            return Contexts.TableContext.ReadColumnLabel(button);
+        if (!hasList) return Contexts.TableContext.ReadColumnLabel(button);
         return Degrade.Read("[FormRatings] tile active but no pip ratings resolved.");
     }
 
@@ -102,33 +99,46 @@ internal static class FormRatingsReader
     // the roster-cell formatter reverses it for its familiar recent-first text.
     internal static List<int?> ReadOrderedSeries(VisualElement source)
     {
-        var ratings = new List<int?>();
-        if (!TryReadModel(source, ratings))
-        {
-            int budget = 0;
-            CollectPipRatings(source, ratings, ref budget, 0);
-        }
-        return ratings;
+        return TryReadSeries(source, out var ratings, out _) ? ratings : new List<int?>();
     }
 
-    // True when the container node yielded at least one rating-bearing item. Items are ordered
-    // by their node NAME, an explicit chronological index (0 = oldest — verified against the
-    // realized pips' document order); enumeration order is not trusted. An item whose name will
-    // not parse makes the whole model read untrustworthy — the sequence the player hears would
-    // be in an order the mod guessed — so the read reports failure and the caller degrades.
-    private static bool TryReadModel(VisualElement hasMatches, List<int?> ratings)
+    private static bool TryReadSeries(VisualElement source, out List<int?> ratings, out bool hasList)
     {
-        var listEl = FindStreamedList(hasMatches, 0);
-        if (listEl == null || ItemsContainerKeyProp == null) return false;
+        ratings = new List<int?>();
+        hasList = false;
+        VisualElement list = null;
+        try
+        {
+            if (!FindUnique(source, el => el.GetIl2CppType().Name == "StreamedObjectList", 6, ref list))
+                return false;
+            hasList = list != null;
+            if (hasList && !TryReadModel(list, ratings)) return false;
+            if (ratings.Count > 0) return true;
+
+            int budget = 0;
+            return CollectPipRatings(source, ratings, ref budget, 0);
+        }
+        catch (Exception e)
+        {
+            Degrade.Note($"[FormRatings] rating series read threw {e.GetType().Name}.");
+            return false;
+        }
+    }
+
+    // An unbound list can still expose realized pips. Once a model is available,
+    // a malformed chronology must never be replaced by a partial realized window.
+    private static bool TryReadModel(VisualElement listEl, List<int?> ratings)
+    {
+        if (ItemsContainerKeyProp == null) return true;
 
         SI.Bindable.BindingSubsystem bindings;
         SI.Bindable.IReadOnlyNode container;
         try
         {
             var typed = listEl.Cast<SI.Bindable.StreamedObjectList>();
-            if (ItemsContainerKeyProp.GetValue(typed) is not SI.Bindable.Bindings.Key key) return false;
+            if (ItemsContainerKeyProp.GetValue(typed) is not SI.Bindable.Bindings.Key key) return true;
             bindings = SI.Core.GameSubsystems.Get<SI.Bindable.BindingSubsystem>();
-            if (bindings == null || !bindings.TryGetNode(ref key, out container)) return false;
+            if (bindings == null || !bindings.TryGetNode(ref key, out container)) return true;
         }
         catch (Exception e)
         {
@@ -136,21 +146,28 @@ internal static class FormRatingsReader
             return false;
         }
 
-        var items = new List<(int Order, int? Rating)>();
+        var items = new SortedDictionary<int, int?>();
+        bool hasRating = false;
         try
         {
             foreach (var item in container.Children)
             {
-                if (!TryRatingFromNode(bindings, item, out int? rating))
-                    continue; // not a pip item (never observed; skip, don't invent a slot)
+                bool isRating = TryRatingFromNode(bindings, item, out int? rating);
+                hasRating |= isRating;
 
                 if (!int.TryParse(item.Name, System.Globalization.NumberStyles.Integer,
                         System.Globalization.CultureInfo.InvariantCulture, out int order))
                 {
+                    if (!isRating) continue;
                     Degrade.Note($"[FormRatings] pip item name \"{item.Name}\" is not a chronological index; model order untrustworthy.");
                     return false;
                 }
-                items.Add((order, rating));
+                if (order < 0 || items.ContainsKey(order))
+                {
+                    Degrade.Note($"[FormRatings] invalid or repeated chronological index {order}.");
+                    return false;
+                }
+                items.Add(order, rating);
             }
         }
         catch (Exception e)
@@ -158,54 +175,58 @@ internal static class FormRatingsReader
             Degrade.Note($"[FormRatings] pip container walk threw {e.GetType().Name}.");
             return false;
         }
-        if (items.Count == 0) return false;
+        if (!hasRating) return false;
 
-        items.Sort((a, b) => a.Order.CompareTo(b.Order));
-        foreach (var item in items) ratings.Add(item.Rating);
+        // The full history may exceed the five-pip tile. Keep its actual
+        // indices and decline sparse outliers before allocating any gaps.
+        if (items.Keys.Last() - items.Count >= 5)
+        {
+            Degrade.Note("[FormRatings] sparse chronological index outside the observed series.");
+            return false;
+        }
+        foreach (var item in items)
+        {
+            while (ratings.Count < item.Key) ratings.Add(null);
+            ratings.Add(item.Value);
+        }
         return true;
     }
 
-    private static VisualElement FindStreamedList(VisualElement el, int depth)
+    private static bool FindUnique(VisualElement el, Func<VisualElement, bool> matches,
+        int depth, ref VisualElement result)
     {
-        if (el == null || depth > 6) return null;
-        try
+        if (el == null || depth < 0 || !ElementBridge.IsVisible(el)) return true;
+        if (matches(el))
         {
-            if (el.GetIl2CppType().Name == "StreamedObjectList") return el;
-            int count = el.hierarchy.childCount;
-            for (int i = 0; i < count; i++)
-            {
-                var found = FindStreamedList(el.hierarchy[i], depth + 1);
-                if (found != null) return found;
-            }
+            if (result != null) return false;
+            result = el;
+            return true;
         }
-        catch { return null; }
-        return null;
+        if (depth == 0) return true;
+        for (int i = 0; i < el.hierarchy.childCount; i++)
+            if (!FindUnique(el.hierarchy[i], matches, depth - 1, ref result)) return false;
+        return true;
     }
 
     // Every data-bearing pip BindingRoot under the tile, in document order (oldest first). A
     // BindingRoot with no node, or whose node has no MatchRating100 child, is the visual layer
     // and is skipped; a root whose MatchRating100 child exists but will not read holds its slot
     // as null so the gap lands in the right chronological position.
-    private static void CollectPipRatings(VisualElement el, List<int?> ratings, ref int budget, int depth)
+    private static bool CollectPipRatings(VisualElement el, List<int?> ratings, ref int budget, int depth)
     {
-        if (el == null || depth > 20 || budget++ > 600) return;
+        if (el == null || !ElementBridge.IsVisible(el)) return true;
+        if (depth > 20 || budget++ > 600) return false;
 
-        SI.Bindable.BindingRoot root = null;
-        try { root = el.TryCast<SI.Bindable.BindingRoot>(); } catch { }
+        var root = el.TryCast<SI.Bindable.BindingRoot>();
         if (root != null && TryReadPip(root, out int? rating))
         {
             ratings.Add(rating);
-            return; // a pip's BindingRoot has no nested pips
+            return true;
         }
 
-        int count;
-        try { count = el.hierarchy.childCount; } catch { return; }
-        for (int i = 0; i < count; i++)
-        {
-            VisualElement child;
-            try { child = el.hierarchy[i]; } catch { return; }
-            CollectPipRatings(child, ratings, ref budget, depth + 1);
-        }
+        for (int i = 0; i < el.hierarchy.childCount; i++)
+            if (!CollectPipRatings(el.hierarchy[i], ratings, ref budget, depth + 1)) return false;
+        return true;
     }
 
     // True when this BindingRoot is a data-bearing pip (its node carries a rating).
@@ -235,22 +256,25 @@ internal static class FormRatingsReader
     private static bool TryRatingFromNode(SI.Bindable.BindingSubsystem bindings, SI.Bindable.IReadOnlyNode node, out int? rating)
     {
         rating = null;
+        SI.Bindable.IReadOnlyNode match = null;
         foreach (var child in node.Children)
         {
             if (child.Name == RatingNode)
             {
-                rating = RatingValue(bindings, child);
-                return true;
+                if (match != null) return true;
+                match = child;
             }
             if (child.Name != PlayerFormNode) continue;
             foreach (var sub in child.Children)
             {
                 if (sub.Name != RatingNode) continue;
-                rating = RatingValue(bindings, sub);
-                return true;
+                if (match != null) return true;
+                match = sub;
             }
         }
-        return false;
+        if (match == null) return false;
+        rating = RatingValue(bindings, match);
+        return true;
     }
 
     private static int? RatingValue(SI.Bindable.BindingSubsystem bindings, SI.Bindable.IReadOnlyNode ratingNode)
@@ -267,30 +291,10 @@ internal static class FormRatingsReader
         return null;
     }
 
-    private static VisualElement FindDescendantNamed(VisualElement el, string name, int maxDepth)
-    {
-        if (el == null) return null;
-        try
-        {
-            int count = el.hierarchy.childCount;
-            for (int i = 0; i < count; i++)
-            {
-                var child = el.hierarchy[i];
-                if (child.name == name) return child;
-                if (maxDepth > 1)
-                {
-                    var deeper = FindDescendantNamed(child, name, maxDepth - 1);
-                    if (deeper != null) return deeper;
-                }
-            }
-        }
-        catch { return null; }
-        return null;
-    }
 
     private static string FirstTextIn(VisualElement el, int depth)
     {
-        if (el == null || depth > 6) return null;
+        if (el == null || depth > 6 || !ElementBridge.IsVisible(el)) return null;
         try
         {
             var text = el.TryCast<TextElement>();

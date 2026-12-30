@@ -29,6 +29,7 @@ Version 0.1.0 is the first public release.
 - Keep the final page readable when a table reports a row count near the integer limit.
 - Preserve extra match statistics when a cell contains both a tally and a percentage.
 - Keep the original match statistics accessible when rows are incomplete or team headings are ambiguous.
+- Keep player form ratings in match order and mark conflicting or incomplete data as unavailable.
 - Discard queued shortcut keys when leaving and reopening the key assignment screen.
 - Keep delayed Continue, holiday and bookmark feedback from interrupting a later visit.
 - Keep descriptions, Continue status and match shortcuts tied to the current visit when a screen changes between live updates.
