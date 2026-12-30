@@ -2176,3 +2176,11 @@ Origin cb81560. Run `pwsh -NoProfile -File tests/stability/date-owner.ps1`. A tr
 ## RACE-188 — Format the verified day using the existing date helper
 
 The same twelve cases confirmed 29/02/2028 with an unavailable label, preserved the prior disabled and replaced field controls and never replayed confirmation. Native date selection remains pending. Rollback with git revert e2fbd78.
+
+## RACE-189 — Keep the loading screen active during panel cycling
+
+Origin e2fbd78. Run `./.tools/dotnet/dotnet.exe test FM27Access.Tests -c Release --no-restore --filter "FullyQualifiedName~LoadingScreenLifecycleTests|FullyQualifiedName~PanelInstanceIdentityTests|FullyQualifiedName~CursorPositionRestoreTests" --nologo`. The original failed all six new cases, including both directions and the Continue shortcut. The independent model reproduced the stuck panel after a close and the premature focus change after a dismissal. The model passed all 16 sequences after the fix, including nested loading screens. Logs artifacts/stability-loading-before2.log and stability-loading-stage3.log. Rollback with git revert 04ffa05.
+
+## RACE-190 — Keep the loading screen active during the keyboard Continue jump
+
+The same six cases now keep focus on the loading screen until the deferred squad opens exactly once. The jump and both directions work again afterwards. The first green run exposed an omitted squad in the fixture open-panel list. With that list corrected, the six tests failed against the original source and all 47 focused tests passed on the candidate. See artifacts/stability-loading-red2.log and stability-loading-green2.log. Native timing and NVDA remain pending. Rollback with git revert 04ffa05.

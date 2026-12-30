@@ -1731,3 +1731,11 @@ P1 model. DateSelectorSession.Apply aborted after an interrupted read even thoug
 ## RACE-188 — A verified date could be lost on a supplementary label failure
 
 P1 model. A label read could fail after day, month and year were confirmed. Use the native caption when available and format the verified components otherwise. Fixed in e2fbd78.
+
+## RACE-189 — Panel cycling can strand the next screen during a load
+
+P1 navigation model. Ctrl+Left or Ctrl+Right moved the cursor to an underlying panel while the loading flag still belonged to the previous active panel. Closing the load then left later screens deferred. Block cycling during the active load. Fixed in 04ffa05.
+
+## RACE-190 — A Continue jump can leave later panels deferred
+
+P1 navigation model. Shift+Tab moved to the ribbon during loading. The normal closing event removed the old panel without releasing the loading state. Keep the previous owner until close or dismissal. Fixed in 04ffa05.

@@ -1768,3 +1768,14 @@ Six focused commands passed in sequence. Logs artifacts/stability-phase17-0.log 
 - `pwsh -NoProfile -File tests/stability/ribbon-result.ps1` — 17 Continue outcomes.
 
 The controlled outcomes include accepted callbacks followed by exceptions, refusals, unconfirmed effects, delayed replies and explicit navigation. Live qualification remains open for all three reports.
+
+## Combined gate loading-navigation — 04ffa05
+
+97 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Six new loading navigation tests, 47 focused cases and 16 independent loading sequences passed. The six-hour Chromium workload continued with the original frozen script. Timing in this interval includes the independent build and regression load. Staged tree 889d3ff7018069a3071609a50b0fbf1be398a610. Logs artifacts/stability-gateloading-navigation-*.log and stability-loading-navigation-build.log.
+
+- seed=4660 frames=50000 valid=19904 rejected=30096 elapsedMs=411
+- seed=4662 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4557 handles=275
+- {"seed":4663,"count":2000,"totals":[248,240,245,261,272,254,223,257],"pauses":0,"idleMs":0,"reads":3755,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3088.3557}
+- {"seed":4664,"count":10000,"totals":[1245,1246,1266,1224,1290,1208,1235,1286],"reads":13766,"updates":18798,"maxRetained":2}
+- elapsedMs=5036 rounds=208 executed=1312 expected=1312 expired=184 rejected=168 thrown=19 peak=8 pending=0 p95ms=37.482 handles=271 privateBytes=10682368 cpuMs=250 gc2=0
+- {"seed":4666,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
