@@ -235,3 +235,7 @@ P1, TablePagerHtml and HtmlRenderer. The browser lost focus when the page count 
 ## RACE-032 — An old value event reverses a pending checkbox selection
 
 P1, FMES values handler. The browser unchecked a selected player before the command completed, even though the body guard already protected the same choice. Fixed in 56c4041.
+
+## A11Y-023 — Escape restores an obsolete dropdown value
+
+P1, FM.dropdown.syncValue. A change while the list was open disappeared on Escape and the closed select showed the old value. Fixed in 8d9de99.

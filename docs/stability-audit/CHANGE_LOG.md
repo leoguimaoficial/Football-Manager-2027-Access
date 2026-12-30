@@ -406,3 +406,9 @@
 - P1, origin c77a30a, candidate 56c4041. Run `node tests/stability/companion-browser.cjs`. Press Space on a checkbox, then deliver the previous unchecked state at revision 11 before the activation reply. The checked state became false before the native result.
 - Cause — the values event bypassed the guard used by body refreshes. Reuse that guard for checkboxes during pending commands and pre-reply reads. Let the fresh body reconcile the selection.
 - Verification — Chromium retained a single press and the second of two rapid presses, then accepted a later native update and a current refusal without losing keyboard focus. Gate 16 passed. Native squad selection and manual NVDA pending. Rollback with git revert 56c4041.
+
+## A11Y-023 — Preserve the latest native value during option browsing
+
+- P1, origin b352bf9, candidate 8d9de99. Run `node tests/stability/companion-browser.cjs`. Open a dropdown. Deliver a newer native value while browsing, then Escape. The old caption returned. The value stream sends changes only.
+- Cause — syncValue discarded the event along with the option-list update. Update the active root's cancellation value and revision only. Preserve its browsed selection and reject older revisions.
+- Verification — Chromium retained both options and focus, ignored revision 49 after revision 50 and restored the new caption on Escape. A subsequent commit still worked. Forty-nine focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Player and search browser cases passed. Release clean. Native options and manual NVDA pending. Rollback with git revert 8d9de99.
