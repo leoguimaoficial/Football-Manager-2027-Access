@@ -1171,6 +1171,48 @@ async function run() {
     });
     assert.equal(await speechCount(), beforeMenuFailure);
     assert.equal(await page.evaluate(() => FM.core.refreshing), false);
+    const formVisit = '<main><h1>Editor</h1><button id="submit" onclick="act(\'submit\')">Submit</button>' +
+      '<label>Choice <input type="radio" id="visit-radio" onchange="actradio(\'visit-radio\')"></label>' +
+      '<label>Value <input type="text" id="visit-name" onchange="settext(\'visit-name\',this.value)"></label></main>';
+    await stream('screen','edit');
+    await body(formVisit, 'edit');
+    await page.locator('#submit').press('Enter');
+    await page.locator('#visit-radio').press('Space');
+    await page.locator('#visit-name').fill('New value');
+    await page.keyboard.press('Tab');
+    await stream('screen','other');
+    await body(inbox, 'other');
+    await stream('screen','edit');
+    await body(formVisit, 'edit');
+    await page.locator('#submit').press('Enter');
+    const beforeOldReplies = await speechCount();
+    await reply('/activate?id=submit', 'Old refusal.');
+    await reply('/activate?id=visit-radio', 'Old option unavailable.');
+    await reply('/settext?id=visit-name', 'Set to New value');
+    assert.equal(await speechCount(), beforeOldReplies);
+    assert.equal(await page.evaluate(() => FM.core.refreshing), false);
+    await reply('/activate?id=submit', 'Activated Submit');
+    await body(formVisit, 'edit');
+    assert.equal(await focus(), 'submit');
+    await page.keyboard.press('Enter');
+    await stream('screen','other');
+    await body(inbox, 'other');
+    await stream('screen','edit');
+    await body(formVisit, 'edit');
+    await page.evaluate(() => {
+      const request = requests.filter(r => r.url.startsWith('/activate?id=submit')).at(-1);
+      request.finished = true;
+      request.reject(Error('Previous activation failed'));
+    });
+    assert.equal(await speechCount(), beforeOldReplies);
+    assert.equal(await page.evaluate(() => FM.core.refreshing), false);
+    await page.locator('#submit').press('Enter');
+    await stream('screen','edit\x1fnames:1');
+    await body(formVisit,'edit\x1fnames:1');
+    await reply('/activate?id=submit','Not available.');
+    await reply('/speak?text=Not%20available.', '');
+    await body(formVisit,'edit\x1fnames:1');
+    assert.equal(await speechCount(), beforeOldReplies + 1);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

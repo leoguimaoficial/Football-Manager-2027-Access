@@ -1118,6 +1118,7 @@ FM.core = {
     // Its native popup was already closed after reading the controller.
     if (FM.date && FM.date.openId && !FM.date.picking && !/^\/date\/(cal|set)(\?|$)/.test(u)) { FM.date.teardown(); }
     var owner = FM.core.screenIdentity(FMTOKEN);
+    var revision = FM.core.screenEventRevision;
     var target = /[?&]id=([^&]*)/.exec(u), targetId = target ? decodeURIComponent(target[1]) : null;
     if (/^\/activate(\?|$)/.test(u)) {
       // The pager owns the handoff when a page edge disables its button.
@@ -1129,11 +1130,12 @@ FM.core = {
     return FM.core.requestText(u, options).then(function (t) { result(t); return t; }).catch(function (err) {
       // A superseded interaction can decline the generic feedback while
       // still recording the failure and completing its own cleanup.
-      var reportFailure = !failed || failed(err, owner === FM.core.screenIdentity(FMTOKEN)) !== false;
+      var current = owner === FM.core.screenIdentity(FMTOKEN) && revision === FM.core.screenEventRevision;
+      var reportFailure = !failed || failed(err, current) !== false;
       // Query strings can contain personal form values; diagnostics need only
       // the route. A late failure must not speak over a different native screen.
       FM.core.clog(u.split('?')[0] + ' response failed: ' + (err && err.message ? err.message : err));
-      if (reportFailure && owner === FM.core.screenIdentity(FMTOKEN)) {
+      if (reportFailure && current) {
         FM.core.say('The action could not be confirmed. Check the current game state before trying again.');
         // Re-read optimistic checkbox/radio state instead of leaving a rejected
         // browser choice checked. Ordinary text edits retain the existing morph.
@@ -1221,11 +1223,12 @@ FM.core = {
   // "Set to X", or an error). Speak the reply and resync while the same screen is current.
   sayPost: function (u, options, edit) {
     var owner = FM.core.screenIdentity(FMTOKEN);
+    var revision = FM.core.screenEventRevision;
     return FM.core.command(u, function (t) {
       if (edit) { FM.core.answerToggle(edit.id, edit.guard); }
       // A completed edit on a departed form must not speak over the new
       // screen or start a second read there. Name updates keep the same owner.
-      if (owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
+      if (owner !== FM.core.screenIdentity(FMTOKEN) || revision !== FM.core.screenEventRevision) { return; }
       FM.core.say(t);
       FM.core.refresh();
     }, function () {
@@ -1269,6 +1272,7 @@ FM.core = {
     if (document.querySelector('table[data-takers]')) { return FM.takers.panelAct(id); }
     var send = function () {
       var owner = FM.core.screenIdentity(FMTOKEN);
+      var revision = FM.core.screenEventRevision;
       var buttonAction = FM.core.beginButtonAction(history, owner);
       FM.core.rememberNativeAction(id);
       var edit = history && history.type === 'checkbox' && FM.core.beginValueEdit(id, owner);
@@ -1277,7 +1281,7 @@ FM.core = {
         if (edit) { FM.core.answerToggle(id, edit.guard); }
         // The new screen may already have an action on the same id. Complete
         // the original bookkeeping without clearing its successor's handoff.
-        if (owner !== FM.core.screenIdentity(FMTOKEN)) {
+        if (owner !== FM.core.screenIdentity(FMTOKEN) || revision !== FM.core.screenEventRevision) {
           if (menuMove || closingMessage) { FM.core.refresh(); }
           return t;
         }
@@ -1313,8 +1317,9 @@ FM.core = {
   // surfaced and resynced, so a checked radio the game rejected can never be left showing.
   actradio: function (id, refreshResult) {
     var owner = FM.core.screenIdentity(FMTOKEN);
+    var revision = FM.core.screenEventRevision;
     return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
-      if (owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
+      if (owner !== FM.core.screenIdentity(FMTOKEN) || revision !== FM.core.screenEventRevision) { return; }
       if (FM.core.actResult(t)) { FM.core.refresh(); }
       // Competition metrics replace a same-screen ranking. Read it in this
       // document as well as through the server's native settle notifications.
