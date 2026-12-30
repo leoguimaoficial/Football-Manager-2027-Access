@@ -6,15 +6,17 @@ In progress. The [handoff](HANDOFF.md) identifies the latest checkpoint. Three h
 
 The campaign started at 573003e in the original checkout. All 30 original audit branches are in the history of codex/stability-audit. The [regression matrix](TEST_MATRIX.md) identifies the tested revisions. The [stress record](STRESS_RESULTS.md) gives the commands, seeds and results.
 
-| Category | Accepted through c0ad73e | Evidence |
+| Category | Accepted through cb81560 | Evidence |
 | --- | ---: | --- |
-| Accessibility | 89 | Keyboard, focus, reading order and feedback |
-| Ordering and ownership | 168 | Queues, current screens, native control models and response ordering |
+| Accessibility | 90 | Keyboard, focus, reading order and feedback |
+| Ordering and ownership | 185 | Queues, current screens, native control models and response ordering |
 | Stability | 6 | Resource cleanup, lifecycle and recovery |
-| Other defects | 85 | Data handling, validation, installation and recovery |
-| Total | 348 | Offline and controlled reproduction with regression checks |
+| Other defects | 90 | Data handling, validation, installation and recovery |
+| Total | 371 | Offline and controlled reproduction with regression checks |
 
-The 51 experiments, RACE-003 and five measured optimizations are tracked separately. The ledger and findings each reference the same 405 distinct identifiers. The counts above describe c0ad73e. Later changes are recorded below.
+The 51 experiments, RACE-003 and five measured optimizations are tracked separately. The ledger and findings each reference the same 428 distinct identifiers. The counts above describe cb81560. Later changes are recorded below.
+
+The latest verified tree e5e36e4082502d1bdc8a31e2b076b5cc04e3ac72 passed 97 commands and Release. The baseline had 1,709 mod, 73 installer and 151 JavaScript tests. The combined candidate passed 1,767 mod, 141 installer and 281 JavaScript tests, alongside nine distribution tests, seven script suites, 20 guide editions and the dedicated offline scenarios. The matrix distinguishes the original branch gates from subsequent verification. See [baseline](BASELINE.md) and [stress results](STRESS_RESULTS.md).
 
 - RACE-001 passed offline dispatcher checks.
 - A11Y-001 through A11Y-005, A11Y-007 through A11Y-067, RACE-002, RACE-004 through RACE-007, RACE-009 through RACE-016, RACE-018 through RACE-057 and STAB-001 through STAB-002 passed controlled Companion checks.
