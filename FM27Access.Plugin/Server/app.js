@@ -4238,7 +4238,12 @@ FM.pitch = {
     menu.hidden = false;
     var items = menu.querySelectorAll('[role="menuitem"]');
     var target = Array.from(items).find(function (item) { return item.getAttribute('data-act') === action; }) || items[0];
-    for (var i = 0; i < items.length; i++) { items[i].setAttribute('tabindex', items[i] === target ? '0' : '-1'); }
+    for (var i = 0; i < items.length; i++) {
+      items[i].setAttribute('tabindex', items[i] === target ? '0' : '-1');
+      var available = menu.getAttribute('data-' + items[i].getAttribute('data-act'));
+      if (available) items[i].removeAttribute('aria-disabled');
+      else items[i].setAttribute('aria-disabled', 'true');
+    }
     if (target) { target.focus(); }
     return document.activeElement === target;
   },
@@ -4253,6 +4258,11 @@ FM.pitch = {
   doAction: function (act) {
     var menu = FM.pitch.part('[role="menu"]');
     if (!menu) { return; }
+    if (!menu.getAttribute('data-' + act)) {
+      FM.pitch.closeActions(true);
+      FM.core.say('That player action is not available right now.');
+      return;
+    }
     FM.pitch.moveId = menu.getAttribute('data-move');
     if (act === 'move') { menu.hidden = true; FM.pitch.openMove(menu.getAttribute('data-slot')); return; }
     var id = menu.getAttribute(act === 'role' ? 'data-role' : 'data-pi');
@@ -4260,7 +4270,7 @@ FM.pitch = {
     // control with that id. Restore the actual source cell before dispatch so
     // the inherited modal/history origin capture retains this exact pitch.
     FM.pitch.closeActions(true);
-    if (id) { FM.core.act(id); } // opens the game's role dropdown / instructions; the screen takes over
+    FM.core.act(id); // opens the game's role dropdown / instructions; the screen takes over
   },
 
   openMove: function (slot, restoring) {
