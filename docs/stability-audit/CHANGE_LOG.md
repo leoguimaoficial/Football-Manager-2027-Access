@@ -603,3 +603,9 @@
 - P1, origin 1282d92, candidate b1ac8f1. Run `node tests/stability/inbox-browser.cjs`. Close a message, accept the native Unread filter and Tab to Later before the 400 ms callback. The new body reset focus to the older message.
 - Cause — the callback tracked only the screen and open state. Record the focus revision and retire the handoff on input, retaining the required filter read.
 - Verification — ordinary return, deliberate movement and the pending filter callback passed. 115 focused, 223 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2833 passed 2000 transitions. Release clean. Native filter timing and manual NVDA pending. Rollback with git revert b1ac8f1.
+
+## A11Y-044 — Respect the latest calendar navigation
+
+- P1, origin e5020d4, candidate 72da38e. Run `node tests/stability/calendar-browser.cjs`. Open, cancel and reopen the picker. Reject the old request. The transport count rose from 12 to 14 with diagnostic and speech requests.
+- Cause — the failure path did not suppress obsolete feedback and local movement did not retire a pending month. Match the generation on failure, invalidate a superseded flip and guard selection during a month change.
+- Verification — the cancelled request retained its diagnostic only. The reversed move stayed on 28 February, pending selection sent no date, and March remained available after a refusal. Gate 27 passed. Native dates and manual NVDA pending. Rollback with git revert 72da38e.
