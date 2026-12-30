@@ -1224,6 +1224,36 @@ async function run() {
     await stream('screen', 'other-match');
     await body(match('Rio Ave 0–0 Faro', 270), 'other-match');
     assert.equal(await score.innerText(), 'Rio Ave 0–0 Faro');
+    const amount = (value, decrement, increment, presets) => `<main><h1>Offer</h1><p>Fee ${value}
+      ${presets ? `<select id="fee" aria-label="Fee" data-dd="1"><option>${value}</option></select>` : ''}
+      <button type="button" id="${presets ? 'fee_dn' : 'fee'}" ${decrement ? 'onclick="step(\'fee\',-1)"' : 'disabled'}>decrease</button>
+      <button type="button" id="fee_up" ${increment ? 'onclick="step(\'fee\',1)"' : 'disabled'}>increase</button>
+      </p><button id="other">Other term</button></main>`;
+    await stream('screen', 'offer');
+    await body(amount('€1', true, true, false), 'offer');
+    await page.locator('#fee').press('Enter');
+    await reply('/step?id=fee&dir=-1&screen=offer', '€0');
+    await reply('/speak', '');
+    await body(amount('€0', false, true, false), 'offer');
+    assert.equal(await focus(), 'fee_up');
+    await page.keyboard.press('Enter');
+    await reply('/step?id=fee&dir=1&screen=offer', '€1');
+    await reply('/speak', '');
+    await body(amount('€1', true, false, false), 'offer');
+    assert.equal(await focus(), 'fee');
+    await page.keyboard.press('Enter');
+    await page.locator('#other').focus();
+    await reply('/step?id=fee&dir=-1&screen=offer', '€0');
+    await reply('/speak', '');
+    await body(amount('€0', false, true, false), 'offer');
+    assert.equal(await focus(), 'other');
+    await page.evaluate(() => FM.core.refresh());
+    await body(amount('€1', true, true, true), 'offer');
+    await page.locator('#fee_dn').press('Enter');
+    await reply('/step?id=fee&dir=-1&screen=offer', '€0');
+    await reply('/speak', '');
+    await body(amount('€0', false, true, true), 'offer');
+    assert.equal(await focus(), 'fee');
     const slider = (value, label) => '<main><h1>Speed</h1><label>Playback <input type="range" id="speed" ' +
       'min="1" max="4" step="1" value="' + value + '" aria-valuetext="' + label +
       '" onchange="setvalue(\'speed\',this.value)"></label></main>';

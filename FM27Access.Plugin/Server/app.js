@@ -1397,9 +1397,12 @@ FM.core = {
   },
   step: function (id, d) {
     var active = document.activeElement;
-    if (active && (active.id === id + '_up' || active.id === id + '_dn')) {
+    // Without a preset list, the native handle itself belongs to decrease.
+    // At the minimum, the paired increase button is the remaining control.
+    var decrease = active && active.tagName === 'BUTTON' && active.id === id && d === -1;
+    if (active && (decrease || active.id === id + '_up' || active.id === id + '_dn')) {
       FM.core.rememberActionFocus(active.id);
-      if (FM.core.actionFocus) { FM.core.actionFocus.candidates.unshift(id); }
+      if (FM.core.actionFocus) { FM.core.actionFocus.candidates.unshift(decrease ? id + '_up' : id); }
     }
     FM.core.sayPost('/step?id=' + encodeURIComponent(id) + '&dir=' + d + '&screen=' + encodeURIComponent(FMTOKEN));
   },
