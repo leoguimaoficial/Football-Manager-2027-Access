@@ -2216,3 +2216,11 @@ Run `pwsh -NoProfile -File tests/stability/attribute-chart.ps1`. Six cases faile
 ## RACE-198 — Retain the confirmed checkbox state when the label fails
 
 The original announced a failure when the label was unavailable. The corrected path returned the verified unchecked state. All 17 selector and chart cases passed. Real squad selection, chart binding and NVDA remain pending. Rollback with git revert 3b4377a.
+
+## RACE-199 — Reject possession evidence sampled before a gap
+
+Origin 3b4377a. Run `pwsh -NoProfile -File tests/stability/possession-stream.ps1`. The model read an audio sample, reset the claim and delivered the sample late. The old holder and restart reappeared. After the correction the claim remained empty until a fresh sample. See artifacts/stability-boundary-stream-before.log and stability-boundary-stream-after.log. Rollback with git revert 2753f06.
+
+## RACE-200 — Separate delayed samples from the current replay angle and live play
+
+Five of 24 checks originally failed across the two paths. Current replay and live samples, a delayed goal, a rewound angle, a gap and the same-pass control all passed. Seed 3620 covered 10,000 current reads and 20,000 delayed gaps. Game playback, listeners and audio output remain pending. Rollback with git revert 2753f06.

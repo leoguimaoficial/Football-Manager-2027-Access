@@ -1771,3 +1771,11 @@ P1 model. CellHandle.ActivateCore stopped observing on a transient native read f
 ## RACE-198 — A missing checkbox label can hide the confirmed state
 
 P1 model. A supplementary announcement threw after the original toggle had changed. Use the confirmed checkbox state when the optional label cannot be read. Fixed in 3b4377a.
+
+## RACE-199 — A sample from before a playback gap could recreate a forfeited claim
+
+P1 model. TouchPossession.Reset cleared the tracker without invalidating an already sampled stream batch. A later callback could restore a holder and restarter across the gap. Use the same native observation order as the audio reader when clearing the claim. Fixed in 2753f06.
+
+## RACE-200 — Delayed evidence could cross live and replay boundaries
+
+P1 model. TouchPossession.SetReplayPass routed a pending sample to whichever pass was current at delivery. Advance the observation boundary on entry, rewind and exit. Keep repeated same-pass observations and the live claim intact. Fixed in 2753f06.

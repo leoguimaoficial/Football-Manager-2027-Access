@@ -1836,3 +1836,14 @@ An independent Chromium session used `node --expose-gc artifacts/stability-gc-co
 All 6000 transitions passed in 11.930 s, with 750 expected and observed actions, 802 injected failures, 11266 reads and zero queued at every sample. After collection the runner used 51586912–51722400 heap bytes and 215174–215179 buffer bytes. The renderer used 2124824–2238928 heap bytes with 278–333 DOM nodes and 50–50 listeners. Positions held at 14 and history at 33. The runner retained a latency sample for each transition. Log artifacts/stability-gc-control.log.
 
 The comparison separates normal allocation between collections from retained objects in this control. The paced run uses natural collection. Its memory measurements include test runner overhead. Do not infer a native leak or force collection in the game.
+
+## Combined gate possession-boundary — 2753f06
+
+97 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 24 possession and replay checks passed. The seeded sequence retained the current holder across 20,000 late observations. Staged tree 465becd6300b8feb898dcecab98fcdb5cffdc8bc. Logs artifacts/stability-gatepossession-boundary-*.log and stability-possession-boundary-build.log.
+
+- seed=4711 frames=50000 valid=19900 rejected=30100 elapsedMs=443
+- seed=4713 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4685 handles=275
+- {"seed":4714,"count":2000,"totals":[273,236,241,233,257,272,241,247],"pauses":0,"idleMs":0,"reads":3759,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3100.2598000000003}
+- {"seed":4715,"count":10000,"totals":[1232,1285,1255,1167,1274,1253,1246,1288],"reads":13772,"updates":18774,"maxRetained":2}
+- elapsedMs=5023 rounds=208 executed=1336 expected=1336 expired=144 rejected=184 thrown=24 peak=8 pending=0 p95ms=34.001 handles=263 privateBytes=10514432 cpuMs=172 gc2=0
+- {"seed":4717,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
