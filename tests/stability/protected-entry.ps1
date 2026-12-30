@@ -26,8 +26,28 @@ $entry = Read-Section $routes '["/settext"] = ' '["/setvalue"]'
 $entry = $entry.Substring($entry.IndexOf('Action(')).Trim().TrimEnd(',')
 $base = Read-Section $handles '        public virtual string SetText(' '        public virtual string SetValue('
 $stop = Read-Section $handles '        public override string SetText(' '        public override string SetValue('
+$conditionStart = $handles.IndexOf('    internal sealed class ConditionRowHandle')
+$condition = Read-Section $handles.Substring($conditionStart) '        public override string SetText(' '        public override VisualElement ContextMenuElement()'
 $program = @'
 using Request = System.Collections.Generic.Dictionary<string,string>;
+static class MainThreadDispatcher { public static string Invoke(Func<string> f) => f(); }
+static class Contexts
+{
+    public class ConditionTableContext(Adapters.TextFieldAdapter field)
+    {
+        public class Rule
+        {
+            public string NativeIdentity, CommandContext;
+            public List<(string SlotKey, string Kind, string Value)> Values = new();
+        }
+        public Rule ReadRow(int row) => new() {
+            NativeIdentity = field.Replaced && field.Writes > 0 ? "other" : "rule",
+            CommandContext = field.Value,
+            Values = { ("slot", "textfield", field.DifferentSlot && field.Writes > 0 ? "Previous" : field.Value) }
+        };
+        public static string AdjustmentContext(Rule row, string slot) => row.NativeIdentity;
+    }
+}
 namespace Adapters
 {
     class FM27ShortcutCaptureAdapter
@@ -38,21 +58,37 @@ namespace Adapters
     }
     class TextFieldAdapter
     {
+        public TextFieldAdapter() {}
+        public TextFieldAdapter(TextFieldAdapter field) => Target = field;
+        TextFieldAdapter Target;
+        public TextFieldAdapter GetIl2CppType() => this;
+        public string Name => "BindableTextEditBox";
         static int next;
         public IntPtr Pointer { get; } = new(++next);
-        public bool IsPassword { get; set; }
-        public TextFieldAdapter BackingElement => this;
+        public bool IsPassword { get => Target?.IsPassword ?? password; set => password = value; }
+        bool password;
+        public TextFieldAdapter BackingElement => Target ?? this;
         public bool enabledInHierarchy = true;
         public bool Throws;
         public bool ClearProtectionOnWrite;
         public bool Succeeds = true;
         public int Writes;
         public string Value;
+        public bool Interrupted, Refused, Replaced, ReadFailed, DifferentSlot, ProtectAfterWrite;
+        public string GetCurrentText()
+        {
+            if (Target != null) return Target.GetCurrentText();
+            if (ReadFailed) throw new InvalidOperationException(Value);
+            return Value;
+        }
         public bool SetText(string text)
         {
+            if (Target != null) return Target.SetText(text);
             if (Throws) throw new InvalidOperationException(text);
             Writes++;
-            Value = text;
+            if (!Refused) Value = text;
+            if (ProtectAfterWrite) IsPassword = true;
+            if (Interrupted) throw new InvalidOperationException(text);
             if (ClearProtectionOnWrite) IsPassword = false;
             return Succeeds;
         }
@@ -71,12 +107,29 @@ static class ServerHandles
 {
     internal class Handle
     {
+        public bool ChangedOwner;
+        protected bool ValidateActionOwner(out string error)
+        {
+            error = ChangedOwner ? "Screen changed." : null;
+            return !ChangedOwner;
+        }
+        protected bool TryValidate(out string error) { error = null; return true; }
         // Base
     }
     internal class StopHandle : Handle
     {
         public object El;
         // Stop
+    }
+    internal class ConditionRowHandle : Handle
+    {
+        public Adapters.TextFieldAdapter Field;
+        Adapters.TextFieldAdapter List => Field;
+        readonly int Row = 0;
+        readonly string ColumnKey = "slot", NativeIdentity = "rule", RuleContext = "Previous";
+        const int RealizeBudgetMs = 100, RealizeStepMs = 1;
+        Adapters.TextFieldAdapter RealizeCell() => Field;
+        // Condition
     }
     internal static Handle Current;
     public static string Run(string id, Func<Handle,string> action, string screen, string context) => action(Current);
@@ -151,11 +204,39 @@ static class Program
         Check("ordinary edit", route(request, "") == "Set to Ordinary" && other.Value == "Ordinary");
         ServerHandles.Current = new ServerHandles.StopHandle { El = shortcut };
         Check("shortcut capture", route(request, "") == "Set to Ordinary");
+        foreach (var condition in new[] {false, true})
+        {
+            foreach (var mode in new[] {"normal","after","before","refused","disabled","read","changed","protected","type","slot"})
+            {
+                if (!condition && mode is "changed" or "protected" or "slot") continue;
+                var editable = new Adapters.TextFieldAdapter {
+                    Value = "Previous", Interrupted = mode is "after" or "before",
+                    Refused = mode is "refused" or "before", ReadFailed = mode == "read",
+                    enabledInHierarchy = mode != "disabled", Replaced = mode == "changed",
+                    IsPassword = mode == "protected", ProtectAfterWrite = mode == "type",
+                    DifferentSlot = mode == "slot"
+                };
+                ServerHandles.Current = condition ? new ServerHandles.ConditionRowHandle { Field = editable }
+                    : new ServerHandles.StopHandle { El = editable };
+                try
+                {
+                    var result = route(request, "");
+                    bool expected = mode is "normal" or "after";
+                    Check((condition ? "condition " : "ordinary ") + mode,
+                        (result == "Set to Ordinary") == expected && (expected || !result.Contains("Ordinary"))
+                        && editable.Writes == (mode is "disabled" or "protected" ? 0 : 1));
+                }
+                catch (Exception) { Check((condition ? "condition " : "ordinary ") + mode, false); }
+            }
+        }
+        var changedOwner = new Adapters.TextFieldAdapter();
+        ServerHandles.Current = new ServerHandles.StopHandle { El = changedOwner, ChangedOwner = true };
+        Check("ordinary screen changed", !route(request, "").Contains("Ordinary") && changedOwner.Writes == 1);
         return failures;
     }
 }
 '@
-$program = $program.Replace('// Base', $base).Replace('// Stop', $stop).Replace('/* Route */', $entry)
+$program = $program.Replace('// Base', $base).Replace('// Stop', $stop).Replace('// Condition', $condition).Replace('/* Route */', $entry)
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
 Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value $program -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release

@@ -1367,6 +1367,33 @@ internal static class ServerHandles
         public virtual string SetText(string v) => "Not a text field.";
         public virtual string SetPublicText(string v) => SetText(v);
         public virtual string SetProtectedText(string v, string context) => "That protected field changed. Refresh the screen.";
+
+        protected string SetOrdinaryText(Adapters.TextFieldAdapter field, string value, Func<bool> stillCurrent)
+        {
+            const string unconfirmed = "The change could not be confirmed. Check the current field.";
+            if (field.IsPassword) return "That field is protected. Refresh the screen.";
+            if (!field.BackingElement.enabledInHierarchy) return "That field is disabled.";
+            try
+            {
+                if (!field.SetText(value)) return "Could not set this field.";
+            }
+            catch (Exception ex)
+            {
+                // A callback may have committed the edit before reporting an error.
+                Degrade.Note($"Text edit interrupted ({ex.GetType().Name}).");
+            }
+            try
+            {
+                if (field.IsPassword || !stillCurrent()) return unconfirmed;
+                return field.GetCurrentText() == value ? "Set to " + value : unconfirmed;
+            }
+            catch (Exception ex)
+            {
+                Degrade.Note($"Text edit readback interrupted ({ex.GetType().Name}).");
+                return unconfirmed;
+            }
+        }
+
         public virtual string SetValue(string v) => "Not adjustable.";
         // Choose option <opt> of a two-option segmented control. Returns "ok" on success — the
         // literal FM.ti.commit expects — or a message to speak. Selecting is by option, not a flip,
@@ -1548,13 +1575,7 @@ internal static class ServerHandles
                 return v=="Escape"?"Shortcut capture cancelled.":"Set to "+capture.GetCurrentText();
             }
             if (El is Adapters.TextFieldAdapter tf)
-            {
-                // A synchronous change callback can replace the field before
-                // feedback is built. Never echo a value that was protected.
-                bool wasPassword = tf.IsPassword;
-                if (!tf.SetText(v)) return "Could not set this field.";
-                return wasPassword || tf.IsPassword ? "Password updated." : "Set to " + v;
-            }
+                return SetOrdinaryText(tf, v, () => ValidateActionOwner(out _) && TryValidate(out _));
             return "Not a text field.";
         }
 
@@ -2340,7 +2361,20 @@ internal static class ServerHandles
                     var el = RealizeCell();
                     if (el == null || el.GetIl2CppType().Name != "BindableTextEditBox") return null;
                     var tf = new Adapters.TextFieldAdapter(el);
-                    return tf.SetText(v) ? "Set to " + v : "Could not set this field.";
+                    if (tf.IsPassword) return "That field is protected. Refresh the screen.";
+                    var ctx = new Contexts.ConditionTableContext(List);
+                    var row = ctx.ReadRow(Row);
+                    if (row?.NativeIdentity != NativeIdentity || row.CommandContext != RuleContext) return null;
+                    // The full command context includes the text being edited. Keep
+                    // the rest of the rule stable while allowing that slot to change.
+                    var context = Contexts.ConditionTableContext.AdjustmentContext(row, ColumnKey);
+                    return SetOrdinaryText(tf, v, () =>
+                    {
+                        if (!TryValidate(out _)) return false;
+                        var current = ctx.ReadRow(Row);
+                        return Contexts.ConditionTableContext.AdjustmentContext(current, ColumnKey) == context
+                            && current.Values.Any(part => part.SlotKey == ColumnKey && part.Kind == "textfield" && part.Value == v);
+                    });
                 });
                 if (result != null) return result;
                 if (Environment.TickCount64 - start >= RealizeBudgetMs)
