@@ -495,3 +495,9 @@
 - P1, origin 8085aac, candidate 6953dbf. Run `node tests/stability/navigator-browser.cjs`. Focus Units as the third child, reorder it to first, and refresh. The original retained the ID of the third child, now Training.
 - Cause — menu IDs represent display order. Capture the original native UID and object on same-screen reads and restore among visible items after expansion. Disambiguate with the path, falling back to the parent or search when the exact destination is missing.
 - Verification — Chromium selected the original UID after reordering, distinguished shared UIDs by object, and avoided ambiguous duplicates. The missing child returned to its parent. Axe, 64 focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2798 passed 2000 transitions. Release clean. Native history and manual NVDA pending. Rollback with git revert 6953dbf.
+
+## RACE-037 — Scope pending navigator requests to their screen
+
+- P1, origin 3fbd90d, candidate 7c5b6ea. Run `node tests/stability/navigator-browser.cjs`. Send a navigation request, deliver a new screen, then activate its own menu. The second request was absent.
+- Cause — a shared pending flag blocked later screens. Associate each request with its screen and release only that request. Ignore obsolete replies.
+- Verification — the second screen accepted its command. The old refusal produced no speech or refresh and could not release the new request. The full client regression required preserving false for an idle navigator. Gate 21 passed. Native and manual NVDA pending. Rollback with git revert 7c5b6ea.

@@ -295,3 +295,7 @@ P1, FM.navigator. Right Arrow targeted a hidden child, and Tab skipped the whole
 ## A11Y-031 — An ordinal tree ID can redirect a keyboard action after reordering
 
 P1, FM.navigator.focusBox and FM.core.refresh. A reordered menu left focus on the same ordinal ID with a different destination. Fixed in 6953dbf.
+
+## RACE-037 — An older menu request blocks navigation on the next screen
+
+P1, FM.navigator.goEl. A pending navigation request from the first screen prevented Enter on a destination in the next screen. Fixed in 7c5b6ea.
