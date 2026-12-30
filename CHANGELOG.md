@@ -84,6 +84,7 @@ Version 0.1.0 is the first public release.
 - Prevent repeated Alt+M or Escape presses from sending duplicate requests to open or close the menu.
 - Open the context menu for the player you right-clicked, even when another player still has keyboard focus.
 - Prevent an action from the old menu level from firing while its submenu is opening.
+- Keep a newly opened dropdown usable when an earlier Continue request finishes late.
 
 ## [0.10.0] - 2026-12-29
 

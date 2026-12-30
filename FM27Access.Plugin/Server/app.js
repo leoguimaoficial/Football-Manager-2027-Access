@@ -2802,12 +2802,14 @@ FM.continuebtn = {
       var context = button && button.getAttribute('data-fm-command-context');
       var from = FM.core.screenIdentity(FMTOKEN);
       var revision = FM.core.screenEventRevision;
+      var dropdownGeneration = FM.dropdown.gen;
+      var searchIntent = FM.search.intent;
       FM.continuebtn.pending = true;
       FM.core.command('/continue/press' + (context ? '?context=' + encodeURIComponent(context) : ''), function (t) {
+        if (from !== FM.core.screenIdentity(FMTOKEN) || revision !== FM.core.screenEventRevision) { return; }
         if (t) {
           var previous = FM.continuebtn.refusal;
-          if (from === FM.core.screenIdentity(FMTOKEN) && revision === FM.core.screenEventRevision
-              && (!previous || previous.revision !== revision || previous.text !== t || previous.owner !== from)) {
+          if (!previous || previous.revision !== revision || previous.text !== t || previous.owner !== from) {
             FM.continuebtn.refusal = { revision: revision, text: t, owner: from };
             FM.core.say(t);
           }
@@ -2817,7 +2819,9 @@ FM.continuebtn = {
         // The native command has closed popup sessions. Release their client
         // deferral even if the advance leaves the same report on screen.
         FM.continuebtn.refusal = null;
-        FM.core.abandonInteractionForScreenChange();
+        if (dropdownGeneration === FM.dropdown.gen && searchIntent === FM.search.intent) {
+          FM.core.abandonInteractionForScreenChange();
+        }
         FM.core.refresh();
       }).finally(function () {
         FM.continuebtn.pending = false;
