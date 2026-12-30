@@ -2192,3 +2192,11 @@ Origin 04ffa05. Run `pwsh -NoProfile -File tests/stability/step-confirmation.ps1
 ## RACE-192 — Confirm the new caption on the same search condition
 
 The original failed 12 of 56 cases across the two paths. The same 56 now pass. A screen or rule change during the first read stopped further observation. A disposed control received only one read. Unavailable, disabled and missing-baseline paths sent no click. Native search and speech remain pending. Rollback with git revert 9ed1554.
+
+## RACE-193 — Observe the original formation again after a transient read error
+
+Origin 9ed1554. Run `pwsh -NoProfile -File tests/stability/move-readback.ps1`. The original returned an unconfirmed move even when the formation had changed. The new observation confirmed both an immediate swap and a delayed swap using one drop and two post-drop reads. The test also retained the direct keyboard case. See artifacts/stability-move-observe-baseline.log and stability-move-observe-late.log. Rollback with git revert 0458915.
+
+## RACE-194 — Observe the destination category again without repeating the drop
+
+The original failed seven of 31 expectations across both paths. All 31 passed after the correction. The first fixture used an immediate change for the late case. The final fixture delayed the change by two dispatches and confirmed it. Persistent errors stopped within the original budget. Detached and disposed owners received no new drop and no success claim. Native selection, actual substitutions and speech remain pending. Rollback with git revert 0458915.

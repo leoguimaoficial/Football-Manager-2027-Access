@@ -1798,3 +1798,14 @@ The proposed patch is in artifacts/stability-unbound-pending.txt, SHA256 939BB72
 - {"seed":4675,"count":10000,"totals":[1231,1241,1257,1278,1223,1258,1258,1254],"reads":13745,"updates":18785,"maxRetained":2}
 - elapsedMs=5012 rounds=213 executed=1360 expected=1360 expired=128 rejected=216 thrown=23 peak=8 pending=0 p95ms=33.518 handles=268 privateBytes=10620928 cpuMs=391 gc2=0
 - {"seed":4677,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate move-observation — 0458915
+
+97 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 31 pitch and set-piece cases passed. The browser soak continued against the unchanged frozen JavaScript. Staged tree d8a7d49d310dc3f0ac681c2533b3969cbc75fd03. Logs artifacts/stability-gatemove-observation-*.log and stability-move-observation-build.log.
+
+- seed=4682 frames=50000 valid=20107 rejected=29893 elapsedMs=390
+- seed=4684 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4538 handles=275
+- {"seed":4685,"count":2000,"totals":[230,239,242,279,217,271,252,270],"pauses":0,"idleMs":0,"reads":3758,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3060.0643}
+- {"seed":4686,"count":10000,"totals":[1246,1315,1181,1260,1208,1282,1281,1227],"reads":13776,"updates":18669,"maxRetained":2}
+- elapsedMs=5019 rounds=214 executed=1376 expected=1376 expired=208 rejected=128 thrown=18 peak=8 pending=0 p95ms=35.436 handles=275 privateBytes=10977280 cpuMs=391 gc2=0
+- {"seed":4688,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

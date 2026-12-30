@@ -1747,3 +1747,11 @@ P1 model. ServerHandles.Step treated the first interrupted caption read as a fai
 ## RACE-192 — A search condition can report failure after a committed adjustment
 
 P1 model. ConditionRowHandle.Step returned a generic failure after a transient read. The shared observation retries the caption only after validating the original rule and column. Fixed in 9ed1554.
+
+## RACE-193 — A changed formation can remain unconfirmed after a transient read
+
+P1 model. PitchMoveEngine.MoveAndSettle stopped its observation after an interrupted occupant read. Retry that read inside the original budget, while the screen, owner and pitch still match. Confirm both halves of a swap before announcing it. Fixed in 0458915.
+
+## RACE-194 — A set-piece category can conceal a completed move while rebinding
+
+P1 model. The set-piece move lost confirmation when the destination header first threw. Read the original category again and require both its changed header and the requested chip. Fixed in 0458915.
