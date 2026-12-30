@@ -1643,3 +1643,15 @@ P0 model, same origin and command. Two visible nation sections previously produc
 ## BUG-046 — Exclude repeated indices from direct and batch reads
 
 P1, same origin and command. The batch and direct readers both returned the first duplicate. Skip ambiguous entries, keep other indices and recover when the duplicate leaves. Nine new failures are in artifacts/stability-league-probe.log. All 36 cases passed in artifacts/stability-league-final.log. The 58-command gate and Release passed. Native league choices and manual NVDA remain pending. Rollback with git revert -m 1 b172b43.
+
+## RACE-116 — Validate the menu leaf at dispatch
+
+P1, origin b172b43 with 92e8e54. Run `pwsh -NoProfile -File tests/stability/deferred-owner.ps1`. The stale leaf and current leaf checks initially failed because the stale dispatch incremented the activation counter. Recheck screen, attachment and visibility before resolving the menu. Rollback with git revert -m 1 ba913c2.
+
+## RACE-117 — Revalidate the responsibility owner on the main thread
+
+P0 model, same origin and command. Replace the screen between resolution and realization. The previous duty path invoked the activation once. Recheck the owner and the list before each attempt. The valid duty still activates exactly once. Rollback with git revert -m 1 ba913c2.
+
+## RACE-118 — Preserve history generation on a stale button
+
+P1, same origin and command. Six failed stale and current action assertions are recorded in artifacts/stability-deferred-advanced2.log. The final 26 checks passed with 10,000 overlapping dispatches at seed 3175 (artifacts/stability-deferred-generation.log). Direct history calls still work. The first 59-command gate passed but the Release compiler caught CS0272 in SingleAttributeChart.cs (artifacts/stability-merge25-failed-build.log). Its old initializer bypassed the new private setter. Reuse ForAction with the captured screen and compile the real owner logic in the chart fixture. All six chart checks passed, including a changed screen. The second 59-command gate and Release passed. The native UI, restored messages and manual NVDA remain pending. Rollback with git revert -m 1 ba913c2.

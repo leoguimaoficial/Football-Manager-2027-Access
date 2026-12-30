@@ -1195,3 +1195,15 @@ P0 model, LeagueTableContext.RealizeControl. The first visible nation, remove bu
 ## BUG-046 — Ambiguous data indices survived league table loading
 
 P1, LeagueTableContext. Duplicate active indices were rejected by action validation but accepted by the displayed row readers. Both now reject ambiguous indices while preserving other rows. Fixed in b172b43.
+
+## RACE-116 — A delayed context menu could target a departed screen
+
+P1, ServerHandles.MenuLeafHandle. A valid leaf on screen B remained dispatchable after a transition to A. Check the action owner and visible hierarchy on each menu attempt. Fixed in ba913c2.
+
+## RACE-117 — A responsibility action could survive a screen change
+
+P0 model, ServerHandles.ResponsibilityRowHandle. The duty path did not recheck its originating screen after dispatch. The delayed action now refuses a changed screen or detached list. Fixed in ba913c2.
+
+## RACE-118 — A delayed history button could move the wrong screen
+
+P1, ServerHandles.History. A delayed button planned a move after navigation and could supersede a valid restore. Validate the originating screen before starting the move or advancing the generation. Fixed in ba913c2.
