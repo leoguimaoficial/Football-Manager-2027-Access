@@ -1924,3 +1924,14 @@ The comparison separates normal allocation between collections from retained obj
 - {"seed":4745,"count":10000,"totals":[1227,1253,1284,1206,1253,1297,1239,1241],"reads":13737,"updates":18764,"maxRetained":2}
 - elapsedMs=5031 rounds=214 executed=1320 expected=1320 expired=200 rejected=192 thrown=19 peak=8 pending=0 p95ms=34.934 handles=266 privateBytes=10805248 cpuMs=156 gc2=0
 - {"seed":4747,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate row-binding — aa1358c
+
+98 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 29 selector and chart cases and 34 selection model cases passed. The native row, table and screen must remain current for a confirmation. Staged tree 594d94432cce886fab7cb32385e458267a086c1e. Logs artifacts/stability-gaterow-binding-*.log and stability-row-binding-build.log.
+
+- seed=4753 frames=50000 valid=19920 rejected=30080 elapsedMs=413
+- seed=4755 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4552 handles=275
+- {"seed":4756,"count":2000,"totals":[260,244,249,262,251,239,239,256],"pauses":0,"idleMs":0,"reads":3751,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3047.9592000000002}
+- {"seed":4757,"count":10000,"totals":[1288,1279,1215,1345,1218,1213,1216,1226],"reads":13656,"updates":18662,"maxRetained":2}
+- elapsedMs=5021 rounds=219 executed=1304 expected=1304 expired=192 rejected=256 thrown=17 peak=8 pending=0 p95ms=34.897 handles=264 privateBytes=10825728 cpuMs=484 gc2=0
+- {"seed":4759,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}

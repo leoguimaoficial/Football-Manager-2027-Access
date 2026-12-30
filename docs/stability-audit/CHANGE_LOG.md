@@ -2276,3 +2276,11 @@ Origin 5a91123. Run `pwsh -NoProfile -File tests/stability/checkbox-confirmation
 ## RACE-213 — Keep the native value context when checking a changed condition
 
 A replacement identity, a different value and a different native binding with the same visible caption each stopped the confirmation before reading a replacement. The expanded 108 cases passed. Native control timing, dynamic rule updates and NVDA remain pending. Rollback with git revert 35f70c3.
+
+## RACE-214 — Recheck the selected record before announcing its label
+
+Origin 83e52d4. Run `pwsh -NoProfile -File tests/stability/attribute-chart.ps1` and `pwsh -NoProfile -File tests/stability/many-selection.ps1`. The original reported Selected Other player and Activated Other player, checkbox, checked. Six of ten additional cases failed. With the new guard, neither replacement label reached the reply. See artifacts/stability-row-binding-baseline.log and stability-row-binding-green.log. Rollback with git revert aa1358c.
+
+## RACE-215 — Confirm the table owner after a selection callback
+
+All 29 chart and selector scenarios passed, including both selection modes and two additional identity-read failures. The existing 34-case model retained confirmed results, refused selections and deferred history. See artifacts/stability-row-binding-many.log. Native binding and reader verification remain pending. Rollback with git revert aa1358c.

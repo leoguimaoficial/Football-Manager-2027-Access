@@ -1831,3 +1831,11 @@ P1 model. ConditionRowHandle.Activate used its pre-click label and did not check
 ## RACE-213 — A recycled search condition could receive a stale toggle confirmation
 
 P1 model. Confirm a toggle only when its original rule, other values and native binding remain current. Ignore just the changed field in the comparison. If the row, cell or screen changes, withhold confirmation. Fixed in 35f70c3.
+
+## RACE-214 — A changed row could supply another player’s name after selection
+
+P1 model. A row at the requested index changed inside the single-select or multi-select callback. The announcement named its replacement. Check the original row reference on the same table after selection. Keep the existing path for rows without a native identity. Fixed in aa1358c.
+
+## RACE-215 — A detached table could still announce selection success
+
+P1 model. A detached table or changed screen could still return a successful selection. Revalidate the current owner before accepting the result. An unreadable reference remains uncertain without issuing another action. Fixed in aa1358c.
