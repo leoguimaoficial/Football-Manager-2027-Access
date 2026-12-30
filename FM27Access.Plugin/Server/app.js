@@ -4355,7 +4355,9 @@ FM.pitch = {
       FM.pitch.pending = null;
       if (request.owner !== FM.core.screenIdentity(FMTOKEN)) { return false; }
       if (FM.pitch.areaId === areaId && FM.pitch.src === src) {
-        var restore = document.activeElement === cell;
+        // A hard refresh creates a fresh destination node. The restored
+        // grid still belongs to the original move and pitch.
+        var restore = document.activeElement === FM.pitch.cell('move', dest);
         FM.pitch.closeMove(target, restore);
         if (restore) { FM.core.focusAfter = prefix + target; }
       }
