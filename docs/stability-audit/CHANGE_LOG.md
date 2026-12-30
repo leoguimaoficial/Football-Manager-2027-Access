@@ -167,3 +167,11 @@
 - Cause — the scheduled retry did not verify its fetch sequence.
 - Fix — check the original sequence at the timer boundary and retain the required full replace for the next actual read. Preserve the existing three retries on persistent failure.
 - Verification — 63 focused, 190 JS, nine distribution, 1718 mod, seven script suites and 73 installer tests passed. Release build clean. Ten browser tests and 20 guide editions passed. No native game or NVDA. Rollback with git revert 86e7860.
+
+## RACE-012 — Wait for a confirmed history position
+
+- P1, origin 9240ba1, candidate 20fef8a. A failed read left the previous index eligible for a new navigation command.
+- Reproduce with `node --test tests/companion/core-history.test.cjs`. Start with index 8, fail the body, request Back. The original client sent once before a new observation. Expected zero. See artifacts/stability-history-red.log.
+- Cause — the failure handler released refreshing but kept historyReady true.
+- Fix — invalidate history readiness on failure, keeping the cursor memory. Existing wait and deadline logic accepts the next confirmed position. The regression confirms one dispatch from index 4.
+- Verification — 64 focused, 191 JS, nine distribution, 1718 mod and seven script suites passed. Release build clean. Eleven controlled browser cases passed. Native game and NVDA pending. Rollback with git revert 20fef8a.

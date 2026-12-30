@@ -29,3 +29,5 @@ Third cumulative gate at fbbf275. Release, 1713 mod, seven script suites, 73 ins
 On 52b7db9, `pwsh -NoProfile -File tests/stability/framing.ps1` ran 10,000 seeded in-memory scenarios in 57 ms. Seed 2714, 4083 valid and 5917 rejected as expected. Fragment sizes 1–4096 bytes, Unicode bodies, encoded queries, truncated bodies and subsequent buffered frames. No route or native actions. Timing is diagnostic only.
 
 Fourth cumulative gate at 86e7860. Release, 1718 mod, seven script suites, 73 installer, 190 JS, nine distribution cases, ten browser fixtures, all 20 guide languages and the loopback shutdown fixture passed. Seed 2715 passed 25,000 frames with 10,137 valid and 14,863 expected rejections. Seed 2716 passed 10,000 panel responses. The frozen two-hour test continued with 31,312 completed and executed at 810 s, zero pending.
+
+On 20fef8a, `node tests/stability/search-browser.cjs` passed the delayed old query, Unicode result list, active descendant, focus, single selection and axe checks. Controlled fetch and real Chromium DOM. A late response for Porto did not replace the newer search for São Luís.

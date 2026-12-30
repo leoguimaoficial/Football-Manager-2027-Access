@@ -79,3 +79,7 @@ P1, FM.search.cancel. Repeated cancellation, a lost reply or navigation before a
 ## RACE-011 — Superseded body retries
 
 P1, Companion core.refresh. A retry timer could issue an obsolete full replacement after a successful recovery. Fixed in 86e7860. Controlled clocks and transport only.
+
+## RACE-012 — Unconfirmed history after a failed read
+
+P1, Companion core.historyCommand. A failed body read could authorize a history command from the preceding index. Fixed in 20fef8a. Controlled transport.
