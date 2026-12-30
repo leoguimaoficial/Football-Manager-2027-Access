@@ -477,3 +477,9 @@
 - P1, origin 8815537, candidate 82fd0a3. Run `node tests/stability/pitch-browser.cjs`. Choose a target and deliver a restructure event with the same source. The move table became hidden and lost focus.
 - Cause — each new body starts in browse mode. Restore the choice, labels and roving focus only when the same source handle is available. Otherwise return to the source slot or the browse grid if the slot is gone.
 - Verification — a neutral update and a full replacement preserved the target and labels. A replaced handle or missing slot retired the choice without dispatch, and Tab reached the remaining player. Forty-three pitch cases, 1720 mod, seven script suites, 220 JS, nine distribution and the pitch, tactics and full-client fixtures passed. Release clean. Native movement and manual NVDA pending. Rollback with git revert 82fd0a3.
+
+## A11Y-029 — Preserve the active pitch action on refresh
+
+- P1, origin 32f7e7a, candidate 4b6a127. Run `node tests/stability/pitch-browser.cjs`. Highlight Change pitch position, then deliver a neutral formation update. The action disappeared and focus left the menu.
+- Cause — the local action menu is hidden by default in each body. Record the focused action and original handle before replacement. Restore only the matching menu for the same source and screen. Reuse the browse fallback if the source changes.
+- Verification — Chromium preserved the selected action on neutral and hard reads, returned to the origin on Escape, and recovered when the handle changed or the player disappeared. Gate 20 passed. Native and manual NVDA pending. Rollback with git revert 4b6a127.

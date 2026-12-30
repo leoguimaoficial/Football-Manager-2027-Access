@@ -283,3 +283,7 @@ P1, FM.pitch.doMove and FM.core.refresh. Held and repeated Enter produced three 
 ## A11Y-028 — Refreshing the formation hides the active move grid
 
 P1, FM.pitch.openMove and FM.core.refresh. An incoming formation closed the visible move grid while the source remained selected in client state. Removal of the source left focus on the body. Fixed in 82fd0a3.
+
+## A11Y-029 — The pitch action menu disappears during a formation update
+
+P1, FM.pitch.openActions. A refreshed formation returned a hidden menu and left the highlighted action without focus. Fixed in 4b6a127.
