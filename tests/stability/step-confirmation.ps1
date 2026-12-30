@@ -44,7 +44,21 @@ static class Adapters
     public sealed class ComboboxAdapter
     {
         public ComboboxAdapter(Element element) { }
-        public string GetCurrentValue() => Value;
+        public string GetCurrentValue()
+        {
+            if (Clicks > 0)
+            {
+                Reads++;
+                if (Mode == "disposed") throw new ObjectDisposedException("control");
+                if (Mode == "persistent" || (Reads == 1 && Mode is "read" or "read-after" or "read-screen" or "read-rebound"))
+                {
+                    if (Mode == "read-screen") Screen = "other";
+                    if (Mode == "read-rebound") Context = "other";
+                    throw new InvalidOperationException("binding");
+                }
+            }
+            return Value;
+        }
         public bool IsIncrementEnabled() => Mode != "limit";
         public bool IsDecrementEnabled() => Mode != "limit";
         public void Increment() => Click(1);
@@ -56,7 +70,7 @@ static class Adapters
             if (Mode != "unchanged") Value = direction == 1 ? "11" : "9";
             if (Mode == "rebound") Context = "other";
             if (Mode == "screen") Screen = "other";
-            if (Mode == "after") throw new InvalidOperationException("after");
+            if (Mode is "after" or "read-after") throw new InvalidOperationException("after");
         }
     }
 }
@@ -73,7 +87,7 @@ static class Contexts
 static class ServerHandles
 {
     public static string Mode, Value, Context, Screen;
-    public static int Clicks;
+    public static int Clicks, Reads;
     public static bool Condition;
     abstract class Handle { public virtual string Step(int dir) => null; }
     sealed class StopHandle : Handle
@@ -104,19 +118,23 @@ $tests = @'
         int errors = 0;
         foreach (bool condition in new[] {false,true})
         foreach (int direction in new[] {1,-1})
-        foreach (var mode in new[] {"normal","after","before","unchanged","screen","rebound","disabled","limit","unreadable"})
+        foreach (var mode in new[] {"normal","after","before","unchanged","screen","rebound","disabled","limit","unreadable","read","read-after","read-screen","read-rebound","persistent","disposed"})
         {
-            if (!condition && mode == "rebound") continue;
+            if (!condition && mode is "rebound" or "read-rebound") continue;
             Condition = condition;
             Mode = mode;
             Value = mode == "unreadable" ? null : "10";
-            Screen = "screen"; Context = "one"; Clicks = 0;
+            Screen = "screen"; Context = "one"; Clicks = Reads = 0;
             string result = Step("step", direction, "screen");
             var wanted = direction == 1 ? "11" : "9";
-            bool ok = (result == wanted) == (mode is "normal" or "after")
+            bool ok = (result == wanted) == (mode is "normal" or "after" or "read" or "read-after")
                 && Clicks == (mode is "disabled" or "limit" or "unreadable" ? 0 : 1)
-                && (mode != "before" || result.Contains("could not be confirmed"));
-            Console.WriteLine($"condition={condition} direction={direction} mode={mode} clicks={Clicks} result={result} pass={ok}");
+                && (mode != "before" || result.Contains("could not be confirmed"))
+                && (mode != "persistent" || Reads > 1 && Reads <= 21 && result.Contains("could not be confirmed"))
+                && (mode != "disposed" || Reads == 1)
+                && (mode is not ("read-screen" or "read-rebound") || Reads == 1)
+                && (mode is not ("read" or "read-after") || Reads == 2);
+            Console.WriteLine($"condition={condition} direction={direction} mode={mode} clicks={Clicks} reads={Reads} result={result} pass={ok}");
             if (!ok) errors++;
         }
         return errors;

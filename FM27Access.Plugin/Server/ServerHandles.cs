@@ -643,6 +643,23 @@ internal static class ServerHandles
         catch (Exception ex) { ServerText.LogBackground("Value adjustment interrupted: " + ex.Message); }
     }
 
+    // Only the caption can be transient here. The caller rechecks ownership
+    // on each attempt and keeps the original deadline and single dispatch.
+    private static string ReadAdjustment(Adapters.ComboboxAdapter combo, string before, ref bool interrupted)
+    {
+        try
+        {
+            string current = combo.GetCurrentValue();
+            return !string.IsNullOrEmpty(current) && current != before ? current : null;
+        }
+        catch (Exception ex) when (ex is not ObjectDisposedException and not TimeoutException)
+        {
+            if (!interrupted) ServerText.LogBackground($"Value read interrupted ({ex.GetType().Name}).");
+            interrupted = true;
+            return null;
+        }
+    }
+
     // Preserve FM26's ComboboxHandler availability checks and value observation,
     // rather than speaking the old caption immediately after SimulateButtonClick.
     internal static string Step(string id, int direction, string expectedScreen = null, string expectedContext = null)
@@ -672,6 +689,7 @@ internal static class ServerHandles
             }, expectedScreen, expectedContext);
             if (!sent) return result;
 
+            bool interrupted = false;
             long until = Environment.TickCount64 + 2000;
             while (Environment.TickCount64 < until)
             {
@@ -680,8 +698,7 @@ internal static class ServerHandles
                     var error = ValidateScreen(owner);
                     if (error != null) return error;
                     if (!target.TryValidate(out error)) return error;
-                    string current = combo.GetCurrentValue();
-                    return !string.IsNullOrEmpty(current) && current != before ? current : null;
+                    return ReadAdjustment(combo, before, ref interrupted);
                 });
                 if (result != null) return result;
                 System.Threading.Thread.Sleep(16);
@@ -2484,6 +2501,7 @@ internal static class ServerHandles
         {
             long started = Environment.TickCount64, sentAt = 0;
             bool sent = false;
+            bool interrupted = false;
             string before = null, adjustmentContext = null;
             while (true)
             {
@@ -2499,11 +2517,7 @@ internal static class ServerHandles
                     if (sent && currentContext != adjustmentContext)
                         return "That search condition changed before the adjusted value could be confirmed. Refresh.";
                     var combo = new Adapters.ComboboxAdapter(element);
-                    if (sent)
-                    {
-                        string current = combo.GetCurrentValue();
-                        return !string.IsNullOrEmpty(current) && current != before ? current : null;
-                    }
+                    if (sent) return ReadAdjustment(combo, before, ref interrupted);
                     if (ServerText.IsDisabled(combo)) return "That condition value is disabled.";
                     before = combo.GetCurrentValue();
                     if (string.IsNullOrEmpty(before)) return "That value could not be read. Refresh before trying again.";
