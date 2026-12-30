@@ -109,8 +109,39 @@ async function run() {
     await arrive('other', readingPane('Another email','Unrelated item'));
     await page.keyboard.press('Alt+ArrowLeft');
     assert.equal(await focus(), 'list');
+    const meeting = text => '<main><h1 id="fmsec0-h" tabindex="-1">Meeting</h1>' +
+      '<p id="question" tabindex="-1" data-fm-conversation-question>' + text + '</p>' +
+      '<button id="answer" type="button" data-fm-conversation-answer onclick="act(\'answer\')">Discuss</button>' +
+      '<button id="finish">Finish</button></main>';
+    await arrive('meeting', meeting('Original'));
+    await page.locator('#answer').focus();
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await reply('/activate?id=answer', 'Activated Discuss');
+    await reply('/body', meeting('New reply'), 'meeting');
+    assert.equal(await focus(), 'question');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'answer');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Shift');
+    await reply('/activate?id=answer', 'Activated Discuss');
+    await reply('/body', meeting('Next reply'), 'meeting');
+    assert.equal(await focus(), 'question');
+    await page.evaluate(() => FM.core.refresh(false, true));
+    const rich = meeting('Next reply').replace('id="question"', 'id="rich"')
+      .replace('Next reply', '<button id="profile">Next</button> reply');
+    await reply('/body', rich, 'meeting');
+    assert.equal(await focus(), 'rich');
+    await page.locator('#answer').press('Enter');
+    await page.keyboard.press('Tab');
+    await reply('/activate?id=answer', 'Activated Discuss');
+    await reply('/body', meeting('Final reply'), 'meeting');
+    assert.equal(await focus(), 'finish');
+    assert.equal(await page.evaluate(() => requests.filter(r => r.url.startsWith('/activate?id=answer')).length), 3);
+    await audit();
     assert.deepEqual(errors, []);
-    console.log('PASS: message return, reused row, unread refresh and new open, keyboard and axe');
+    console.log('PASS: message return, reused row, unread refresh, new open, conversation replies, keyboard and axe');
   } finally {
     await browser.close();
   }

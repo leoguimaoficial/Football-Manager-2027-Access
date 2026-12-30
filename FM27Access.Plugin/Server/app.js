@@ -1404,10 +1404,6 @@ FM.conversation = {
     }
   }
 };
-// User navigation cancels a delayed handoff. The activation's own keydown is
-// delivered before begin(), so it cannot cancel the command it is starting.
-document.addEventListener('keydown', function () { FM.conversation.waiting = null; }, true);
-document.addEventListener('pointerdown', function () { FM.conversation.waiting = null; }, true);
 
 // --- FM.dropdown: native-select dropdown widget ---
 // Closed dropdowns are real selects holding only the current value; the first interaction
@@ -5297,6 +5293,9 @@ document.addEventListener('keydown', function (e) {
   FM.core.historyFocus = null;
   FM.core.nativeReturn = null;
   FM.sim.cancel();
+  // Cancel a delayed reply on actual input, after filtering modifiers and
+  // repeated activation of the same still-pending answer.
+  FM.conversation.waiting = null;
   FM.core.actionFocus = null;
   FM.core.provisionalFocus = null;
   FM.tablepager.pending = null;
@@ -5311,6 +5310,7 @@ document.addEventListener('pointerdown', function (e) {
   FM.sim.cancel();
   var button = e.target.closest?.('button[id]');
   if (button === document.activeElement && FM.core.pendingButtonAction(button)) { return; }
+  FM.conversation.waiting = null;
   FM.core.historyMove = null; FM.core.historyFocus = null; FM.core.nativeReturn = null; FM.core.actionFocus = null; FM.core.provisionalFocus = null; FM.tablepager.pending = null; FM.dialog.actionOrigin = null; FM.msgview.returnFocus = null; FM.msgview.pendingOpen = null; FM.msgview.cancelSearchReturn();
 }, true);
 document.addEventListener('focusout', function (e) {
