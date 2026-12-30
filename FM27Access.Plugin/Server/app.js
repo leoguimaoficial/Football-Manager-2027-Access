@@ -1077,8 +1077,11 @@ FM.core = {
     if (selection && (playback || activation || /^\/(?:dropdown\/open|searchdropdown\/open|player\/panel|date\/cal)(\?|$)/.test(u))) {
       if (selection.playerChange && (playback || activation)) selection.followUp = true;
       var selectionScreen = FM.core.screenIdentity(FMTOKEN);
+      var selectionRevision = FM.core.screenEventRevision;
       return selection.promise.then(function () {
-        if (selectionScreen !== FM.core.screenIdentity(FMTOKEN)) { return 'The current screen changed. Try again.'; }
+        if (selectionScreen !== FM.core.screenIdentity(FMTOKEN) || selectionRevision !== FM.core.screenEventRevision) {
+          return 'The current screen changed. Try again.';
+        }
         if (!selection.accepted && (playback || activation)) {
           return selection.date ? 'The date change could not be confirmed. Check the current game state before trying again.'
             : 'The dropdown selection could not be confirmed. Check the current game state before trying again.';
@@ -1764,10 +1767,10 @@ FM.dropdown = {
       playerChange: s.hasAttribute('data-fm-player-change'), followUp: false };
     FM.dropdown.committing = selection;
     selection.promise = FM.core.requestText('/dropdown/select?path=' + path + '&index=' + i + '&id=' + owner).then(function (t) {
-      selection.accepted = / (selected|checked|unchecked)$/.test(t);
       if (FM.dropdown.committing !== selection) { return; }
       FM.dropdown.committing = null;
       if (owner !== FM.dropdown.own()) { return; }
+      selection.accepted = / (selected|checked|unchecked)$/.test(t);
       FM.dropdown.uncertainOwner = null;
       // Confirm the choice through Prism ("<option> selected"), the spoken counterpart to the
       // screen-reader-silent commit. An error reply ("That option is no longer available") speaks

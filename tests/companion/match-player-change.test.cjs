@@ -366,6 +366,34 @@ test('a different match screen invalidates the queued confirmation', async () =>
   assert.equal(s.refreshes.length, 0);
 });
 
+test('returning to the same match screen cannot revive a queued confirmation', async () => {
+  const s = setup({card:false});
+  s.dropdown.resolve(s.field);
+  const after = s.core.requestText('/activate?id=confirm');
+  s.core.abandonInteractionForScreenChange();
+  s.context.FMTOKEN = '99';
+  s.core.screenEventRevision++;
+  s.context.FMTOKEN = '42';
+  s.core.screenEventRevision++;
+  s.calls[0].reply('Replacement selected');
+  await new Promise(setImmediate);
+  if (s.calls[1]) s.calls[1].reply('Unexpected confirmation');
+  assert.equal(s.calls.length, 1);
+  assert.match(await after, /screen changed/);
+});
+
+test('a dropped selection cannot authorize playback before the new body arrives', async () => {
+  const s = setup({card:false});
+  s.dropdown.resolve(s.field);
+  const after = s.core.requestText('/matchchord?digit=p&taps=1');
+  s.core.abandonInteractionForScreenChange();
+  s.calls[0].reply('Replacement selected');
+  await new Promise(setImmediate);
+  if (s.calls[1]) s.calls[1].reply('Unexpected playback');
+  assert.equal(s.calls.length, 1);
+  assert.match(await after, /could not be confirmed/);
+});
+
 test('the disabled allowance cannot be committed', () => {
   const s = setup();
   s.field.options[0].disabled = true;
