@@ -519,3 +519,7 @@ P1, FM.search. Typing in a different field and pressing Down while the previous 
 ## A11Y-061 — Delayed menu levels take focus from a different field
 
 P1, FM.dropdown.resolve and back. A result arriving after Tab to another selector pulled focus back to the original menu. Fixed in aa41aee.
+
+## RACE-059 — Opening a calendar discards the pending dropdown selection
+
+P1, FM.date.openCal. Tab and Enter on a date field sent a close against the menu that was still confirming the previous choice. Fixed in b6afa12.

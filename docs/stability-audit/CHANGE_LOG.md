@@ -825,3 +825,9 @@
 - P1, origin 0f2b250, candidate aa41aee. Run `node tests/stability/dropdown-browser.cjs`. Request more options, Tab to a second selector and return the continuation. Exit 1, the second field had lost focus (artifacts/stability-levelbefore.log).
 - Each response explicitly focused its own select. Remove redundant focus on the continuation and move to the parent or child only while the source still owns focus.
 - After, continuation, expansion and collapse completed with the second field focused. Ordinary menu traversal still passed. 115 focused, 227 JS, nine distribution, 1731 mod and seven script suites passed. Browser, player panel, dropdown, search, seed 2919 and Release passed. Native menus and manual NVDA pending. Rollback with git revert aa41aee.
+
+## RACE-059 — Keep the selection owner until the calendar can safely open
+
+- P1, origin aa41aee, candidate b6afa12. Run `node tests/stability/calendar-browser.cjs`. Commit a dropdown item, Tab to the date button and press Enter before its reply. Exit 1, unexpected /dropdown/close?id=role (artifacts/stability-datebefore.log).
+- The calendar released the committed choice's owner before the reply. Wait for the selection and its body, checking the visit and focus. The request is cancellable with Escape. A failed selection cannot authorize a new popup.
+- After, the selection completed and the calendar opened once with its day focused. Escape and Tab cancelled the pending calendar. 115 focused, 227 JS, nine distribution, 1731 mod and seven script suites passed. Calendar, browser, dropdown, search, seed 2920 and Release passed. Native calendars and manual NVDA pending. Rollback with git revert b6afa12.
