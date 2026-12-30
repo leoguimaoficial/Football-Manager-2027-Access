@@ -936,3 +936,16 @@ The .NET 10.0.14 control used seven paired samples. Two independent trials used 
 | 512 | 3906 | 26060832 | 23967216 | 7.745 → 7.700 | 7.894 → 7.611 |
 | 4096 | 488 | 22529984 | 20519424 | 6.312 → 6.297 | 6.371 → 6.370 |
 | 65536 | 30 | 21670848–21671048 | 19704080 | 7.308 → 7.259 | 7.790 → 7.364 |
+
+## Loopback churn and short-table timing — 230771d
+
+Run `pwsh -NoProfile -File tests/stability/loopback.ps1 -Seed 3754 -Rounds 100`. The listener processed 25,856 distinct requests in 101 batches in 7,774 ms, with zero duplicates and zero clients left. The fixture checks stalled reads, incomplete headers and bodies, idle disconnects and immediate restart. See artifacts/stability-churn3754.log.
+
+Four sequential runs of `node tests/stability/table-latency.cjs 573003e b0a7045 50 500 1` alternated the argument order. The candidate client matches 230771d. Chromium 149.0.7827.55 checked the accessible name, role, focus, row count and settled state on every refresh. Eight pages per revision, 8,000 measured transitions and eight warm-ups per page. Logs artifacts/stability-short-0.log through stability-short-3.log.
+
+| Client | Accessibility p50 range in ms | Accessibility p95 range in ms | Median page p95 in ms | DOM p95 range in ms |
+| --- | --- | --- | --- | --- |
+| 573003e | 4.507–4.827 | 6.246–9.763 | 8.277 | 1.8–2.7 |
+| b0a7045 | 4.625–5.350 | 6.322–10.000 | 9.277 | 1.8–2.8 |
+
+The candidate showed higher median page p95, with overlapping ranges. The four additional listeners are input, focusout, pointerup, pointercancel, blur and stream error handlers offset by removal of two global input handlers. The timing fixture does not exercise the pointer and stream failure paths. Their individual cost remains unmeasured. Repeat in isolation before final review.

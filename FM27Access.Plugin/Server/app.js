@@ -440,6 +440,7 @@ FM.core = {
       if (!next.hasAttribute('data-fm-value-at') || previous.hasAttribute('data-loaded')
           || next.hasAttribute('data-loaded')) { return; }
     } else if (previous.tagName === 'INPUT' && previous.type === 'range' && next.type === 'range') {
+      if (next.disabled) return;
       if (!FM.core.editingSlider(previous, seq, token)) {
         if (!next.hasAttribute('data-fm-value-at')
             || FM.core.screenIdentity(token || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)
@@ -450,7 +451,13 @@ FM.core = {
         next.step = previous.step;
         next.setAttribute('data-fm-value-at', previous.getAttribute('data-fm-value-at'));
       }
+      // The browser clamps out-of-range values and rounds to the new step.
+      // Keep the native position and caption if the old choice is unavailable.
       next.value = previous.value;
+      if (next.valueAsNumber !== previous.valueAsNumber) {
+        next.value = next.defaultValue;
+        return;
+      }
       next.setAttribute('value', previous.value);
       var caption = previous.getAttribute('aria-valuetext');
       if (caption !== null) { next.setAttribute('aria-valuetext', caption); }
