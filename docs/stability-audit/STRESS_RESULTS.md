@@ -1749,3 +1749,9 @@ All four commands passed sequentially against the current client. Logs artifacts
 - `node tests/stability/journey-browser.cjs 4642 10000` covered 10,000 steps and all 25 ordered pairs of screen families. 6986/6986 actions, 22976 reads, 1982 writes, 499 closes, 8905 speech events and 987 injected failures. Median 1.10 ms, p95 2.60 ms, elapsed 20.478 s.
 - `node tests/stability/form-browser.cjs 4643 10000` checked 10,000 form transitions and all 64 ordered mode pairs. 66012 checks and 2513/2513 actions on synthetic text, number and password fields. Elapsed 56.060 s.
 - `node tests/stability/audio-graph.cjs 10000 4644` processed 140000 events over 5120000 frames. 10000 cycles, median 0.20 ms and p95 0.30 ms for the update. The final graph retained 18 nodes after 110,021 creations and 110,003 removals. This fixture measures the offline graph only.
+
+## Randomized Calendar page boundaries — e2fbd78
+
+The disposable probe `pwsh -NoProfile -File artifacts/stability-schedule-random.ps1` uses the same production table, result and reading methods as tests/stability/fixture-headings.ps1. Seed 4645 passed 4,000 pages across seasons of 1–250 fixtures. The HTML and reading view preserved the expected heading sets in English and Portuguese. The HTML contained each of 153,627 expected opponent indices exactly once. The inputs included 54,648 upcoming rows with blank kick-off times and 1,334 pending results. A page with no settled status used the ordinary table and kept its row.
+
+The first probe compared encoded HTML against literal Portuguese text. The second incorrectly required a pending section for a single unresolved row. The corrected probe decodes HTML and checks the ordinary-table fallback when every row is pending. Logs artifacts/stability-calRand{,2,3,4}.log. The passing probe has SHA256 6DB289AFE204098F1734E34699C574E19779D16FBD5C35DA908330F9439344B0. Live competition filters and native status settlement are still open.
