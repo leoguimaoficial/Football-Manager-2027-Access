@@ -163,3 +163,7 @@ P1, FM.date.openCal. An old menu close could open a date picker after navigation
 ## A11Y-015 — Delayed calendar steals focus
 
 P1, FM.date. A month response returned focus to the grid after the player chose a different control. Corrected in fdec5bd with a production calendar grid and controlled browser transport.
+
+## RACE-023 — Holding Enter commits a preview
+
+P1, FM.ti and FM.dropdown. A key repeat could submit the option that was just opened before the player chose it. Corrected in 5ce6ab2. Controlled Chromium only.

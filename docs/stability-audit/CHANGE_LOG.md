@@ -304,3 +304,9 @@
 - P1, origin 88c67ab, candidate fdec5bd. Build Release and run `node tests/stability/calendar-browser.cjs`. The fixture first needed an explicit Chromium context for axe. From February 29, 2028, move right and focus Next before March arrives. The original client moved focus to March 1.
 - Cause — every successful month callback assigned focus unconditionally. Check ownership before replacing the grid. Preserve the current control after a late opening, month change or refusal. Keep the normal day, month and Escape handoffs.
 - Verification — the real CalendarGrid renderer and browser fixture passed leap-day labels, disabled-day refusal, month boundaries in both directions, delayed answers, Escape and axe. 49 focused, 214 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No native calendar or NVDA. Rollback with git revert fdec5bd.
+
+## RACE-023 — Separate opening and committing a choice
+
+- P1, origin af43818, candidate 5ce6ab2. Run `node tests/stability/tactics-browser.cjs` and `node tests/stability/companion-browser.cjs`. Hold Enter to open an instruction or dropdown and emit a repeated keydown after the options appear. Both paths submitted one unwanted command instead of zero.
+- Cause — the loaded list treated the repeat as confirmation. Ignore repeated Enter only for the commit. Keep the ordinary opening, arrow browsing, Escape and a fresh Enter.
+- Verification — both fixtures passed, including a fresh selection and a single request. Calendar browser passed. 53 focused, 214 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No native play or NVDA. Rollback with git revert 5ce6ab2.
