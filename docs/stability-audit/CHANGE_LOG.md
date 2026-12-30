@@ -1679,3 +1679,15 @@ P1, origin c3e5c94 with 15480d8. Run `pwsh -NoProfile -File tests/stability/name
 ## RACE-121 — Share the verified native scope for player and entity names
 
 P1, same origin and command. The three original failures are in artifacts/stability-name-probe.log. The first reader now issues one request and both readers use the verified result. All 23 model checks and 10,000 shuffled answers at seed 3211 passed (artifacts/stability-name-final.log). The 65-command gate and Release passed. Native callback timing, actual one-shot node lifetime and manual NVDA remain pending. Rollback with git revert -m 1 13ce68d.
+
+## RACE-122 — Capture the original command before awaiting a selection
+
+P1, origin 13ce68d with 2817c7a. Run `node --test tests/companion/match-player-change.test.cjs`. Five cases failed in artifacts/stability-card-queued-before.log. Recheck the captured role, label, action, type, context and availability after the read. The equivalent replacement still accepts exactly one command. The same check protects actions queued behind text edits. Rollback with git revert -m 1 0997581.
+
+## RACE-123 — Validate the card after the close and the new menu response
+
+P1, same origin and command. Five failures are recorded in artifacts/stability-card-owner-before.log. Retain the original card properties while waiting. Decline the changed target and close an obsolete native session. Rollback with git revert -m 1 0997581.
+
+## RACE-124 — Refuse a stale root leaf and close its native session
+
+P1, same origin and command. Three stale owners previously sent a selection (artifacts/stability-card-stale-before.log). All 85 player command tests passed in artifacts/stability-card-final.log. The full client browser fixture also passed at artifacts/stability-card-browser-final.log. The 65-command combined gate and Release passed. Native card selection, navigation and manual NVDA require a disposable session. Rollback with git revert -m 1 0997581.

@@ -1231,3 +1231,15 @@ P1, PlayerNameRequests. A pending callback from the former scope wrote a stale n
 ## RACE-121 — Two readers competed for a single pending name
 
 P1, PlayerNameRequests. A flag and a scatter point requesting the same record competed for the same binding key. Use one verified name and one request per record in the current panel set and language. Fixed in 13ce68d.
+
+## RACE-122 — A queued activation followed a changed control
+
+P1, Companion. A same-labelled replacement reached transport despite a changed role, type or handler, an unavailable state or detachment. Match the original action properties after the body read. Fixed in 0997581.
+
+## RACE-123 — An earlier card response adopted a changed player
+
+P1, Companion. The player could change or become disabled while an earlier session closed or a menu response was pending. The replacement now requires a fresh gesture. Fixed in 0997581.
+
+## RACE-124 — A leaf selected from a detached or disabled card
+
+P1, Companion. A detached, disabled or aria-disabled owner could still submit a root selection. Close the old session and report the change. Fixed in 0997581.
