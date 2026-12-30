@@ -559,3 +559,7 @@ P1, FM.core.requestText. A queued popup survived a round trip to another panel b
 ## A11Y-065 — Enter after a dropdown choice is silently lost
 
 P1, FM.dropdown.resolve and prime. An ordinary root select kept its loaded marker after the native session ended. A new Enter before the body arrived hit the exhausted list. Fixed in 807a4c5.
+
+## A11Y-066 — A held key reopens a closed dropdown
+
+P1, FM.dropdown.key. A held Enter reopened the menu after a refusal and the body refresh, without a second deliberate activation. Fixed in 25191cf.

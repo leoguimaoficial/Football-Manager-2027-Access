@@ -885,3 +885,9 @@
 - P1, origin 02f9733, candidate 807a4c5. Run `node tests/stability/dropdown-browser.cjs`. Select Asia, return the confirmation, press Enter again during the pending refresh and deliver the body. Exit 1, no new open was sent (artifacts/stability-ddreentrybefore.log).
 - The dropdown retained the expanded DOM after clearing the session. Rebuild the closed control with the acknowledged value, keep focus only when still owned and clear the pending blur on a new interaction. Failed selections restore the previous closed value.
 - After, an explicit second Enter opened one session. Escape preserved the acknowledged value and focus through the deferred body. A refused choice restored Asia. 115 focused, 227 JS, nine distribution, 1732 mod, seven scripts, Companion, calendar, dropdown, player panel, navigator, tactics, search, seed 2939 and Release passed. Native menus and manual NVDA pending. Rollback with git revert 807a4c5.
+
+## A11Y-066 — Require a fresh activation at the closed dropdown
+
+- P1, origin 807a4c5, candidate 25191cf. Run `node tests/stability/dropdown-browser.cjs`. Hold Enter through a refused selection, deliver the refresh and return focus to the control before key release. Exit 1, another /dropdown/open request (artifacts/stability-ddheldbefore.log).
+- An expanded dropdown already ignored repeating Enter. The closed select still treated repeated activation keys as a new request. Consume repeated Enter and Space before priming the list, preserving held navigation keys.
+- After, no repeat reopened the list before or after the body. A fresh Enter and Escape still opened and closed the session. Gate 43 passed. Native menus and manual NVDA pending. Rollback with git revert 25191cf.
