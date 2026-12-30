@@ -16,7 +16,7 @@ const recycled = [['new',44],['first',11],['middle',22],['last',99]];
 async function run() {
   const browser = await chromium.launch({headless:true});
   try {
-    for (const mode of ['direct','recycled','modal','unchanged','elsewhere','button','reordered','unread','user','late','event-first','refused','other-screen','settle','repeat']) {
+    for (const mode of ['direct','recycled','modal','unchanged','elsewhere','button','reordered','unread','user','late','event-first','refused','other-screen','settle','repeat','held','held-late','held-modal','duplicate-pending']) {
       const page = await browser.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -53,6 +53,11 @@ async function run() {
         await deliver('/activate?id=continue', 'Activated Continue');
       } else {
         await page.keyboard.press('Alt+Enter');
+        if (mode === 'held' || mode === 'held-modal' || mode === 'duplicate-pending') {
+          await page.evaluate(mode => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+            code:'Enter', key:'Enter', altKey:true, repeat:mode !== 'duplicate-pending', bubbles:true, cancelable:true
+          })),mode);
+        }
         if (mode === 'event-first') {
           await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('screen', {data:'inbox\x1fmsgview:open'})));
           await deliver('/body',modal(44),'inbox\x1fmsgview:open');
@@ -62,7 +67,7 @@ async function run() {
       }
       if (mode === 'elsewhere') await page.locator('#filter').focus();
       if (mode === 'user') await page.keyboard.press('Shift+Tab');
-      if (mode === 'modal' || mode === 'unread' || mode === 'event-first') {
+      if (mode === 'modal' || mode === 'unread' || mode === 'event-first' || mode === 'held-modal') {
         if (mode !== 'event-first') await deliver('/body',modal(44),'inbox\x1fmsgview:open');
         assert.equal((await active()).id, 'content');
         await page.keyboard.press('Escape');
@@ -71,8 +76,11 @@ async function run() {
       const current = mode === 'unchanged' ? initial : mode === 'recycled' ? recycled
         : mode === 'reordered' ? [['last',11],['middle',22],['moved',33]]
         : mode === 'unread' ? initial : withNew;
-      if (mode === 'late') {
+      if (mode === 'late' || mode === 'held-late') {
         await deliver('/body',inbox(initial),'inbox');
+        if (mode === 'held-late') await page.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+          code:'Enter', key:'Enter', altKey:true, repeat:true, bubbles:true, cancelable:true
+        })));
         await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('restructure')));
       }
       if (mode === 'unread') await deliver('/body',inbox(current, 'unread'),'inbox',false);

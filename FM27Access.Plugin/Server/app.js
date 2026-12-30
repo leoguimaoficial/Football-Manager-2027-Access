@@ -6180,6 +6180,10 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Alt' || e.key === 'Control' || e.key === 'Shift' || e.key === 'Meta') { return; }
   // A held shortcut must not clear the original handoff or send another
   // navigation command. A fresh press still chooses a new direction.
+  if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'Enter' && (e.repeat || FM.continuebtn.pending)) {
+    e.preventDefault();
+    return;
+  }
   if (e.repeat && !e.metaKey && (
       (e.altKey && !e.ctrlKey && (FM.nav.history[e.code] || FM.nav.MAP[e.code] || e.code === 'KeyH'))
       || (e.ctrlKey && !e.altKey && !e.shiftKey && FM.bookmarks.slotFor(e.code)))) {
