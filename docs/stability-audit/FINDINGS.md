@@ -115,3 +115,7 @@ P1, FM.save. The browser sent three requests for a single held Alt+S. Corrected 
 ## A11Y-011 — Navigator empty result focus
 
 P1, FM.navigator. Typing in the tree hid every result and dropped focus to the document body. Corrected in e192456. The search field now receives focus, with Escape and Down available for recovery.
+
+## A11Y-012 — Obsolete Navigator result count
+
+P1, FM.navigator. A delayed result count could interrupt the next page's speech. Corrected in ebaa67a. The controlled browser fixture preserves the current search announcement.

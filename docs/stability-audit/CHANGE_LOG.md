@@ -232,3 +232,9 @@
 - P1, origin 6358b12, candidate e192456. Run `node tests/stability/companion-browser.cjs` on the two-entry Squad and Inbox tree. The initial probe with x matched Inbox. Typing z produced zero results and focus on the document body. Expected the query field.
 - Cause — applyTreeQuery only focused a replacement tree item. Focus the search box when no destination remains. Keep the first surviving match and Escape behavior.
 - Verification — Chromium passed the empty result announcement, Escape, Down and matching query cases. 200 JS, nine distribution, 1718 mod and seven script suites passed. Release clean. Native menus and NVDA pending. Rollback with git revert e192456.
+
+## A11Y-012 — Scope delayed search counts
+
+- P1, origin d165ebd, candidate ebaa67a. Run `node tests/stability/companion-browser.cjs` and switch to Inbox before the Navigator's 400 ms timer expires. The count of speech requests increased from eight to nine. Expected no increase.
+- The delayed callback lacked ownership checks. Require the same screen identity, arrival revision and a current search field. Preserve debounce, cancellation and the current query's announcement.
+- Verification — the same fixture confirmed both the current announcement and suppression after departure. 200 JS, nine distribution, 1718 mod and seven script suites passed. Release clean. No native speech or NVDA run. Rollback with git revert ebaa67a.
