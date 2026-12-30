@@ -337,6 +337,31 @@ async function run() {
     await body(instructions('Hold'), 'tactics');
     assert.equal(await focus(), 'next');
     assert.deepEqual(await page.locator('#instruction option').allTextContents(), ['Hold']);
+    const menu = '<main><h1>Actions</h1><ul role="menu" data-fm-menu aria-label="Actions">' +
+      '<li role="none"><button type="button" role="menuitem" tabindex="0" data-fm-menu-first data-fm-menu-close id="close-menu" onclick="act(\'close-menu\')">Close</button></li>' +
+      '<li role="none"><button type="button" role="menuitem" tabindex="-1" aria-disabled="true">Unavailable</button></li>' +
+      '<li role="none"><button type="button" role="menuitemcheckbox" aria-checked="true" tabindex="-1" id="leaf" onclick="act(\'leaf\')">Compare</button></li></ul></main>';
+    const menuToken = 'tactics\x1fmenu::';
+    await stream('screen', menuToken);
+    await body(menu, menuToken);
+    assert.equal(await focus(), 'close-menu');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-disabled')), 'true');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await focus(), 'leaf');
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await page.keyboard.press('Enter');
+    const leafCount = () => page.evaluate(() => requests.filter(r => r.url.startsWith('/activate?id=leaf')).length);
+    assert.equal(await leafCount(), 1);
+    await reply('/activate?id=leaf', 'Activated Compare');
+    await body(menu, menuToken);
+    assert.equal(await focus(), 'leaf');
+    await page.keyboard.press('Escape');
+    await reply('/activate?id=close-menu', 'Activated Close');
+    await body(instructions('Hold'), 'tactics');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

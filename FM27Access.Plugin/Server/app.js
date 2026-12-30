@@ -60,11 +60,12 @@ FM.core = {
       }
     });
   },
-  // Leave ordinary buttons and native tabs focused and accept a new press once the response
+  // Leave ordinary buttons, native tabs and menu actions focused and accept a new press once the response
   // has been reflected in a fresh body. Each command has its own guard.
   buttonActions: new Map(),
   isOrdinaryButton: function (el) {
-    return !!el?.matches?.('button[onclick^="act("]:is(:not([role]),[role="tab"]):not([data-fm-history]):not([data-fm-continue])');
+    return !!el?.matches?.('button[onclick^="act("]:is(:not([role]),[role="tab"],[role="menuitem"],[role="menuitemcheckbox"])'
+      + ':not([data-fm-history],[data-fm-continue],[data-fm-folder],[data-fm-menu-back])');
   },
   pendingButtonAction: function (el) {
     var action = el && FM.core.buttonActions.get(el.id);
