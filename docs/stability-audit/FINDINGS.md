@@ -1219,3 +1219,7 @@ P0 model, AccessibilityServer. The ordinary route wrote into a protected field a
 ## RACE-119 — A join action overtook its protected edit
 
 P1, Companion. A Tab and Enter sequence sent Join before the protected edit finished. Track the write without retaining its value in the ordinary edit guard. Refuse the activation on an unsuccessful response or a changed action. Fixed in 4e11e11.
+
+## A11Y-081 — Name revisions before overlays lost the remembered control
+
+P1, Companion. A name-only revision before a filter, Navigator or menu segment changed the screen identity and hid the opener. Preserve all other token segments and recognize the exact revision for body ordering. Fixed in c3e5c94.
