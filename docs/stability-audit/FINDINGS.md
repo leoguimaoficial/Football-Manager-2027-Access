@@ -287,3 +287,7 @@ P1, FM.pitch.openMove and FM.core.refresh. An incoming formation closed the visi
 ## A11Y-029 — The pitch action menu disappears during a formation update
 
 P1, FM.pitch.openActions. A refreshed formation returned a hidden menu and left the highlighted action without focus. Fixed in 4b6a127.
+
+## A11Y-030 — Filtering hides the keyboard entry into the menu tree
+
+P1, FM.navigator. Right Arrow targeted a hidden child, and Tab skipped the whole tree when filtering hid the old tab stop. Fixed in f17c003.

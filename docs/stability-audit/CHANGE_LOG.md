@@ -483,3 +483,9 @@
 - P1, origin 32f7e7a, candidate 4b6a127. Run `node tests/stability/pitch-browser.cjs`. Highlight Change pitch position, then deliver a neutral formation update. The action disappeared and focus left the menu.
 - Cause — the local action menu is hidden by default in each body. Record the focused action and original handle before replacement. Restore only the matching menu for the same source and screen. Reuse the browse fallback if the source changes.
 - Verification — Chromium preserved the selected action on neutral and hard reads, returned to the origin on Escape, and recovered when the handle changed or the player disappeared. Gate 20 passed. Native and manual NVDA pending. Rollback with git revert 4b6a127.
+
+## A11Y-030 — Keep a reachable tab stop and choose the visible child
+
+- P1, origin ecdb2e0, candidate f17c003. Run `node tests/stability/navigator-browser.cjs`. Filter for Training, go to the parent, then press Right. The browser stayed on the parent because Overview was hidden. From a different focused leaf, filtering and pressing Tab skipped the tree.
+- Cause — the tree used the first DOM child regardless of visibility. Its single tab stop remained on a hidden item. Select a visible child and repair the entry point without moving focus from the input.
+- Verification — Chromium passed filtered arrows, Tab, hidden items, zero matches, clearing, expansion, refresh and axe. Seed 2797 passed 2000 transitions. Sixty-four focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Release clean. Native menu and manual NVDA pending. Rollback with git revert f17c003.
