@@ -625,3 +625,14 @@ EXP-046 and EXP-047 from codex/stability-name-callbacks at 15480d8 integrated at
 - {"seed":3472,"count":10000,"totals":[1231,1276,1215,1275,1267,1245,1278,1213],"reads":13824,"updates":18706,"maxRetained":2}
 - elapsedMs=5034 rounds=206 executed=1344 expected=1344 expired=120 rejected=184 thrown=17 peak=8 pending=0 p95ms=33.492 handles=269 privateBytes=10641408 cpuMs=281 gc2=0
 - {"seed":3474,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## Integration 29 — 0997581
+
+EXP-048 through EXP-051 from codex/stability-card-leaf at 2817c7a integrated at 0997581. 65 commands and Release passed. 1755 mod, seven script suites, 73 installer, 270 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 4d735985de529f632f698142020327692015e585. Logs artifacts/stability-gatemerge29-*.log and stability-merge29-build.log. All 85 player command cases and the full browser suite passed. Thirteen extra failures involved a changed action with the same text, a re-bound or disabled card, or a stale leaf. The owner is rechecked after waits, and an obsolete root is closed without a selection.
+
+- seed=3475 frames=50000 valid=19958 rejected=30042 elapsedMs=415
+- seed=3477 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4705 handles=275
+- {"seed":3478,"count":2000,"totals":[255,233,254,248,245,256,271,238],"pauses":0,"idleMs":0,"reads":3746,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3067.6395}
+- {"seed":3479,"count":10000,"totals":[1234,1302,1249,1212,1274,1243,1246,1240],"reads":13767,"updates":18704,"maxRetained":2}
+- elapsedMs=5023 rounds=196 executed=1328 expected=1328 expired=112 rejected=128 thrown=17 peak=8 pending=0 p95ms=33.518 handles=266 privateBytes=10350592 cpuMs=234 gc2=0
+- {"seed":3481,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
