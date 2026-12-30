@@ -1448,6 +1448,9 @@ FM.core = {
       if (advance && FM.msgview.advance === advance) {
         if (!t || t.startsWith('Activated ')) {
           advance.accepted = true;
+          // Waiting for the game to answer must not use up the inbox's
+          // post-action window before the first authoritative body arrives.
+          advance.until = Date.now() + 2500;
           // The native message may already have arrived through the stream.
           if (FM.msgview.active()) FM.msgview.restoreContinue();
         } else FM.msgview.advance = null;
@@ -3995,7 +3998,7 @@ FM.msgview = {
     }
     var origin = active.closest('tr[data-fm-message-id]');
     return FM.msgview.advance = { owner: FM.msgview.returnScreen(FMTOKEN), previous: previous,
-      id: active.id, message: origin && origin.getAttribute('data-fm-message-id'), until: Date.now() + 2500 };
+      id: active.id, message: origin && origin.getAttribute('data-fm-message-id') };
   },
 
   restoreContinue: function () {
