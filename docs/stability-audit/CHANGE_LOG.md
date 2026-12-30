@@ -1603,3 +1603,15 @@ P1, same origin and command. The competing 7.1 and 8.3 leaves originally returne
 ## BUG-036 — Reject incomplete realized form walks
 
 P1, same origin and command. Fail the read on an incomplete visible walk. Hidden deep content still preserves 8.6. Eight original failures are in artifacts/stability-player-form-probe.log. All 29 cases, including a 30-point history, passed in artifacts/stability-player-form-final.log. The 54-command gate and Release passed. Only controlled model data were used. The actual FM27 tile, graph and manual NVDA remain pending. Rollback with git revert -m 1 dae2d87.
+
+## BUG-037 — Require the badge to own the actual cell control
+
+P1, origin dae2d87 with 95a8d8f. Run `pwsh -NoProfile -File tests/stability/status-flags.ps1`. Check the visible ancestor path from the backing stop to the widget. Foreign, sibling and hidden owners fail closed. A nested stop retains both valid flags. Rollback with git revert -m 1 9a0b4c6.
+
+## BUG-038 — Reject duplicate primary records and binding roots
+
+P1, same origin and command. Require one visible binding root and one matching record. A hidden sibling preserves the correct primary, while a duplicate without overflow also signals a gap. Rollback with git revert -m 1 9a0b4c6.
+
+## BUG-039 — Ignore hidden status text
+
+P2, same origin and command. Six new failures are recorded in artifacts/stability-status-probe.log. All 20 cases passed in artifacts/stability-status-final.log, including empty, unrelated, nested and hidden cases. The combined 55-command gate and Release passed. The real squad cell, overflow popup and manual NVDA remain pending. Rollback with git revert -m 1 9a0b4c6.

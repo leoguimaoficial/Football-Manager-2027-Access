@@ -1155,3 +1155,15 @@ P1, FormRatingsReader.TryRatingFromNode. Multiple MatchRating100 leaves yielded 
 ## BUG-036 — A truncated realized window appeared complete
 
 P1, FormRatingsReader. A visible rating beyond the depth cap disappeared while the first 8.6 was reported as complete. Depth and node limits now invalidate the entire partial walk. Fixed in dae2d87.
+
+## BUG-037 — A foreign primary badge attached another player’s flag
+
+P1, StatusFlagsReader. A detached primary badge or a sibling badge supplied Suspended for an Injured control. A hidden widget could also supply flags. The current control must belong to the visible primary on the same widget. Fixed in 9a0b4c6.
+
+## BUG-038 — Ambiguous status records published a single arbitrary flag
+
+P1, StatusFlagsReader.ReadBoundFlag. Duplicate records and visible sibling binding roots both selected the first flag. The model now signals a gap. Fixed in 9a0b4c6.
+
+## BUG-039 — A hidden caption triggered a false status warning
+
+P2, StatusFlagsReader.HasText. A hidden SIText caused an otherwise empty badge to be marked unreadable. Only visible text triggers the check. Fixed in 9a0b4c6.
