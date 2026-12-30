@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep labels on the previous page intact while the Companion retries a failed screen change.
 - Keep the announced slider value in sync when a setting becomes unavailable or its range changes during an edit.
 - Keep mentoring relationships accurate when a hidden group holds old controls or a visible player or relationship is still unresolved.
 - Wait for a text edit and its updated form before acting on the next button. Stop if the page changes or the button now performs a different action.

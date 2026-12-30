@@ -7348,6 +7348,9 @@ function applyLiveValues(m, valueAt) {
   // notification arrives. Use the more recent native observation.
   var owner = FM.core.screenEventAt && FM.core.screenEventAt < FM.core.bodyReadAt
     ? current : FM.core.screenEventOwner || current;
+  // A failed or deferred read can leave the previous page visible between
+  // requests. Only a versioned update can wait for an in-flight replacement.
+  if (owner !== current && (!FM.core.refreshing || !valueAt)) return;
   for (var id of Object.keys(m)) {
     if (typeof m[id] !== 'string') continue;
     var el = document.getElementById(id);

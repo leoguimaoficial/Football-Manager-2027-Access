@@ -20,6 +20,7 @@ async function run() {
       window.EventSource = class extends EventTarget {};
       window.waiting = [];
       window.fetch = (url, options) => {
+        if (url === '/clientlog') return Promise.resolve({ok:true, text:async () => ''});
         if (url !== '/body?c=1' || options.method) throw Error('Unexpected request ' + url);
         return new Promise(resolve => waiting.push(resolve));
       };
@@ -53,6 +54,37 @@ async function run() {
       };
       screen(owner, 1);
       await deliver(owner, 2, 'Initial');
+      // Pause the actual retry between a failed read and its replacement.
+      const retry = new Promise(resolve => {
+        const later = window.setTimeout;
+        window.setTimeout = (fn, ms, ...args) => {
+          if (ms !== 1500) return later(fn, ms, ...args);
+          window.setTimeout = later;
+          resolve(fn);
+        };
+      });
+      screen('Report', 3);
+      const failed = FM.core.bodyRequest;
+      waiting.shift()(Promise.reject(new Error('Temporary interruption')));
+      await failed;
+      const resume = await retry;
+      values(4, {player:'New report'});
+      const duringFailure = document.getElementById('player').textContent;
+      const current = FMTOKEN;
+      resume();
+      values(0, {player:'Unversioned report'});
+      assertCurrent('Initial');
+      values(6, {player:'Latest report'});
+      await deliver('Report', 5, 'New report');
+      const final = document.getElementById('player').textContent;
+      if (current !== 'Squad' || duringFailure !== 'Initial' || final !== 'Latest report')
+        throw Error(JSON.stringify({current,duringFailure,final}));
+      screen(owner, 7);
+      await deliver(owner, 8, 'Initial');
+      function assertCurrent(expected) {
+        if (document.getElementById('player').textContent !== expected)
+          throw Error('A frame for the incoming screen changed the previous page');
+      }
       document.getElementById('focus').focus();
       for (let index = 0; index < count; index++) {
         random = (Math.imul(random, 1664525) + 1013904223) >>> 0;
