@@ -1519,3 +1519,14 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4431,"count":10000,"totals":[1282,1226,1301,1300,1232,1215,1177,1267],"reads":13592,"updates":18762,"maxRetained":2}
 - elapsedMs=5033 rounds=219 executed=1320 expected=1320 expired=232 rejected=200 thrown=24 peak=8 pending=0 p95ms=33.416 handles=263 privateBytes=10788864 cpuMs=203 gc2=0
 - {"seed":4433,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate bound-choice — a7c99ec
+
+94 commands and Release passed. 1767 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 34-case selection fixture covered ordinary controls alongside both substitution paths. Staged tree 0fb38e820aefb1a9ce67b41762cfb9e6ec56bb52. Logs artifacts/stability-gatebound-choice-*.log and stability-bound-choice-build.log.
+
+- seed=4439 frames=50000 valid=20132 rejected=29868 elapsedMs=416
+- seed=4441 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4558 handles=275
+- {"seed":4442,"count":2000,"totals":[235,254,272,268,252,258,223,238],"pauses":0,"idleMs":0,"reads":3728,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":2997.4350000000004}
+- {"seed":4443,"count":10000,"totals":[1289,1263,1233,1249,1234,1261,1258,1213],"reads":13756,"updates":18664,"maxRetained":2}
+- elapsedMs=5032 rounds=220 executed=1368 expected=1368 expired=224 rejected=168 thrown=21 peak=8 pending=0 p95ms=33.526 handles=276 privateBytes=10743808 cpuMs=203 gc2=0
+- {"seed":4445,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

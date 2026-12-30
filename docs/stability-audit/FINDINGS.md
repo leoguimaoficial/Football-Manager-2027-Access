@@ -1663,3 +1663,7 @@ P1 model, DropdownSession.Select. The cleanup dispatcher could time out after ve
 ## RACE-176 — A completed dropdown choice could report an error if its first value read failed
 
 P1 controlled, DropdownReadback.Confirm. A transient read exception escaped after the selection was already applied. Retain the exact index and caption checks, clear stale data and bound observation to the existing 2500 ms. Stop on disposal, timeout or a missing owner. Fixed in 9dd5321.
+
+## RACE-177 — A verified dropdown value could be reported as a failed choice after an interrupted callback
+
+P1 model. DropdownSession.Select only preserved the observation path for player selections. A regular selection could change a bound value before its callback threw. Close the menu and use its existing key, index and caption readback. A previously selected value alone cannot verify a new action. Fixed in a7c99ec.

@@ -2108,3 +2108,7 @@ The quick menu originally returned an error after observing the correct player. 
 ## RACE-176 — Retry only the observed dropdown value within the original budget
 
 Origin c76cfb1. Run `./.tools/dotnet/dotnet.exe test FM27Access.Tests -c Release --filter FullyQualifiedName~DropdownReadbackTests` and `pwsh -NoProfile -File tests/stability/search-session.ps1`. Two of nine unit cases and four of 22 search cases failed initially. The fixture needed the production Degrade dependency. All passed on repeat. One interrupted read recovered after 50 ms. A persistent failure ended at 2500 ms after 51 reads and no retained caption. Both search paths dispatched one choice each. See artifacts/stability-readback-unit-before.log, stability-readback-unit-after.log, stability-readback-before.log, stability-readback-after.log and stability-readback-retest.log. Native binding behavior remains pending. Rollback with git revert 9dd5321.
+
+## RACE-177 — Use the captured value binding after an interrupted choice
+
+Origin 9dd5321. Run `pwsh -NoProfile -File tests/stability/substitution-outcomes.ps1`. Three added cases originally returned a generic failure. The changed value now confirms once. A missing binding and already selected option remain unconfirmed. All 34 cases passed, including the original refusal and player checks. See artifacts/stability-bound-before.log and stability-bound-after.log. Native qualification remains pending. Rollback with git revert a7c99ec.
