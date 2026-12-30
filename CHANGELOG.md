@@ -53,6 +53,7 @@ Version 0.1.0 is the first public release.
 - Keep the first search result highlighted until a separate Enter press confirms it.
 - Keep typing in a search field when an obsolete query fails, without interrupting the newer results.
 - Close a search list once when a filter fails as you move focus away.
+- Prevent a repeated tab activation while the game is still loading that tab's content.
 
 ## [0.10.0] - 2026-12-29
 
