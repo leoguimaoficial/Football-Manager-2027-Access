@@ -31,3 +31,12 @@
 - Fix — use the existing screen, card and generation guard. Announce the uncertainty, collapse stale panels, return focus only from inside the removed menu, close the original session once and resync. Preserve a newer interaction and never retry the selection.
 - Regression — 30 focused tests passed including the stale failure case. Full JS 155, distribution 9, mod 1711 and seven script suites passed. Release build matched the Steam pin with zero warnings and errors. Browser fixture and 10,000 seeded responses passed. See [stress results](STRESS_RESULTS.md).
 - Review — the native close is owner-scoped. An already superseded reply sends no close. Real gameplay, NVDA and native popup lifecycle remain unverified. Rollback with git revert 8f9cce6. Next examine deferred dispatch and server ownership.
+
+## RACE-002 — Cancel obsolete popup dispatch
+
+- P1, Companion requestText. Origin 8f9cce6, candidate de06e7e. A pending opening can outlive a screen change and send a POST for a recycled handle.
+- Reproduce with `node --test tests/companion/match-player-change.test.cjs`. Hold the body read, request a player menu, abandon the interaction, then resolve the body with or without an updated token. One unwanted POST in each case. Exit 1, 31 passed and two failed. See artifacts/stability-defer-red.log.
+- Cause — the deferred continuation unconditionally re-entered requestText. The downstream adoption check only guarded the response.
+- Change — check the original screen identity and the pending opening before transport. A names-only refresh still dispatches once. Unrelated commands and already dispatched requests retain the original semantics.
+- Evidence — 33 focused, 158 JS, 9 distribution, 1711 mod and seven script suites passed. Release build with pinned references passed without warnings and errors. Four browser scenarios and 10,000 controlled responses with seed 2706 passed.
+- Review — a rejected stale opening cannot start a new popup. The guard does not authorize a different control. No game or NVDA run. Rollback with git revert de06e7e. Next investigate in-flight native request ownership separately.

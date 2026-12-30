@@ -11,3 +11,7 @@ P1, Companion. Confirmed on f9037e7 in controlled transport. A delayed role repl
 ## A11Y-002 — Lost panel response after a confirmed role
 
 P1, Companion. Confirmed on 485026d. A failed panel read left the previous menu active and gave no failure feedback. Corrected in 8f9cce6. Controlled browser and unit checks passed. Native qualification pending.
+
+## RACE-002 — Popup sent after abandonment
+
+P1, Companion requestText. Confirmed on 8f9cce6. A deferred popup POST reached transport after navigation, including when the outgoing token had not yet changed. Fixed in de06e7e. Native dispatch after a request has already left the browser is a separate investigation.
