@@ -57,6 +57,8 @@ Version 0.1.0 is the first public release.
 - Keep a search active when a player card or dropdown finishes opening after focus has moved.
 - Keep the previous dropdown choice and the latest search text when typing before a selection finishes.
 - Keep a newly opened dropdown usable when the preceding search closes or saves a choice.
+- Refresh the fixture count when the schedule changes during loading and keep incompatible rows out of the season view.
+- Recalculate the current page after a list changes during loading and withhold mixed rows when the list is still changing.
 - Keep the announced cursor position when the game rebuilds a panel more than once.
 - Remember the last visited row when another dialog opens before the row finishes loading.
 - Avoid returning to a closed window after cycling between panels with the keyboard.

@@ -324,5 +324,3 @@ EXP-001 from codex/stability-panel-profile at 6f3539b integrated at 5da0f9c. 36 
 - {"seed":3276,"count":10000,"totals":[1227,1239,1242,1316,1279,1236,1235,1226],"reads":13750,"updates":18760,"maxRetained":2}
 - elapsedMs=5022 rounds=238 executed=1544 expected=1544 expired=208 rejected=152 thrown=24 peak=8 pending=0 p95ms=37.446 handles=384 privateBytes=11071488 cpuMs=578 gc2=0
 - {"seed":3278,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
-
-
