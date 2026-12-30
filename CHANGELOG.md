@@ -39,6 +39,7 @@ Version 0.1.0 is the first public release.
 - Allow a new context menu after returning to a screen while an older menu request is still pending.
 - Ignore obsolete button, form and radio responses when a previous screen is revisited.
 - Silence abandoned dropdown and player submenu requests while still closing any uncertain native popup.
+- Keep a failed search from closing a new search on a later visit to the same screen.
 - Start still-active match cues when their audio finishes loading, without replaying completed events.
 - Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
 - Close connections accepted during server shutdown instead of starting workers for the retired session.

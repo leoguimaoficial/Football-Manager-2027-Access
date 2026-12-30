@@ -168,6 +168,43 @@ async function run() {
     await page.waitForFunction(() => !FM.search.closing);
     assert.equal(await input.getAttribute('data-search-query'), null);
     assert.equal(await input.inputValue(), 'Missing');
+    await input.fill('Old');
+    await page.keyboard.press('ArrowDown');
+    await reply(28, '');
+    await page.waitForFunction(() => calls.length === 30);
+    await page.evaluate(() => {
+      FM.core.abandonInteractionForScreenChange();
+      FMTOKEN = 'elsewhere';
+      FM.core.screenEventRevision++;
+      const main = document.querySelector('#fmroot');
+      main.replaceChildren(...main.cloneNode(true).childNodes);
+      FM.core.abandonInteractionForScreenChange();
+      FMTOKEN = 'profile';
+      FM.core.screenEventRevision++;
+    });
+    await input.fill('New');
+    await page.keyboard.press('ArrowDown');
+    await page.evaluate(() => calls[29].reject(Error('Previous visit failed')));
+    await page.waitForFunction(() => calls.length === 31);
+    assert.match(await page.evaluate(() => calls[30].url), /^\/searchdropdown\/open\?id=picker/);
+    await reply(30, '');
+    await reply(31, '<li role="option" data-index="0">New</li>');
+    await page.waitForFunction(() => !FM.search.filtering);
+    assert.equal(await page.getByRole('option').innerText(), 'New');
+    assert.equal(await page.evaluate(() => FM.core.dd), 'picker');
+    await input.fill('Another');
+    await page.keyboard.press('ArrowDown');
+    await page.waitForFunction(() => calls.length === 33);
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => {
+      FM.core.abandonInteractionForScreenChange();
+      FM.core.screenEventRevision += 2;
+    });
+    await reply(32, '<li role="option" data-index="0">Another</li>');
+    await page.evaluate(() => FM.search.tail);
+    assert.equal(await page.evaluate(() => calls.length), 33);
+    assert.equal(await page.getByRole('option').count(), 0);
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
     assert.deepEqual(errors, []);
     console.log('PASS: stale response, Unicode, active descendant, single selection, focus and axe');
   } finally {

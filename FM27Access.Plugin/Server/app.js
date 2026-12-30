@@ -2027,9 +2027,15 @@ FM.search = {
     FM.search.tail = next.catch(function (err) { FM.core.clog('Search interaction failed: ' + err.message); });
     return FM.search.tail;
   },
-  job: function (input) { return { input: input, owner: FM.core.screenIdentity(FMTOKEN), token: FMTOKEN, intent: ++FM.search.intent }; },
+  job: function (input) {
+    return { input: input, owner: FM.core.screenIdentity(FMTOKEN), token: FMTOKEN,
+      revision: FM.core.screenEventRevision, intent: ++FM.search.intent };
+  },
+  sameVisit: function (job) {
+    return job.owner === FM.core.screenIdentity(FMTOKEN) && job.revision === FM.core.screenEventRevision;
+  },
   current: function (job) {
-    return job.intent === FM.search.intent && job.owner === FM.core.screenIdentity(FMTOKEN)
+    return job.intent === FM.search.intent && FM.search.sameVisit(job)
       && job.input.isConnected && document.getElementById(job.input.id) === job.input;
   },
   request: async function (url, job) {
@@ -2044,7 +2050,7 @@ FM.search = {
   // A failed reply may follow a successful selection. Close only that native
   // session, then observe the real value; never repeat a selection automatically.
   recover: async function (job) {
-    if (job.owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
+    if (!FM.search.sameVisit(job)) { return; }
     // A focus loss can queue the close behind this failing request. Let that
     // queued operation release the session once it reaches the front.
     var closing = FM.search.closing;
@@ -2109,7 +2115,7 @@ FM.search = {
         if (!session || session.input !== input || session.owner !== job.owner) {
           var t = await FM.search.request('/searchdropdown/open?id=' + encodeURIComponent(input.id) + '&screen=' + encodeURIComponent(job.token), job);
           if (t) { if (FM.search.current(job)) { FM.core.say(t); } await FM.search.recover(job); return; }
-          if (job.owner !== FM.core.screenIdentity(FMTOKEN) || !input.isConnected) { return; }
+          if (!FM.search.sameVisit(job) || !input.isConnected) { return; }
           FM.search.session = { input: input, owner: job.owner };
           if (FM.search.current(job)) { FM.dropdown.teardown(); FM.core.dd = input.id; }
         }
@@ -2247,7 +2253,7 @@ FM.search = {
       return true;
     }
     job.promise = FM.search.enqueue(function () {
-      if (job.owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
+      if (!FM.search.sameVisit(job)) { return; }
       // A lost close reply is uncertain. Let the shared failure handler
       // re-read the screen after release, without sending another close.
       return FM.core.command('/searchdropdown/close?id=' + encodeURIComponent(owner.id), function () {
