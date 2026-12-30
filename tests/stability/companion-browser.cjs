@@ -1254,6 +1254,33 @@ async function run() {
     await reply('/speak', '');
     await body(amount('€0', false, true, true), 'offer');
     assert.equal(await focus(), 'fee');
+    const days = value => `<main><h1>Holiday</h1><label>Days <input type="number" id="days"
+      min="1" max="30" value="${value}" onchange="setvalue('days',this.value)"></label></main>`;
+    await stream('screen', 'holiday');
+    await body(days(7), 'holiday');
+    const duration = page.locator('#days');
+    await page.evaluate(() => FM.core.refresh());
+    await duration.fill('42');
+    await duration.press('Enter');
+    await reply('/setvalue?id=days&value=42&screen=holiday', 'Set to 30');
+    await reply('/speak?text=Set%20to%2030', '');
+    await reply('/body', days(7), {'X-FM-Token':'holiday'});
+    assert.equal(await duration.inputValue(), '42');
+    await body(days(30), 'holiday');
+    assert.equal(await duration.inputValue(), '30');
+    assert.equal(await focus(), 'days');
+    await duration.fill('15');
+    await duration.press('Enter');
+    await duration.fill('20');
+    await reply('/setvalue?id=days&value=15&screen=holiday', 'Set to 15');
+    await reply('/speak?text=Set%20to%2015', '');
+    await body(days(15), 'holiday');
+    assert.equal(await duration.inputValue(), '20');
+    await duration.press('Enter');
+    await reply('/setvalue?id=days&value=20&screen=holiday', 'That field is disabled.');
+    await reply('/speak?text=That%20field', '');
+    await body(days(15), 'holiday');
+    assert.equal(await duration.inputValue(), '15');
     const slider = (value, label) => '<main><h1>Speed</h1><label>Playback <input type="range" id="speed" ' +
       'min="1" max="4" step="1" value="' + value + '" aria-valuetext="' + label +
       '" onchange="setvalue(\'speed\',this.value)"></label></main>';

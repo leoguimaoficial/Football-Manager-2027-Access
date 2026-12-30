@@ -56,7 +56,7 @@ FM.core = {
     FM.core.writeLiveText(heading, score.text);
     if (score.at) heading.setAttribute('data-fm-value-at', score.at);
   },
-  // An older body must not undo a pending checkbox or slider change.
+  // An older body must not undo a pending checkbox, slider or numeric change.
   // Retire the guard only after a body fetched after the activation reply lands.
   fetchSeq: 0,
   toggles: {},
@@ -947,6 +947,16 @@ FM.core = {
           if (preserveEdit && FM.core.screenIdentity(b.t || FMTOKEN) !== FM.core.screenIdentity(FMTOKEN)) {
             preserveEdit = false;
           }
+          // Enter commits a number without moving focus. Allow the first
+          // post-reply body to reconcile a clamp or refusal, while protecting
+          // a newer draft the player has started since that submission.
+          if (preserveEdit && activeEdit.type === 'number') {
+            var numberEdit = FM.core.toggles[activeEdit.id];
+            if (numberEdit && numberEdit.owner === FM.core.screenIdentity(FMTOKEN)
+                && numberEdit.numberValue === activeEdit.value && !FM.core.toggleGuarded(activeEdit.id, seq, b.t)) {
+              preserveEdit = false;
+            }
+          }
           var passwords = new WeakMap();
           Idiomorph.morph(document.getElementById('fmroot'), b.h, { morphStyle: 'innerHTML', ignoreActiveValue: preserveEdit,
             callbacks: { beforeNodeMorphed: function (previous, next) {
@@ -1391,7 +1401,9 @@ FM.core = {
   },
   setvalue: function (id, v) {
     var field = document.getElementById(id);
-    var edit = field && field.type === 'range' && FM.core.beginValueEdit(id, FM.core.screenIdentity(FMTOKEN));
+    var edit = field && (field.type === 'range' || field.type === 'number')
+      && FM.core.beginValueEdit(id, FM.core.screenIdentity(FMTOKEN));
+    if (edit && field.type === 'number') edit.guard.numberValue = field.value;
     return FM.core.sayPost('/setvalue?id=' + encodeURIComponent(id) + '&value=' + encodeURIComponent(v)
       + '&screen=' + encodeURIComponent(FMTOKEN), null, edit);
   },
