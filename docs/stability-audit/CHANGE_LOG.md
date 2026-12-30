@@ -418,3 +418,14 @@
 - P1, origin f08ba30, candidate 36c911e. Run `node tests/stability/dropdown-browser.cjs` with the Release Navigation DLL. Use actual DropdownHtml options, press End and Enter twice before the first reply. Two /dropdown/more requests were recorded. Expected one.
 - Cause — continuation, expand and collapse lacked an outstanding request guard. Bind them to the active generation and attached select. Release the request on completion or cancellation. Keep Escape available.
 - Verification — controlled Chromium sent one request per pending operation, retained all four options and restored parent focus. A response after Escape and same-ID reopen was ignored. Lost expansion remained cancellable without replay. Forty-nine focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Full client, player and search checks passed. Release clean. Native popup lifecycle and manual NVDA pending. Rollback with git revert 36c911e.
+
+## A11Y-024 — Recover from an unavailable dropdown session
+
+- P1, origin a6bdd22, candidate 02fa7c0. Run `node tests/stability/dropdown-browser.cjs`. Expand, press Left and return the actual missing-session message. The original code removed the child without feedback or a fresh read.
+- Cause — back ignored the collapse response. Require the server confirmation before using the parent. Otherwise announce the error and use the existing uncertain-session close and full read.
+- Verification — Chromium issued one error announcement, one owner close and a fresh read. Focus returned to the updated root with Europe displayed and no active session. The normal collapse still passed. Gate 17 passed after correction of the loopback fixture. Native dropdowns and manual NVDA pending. Rollback with git revert 02fa7c0.
+
+## TEST-001 — Recognize both terminal outcomes for the interrupted request
+
+- Origin a6bdd22, candidate 4b16343. Seed 2775 failed in gate 17. The unchanged Debug fixture passed. Holding the disposable worker before its first read reproduced 10054 at the pending read after Stop. The first diagnostic kept the worker paused after restart and timed out. Releasing the pause before restart confirmed the reset and successful recovery.
+- Accept ConnectionReset only on that deliberately stopped connection. Preserve the other EOF checks, listener join, uniqueness and client count assertions. Both the forced reset and normal fixture returned exit 0 with 3328 distinct requests, zero duplicates and no live clients. No production change. Rollback with git revert 4b16343.

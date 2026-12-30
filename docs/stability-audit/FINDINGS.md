@@ -243,3 +243,11 @@ P1, FM.dropdown.syncValue. A change while the list was open disappeared on Escap
 ## RACE-033 — Repeated keys start overlapping dropdown level changes
 
 P1, FM.dropdown. Two Enter presses submitted two requests for the same remaining options. A late submenu response could still target the same id after a reopen. Fixed in 36c911e.
+
+## A11Y-024 — Submenu refusal is treated as a successful close
+
+P1, FM.dropdown.back. A failed collapse silently exposed a stale parent and kept the dead session active. Fixed in 02fa7c0.
+
+## TEST-001 — A loopback shutdown can reset an incomplete connection
+
+P2, test fixture. Windows reported 10054 during a deliberately interrupted request. Fixed in 4b16343. This is a test correction outside the count of product defects.
