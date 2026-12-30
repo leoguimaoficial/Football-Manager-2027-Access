@@ -706,14 +706,15 @@ internal static class MatchBallLocation
         int userTeam = Convert.ToInt32(_userTeamId.GetValue(match));
         int refTeam = userTeam >= 0 ? userTeam : 0;   // reference is the user's team, else home (id 0)
         bool inReplay = ReadInReplay(mType, match);
-        if (!CanReadEventWindow(afterIndex, last, inReplay)) return default;
+        // A partial list cannot establish the playback bookmark. Advancing it
+        // past the readable tail would skip the missing events on the next tick.
+        if (last >= list.Count || !CanReadEventWindow(afterIndex, last, inReplay)) return default;
 
         bool crossed = false, forRef = false;
         int goalSlice = 0;
-        if (afterIndex >= 0)
+        if (afterIndex >= 0 && afterIndex < last)
         {
-            int hi = Math.Min(last, list.Count - 1);
-            for (int i = afterIndex + 1; i <= hi; i++)
+            for (int i = afterIndex + 1; i <= last; i++)
             {
                 var ev = list[i];
                 var id = ev.CommentaryEventID;
@@ -817,16 +818,15 @@ internal static class MatchBallLocation
         int userTeam = Convert.ToInt32(_userTeamId.GetValue(match));
         int refTeam = userTeam >= 0 ? userTeam : 0;
         bool inReplay = ReadInReplay(mType, match);
-        if (!CanReadEventWindow(afterIndex, last, inReplay)) return default;
+        if (last >= list.Count || !CanReadEventWindow(afterIndex, last, inReplay)) return default;
 
         bool occurred = false, forRef = false;
         var kind = Navigation.RestartKind.None;
         bool putOccurred = false;
         int putSlice = 0;
-        if (afterIndex >= 0)
+        if (afterIndex >= 0 && afterIndex < last)
         {
-            int hi = Math.Min(last, list.Count - 1);
-            for (int i = afterIndex + 1; i <= hi; i++)
+            for (int i = afterIndex + 1; i <= last; i++)
             {
                 var ev = list[i];
                 var id = ev.CommentaryEventID;
@@ -916,14 +916,13 @@ internal static class MatchBallLocation
         int userTeam = Convert.ToInt32(_userTeamId.GetValue(match));
         int refTeam = userTeam >= 0 ? userTeam : 0;
         bool inReplay = ReadInReplay(mType, match);
-        if (!CanReadEventWindow(afterIndex, last, inReplay)) return default;
+        if (last >= list.Count || !CanReadEventWindow(afterIndex, last, inReplay)) return default;
 
         bool occurred = false, forRef = false;
         int slice = 0;
-        if (afterIndex >= 0)
+        if (afterIndex >= 0 && afterIndex < last)
         {
-            int hi = Math.Min(last, list.Count - 1);
-            for (int i = afterIndex + 1; i <= hi; i++)
+            for (int i = afterIndex + 1; i <= last; i++)
             {
                 var ev = list[i];
                 if (!IsGoodDefence(ev.CommentaryEventID)) continue;
@@ -1002,14 +1001,13 @@ internal static class MatchBallLocation
 
         int last = Convert.ToInt32(_lastEventIndex.GetValue(match));
         bool inReplay = ReadInReplay(mType, match);
-        if (!CanReadEventWindow(afterIndex, last, inReplay)) return default;
+        if (last >= list.Count || !CanReadEventWindow(afterIndex, last, inReplay)) return default;
 
         bool kickOccurred = false, headerOccurred = false;
         int kickSlice = 0, headerSlice = 0;
-        if (afterIndex >= 0)
+        if (afterIndex >= 0 && afterIndex < last)
         {
-            int hi = Math.Min(last, list.Count - 1);
-            for (int i = afterIndex + 1; i <= hi; i++)
+            for (int i = afterIndex + 1; i <= last; i++)
             {
                 var ev = list[i];
                 var id = ev.CommentaryEventID;
@@ -1063,9 +1061,9 @@ internal static class MatchBallLocation
         int refTeam = Convert.ToInt32(_userTeamId.GetValue(match));
         refTeam = refTeam >= 0 ? refTeam : 0;
 
-        int hi = Math.Min(last, list.Count - 1);
-        int lo = Math.Max(0, hi - LatestRestartScanBack);
-        for (int i = hi; i >= lo; i--)
+        if (last < 0 || last >= list.Count) return false;
+        int lo = Math.Max(0, last - LatestRestartScanBack);
+        for (int i = last; i >= lo; i--)
         {
             var k = ClassifyRestart(list[i].CommentaryEventID);
             if (k == Navigation.RestartKind.None) continue;
@@ -1163,14 +1161,13 @@ internal static class MatchBallLocation
         int userTeam = Convert.ToInt32(_userTeamId.GetValue(match));
         int refTeam = userTeam >= 0 ? userTeam : 0;
         bool inReplay = ReadInReplay(mType, match);
-        if (!CanReadEventWindow(afterIndex, last, inReplay)) return default;
+        if (last >= list.Count || !CanReadEventWindow(afterIndex, last, inReplay)) return default;
 
         bool occurred = false, forRef = false;
         int slice = 0;
-        if (afterIndex >= 0)
+        if (afterIndex >= 0 && afterIndex < last)
         {
-            int hi = Math.Min(last, list.Count - 1);
-            for (int i = afterIndex + 1; i <= hi; i++)
+            for (int i = afterIndex + 1; i <= last; i++)
             {
                 var ev = list[i];
                 if (!IsTurnover(ev.CommentaryEventID)) continue;
