@@ -471,3 +471,14 @@ EXP-022 and EXP-023 from codex/stability-attribute-chart at cbe944b integrated a
 - {"seed":3367,"count":10000,"totals":[1268,1200,1244,1274,1284,1257,1227,1246],"reads":13739,"updates":18778,"maxRetained":2}
 - elapsedMs=5025 rounds=218 executed=1408 expected=1408 expired=144 rejected=192 thrown=30 peak=8 pending=0 p95ms=33.672 handles=268 privateBytes=10989568 cpuMs=359 gc2=0
 - {"seed":3369,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Integration 16 — 914ef53
+
+EXP-024 and EXP-025 from codex/stability-mentoring-matrix at 20c9cdb integrated at 914ef53. 50 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 7ff1fccf3029f56d26585c6b2299df45db70d654. Logs artifacts/stability-gatemerge16-*.log and stability-merge16-build.log. All fifteen mentoring cases passed. The integration exposed hidden container, incomplete player and deep relationship errors. It retains the original controls for unresolved links or incomplete graphs and still recognizes a deep decorative leaf.
+
+- seed=3370 frames=50000 valid=19946 rejected=30054 elapsedMs=439
+- seed=3372 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4578 handles=275
+- {"seed":3373,"count":2000,"totals":[200,251,265,239,249,254,265,277],"pauses":0,"idleMs":0,"reads":3735,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3036.0527}
+- {"seed":3374,"count":10000,"totals":[1237,1282,1240,1289,1238,1241,1213,1260],"reads":13665,"updates":18741,"maxRetained":2}
+- elapsedMs=5017 rounds=214 executed=1336 expected=1336 expired=200 rejected=176 thrown=21 peak=8 pending=0 p95ms=35.603 handles=264 privateBytes=10768384 cpuMs=297 gc2=0
+- {"seed":3376,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
