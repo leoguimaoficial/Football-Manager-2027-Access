@@ -1687,3 +1687,7 @@ P1 model. Controller and label exceptions escaped even after the correct index w
 ## A11Y-090 — A delayed Continue reply consumed the inbox focus window before the new message arrived
 
 P1 controlled Companion, FM.core.command and FM.msgview.beginContinue. A delayed accepted command exhausted the 2500 ms budget before the first authoritative body. Keep the original window and start it only on acknowledgment. Preserve owner, user intent and refusal handling. Fixed in 8188e25.
+
+## RACE-182 — Continue could report failure after the native flow advanced
+
+P1 model. A callback exception escaped on both ribbon entry points even after processing began or a message opened. Check native flow changes after the recorded dispatch, a newly opened message or processing state. Preserve the existing duplicate guard and leave an unobserved action unconfirmed. Fixed in af54a0d.

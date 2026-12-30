@@ -1563,3 +1563,14 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4505,"count":10000,"totals":[1233,1264,1261,1311,1225,1274,1171,1261],"reads":13573,"updates":18767,"maxRetained":2}
 - elapsedMs=5041 rounds=242 executed=1480 expected=1480 expired=240 rejected=216 thrown=22 peak=8 pending=0 p95ms=33.503 handles=295 privateBytes=11153408 cpuMs=234 gc2=0
 - {"seed":4507,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate ribbon-result — af54a0d
+
+96 commands and Release passed. 1767 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 17-case Continue model checked the shortcut and rendered-button entry points. Staged tree df71b0dc085b68c3ea65a6644aca457f24613e39. Logs artifacts/stability-gateribbon-result-*.log and stability-ribbon-result-build.log.
+
+- seed=4537 frames=50000 valid=20240 rejected=29760 elapsedMs=411
+- seed=4539 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4579 handles=275
+- {"seed":4540,"count":2000,"totals":[268,257,250,229,226,245,260,265],"pauses":0,"idleMs":0,"reads":3750,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":2998.5953}
+- {"seed":4541,"count":10000,"totals":[1236,1259,1256,1201,1227,1274,1271,1276],"reads":13775,"updates":18784,"maxRetained":2}
+- elapsedMs=5043 rounds=242 executed=1448 expected=1448 expired=248 rejected=240 thrown=24 peak=8 pending=0 p95ms=37.197 handles=304 privateBytes=11141120 cpuMs=500 gc2=0
+- {"seed":4543,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
