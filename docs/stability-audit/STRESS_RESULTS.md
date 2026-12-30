@@ -877,3 +877,14 @@ In the 200-row throttled runs, the median accessibility measurements overlapped 
 ## Mixed form actions — 3f76338
 
 The Chromium client on 8982ee4 passed `node tests/stability/form-browser.cjs 3666 10000` in 54.324 s. The harness exercised 3,252 text, 3,403 numeric and 3,345 protected inputs. All 64 ordered pairs of eight modes occurred, including refusal, missing, changed and disabled buttons, a failed write and a body-only round trip. The 65,932 checks included POST ownership, no synthetic secret in the URL, no duplicate press, retained focus and zero pending action guards. Exactly 2,487 of the 10,000 sequences authorized an activation and 2,487 went to the controlled transport. Earlier seeds 3664 and 3665 passed 256, 512 and 10,000 sequences. Logs artifacts/stability-form-mixed*.log. No account, live form or business action was used.
+
+## Combined gate companionRetry — 4bbbbab
+
+75 commands and Release passed. 1756 mod, seven script suites, 73 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The standalone Companion Release project built against the pinned WebView2 dependency. The controlled startup fixture passed eight cases including 1,000 slow retry cycles at seed 3680. Mixed form seed 3665 passed 512 cases. Staged tree e03efa9d5b94d6995b17fb8a1c1d2871dd546f0b. Logs artifacts/stability-gatecompanionRetry-*.log and stability-companionRetry-build.log.
+
+- seed=3683 frames=50000 valid=19959 rejected=30041 elapsedMs=420
+- seed=3685 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4722 handles=275
+- {"seed":3686,"count":2000,"totals":[247,255,238,256,222,278,243,261],"pauses":0,"idleMs":0,"reads":3762,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3028.693}
+- {"seed":3687,"count":10000,"totals":[1347,1253,1239,1222,1195,1181,1299,1264],"reads":13794,"updates":18664,"maxRetained":2}
+- elapsedMs=5039 rounds=223 executed=1376 expected=1376 expired=176 rejected=232 thrown=26 peak=8 pending=0 p95ms=33.610 handles=289 privateBytes=10719232 cpuMs=234 gc2=0
+- {"seed":3689,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

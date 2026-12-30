@@ -1780,3 +1780,15 @@ Run `node --test tests/companion/command-method.test.cjs` and `node tests/stabil
 ## STAB-005 — Bound unknown sprite diagnostics while preserving every spoken fallback
 
 Run `./.tools/dotnet/dotnet.exe test FM27Access.Tests --filter FullyQualifiedName~ConvertSpriteTagsTests`. The first run recorded 10,000 warnings for the same name (artifacts/stability-sprite-warning-before.log). After, repeated and concurrent reads logged once per name. The first 64 distinct names and a summary were recorded, with 11,512 correct fallback strings. A subsequent registration supplied the known name. See artifacts/stability-sprite-warning-final.log. Captured warnings only, with no real game log or voice. Rollback with git revert 8982ee4.
+
+## STAB-006 — Run one Companion startup retry per failed navigation
+
+The controlled timer issued further navigations while the retry was still in progress. Thirty extra ticks now leave exactly one retry in flight. A subsequent real failure schedules another attempt and fixed targets never retry. Run `pwsh -NoProfile -File tests/stability/companion-startup.ps1`. The initial mock needed a property for the warnings-as-errors policy. See artifacts/stability-startup-model-red.log and stability-startup-model-final.log. No WebView2 process or game was launched. Rollback with git revert 4bbbbab.
+
+## RACE-139 — Match navigation completion to the current attempt
+
+The stale completion formerly restarted the successful page. A thousand delayed completion cases at seed 3680 passed after matching the attempt. Run `pwsh -NoProfile -File tests/stability/companion-startup.ps1`. The initial mock needed a property for the warnings-as-errors policy. See artifacts/stability-startup-model-red.log and stability-startup-model-final.log. No WebView2 process or game was launched. Rollback with git revert 4bbbbab.
+
+## RACE-140 — Stop pending navigation during disposal
+
+The timer fixture attempted another navigation after disposal began. The corrected case disables the timer without navigating. The async initialization guard is covered by source inspection and compilation. Run `pwsh -NoProfile -File tests/stability/companion-startup.ps1`. The initial mock needed a property for the warnings-as-errors policy. See artifacts/stability-startup-model-red.log and stability-startup-model-final.log. No WebView2 process or game was launched. Rollback with git revert 4bbbbab.

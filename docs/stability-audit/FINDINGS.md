@@ -1335,3 +1335,15 @@ P0 model, FM.core.setvalue. Tab submitted the holiday day count and Enter immedi
 ## STAB-005 — Repeated live captions flooded the warning log
 
 P2, TextFilters.ConvertSpriteTags. The speech and HTML cleaning paths issued a warning on every read of the same unknown sprite. Keep a bounded case-insensitive set of names and one overflow notice. Preserve known names and the fallback text. Fixed in 8982ee4.
+
+## STAB-006 — A slow navigation could be replaced by another retry
+
+P1 model, CompanionApp Program. The retry timer continued firing while the previous navigation was in flight. Slow initial loads could therefore be restarted repeatedly. Stop the timer before navigating and rearm on the current failure only. Fixed in 4bbbbab.
+
+## RACE-139 — A stale completion could restart a successful page
+
+P1 model, CompanionApp Program. A late failure from an earlier navigation restarted the timer after a newer success. Track the WebView2 navigation id and ignore superseded completions. Fixed in 4bbbbab.
+
+## RACE-140 — A pending retry could navigate a closing Companion
+
+P2 model, CompanionApp Program. A queued timer could navigate while the form was disposing. Check form lifetime before navigation, completion handling and after asynchronous initialization. Fixed in 4bbbbab.
