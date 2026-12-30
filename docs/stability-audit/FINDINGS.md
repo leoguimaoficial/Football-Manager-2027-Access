@@ -1483,3 +1483,11 @@ P1 offline, GameDiscoveryService.Discover. InvalidDataException from a rejected 
 ## BUG-066 — Damaged Epic records interrupted discovery or supplied an empty location
 
 P2 offline, GameDiscoveryService.EpicPaths. A JSON value of the wrong type threw during enumeration. A blank path was returned as a location. Read only object records with a string title and nonblank string path. Fixed in 7a0ffd2.
+
+## BUG-067 — A missing update helper process was treated as a successful launch
+
+P1 offline, InstallerUpdateService.StageAsync. Process.Start could return null and the installer would close without handing off to an update process. Enter the existing failed-stage cleanup when launch returns no process. Fixed in 8c19b6d.
+
+## BUG-068 — An invalid helper receipt interrupted installer startup
+
+P1 offline, InstallerUpdateService.CleanupCompletedHelper. A null document raised InvalidDataException and a missing helper name caused a null argument exception before InstallerForm was constructed. Reject incomplete metadata before checking the name and include invalid data in the cleanup filter. Fixed in 8c19b6d.

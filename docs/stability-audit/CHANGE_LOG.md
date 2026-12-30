@@ -1928,3 +1928,11 @@ Origin 73343b1. Run `pwsh -NoProfile -File tests/stability/installer-discovery.p
 ## BUG-066 — Skip Epic records without a usable name and location
 
 Origin 73343b1. Run the installer tests with FullyQualifiedName~DamagedEpicManifest. A null, array, number, Boolean path or whitespace path originally interrupted or polluted the result. All five inputs now leave the valid game visible in the accented path fixture. See artifacts/stability-epic-before.log and stability-epic-after.log. Rollback with git revert 7a0ffd2.
+
+## BUG-067 — Require a started helper before leaving the installer
+
+Origin 7a0ffd2. Run `pwsh -NoProfile -File tests/stability/installer-update.ps1`. The simulated helper returned null and the call reported success with the staged executable still present. The corrected path rejects both a null process and an exception, preserving the current binary. A successful start retains the staged helper. The fixture uses a fake process and a local HTTP handler. See artifacts/stability-stage-before.log and stability-stage-after.log. Rollback with git revert 8c19b6d.
+
+## BUG-068 — Preserve invalid helper receipts and continue opening the installer
+
+Origin 7a0ffd2. Run the same fixture. A null document and missing name no longer interrupt cleanup. The modified helper remains in place and an exact helper is removed once. The synthetic test verified the target bytes in all cases. See artifacts/stability-stage-before.log and stability-stage-after.log. A live process check remains open. Rollback with git revert 8c19b6d.

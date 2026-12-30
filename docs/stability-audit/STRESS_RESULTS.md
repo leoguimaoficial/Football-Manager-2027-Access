@@ -1203,3 +1203,14 @@ The isolated installer test used `pwsh -NoProfile -File artifacts/stability-payl
 - {"seed":4056,"count":10000,"totals":[1270,1302,1237,1228,1310,1243,1189,1221],"reads":13694,"updates":18652,"maxRetained":2}
 - elapsedMs=5033 rounds=218 executed=1360 expected=1360 expired=176 rejected=208 thrown=16 peak=8 pending=0 p95ms=34.563 handles=262 privateBytes=10772480 cpuMs=234 gc2=0
 - {"seed":4058,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate stageHelper — 8c19b6d
+
+84 commands and Release passed. 1765 mod, seven script suites, 99 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The isolated installer fixture verified three helper launches, four cleanup cases and eight replacement rollback and retry pairs. Staged tree 63e75c70d2602ff1f3cb506fc0c4e450417a865e. Logs artifacts/stability-gatestageHelper-*.log and stability-stageHelper-build.log.
+
+- seed=4064 frames=50000 valid=19816 rejected=30184 elapsedMs=434
+- seed=4066 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4572 handles=275
+- {"seed":4067,"count":2000,"totals":[236,270,262,236,247,264,232,253],"pauses":0,"idleMs":0,"reads":3738,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3065.2289}
+- {"seed":4068,"count":10000,"totals":[1214,1279,1221,1289,1284,1262,1230,1221],"reads":13750,"updates":18731,"maxRetained":2}
+- elapsedMs=5026 rounds=217 executed=1360 expected=1360 expired=208 rejected=168 thrown=23 peak=8 pending=0 p95ms=37.030 handles=280 privateBytes=10911744 cpuMs=422 gc2=0
+- {"seed":4070,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
