@@ -1168,7 +1168,14 @@ FM.core = {
       move.inFlight = true;
       var sent = send();
       if (!sent || typeof sent.then !== 'function') { move.inFlight = false; return sent; }
-      return sent.finally(function () {
+      return sent.then(function (reply) {
+        // Native Back/Forward and the history route return an empty string
+        // on success. A refusal cannot own a later, unrelated navigation.
+        if (typeof reply === 'string' && reply && FM.core.historyMove === move) {
+          FM.core.historyMove = null;
+        }
+        return reply;
+      }).finally(function () {
         move.inFlight = false;
         // New input may cancel the focus handoff. Still release a screen
         // update already requested by the game, without restoring old focus.

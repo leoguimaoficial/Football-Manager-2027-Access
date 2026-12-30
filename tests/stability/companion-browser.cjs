@@ -1119,6 +1119,26 @@ async function run() {
     await speed(105, 3, '1.5x');
     assert.equal(await page.locator('#speed').inputValue(), '3');
     assert.equal(await page.locator('#speed').getAttribute('aria-valuetext'), '1.5x');
+    await stream('screen', 'history-refusal');
+    await body(history, 'history-refusal');
+    for (const [key, path] of [['Alt+BracketLeft','/history?dir=back'], ['Enter','/activate?id=back']]) {
+      await page.locator('#back').focus();
+      await page.keyboard.press(key);
+      await reply(path, 'back not available');
+      await reply('/speak?text=back%20not%20available', '');
+      await body(history, 'history-refusal');
+      assert.equal(await focus(), 'back');
+      assert.equal(await page.evaluate(() => FM.core.historyMove), null);
+    }
+    await page.keyboard.press('Alt+BracketRight');
+    await reply('/history?dir=forward','forward not available');
+    await reply('/speak?text=forward%20not%20available','');
+    await body(history, 'history-refusal');
+    assert.equal(await page.evaluate(() => FM.core.historyMove), null);
+    await page.keyboard.press('Alt+BracketLeft');
+    await reply('/history?dir=back','');
+    await body(history, 'history-refusal');
+    assert.equal(await page.evaluate(() => FM.core.historyMove?.direction), 'back');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
