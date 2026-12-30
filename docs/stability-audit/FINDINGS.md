@@ -735,3 +735,7 @@ P1, PitchNameLookup.FindShirt. A missing ancestor indicator caused a null derefe
 ## EXP-017 — A player action can bypass identity checks
 
 P0, PitchActionHandle and PitchMoveSourceHandle. Without a movement phase, a role command reached a different person. A missing person or reference also allowed the action. Candidate b8a9959 on codex/stability-pitch-identity.
+
+## A11Y-071 — A pitch menu offers a movement without an available source
+
+P1, FM.pitch.openActions and doAction. A cell with no movement handle exposed Change pitch position as an enabled menu item. A missing role had no feedback. Fixed in f75f24e.
