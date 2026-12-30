@@ -403,3 +403,7 @@ P1, FM.core.historyCommand. A refused Back or Forward remained eligible to resto
 ## RACE-045 — A pending menu blocks the next visit to the squad
 
 P1, FM.contextmenu.open. A pending menu on Ana blocked a new menu on Bia after leaving the squad and returning to it. Fixed in cc878e2.
+
+## RACE-046 — Activation feedback from an earlier visit interrupts a form
+
+P1, FM.core.act, actradio, sayPost and command. Three previous responses interrupted the new form when the player returned to the same screen. Fixed in 2f14d0e.

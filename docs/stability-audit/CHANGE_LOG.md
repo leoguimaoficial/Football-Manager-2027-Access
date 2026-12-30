@@ -657,3 +657,9 @@
 - P1, origin dab54ab, candidate cc878e2. Run `node tests/stability/companion-browser.cjs`. Request Ana’s menu, visit another profile, return and request Bia’s menu. Only four of five expected total gestures reached transport.
 - Cause — the guard used the screen identity alone. Include the visit revision in duplicate suppression and feedback ownership.
 - Verification — the new menu opened. The original refusal and an old failed response were quiet. A fixture edit was initially inserted before an existing count assertion. Moving that new case to the end preserved the original check and the full fixture passed. 69 focused, 224 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2853 and player panel fixture passed. Release clean. Native menu and manual NVDA pending. Rollback with git revert cc878e2.
+
+## RACE-046 — Validate the visit before handling command feedback
+
+- P1, origin 32e6ccd, candidate 2f14d0e. Run `node tests/stability/companion-browser.cjs`. Start a button, radio and text action, navigate away and return. Deliver all three responses. Speech requests rose from 49 to 52 and refresh began.
+- Cause — callbacks checked only the native token. Require its current event revision for feedback while still releasing each command’s own bookkeeping.
+- Verification — the stale responses and transport failure were quiet. A current answer after a names update remained audible. Gate 30 passed. Native form behavior and manual NVDA pending. Rollback with git revert 2f14d0e.

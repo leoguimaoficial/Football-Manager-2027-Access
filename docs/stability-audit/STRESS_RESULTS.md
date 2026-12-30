@@ -110,3 +110,5 @@ Client 4a5cd8c, SHA256 880A12DAA6FE3BE961C0177A9B989B924AFE8DDD36912FD0DD17C2CFE
 | 4 | 128 | 26711.5 | 6.7 | 13.8 | 1671 | 2367200–4453288 | 159145984 | 33392 | 169 |
 
 CPU throttling applies to the renderer. The V8 old-space setting limits the browser heap configuration. The observed live heap remained under 5 MB, so these runs establish correctness under the configured limits without demonstrating exhaustion. The timings cover synthetic transitions with controlled responses. No native or whole-system benchmark.
+
+Thirtieth cumulative gate at 2f14d0e. Release clean, 1720 mod, seven script suites, 73 installer, 224 JS, nine distribution, 20 guide languages, eleven Chromium fixtures, listener lifecycle and failed-response checks passed. Seed 2854 passed 50,000 frames (19,917 valid and 30,083 expected rejections). Seed 2855 passed 10,000 panel responses. Seed 2856 passed 3328 loopback requests without duplicates or retained clients. Seed 2857 passed 2000 transitions. Cumulative diff check passed.
