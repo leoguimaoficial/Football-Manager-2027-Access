@@ -46,7 +46,7 @@ internal sealed class InstallerForm : Form
         bool seedGuide = !File.Exists(localGuide) || !File.Exists(originPath);
         if (!seedGuide)
             try { var origin = Distribution.Read<GuideOrigin>(originPath); seedGuide = origin.Source == "bundled" && origin.Sha256 == Distribution.Hash(localGuide); }
-            catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException) { seedGuide = true; }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException) { seedGuide = true; }
         if (seedGuide)
         {
             Directory.CreateDirectory(cache);

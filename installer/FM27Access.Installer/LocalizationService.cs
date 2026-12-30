@@ -27,7 +27,8 @@ public sealed class LocalizationService
         Languages = resources.Select(r => new Language(r.Key, r.Value["languageName"])).OrderBy(l => l.Name).ToArray();
         string detected = CultureInfo.CurrentUICulture.Name;
         if (File.Exists(preference))
-            try { detected = Distribution.Read<string>(preference); } catch (Exception ex) when (ex is IOException or JsonException) { }
+            try { detected = Distribution.Read<string>(preference); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException) { }
         Set(detected, false);
     }
     public void Set(string code, bool persist = true)
