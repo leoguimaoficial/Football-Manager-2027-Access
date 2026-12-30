@@ -4904,9 +4904,11 @@ document.addEventListener('keydown', function (e) {
   // Pressing the modifier of a history chord is not a new cursor choice. Keep
   // the preceding handoff intact until the actual key (Tab, bracket, etc.).
   if (e.key === 'Alt' || e.key === 'Control' || e.key === 'Shift' || e.key === 'Meta') { return; }
-  // A held history key must not clear the original handoff or send another
+  // A held shortcut must not clear the original handoff or send another
   // navigation command. A fresh press still chooses a new direction.
-  if (e.repeat && e.altKey && !e.ctrlKey && !e.metaKey && FM.nav.history[e.code]) {
+  if (e.repeat && !e.metaKey && (
+      (e.altKey && !e.ctrlKey && (FM.nav.history[e.code] || FM.nav.MAP[e.code] || e.code === 'KeyH'))
+      || (e.ctrlKey && !e.altKey && !e.shiftKey && FM.bookmarks.slotFor(e.code)))) {
     e.preventDefault();
     return;
   }

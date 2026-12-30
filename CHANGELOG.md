@@ -44,6 +44,7 @@ Version 0.1.0 is the first public release.
 - Keep your chosen focus after a player role update and return to the card if the menu becomes unavailable while you are inside it.
 - Keep a new player menu open and preserve keyboard focus when an earlier close request finishes late.
 - Keep a held Back or Forward key from skipping multiple screens or interrupting focus restoration.
+- Open Calendar, the vacation dialog or a bookmark only once per held shortcut.
 
 ## [0.10.0] - 2026-12-29
 

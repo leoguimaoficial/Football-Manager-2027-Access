@@ -276,6 +276,21 @@ async function run() {
       await reply(path, '');
       await body(history, 'history');
     }
+    const heldCounts = {};
+    for (const [modifier, key, path] of [
+      ['Alt','h','/holiday'], ['Alt','c','/nav?target=calendar'], ['Control','1','/bookmark?slot=1']
+    ]) {
+      await page.keyboard.down(modifier);
+      await page.keyboard.down(key);
+      await page.keyboard.down(key);
+      await page.keyboard.down(key);
+      await page.keyboard.up(key);
+      await page.keyboard.up(modifier);
+      heldCounts[path] = await page.evaluate(path => requests.filter(r => r.url === path).length, path);
+      await reply(path, path.startsWith('/bookmark') ? 'Opening Inbox' : '');
+      await body(inbox, 'inbox');
+    }
+    assert.deepEqual(heldCounts, {'/holiday':1, '/nav?target=calendar':1, '/bookmark?slot=1':1});
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);
