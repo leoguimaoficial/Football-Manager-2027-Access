@@ -1071,3 +1071,11 @@ P1, FM.player.select. The first experimental guard released a command after the 
 ## EXP-051 — An activation follows a recycled id to another player
 
 P0 model, FM.core.requestText. A same-page replacement changed the visible name behind a queued command. The prototype rejects a changed or unavailable target before dispatch. Candidate 2817c7a on codex/stability-card-leaf.
+
+## RACE-108 — A stale settings page erases a persistence warning
+
+P1, FM.soundsettings. A body started before a failed write erased the visible persistence warning when it arrived. The write result now survives that single stale read. Fixed in cb7c5d2.
+
+## RACE-109 — A stale settings page restores a resolved warning
+
+P1, FM.soundsettings. A previously failed write was followed by a successful master change, yet an older body restored the old warning. The pending read now respects the successful write. Fixed in cb7c5d2.

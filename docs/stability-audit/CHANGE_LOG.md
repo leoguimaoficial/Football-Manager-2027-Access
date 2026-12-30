@@ -1509,3 +1509,13 @@
 ## EXP-051 — Recheck a queued target after a player leaf
 
 - P0 model, origin dc81d16, intermediate guard. Replace Open player A with Open player B under the same id while a root selection is pending. The intermediate guard dispatched /activate?id=target (artifacts/stability-leaf-target-before.log). Preserve visible and accessible names and native command context. Reject a missing or disabled target. The 67-case suite passed, including a matching replacement and five changed cases. All 30 isolated checks and Release passed. Native row identity can still be ambiguous if labels and contexts agree. Qualify rapid actions, native menu teardown, timing, speech, and held and distinct input with FM27 and NVDA before considering integration. Rollback with git revert 2817c7a.
+
+## RACE-108 — Carry a failed sound write through the older read
+
+- P1, origin dc81d16. In `node tests/stability/companion-browser.cjs` edit the pressure switch, hold a body read, then deliver the failure notice before the body. A subsequent morph removed the warning even though the change was only for the current session. Expected one notice, observed zero (artifacts/stability-sound-warning-before.log).
+- Save the notice and the current fetch sequence while a read is active. Reapply it once after replacement in restoreEdits. Preserve the original spoken warning, live changes and user focus. A later body remains authoritative. Rollback with git revert cb7c5d2.
+
+## RACE-109 — Keep the confirmed sound save visible after replacement
+
+- P1, origin dc81d16. The same fixture starts a full replacement before the master save succeeds. A late body still containing the warning restored it. The combined original returned an empty notice list on failure and one visible warning on success instead of one and zero (artifacts/stability-sound-warning-both-before.log).
+- Keep the successful removal through the in-flight body only. Subsequent authoritative failure remains readable. Three distinct writes, exact slider focus, current volume, checkbox and keyboard behavior passed. All 31 cumulative checks and Release passed. Controlled browser and silent Web Audio only. Native storage, WebView2 and NVDA remain pending. Compare a fixed table workload against the baseline next. Rollback with git revert cb7c5d2.
