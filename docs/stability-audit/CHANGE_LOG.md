@@ -2184,3 +2184,11 @@ Origin e2fbd78. Run `./.tools/dotnet/dotnet.exe test FM27Access.Tests -c Release
 ## RACE-190 — Keep the loading screen active during the keyboard Continue jump
 
 The same six cases now keep focus on the loading screen until the deferred squad opens exactly once. The jump and both directions work again afterwards. The first green run exposed an omitted squad in the fixture open-panel list. With that list corrected, the six tests failed against the original source and all 47 focused tests passed on the candidate. See artifacts/stability-loading-red2.log and stability-loading-green2.log. Native timing and NVDA remain pending. Rollback with git revert 04ffa05.
+
+## RACE-191 — Retry the changed value on the original control
+
+Origin 04ffa05. Run `pwsh -NoProfile -File tests/stability/step-confirmation.ps1`. In both directions the first read failed after one native click. The same happened when the click itself threw after dispatch. The model now returns the changed caption on the second read. Persistent failures stop after 19 reads on this clock, with one click and no success claim. See artifacts/stability-step-reads-red.log and stability-step-reads-green.log. Rollback with git revert 9ed1554.
+
+## RACE-192 — Confirm the new caption on the same search condition
+
+The original failed 12 of 56 cases across the two paths. The same 56 now pass. A screen or rule change during the first read stopped further observation. A disposed control received only one read. Unavailable, disabled and missing-baseline paths sent no click. Native search and speech remain pending. Rollback with git revert 9ed1554.

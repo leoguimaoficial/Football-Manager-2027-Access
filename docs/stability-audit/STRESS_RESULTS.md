@@ -1787,3 +1787,14 @@ The client at 8188e25 can treat a previously visible row as newly arrived when i
 The 25-case probe `node artifacts/stability-unbound-recycled.cjs` recorded 12 mismatched expectations in artifacts/stability-unbound-final-baseline.log. Its exit status alone reports completion of the probe. The isolated first variant retained the old id but missed three recycled-origin cases. The revised in-memory candidate passed 25 of 25 in `node artifacts/stability-inbox-variant4.cjs`, log artifacts/stability-unbound-variant4.log. It accounts for unresolved prior rows, waits for enough distinct native identities to establish an arrival and still follows the original record when the first row remains ambiguous. The expanded 33-case regression passed with `node artifacts/stability-inbox-variant5.cjs`, log artifacts/stability-unbound-regression.log.
 
 The proposed patch is in artifacts/stability-unbound-pending.txt, SHA256 939BB72099B3E1B00C8F336061209389A14136A42213D6F82BA8E09B3B5F9489. It is pending the frozen client run, a separate local branch, targeted red and green comparisons, a complete regression and Release build. No change to the measured client. Actual message visibility and NVDA qualification remain open.
+
+## Combined gate step-readback — 9ed1554
+
+97 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 56 adjustment checks passed. The frozen browser continued during this independent build and regression. Staged tree 27c03667ed87a0bf00e0682d155ce9a661506066. Logs artifacts/stability-gatestep-readback-*.log and stability-step-readback-build.log.
+
+- seed=4671 frames=50000 valid=19742 rejected=30258 elapsedMs=401
+- seed=4673 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4552 handles=275
+- {"seed":4674,"count":2000,"totals":[248,212,241,262,260,255,231,291],"pauses":0,"idleMs":0,"reads":3759,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3042.8962}
+- {"seed":4675,"count":10000,"totals":[1231,1241,1257,1278,1223,1258,1258,1254],"reads":13745,"updates":18785,"maxRetained":2}
+- elapsedMs=5012 rounds=213 executed=1360 expected=1360 expired=128 rejected=216 thrown=23 peak=8 pending=0 p95ms=33.518 handles=268 privateBytes=10620928 cpuMs=391 gc2=0
+- {"seed":4677,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

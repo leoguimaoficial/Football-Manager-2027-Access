@@ -1739,3 +1739,11 @@ P1 navigation model. Ctrl+Left or Ctrl+Right moved the cursor to an underlying p
 ## RACE-190 — A Continue jump can leave later panels deferred
 
 P1 navigation model. Shift+Tab moved to the ribbon during loading. The normal closing event removed the old panel without releasing the loading state. Keep the previous owner until close or dismissal. Fixed in 04ffa05.
+
+## RACE-191 — A temporary combobox read error can hide a committed adjustment
+
+P1 model. ServerHandles.Step treated the first interrupted caption read as a failed adjustment even when the change had already landed. Observe the same control within its existing budget and keep the screen and handle checks. Fixed in 9ed1554.
+
+## RACE-192 — A search condition can report failure after a committed adjustment
+
+P1 model. ConditionRowHandle.Step returned a generic failure after a transient read. The shared observation retries the caption only after validating the original rule and column. Fixed in 9ed1554.
