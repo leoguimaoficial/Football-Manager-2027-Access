@@ -1656,3 +1656,11 @@ The five screen families ran 617, 629, 655, 619, 622 times in message, form, Cal
 - {"seed":4631,"count":10000,"totals":[1219,1292,1193,1296,1267,1287,1211,1235],"reads":13695,"updates":18727,"maxRetained":2}
 - elapsedMs=5032 rounds=246 executed=1480 expected=1480 expired=256 rejected=232 thrown=17 peak=8 pending=0 p95ms=33.241 handles=303 privateBytes=11075584 cpuMs=469 gc2=0
 - {"seed":4633,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Calendar heading navigation on the game window — e2fbd78
+
+The controlled navigation probe used the Release Navigation assembly, the shipped panel profiles and the test host from the mod suite. Run `./.tools/dotnet/dotnet.exe run --project artifacts/stability-calendar-h/probe.csproj -c Release`. The disposable probe source is under artifacts/stability-calendar-h and its output is in artifacts/stability-calendar-h.log. Program SHA256 B9823F91DDE217D90250AF4144D53957867884924F70975842B6D37D091E4A11. Navigation SHA256 B0BD1CEF152AFB3B02023A7E0A0DBD066E9B5D921A94F2067807F8455DB590D5.
+
+All 28 jumps passed across CalendarTool, CalendarToolFixturesTab, CalendarFixturesToolSubtab and FixturesAIClubTool. The model started on Matches, followed by a completed row, an upcoming row, the selected fixture date and two news headings. Four forward and three backward jumps per profile checked the exact stop and one speech event. Both row dates were ordinary text. The first jump reached the selected fixture's date under HasData. The next two reached the team and opponent news. The last jump at either end kept its stop and emitted the configured boundary announcement.
+
+This probe exercises the same navigation predicate and direction used by DefaultScreenHandler with modeled stops. It excludes live element traversal, Unity key polling, real speech and NVDA. The Companion document has its own generated fixture headings, verified by tests/stability/fixture-headings.cjs.
