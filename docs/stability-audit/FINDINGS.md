@@ -775,3 +775,7 @@ P1, TeamInstructions.RemoteSet. The option lookup matched the label without chec
 ## RACE-082 — A missed dialog replaced the current page after reconnection
 
 P1, the first event after reconnect repeated the original owner, leaving its visit revision unchanged. An earlier body from a missed intermediate dialog replaced the confirmed page. Compare every screen observation when accepting the body and preserve visit identity for live commands. Fixed in 9b044cd.
+
+## RACE-083 — A pending dropdown used the wrong keyboard intent
+
+P1, FM.dropdown.buffer ignored fresh input after cancellation and retained old keys across a focus round trip. Discard abandoned movements and reuse the outstanding read only on renewed intent. Fixed in 9c4c3cb.
