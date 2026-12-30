@@ -79,6 +79,24 @@ $updatedConfig = Get-ProductionLoggingText $inputConfig
 if($updatedConfig -cne $expectedConfig -or (Get-ProductionLoggingText $updatedConfig) -cne $updatedConfig){throw 'Logging profile duplicated or changed existing settings.'}
 Assert-Rejected {Get-ProductionLoggingText "[Logging.Console]`nEnabled = true`n  Enabled = false`n"} 'indented duplicate settings'
 Assert-Rejected {Get-ProductionLoggingText ([string][char]0xFEFF + "[Logging.Disk]`n  [Logging.Disk]`n")} 'duplicate sections with BOM'
+$encodingGame=Join-Path $root 'encoding-game'
+$encodingFile=Join-Path $encodingGame 'BepInEx/config/BepInEx.cfg'
+New-Item -ItemType Directory -Force ([IO.Path]::GetDirectoryName($encodingFile)) | Out-Null
+$unicode=[Text.Encoding]::Unicode
+$sample="[Other]`r`nCity = São Paulo`r`n"
+$originalConfig=[byte[]]($unicode.GetPreamble()+$unicode.GetBytes($sample))
+[IO.File]::WriteAllBytes($encodingFile,$originalConfig)
+$encodingReceipt=Join-Path $root 'encoding.json'
+Set-ProductionLogging $encodingGame $encodingReceipt
+$expectedBytes=[byte[]]($unicode.GetPreamble()+$unicode.GetBytes((Get-ProductionLoggingText $sample)))
+if([Convert]::ToBase64String([IO.File]::ReadAllBytes($encodingFile)) -ne [Convert]::ToBase64String($expectedBytes)){throw 'The configuration encoding changed.'}
+Restore-ProductionLogging $encodingReceipt
+if([Convert]::ToBase64String([IO.File]::ReadAllBytes($encodingFile)) -ne [Convert]::ToBase64String($originalConfig)){throw 'The previous configuration was not restored.'}
+$invalid=[byte[]]([Text.Encoding]::UTF8.GetBytes($sample)+0xFF)
+[IO.File]::WriteAllBytes($encodingFile,$invalid)
+$invalidReceipt=Join-Path $root 'invalid-encoding.json'
+Assert-Rejected {Set-ProductionLogging $encodingGame $invalidReceipt} 'invalid UTF-8 configuration'
+if((Test-Path -LiteralPath $invalidReceipt) -or [Convert]::ToBase64String([IO.File]::ReadAllBytes($encodingFile)) -ne [Convert]::ToBase64String($invalid)){throw 'Invalid configuration was changed.'}
 $diag=Join-Path $root 'diagnostics'
 New-Item -ItemType Directory -Force "$game/BepInEx" | Out-Null
 Set-Content "$game/BepInEx/LogOutput.log" "Cookie: fm27session=DO_NOT_EXPORT`npath C:\Users\PrivateName\game"

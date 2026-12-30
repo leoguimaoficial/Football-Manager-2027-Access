@@ -552,6 +552,48 @@ public sealed class InstallationTests
     [InlineData(null)]
     public void SemanticVersionRejectsMalformedComponents(string? version)
         => Assert.Throws<InvalidDataException>(() => SemVersion.Parse(version!));
+    [Theory]
+    [InlineData("invalid-utf8")]
+    [InlineData("utf16")]
+    [InlineData("utf16be")]
+    [InlineData("utf32")]
+    [InlineData("utf32be")]
+    [InlineData("utf8-bom")]
+    public async Task InstallerProtectsExistingConfigurationEncoding(string encoding)
+    {
+        using var f = new Fixture();
+        const string relative = "BepInEx/config/BepInEx.cfg";
+        var path = Distribution.Target(f.Game, relative);
+        const string text = "[Other]\r\nCity = São Paulo\r\n[Logging.Console]\r\nEnabled = true\r\n";
+        Fixture.Write(f.Game, relative, text);
+        var format = encoding switch
+        {
+            "utf16" => Encoding.Unicode,
+            "utf16be" => Encoding.BigEndianUnicode,
+            "utf32" => Encoding.UTF32,
+            "utf32be" => new UTF32Encoding(true, true),
+            "utf8-bom" => new UTF8Encoding(true),
+            _ => new UTF8Encoding(false)
+        };
+        var original = format.GetPreamble().Concat(format.GetBytes(text)).ToArray();
+        if (encoding == "invalid-utf8") original = [.. original, 0xFF];
+        File.WriteAllBytes(path, original);
+        var service = f.Service();
+        if (encoding == "invalid-utf8")
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() => service.InstallAsync(f.Game, f.Staged, f.Manifest, null, default));
+            Assert.False(File.Exists(InstallationStateService.StatePath(f.Game, "installation.json")));
+        }
+        else
+        {
+            await service.InstallAsync(f.Game, f.Staged, f.Manifest, null, default);
+            Assert.Equal(BepInExService.LoggingText(text), File.ReadAllText(path));
+            Assert.Equal(format.GetPreamble().Concat(format.GetBytes(BepInExService.LoggingText(text))).ToArray(), File.ReadAllBytes(path));
+            await service.UninstallAsync(f.Game, null, default);
+        }
+        Assert.Equal(original, File.ReadAllBytes(path));
+    }
+
     [Fact] public void LoggingProfilePreservesOtherSettingsAndRefusesAmbiguity()
     {
         string value = BepInExService.LoggingText("[Other]\nSetting = true\n");

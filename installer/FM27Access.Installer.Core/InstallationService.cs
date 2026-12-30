@@ -67,6 +67,20 @@ public sealed class BepInExService
             }
     }
     public static bool NeedsPreparation(string root) => !InteropGenerationState.IsCurrent(root);
+    internal static byte[] ProductionLoggingBytes(byte[] original)
+    {
+        // Decode and re-encode in the original format. Including the BOM in
+        // the text lets LoggingText preserve it without adding another one.
+        var bytes = original.AsSpan();
+        Encoding encoding = bytes.StartsWith(Encoding.UTF32.Preamble) ? new UTF32Encoding(false, false, true)
+            : bytes.StartsWith(new byte[] { 0, 0, 0xFE, 0xFF }) ? new UTF32Encoding(true, false, true)
+            : bytes.StartsWith(Encoding.Unicode.Preamble) ? new UnicodeEncoding(false, false, true)
+            : bytes.StartsWith(Encoding.BigEndianUnicode.Preamble) ? new UnicodeEncoding(true, false, true)
+            : new UTF8Encoding(false, true);
+        try { return encoding.GetBytes(LoggingText(encoding.GetString(original))); }
+        catch (DecoderFallbackException ex) { throw new InvalidDataException("Unreadable BepInEx configuration.", ex); }
+    }
+
     public static string LoggingText(string text)
     {
         var prefix = text.StartsWith('\uFEFF') ? "\uFEFF" : "";
@@ -222,6 +236,7 @@ public sealed class InstallationService
         receiptFiles.AddRange(oldFiles.Values.Where(f => f.Kind == "loader" && !incoming.Contains(f.Path) && !retiredProxies.Contains(f.Path)));
         string config = Distribution.Target(root, "BepInEx/config/BepInEx.cfg");
         byte[] original = File.Exists(config) ? File.ReadAllBytes(config) : [];
+        byte[] production = BepInExService.ProductionLoggingBytes(original);
         string loggingState = InstallationStateService.StatePath(root, "logging.json");
         var logReceipt = File.Exists(loggingState) ? Distribution.Read<LoggingReceipt>(loggingState)
             : new LoggingReceipt(File.Exists(config), original, "");
@@ -231,7 +246,7 @@ public sealed class InstallationService
             logReceipt = new(File.Exists(config), original, "");
         }
         string configStage = Path.Combine(staged, "logging-production.cfg");
-        File.WriteAllText(configStage, BepInExService.LoggingText(Encoding.UTF8.GetString(original)), new UTF8Encoding(false));
+        File.WriteAllBytes(configStage, production);
         operations.Add("BepInEx/config/BepInEx.cfg", configStage);
         logReceipt = logReceipt with { AppliedHash = Distribution.Hash(configStage) };
         ct.ThrowIfCancellationRequested(); assertClosed(root);

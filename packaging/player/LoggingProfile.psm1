@@ -29,13 +29,21 @@ function Set-ProductionLogging([string]$GamePath,[string]$ReceiptPath) {
     $existed=Test-Path -LiteralPath $path
     $original=[byte[]]@()
     if($existed){$original=[IO.File]::ReadAllBytes($path)}
-    $text=if($existed){[IO.File]::ReadAllText($path)}else{''}
+    # Detect the BOM from the saved bytes, then decode the whole input strictly.
+    # The original BOM stays in the text so writing it does not add a second one.
+    $stream=[IO.MemoryStream]::new($original)
+    $reader=[IO.StreamReader]::new($stream,[Text.UTF8Encoding]::new($false,$true),$true)
+    try {
+        $null=$reader.Peek()
+        $encoding=[Text.Encoding]::GetEncoding($reader.CurrentEncoding.CodePage,
+            [Text.EncoderFallback]::ExceptionFallback,[Text.DecoderFallback]::ExceptionFallback)
+    } finally {$reader.Dispose()}
+    $text=$encoding.GetString($original)
     $updated=Get-ProductionLoggingText $text
     # Preserve native line endings, including LF inside multiline comments and
     # CRLF around settings. Removing a setting's CR makes ConfigFile rewrite it
     # on first launch and invalidates an otherwise unchanged removal receipt.
-    $encoding=[Text.UTF8Encoding]::new($false)
-    $bytes=[byte[]]($encoding.GetPreamble()+$encoding.GetBytes($updated))
+    $bytes=$encoding.GetBytes($updated)
     $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))
     $receipt=@{schema=1;root=[IO.Path]::GetFullPath($GamePath);existed=$existed;original=[Convert]::ToBase64String($original);sha256=$hash;state='applying'}
     New-Item -ItemType Directory -Force ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($ReceiptPath))),([IO.Path]::GetDirectoryName($path)) | Out-Null
