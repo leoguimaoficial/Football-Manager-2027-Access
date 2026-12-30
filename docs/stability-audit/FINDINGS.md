@@ -339,3 +339,7 @@ P1, FM.matchchord. A delayed distance answer interrupted the newer possession re
 ## A11Y-036 — An old simulation moves focus on a later visit
 
 P1, FM.sim. A simulation was overtaken by another screen. Its pending heading focus was applied on a later visit to the original panel. Fixed in ef5ac39.
+
+## A11Y-037 — A shortcut announces a refusal on a different page
+
+P1, FM.bookmarks and FM.core.failPost. The previous page’s bookmark and vacation refusals interrupted the new one and triggered a refresh. Fixed in 5782e4a.

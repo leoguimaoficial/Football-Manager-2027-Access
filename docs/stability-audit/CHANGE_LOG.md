@@ -561,3 +561,9 @@
 - P1, origin 9be1b1a, candidate ef5ac39. Run `node tests/stability/companion-browser.cjs`. Deliver screen and simarrive, interrupt the body with a different panel, then revisit the panel. The heading received focus without a new simulation.
 - Cause — the intent lived until a matching token appeared, even across new visits. Clear it on navigation, user input or stream replacement. Compare native identity across name revisions.
 - Verification — direct and deferred arrivals, return after interruption, keyboard movement, name resolution and reconnect passed. During fixture review, used the native heading tabindex and moved focus to the action before checking reconnect to distinguish ordinary focus preservation from forced landing. Seventy-seven focused, 221 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2820 passed 2000 transitions. Release clean. Native simulations and manual NVDA pending. Rollback with git revert ef5ac39.
+
+## A11Y-037 — Keep bookmark and vacation feedback on its own visit
+
+- P1, origin 8975b59, candidate 5782e4a. Run `node tests/stability/companion-browser.cjs`. Hold Ctrl+2 and Alt+H responses across a screen change. Deliver both refusals. Speech requests rose from 37 to 39.
+- Cause — the two callbacks spoke and refreshed unconditionally. Share the existing failure path, apply the issuing visit check and preserve successful navigation and history handling.
+- Verification — late refusals and a failed request after a return were quiet. Current refusals remained audible. A fixture timeout was traced to a rejected promise still marked pending. The corrected fixture passed. Seventy-one focused, 221 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2821 passed 2000 transitions. Release clean. Native shortcuts and manual NVDA pending. Rollback with git revert 5782e4a.
