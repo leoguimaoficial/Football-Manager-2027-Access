@@ -963,3 +963,7 @@ P0, LeagueTableContext, LeagueRowHandle and DropdownSession. The controlled row 
 ## EXP-041 — An unready or ambiguous league control can be exposed as actionable
 
 P1, LeagueTableContext and LeagueRowHandle. Rebinding, hidden nation text, duplicate rows and hidden or disabled controls still returned an actionable element in the model. Candidate 8cdad0f on codex/stability-league-owner.
+
+## EXP-042 — Another request can clear the screen guard on a deferred action
+
+P0, ServerHandles.Run and Handle. The registry stored the originating screen on a shared handle. A second call with no screen cleared the first request's guard. The held callback then activated after the model moved from A to B. Candidate 92e8e54 on codex/stability-deferred-owner.

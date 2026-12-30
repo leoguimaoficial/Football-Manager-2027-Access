@@ -1381,3 +1381,7 @@
 ## EXP-041 — Require a unique, bound row and a visible enabled control
 
 - P1, origin 0efa389. Five availability checks failed alongside the two ownership failures. The candidate defers unready rows and scrolls only once during the bounded wait. The 20 checks passed (artifacts/stability-league-final.log). Verify actual setup on a disposable game, including two nations, scrolling, female fallback, both setting types and disabled controls. Confirm row changes during selection refuse the old action without modifying the new nation. No native removal was attempted. Rollback with git revert 8cdad0f.
+
+## EXP-042 — Give each deferred command its original screen guard
+
+- P0, origin b4e6d4e. Run `pwsh -NoProfile -File tests/stability/deferred-owner.ps1` on codex/stability-deferred-owner. Two synchronized callbacks exercised the production Run and handle guard with controlled dispatch. The old action executed once on the new screen and the registry retained a later action's screen (artifacts/stability-deferred-before.log). A per-request shallow copy retains the same native source and independent guard, with ordinary synchronous handles using the original object. All ten checks passed including 10,000 nested overlapping dispatches at seed 3175. The second call deliberately omitted the optional screen. Confirm real cross-frame commands, context menus and history against disposable native controls before integrating. Rollback with git revert 92e8e54.
