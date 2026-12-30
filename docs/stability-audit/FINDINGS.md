@@ -275,3 +275,7 @@ P1, FM.dropdown.restore. After switching from Role to Duty, the rebuilt Role sel
 ## RACE-035 — A late player menu reply interrupts the destination profile
 
 P1, FM.player.select. A completed root command announced its result and read the body again after the profile was already visible. Fixed in b224120.
+
+## RACE-036 — Repeated Enter sends the same pitch move three times
+
+P1, FM.pitch.doMove and FM.core.refresh. Held and repeated Enter produced three identical move commands. A delayed reply or later body could also override a new focus choice. Fixed in 2f74f7e.
