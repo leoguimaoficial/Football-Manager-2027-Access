@@ -39,6 +39,10 @@ FM.core = {
   // The score can arrive before the match heading exists. Keep just the
   // latest observation for this visit and reconcile it after either body path.
   score: null,
+  clearCommentary: function () {
+    var live = document.getElementById('fmlive');
+    if (live && live.textContent) live.textContent = '';
+  },
   applyScore: function () {
     var score = FM.core.score;
     if (!score || score.owner !== FM.core.screenIdentity(FMTOKEN)) return;
@@ -972,10 +976,7 @@ FM.core = {
       // The commentary live region belongs to the persistent page shell, outside #fmroot. Once
       // the refreshed body is no longer a match surface, do not leave the final commentary line
       // visible on the post-match screen.
-      if (!document.getElementById('fmscore')) {
-        var live = document.getElementById('fmlive');
-        if (live) { live.textContent = ''; }
-      }
+      if (!document.getElementById('fmscore')) FM.core.clearCommentary();
       var changedOwner = b.t && FM.core.screenIdentity(b.t) !== FM.core.screenIdentity(FMTOKEN);
       if (changedOwner) {
         // A late speech response belongs to the screen it was requested on.
@@ -6503,6 +6504,9 @@ function resetMatchCues() {
 FMES.addEventListener('error', resetMatchCues);
 FMES.addEventListener('open', function () {
   resetMatchCues();
+  // A fresh stream starts with no last line. If the game is quiet it
+  // sends no clear event, even when the old stream left a line visible.
+  FM.core.clearCommentary();
   FM.sim.cancel();
   FM.msgview.deliveredOpen = null;
   FM.core.deliveredScreen = null;

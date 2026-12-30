@@ -8,20 +8,22 @@ function start(AudioContext, matchAudio = true) {
   const logs = [], streams = [], listeners = [], events = new Map();
   const context = vm.createContext({
     window: {AudioContext}, FM_CAPABILITIES: {matchAudio},
-    FM: {msgview: {}, core: {clog: text => logs.push(text), requestText: async () => '{}'}},
-    document: {addEventListener: (name, callback) => { listeners.push(name); events.set(name, callback); }},
+    FM: {msgview: {}},
+    document: {getElementById: () => null,
+      addEventListener: (name, callback) => { listeners.push(name); events.set(name, callback); }},
     EventSource: class {
       constructor(url) { streams.push(url); }
       addEventListener(name, callback) { events.set(name, callback); }
     },
     fetch: async () => ({ok: true, arrayBuffer: async () => new ArrayBuffer(0)})
   });
-  for (const name of ['soundsettings', 'audio', 'sim']) {
+  for (const name of ['core', 'soundsettings', 'audio', 'sim']) {
     const offset = source.indexOf('FM.' + name + ' = {');
     const end = source.indexOf('\n};', offset);
     assert.ok(offset >= 0 && end > offset);
     vm.runInContext(source.slice(offset, end + 3), context);
   }
+  Object.assign(context.FM.core, {clog: text => logs.push(text), requestText: async () => '{}'});
   const init = source.indexOf("if (typeof FM_CAPABILITIES === 'undefined' || FM_CAPABILITIES.matchAudio");
   const end = source.indexOf('// EventSource auto-reconnects if the stream drops;', init);
   assert.ok(init >= 0 && end > init);

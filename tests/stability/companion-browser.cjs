@@ -1210,6 +1210,13 @@ async function run() {
     await body(match('Porto 2–1 Braga', 250), 'match');
     await stream('score', 'Porto 1–1 Braga', '240');
     assert.equal(await score.innerText(), 'Porto 2–1 Braga');
+    await stream('error', '');
+    await stream('open', '');
+    await stream('screen', 'match');
+    await body(match('Porto 2–1 Braga', 251), 'match');
+    assert.equal(await page.locator('#fmlive').innerText(), '');
+    await stream('commentary', 'Second half');
+    assert.equal(await page.locator('#fmlive').innerText(), 'Second half');
     await stream('score', '', '260');
     assert.equal(await score.innerText(), '');
     await stream('commentary', '__fm_commentary_clear__');
