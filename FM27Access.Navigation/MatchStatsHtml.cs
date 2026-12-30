@@ -56,7 +56,9 @@ public static class MatchStatsHtml
             else if (ratio == null && s.Contains("/")) ratio = s;
         }
 
-        if (ratio != null && percent != null) return $"{ratio} ({percent})";
+        // Extra leaves can carry another figure or its qualification.
+        // Only the exact tally and percentage pair can be folded losslessly.
+        if (trimmed.Count == 2 && ratio != null && percent != null) return $"{ratio} ({percent})";
         return string.Join(" ", trimmed);
     }
 

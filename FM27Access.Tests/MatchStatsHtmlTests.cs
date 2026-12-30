@@ -57,6 +57,13 @@ public class MatchStatsHtmlTests
     }
 
     [Fact]
+    public void FoldCell_ExtraVisibleValuesRemainInSourceOrder()
+    {
+        Assert.Equal("21 / 43 48% 3 blocked", MatchStatsHtml.FoldCell(new[] { "21 / 43", "48%", "3 blocked" }));
+        Assert.Equal("47% 18 / 39 46%", MatchStatsHtml.FoldCell(new[] { "47%", "18 / 39", "46%" }));
+    }
+
+    [Fact]
     public void Build_EmitsOneRowPerStatWithTeamColumns()
     {
         var html = MatchStatsHtml.Build("Burnley", "Panathinaikos", Rows(
