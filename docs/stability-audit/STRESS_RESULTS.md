@@ -993,3 +993,31 @@ Run `pwsh -NoProfile -File tests/stability/events.ps1 -Readers -Rounds 100` with
 | 200 ms interval | 21453 | 399 | 2174 | 1766 | 362 | 22 |
 
 The separate thread-only control started and joined nine empty workers per batch for 100 batches. Handles rose from 216 to 2936 and fell to 248 after collection, with eight threads throughout. The control and the readers both show temporary runtime retention. This is a diagnostic observation, not a reason to force collection in the game. The reader test runs collection only after the timed workload. The browser and test fixtures ran concurrently. See artifacts/stability-multi-burst.log, stability-multi-paced.log and stability-thread-control.ps1 with its log. Long native-session handle behavior remains open.
+
+## Diagnostic retention — a382cb8
+
+A disposable .NET fixture ran eight concurrent producers against BoundedLogFile and SpeechLog. The 6,000 synthetic Unicode entries took 1,554 ms. The two 64 KiB files retained 794 complete unique lines, and the circular buffer returned exactly 500 entries with the next cursor at 6000. Strict UTF-8 decoding passed at each entry limit from 8 through 256 bytes. See artifacts/stability-log-stress.ps1 and stability-log-stress.log. This fixture used separate synthetic paths only.
+
+## Paced navigation — client b0a7045, harness 138c036
+
+Run started 2026-12-30T14:32:20.614Z with Chromium 149.0.7827.55. `node tests/stability/navigation-browser.cjs 3693 1000000 paced 1800` exited 0 after 1800.313 s. Frozen code loaded at startup. Log artifacts/stability-pace3693.log.
+
+- Client SHA256 c573679403d8e910a7789b6cf117cae5912c6249f5697be843177a09e221b09b and harness SHA256 3477e1b6f3f479e1c9ed9aa8689b3327eca027e5e3ad9c5dc8463f109ad6a81b. Morph SHA256 1acff8c8dd54939e4d3d4452014bbffe1fdd0be0cfb9a890b07318a58047b4b9.
+- 3761 transitions, 449/449 activations, 488 injected failures, 7038 reads and 235 intentional pauses totaling 1056.661 s. Median 1.60 ms and p95 2.90 ms excluding pauses. Runner CPU 5.26 s and browser CPU 27.51 s.
+- 59 samples. Queue 0–0, positions 13–13, history 33–33, runner handles 247–247, browser handles 1670–1684, sampled processes 4–4, pipes 6–6, runner timers 0–0 and listeners 50–68. After 300 s, the first and last ten samples averaged 101.93 to 104.29 MiB runner RSS, 233.09 to 234.96 MiB browser working set and 2.51 to 2.64 MiB used JS heap. The sampled heap ranged from 2216168–3125804 bytes. Concurrent independent fixtures and builds ran during the soak. Treat latency as descriptive. Offline navigation only.
+
+
+Post-warmup resource samples from the same run. The columns give minimum, maximum and mean of the first and last ten samples after 300 seconds. Byte counts include runner-side latency storage.
+
+| Metric | Minimum | Maximum | First ten | Last ten |
+| --- | ---: | ---: | ---: | ---: |
+| runnerPrivate | 112263168 | 113700864 | 113115136 | 113245388.8 |
+| browserPrivate | 104591360 | 107581440 | 105324544 | 106964172.8 |
+| runnerHeapUsed | 53479192 | 56232728 | 53878838.4 | 55914179.2 |
+| runnerHeapTotal | 55087104 | 57708544 | 55427891.2 | 57026969.6 |
+| runnerExternal | 4513431 | 5365860 | 4566286.5 | 5280473.3 |
+| runnerBuffers | 347090 | 1199519 | 399660.4 | 1114132.3 |
+| runnerSamples | 642 | 3761 | 928.9 | 3487.7 |
+| rendererBacking | 409389 | 450348 | 430549.6 | 430381.5 |
+| rendererEmbedder | 895960 | 9552664 | 5060037.6 | 5373240 |
+| Nodes | 278 | 6233 | 3364.7 | 3114.9 |
