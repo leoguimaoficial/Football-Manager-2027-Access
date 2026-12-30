@@ -1,6 +1,33 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const source=fs.readFileSync(path.join(__dirname,'../../FM27Access.Plugin/Server/app.js'),'utf8');
+test('a double tap keeps the normal summary then detail order when replies arrive in order', () => {
+ const start = source.indexOf('FM.matchchord = {');
+ const calls = [], spoken = [];
+ const context = {
+  FMTOKEN: 'match', Date: { now: () => 1000 },
+  FM: { core: {
+   screenIdentity: token => token,
+   command: (url, reply) => calls.push({ url, reply }),
+   say: text => spoken.push(text)
+  } }
+ };
+ vm.runInNewContext(source.slice(start, source.indexOf('\n};', start)+3), context);
+ const press = code => context.FM.matchchord.key({code, altKey:true, preventDefault(){}});
+ press('Digit1');
+ press('Digit1');
+ calls[0].reply('Summary');
+ calls[1].reply('Details');
+ assert.deepEqual(spoken, ['Summary','Details']);
+ press('KeyP');
+ press('KeyP');
+ calls[3].reply('resuming');
+ calls[2].reply('pausing');
+ assert.deepEqual(spoken, ['Summary','Details','resuming','pausing']);
+ context.FMTOKEN = 'other';
+ press('Digit1');
+ assert.match(calls[4].url, /taps=1$/);
+});
 const body=source.slice(source.indexOf('requestText: function'),source.indexOf('\n  command: function')).replace(/^requestText:/,'requestText:').trim().replace(/,$/,'');
 function client(fetch){return vm.runInNewContext('({'+body+'})',{fetch,AbortController,setTimeout,clearTimeout,FM:{core:{refreshing:false}},document:{getElementById(){return null;}}});}
 test('the production command transport sends POST exactly once',async()=>{

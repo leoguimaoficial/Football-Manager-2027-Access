@@ -2540,8 +2540,7 @@ FM.matchchord = {
     Digit6: '6', Digit7: '7', KeyP: 'p', KeyM: 'm',
   },
   TAP_MS: 450,
-  lastDigit: null,
-  lastTime: 0,
+  lastTap: null,
   key: function (e) {
     if (!e.altKey || e.ctrlKey || e.metaKey) { return false; }
     var d = FM.matchchord.DIGITS[e.code];
@@ -2551,13 +2550,18 @@ FM.matchchord = {
     if (d === 'm' && typeof FM_CAPABILITIES !== 'undefined' && FM_CAPABILITIES.initialMenuBrowser && document.getElementById('fmnav-tree')) {
       FM.navigator.focusMenuTree(); return true;
     }
-    var now = Date.now();
-    var taps = (d === FM.matchchord.lastDigit && now - FM.matchchord.lastTime < FM.matchchord.TAP_MS) ? 2 : 1;
-    FM.matchchord.lastDigit = taps === 2 ? null : d; // a triple tap starts a fresh single
-    FM.matchchord.lastTime = now;
     var origin = FM.core.screenIdentity(FMTOKEN);
+    var now = Date.now(), previous = FM.matchchord.lastTap;
+    var tap = { digit: d, owner: origin, at: now, superseded: false };
+    var taps = previous && previous.owner === origin && previous.digit === d
+      && now >= previous.at && now - previous.at < FM.matchchord.TAP_MS ? 2 : 1;
+    FM.matchchord.lastTap = taps === 2 ? null : tap; // a triple tap starts a fresh single
     var eventRevision = FM.core.screenEventRevision;
     FM.core.command('/matchchord?digit=' + d + '&taps=' + taps, function (t) {
+      // A detailed readout interrupts its own first tap. If replies arrive
+      // in reverse order the earlier summary must not interrupt the detail.
+      if (t && (tap.superseded || origin !== FM.core.screenIdentity(FMTOKEN))) { return; }
+      if (t && taps === 2 && /^(tick|[1-4])$/.test(d)) { previous.superseded = true; }
       // 'menubrowser' is a protocol token, not speech: Alt+M outside a match (the server owns
       // the match gate) focuses the title bar's Menu browser tree.
       if (t === 'menubrowser') { FM.navigator.focusMenuTree(); }
