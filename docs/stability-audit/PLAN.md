@@ -26,3 +26,5 @@ REPORT-001 passed 15 browser cases and 10,000 repeated advances on 4f72d7e. REPO
 ## REPORT-003 — Upcoming matches after Calendar, Matches and H
 
 A player reports seeing only completed matches after opening Calendar, selecting Matches and pressing H. They ask whether an unset kick-off time could explain the missing upcoming matches. This is an open investigation. Compare the current team's native competition and venue filters, the active page, the row count, the result binding and the rendered headings. Test empty and known kick-off times, partial bindings, a season that crosses a page boundary, filter reversal and the plain H gesture separately from Alt+H. Preserve the exact native schedule and selection. Verify the actual navigation sequence with a disposable career and manual NVDA when available.
+
+The controlled fixture on 72d5e4a retained 38 future matches with blank kick-off times. A played-only filter and the first page of a 53-match schedule each reproduced the visible symptom. A separate heading loss with one pending status was corrected as A11Y-088. Confirm the active filters, page and NVDA browse-mode heading order for the player’s actual session.

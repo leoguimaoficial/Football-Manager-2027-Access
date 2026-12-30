@@ -1543,3 +1543,7 @@ P1 model, SearchDropdownSession.Select. An exception during confirmation could b
 ## RACE-160 — A different screen could still accept or confirm a stale search choice
 
 P1 model, SearchDropdownSession.Open and Select. A stale request carried only the dropdown id. Capture the opening screen for the active search and validate it before dispatch and for each readback. Fixed in b2ac868.
+
+## A11Y-088 — An unresolved result removed every Calendar fixture heading
+
+P1 model, FixtureScheduleSections.Build. One missing result status collapsed the entire page into a generic table. Native results now classify only their own rows. Known sections keep their original row indices, month labels and table names. Unconfirmed rows have a separate heading when at least one status is known. An entirely unreadable schedule retains the ordinary table. Fixed in 72d5e4a.

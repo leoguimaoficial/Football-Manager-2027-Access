@@ -1304,3 +1304,20 @@ Post-warmup resource samples from the same run. The columns give minimum, maximu
 - {"seed":4153,"count":10000,"totals":[1236,1300,1221,1256,1156,1293,1266,1272],"reads":13694,"updates":18739,"maxRetained":2}
 - elapsedMs=5025 rounds=203 executed=1360 expected=1360 expired=144 rejected=120 thrown=19 peak=8 pending=0 p95ms=35.059 handles=273 privateBytes=10743808 cpuMs=312 gc2=0
 - {"seed":4155,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate fixture-headings — 72d5e4a
+
+86 commands and Release passed. 1765 mod, seven script suites, 123 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The Calendar fixture rendered 14 schedules in English and Portuguese, passed six axe scans and one controlled forward page turn. Staged tree c5a70417c4a66bf464feb88380da051c28e1aa2c. Logs artifacts/stability-gatefixture-headings-*.log and stability-fixture-headings-build.log.
+
+- seed=4166 frames=50000 valid=19959 rejected=30041 elapsedMs=423
+- seed=4168 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4663 handles=275
+- {"seed":4169,"count":2000,"totals":[252,252,253,231,264,242,247,259],"pauses":0,"idleMs":0,"reads":3747,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3033.3982}
+- {"seed":4170,"count":10000,"totals":[1211,1272,1284,1203,1228,1245,1287,1270],"reads":13808,"updates":18790,"maxRetained":2}
+- elapsedMs=5042 rounds=198 executed=1304 expected=1304 expired=112 rejected=168 thrown=21 peak=8 pending=0 p95ms=33.893 handles=267 privateBytes=10670080 cpuMs=250 gc2=0
+- {"seed":4172,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Calendar headings — REPORT-003
+
+The prior maintained Steam 27314995 test in docs/TESTING.md used a 45-fixture calendar. Its saved report artifacts/tests/web/streamed-fixture-schedule.json records seven played and 38 upcoming fixtures. A native competition filter left only the seven played fixtures. The reverse test restored both groups. This is prior evidence.
+
+The controlled fixture on 72d5e4a used the actual result-slot test, fixture grouping, table headings, pager and reading-view code with synthetic cells. Changing only the kick-off from 15:00 to blank retained all 38 upcoming rows. With 50 played and three future rows, the first page showed only played fixtures. Next page loaded all three upcoming fixtures with a single activation. Plain H on the Matches tab issued no Companion action. The original mixed schedule with one unresolved result had all 45 rows but no group headings. The updated fixture held each known group and displayed the unresolved row separately. Six axe audits passed. See artifacts/stability-fixture-browser-repro.log and stability-fixture-pending-after.log. Headless Chromium did not exercise NVDA browse-mode navigation.

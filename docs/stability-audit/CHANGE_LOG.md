@@ -1988,3 +1988,7 @@ Origin 74edcfb. Run `pwsh -NoProfile -File tests/stability/search-session.ps1`. 
 ## RACE-160 — Keep search confirmation on the opening screen
 
 Origin 74edcfb. Run the same fixture. A stale screen before selection previously received a pick. A screen change during the callback also returned the selected caption. The new scenarios verified zero picks before dispatch and one unconfirmed pick after a screen change. A second request could not repeat the action. See artifacts/stability-search-confirm-before.log and stability-search-confirm-after.log. Rollback with git revert b2ac868.
+
+## A11Y-088 — Keep known fixtures under their headings during a partial result read
+
+Origin b2ac868. Run `node tests/stability/fixture-headings.cjs`. The first fixture needed the speech log dependency and an explicit Chromium context for axe. See artifacts/stability-fixture-before.log and stability-fixture-browser-before.log. With seven played and 38 upcoming fixtures, one unsettled result removed all heading targets while all 45 rows remained. The regression first failed with zero headings in stability-fixture-pending-before.log. The fixed fixture preserved the 45 opponents exactly once and isolated the unresolved fixture. See stability-fixture-browser-repro.log and stability-fixture-pending-after.log. Manual NVDA and the actual player conditions remain pending. Rollback with git revert 72d5e4a.
