@@ -54,6 +54,16 @@ async function run() {
     await page.keyboard.press('ArrowRight');
     assert.equal(await focus(), 'fmnav-t2');
     assert.equal(await page.locator('#fmnav-t1').getAttribute('tabindex'), '-1');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.locator('#fmnav-t0').getAttribute('aria-expanded'), 'false');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await focus(), 'fmnavq');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await focus(), 'fmnav-t2');
+    assert.equal(await page.locator('#fmnav-t0').getAttribute('aria-expanded'), 'true');
+    assert.equal(await page.locator('#fmnav-tree [tabindex="0"]').count(), 1);
+    assert.equal(await page.evaluate(() => FM.navigator.expandedKeys['1:0']), undefined);
     await page.keyboard.press('Escape');
     assert.equal(await input.inputValue(), '');
     assert.equal(await focus(), 'fmnav-t2');

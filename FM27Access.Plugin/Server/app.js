@@ -5379,13 +5379,13 @@ FM.navigator = {
     item.focus();
   },
 
-  setExpanded: function (item, on) {
+  setExpanded: function (item, on, temporary) {
     var g = FM.navigator.group(item);
     if (!g) { return false; }
     g.hidden = !on;
     item.setAttribute('aria-expanded', on ? 'true' : 'false');
     var key = item.getAttribute('data-key');
-    if (key) {
+    if (key && !temporary) {
       if (on) { FM.navigator.expandedKeys[key] = true; }
       else { delete FM.navigator.expandedKeys[key]; }
     }
@@ -5507,7 +5507,14 @@ FM.navigator = {
       e.preventDefault();
       var target = FM.navigator.matches.length && input.value ? FM.navigator.matches[0]
         : FM.navigator.treeItems()[0];
-      if (target) { FM.navigator.focusTreeItem(target); }
+      if (target) {
+        // The player may have collapsed an ancestor since filtering. Reveal
+        // this result without changing the remembered browse expansions.
+        for (var p = FM.navigator.parentItem(target); p; p = FM.navigator.parentItem(p)) {
+          if (p.getAttribute('aria-expanded') === 'false') FM.navigator.setExpanded(p, true, true);
+        }
+        FM.navigator.focusTreeItem(target);
+      }
       return true;
     }
     if (e.code === 'Enter') {
