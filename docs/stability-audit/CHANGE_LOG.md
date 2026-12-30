@@ -364,3 +364,9 @@
 - P1, origin 7319b67, candidate ca142af. Run `node tests/stability/companion-browser.cjs`. Hold Control, queue K, change screens with the same field ID and release the first response. The old K arrived as a new-screen request. Expected only the original Control request.
 - Cause — the queue evaluated the current token at dispatch. Check original screen, arrival revision, DOM field, label and availability before dispatch, and scope response effects. Preserve modifier ordering, Escape and the rendered native capture value.
 - Verification — Chromium rejected the stale key and preserved a new Control+J sequence and Escape. The first positive fixture waited for only one of two body reads and timed out. It now supplies both responses. Seven focused, 220 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No actual binding changes, gameplay or NVDA. Rollback with git revert ca142af.
+
+## RACE-030 — Scope unfinished edits to the current screen
+
+- P1, origin 1d85adb, candidate f5d2244. Run `node tests/stability/companion-browser.cjs`. Type São Paulo on the first form, refresh it, then switch to a second form with the same input ID. The new Club field displayed São Paulo instead of Porto.
+- Cause — active-value preservation excluded cross-screen edits only for passwords. Apply the same owner check to all protected edits. Keep the existing same-screen behavior.
+- Verification — the draft survived the first refresh. The second form displayed Porto and submitted Porto FC once with the new token. A third form with the same native value discarded the obsolete draft without sending an action. Gate 14 passed. Native play and manual NVDA pending. Rollback with git revert f5d2244.

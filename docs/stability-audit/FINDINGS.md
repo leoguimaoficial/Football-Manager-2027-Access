@@ -207,3 +207,7 @@ P1, FM.messages. A late body could displace a new focus choice. Alt+Left could f
 ## RACE-029 — Queued key reaches a replacement shortcut field
 
 P1, FM.keycapture. A delayed second key used the new screen token after navigation. Corrected in ca142af. Only the in-memory client transport was exercised.
+
+## RACE-030 — An unfinished edit follows a recycled input ID
+
+P1, FM.core.refresh. A new club form showed the previous manager draft. Fixed in f5d2244. Reproduced with synthetic screen identities in Chromium.
