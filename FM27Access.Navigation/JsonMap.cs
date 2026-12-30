@@ -15,7 +15,9 @@ public static class JsonMap
 {
     public static string Encode(IReadOnlyDictionary<string, string> map)
     {
-        var sb = new StringBuilder();
+        // Size from the actual change set, not the whole live registry.
+        // Bound the initial allocation for unusually large or short maps.
+        var sb = new StringBuilder(System.Math.Min(map.Count, 256) * 32);
         sb.Append('{');
         bool first = true;
         foreach (var pair in map)
