@@ -2223,13 +2223,15 @@ FM.player = {
   open: function (id) {
     var button = document.getElementById(id);
     if (!button) { return; }
+    var origin = document.activeElement;
     var opening = FM.dropdown.begin(button);
+    opening.card = true;
     FM.core.requestText('/player/panel?id=' + encodeURIComponent(id)).then(function (h) {
       if (!FM.dropdown.adopt(opening)) { return; }
       var panel = document.getElementById(id + '-panel');
-      if (h.charAt(0) !== '<' || !panel || !button.isConnected) {
-        if (h.charAt(0) !== '<') { FM.core.say(h); }
-        else { FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {}); }
+      if (opening.cancelled || h.charAt(0) !== '<' || !panel || !button.isConnected) {
+        if (h.charAt(0) === '<') { FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {}); }
+        else if (!opening.cancelled) { FM.core.say(h); }
         if (FM.core.ddpend) { FM.core.refresh(); }
         return;
       }
@@ -2237,12 +2239,15 @@ FM.player = {
       FM.core.player = id;
       FM.core.dd = id;
       var btn = document.getElementById(id);
-      if (btn) { btn.setAttribute('aria-expanded', 'true'); btn.focus(); }
+      if (btn) {
+        btn.setAttribute('aria-expanded', 'true');
+        if (document.activeElement === origin) { btn.focus(); }
+      }
     }).catch(function (err) {
       if (!FM.dropdown.adopt(opening)) { return; }
       FM.core.command('/dropdown/close?id=' + encodeURIComponent(id), function () {});
       FM.core.clog('Player menu response failed: ' + err.message);
-      FM.core.say('The player menu could not be confirmed.');
+      if (!opening.cancelled) { FM.core.say('The player menu could not be confirmed.'); }
       if (FM.core.ddpend) { FM.core.refresh(); }
     });
   },
@@ -2316,7 +2321,14 @@ FM.player = {
   },
 
   key: function (e) {
-    if (e.code !== 'Escape' || e.altKey || e.ctrlKey || e.metaKey || !FM.core.player) { return false; }
+    if (e.code !== 'Escape' || e.altKey || e.ctrlKey || e.metaKey) { return false; }
+    var opening = FM.dropdown.pending;
+    if (opening && opening.card && opening.el === e.target) {
+      e.preventDefault();
+      opening.cancelled = true;
+      return true;
+    }
+    if (!FM.core.player) { return false; }
     var id = FM.core.player;
     var panel = document.getElementById(id + '-panel');
     // Loaded sub-selects retain their existing Escape handling first. The

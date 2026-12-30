@@ -602,6 +602,33 @@ async function run() {
     await body(stats, 'report');
     assert.equal(await page.locator('#attrs th').first().getAttribute('aria-sort'), 'none');
     assert.deepEqual(await rows.allTextContents(), ['Pace 11','Passing 12','Vision 10']);
+    const cards = `<main><h1>Team</h1><button id="card" type="button" aria-expanded="false"
+      onclick="fmplayer('card')">Player</button><div id="card-panel" class="fm-player-panel"></div>
+      <button type="button" id="other">Other</button></main>`;
+    await stream('screen', 'cards');
+    await body(cards, 'cards');
+    await page.locator('#card').press('Enter');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(), 'other');
+    await reply('/player/panel?id=card', '<p>Role</p>');
+    assert.equal(await focus(), 'other');
+    assert.equal(await page.locator('#card').getAttribute('aria-expanded'), 'true');
+    await page.locator('#card').press('Escape');
+    await reply('/dropdown/close?id=card', '');
+    assert.equal(await page.locator('#card').getAttribute('aria-expanded'), 'false');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Enter');
+    await reply('/player/panel?id=card', '<p>Old role</p>');
+    await reply('/dropdown/close?id=card', '');
+    assert.equal(await page.locator('#card-panel').innerText(), '');
+    assert.equal(await focus(), 'card');
+    assert.equal(await page.evaluate(() => FM.core.dd), null);
+    await page.keyboard.press('Enter');
+    await reply('/player/panel?id=card', '<p>New role</p>');
+    assert.equal(await page.locator('#card-panel').innerText(), 'New role');
+    assert.equal(await focus(), 'card');
+    assert.equal(await page.evaluate(() => requests.filter(r => r.url.startsWith('/player/panel?id=card')).length), 3);
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

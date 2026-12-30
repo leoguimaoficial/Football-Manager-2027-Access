@@ -71,6 +71,7 @@ Version 0.1.0 is the first public release.
 - Keep a sorted player report in the chosen order when live attribute values change.
 - After a lost reply while loading more dropdown options, use Escape to refresh the field before choosing again.
 - Press Enter after Escape to reopen a searchable dropdown with the same query and highlight its first result.
+- Keep your new keyboard focus when a player card opens late. Escape cancels a card that is still opening.
 
 ## [0.10.0] - 2026-12-29
 
