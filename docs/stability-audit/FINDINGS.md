@@ -1651,3 +1651,11 @@ P1 model. Invariant floating-point parsing accepted NaN, infinities and overflow
 ## RACE-173 — Three tactical commands missed the structural follow-up window
 
 P1 controlled listener. AccessibilityServer omitted segment selection and both team instruction commits from its mutation routes. The handlers could change the panel while the streamer still held the previous action baseline. Use the existing single-dispatch settle contract for all three. Fixed in 2a01aee.
+
+## RACE-174 — A transient read failure could hide a completed substitution
+
+P1 model, MatchPlayerChange.Observe. A read failure escaped immediately even when the new player occupied the original position. Keep observing within the existing budget after a transient interruption. Unreadable state remains unconfirmed. Fixed in c76cfb1.
+
+## RACE-175 — A late menu cleanup could reverse a confirmed substitution announcement
+
+P1 model, DropdownSession.Select. The cleanup dispatcher could time out after verifying the selected player. Keep the verified result and use the existing idempotent close on failure. Fixed in c76cfb1.

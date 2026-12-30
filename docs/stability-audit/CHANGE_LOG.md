@@ -2096,3 +2096,11 @@ The same harness observed eight invalid writes before correction. NaN, both infi
 ## RACE-173 — Capture the pre-action shape for tactical changes
 
 Origin e588151. Run `pwsh -NoProfile -File tests/stability/settle.ps1`. The first run stopped at the segment selection. The expanded fixture showed nine changes without a new baseline. The final run registered all 12 mutation epochs with the matching pre-action shape, even when headers or content failed to write. The health and remote-state reads did not arm the window. See artifacts/stability-settle-tactics-repro.log and stability-settle-tactics-after.log. Native tactical follow-up remains pending. Rollback with git revert 2a01aee.
+
+## RACE-174 — Observe the original position after an interrupted binding read
+
+Origin 2a01aee. Run `pwsh -NoProfile -File tests/stability/substitution-outcomes.ps1`. Both the picker and quick menu originally returned the generic dropdown error after a transient read despite the new player being present. Both now report the observed player once. Persistent read failures and unavailable dispatch remain unconfirmed. See artifacts/stability-player-recheck-before.log and stability-player-recheck-final.log. Rollback with git revert c76cfb1.
+
+## RACE-175 — Preserve the observed player outcome when closing the menu fails
+
+The quick menu originally returned an error after observing the correct player. The new case returned the verified selection with one dispatch, one hide and no remaining session. All 31 cases passed, including the ordinary dropdown controls. Native match and manual speech checks remain open. Rollback with git revert c76cfb1.

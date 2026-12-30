@@ -1497,3 +1497,14 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4395,"count":10000,"totals":[1280,1246,1166,1304,1243,1315,1254,1192],"reads":13757,"updates":18669,"maxRetained":2}
 - elapsedMs=5029 rounds=204 executed=1304 expected=1304 expired=176 rejected=152 thrown=16 peak=8 pending=0 p95ms=36.404 handles=268 privateBytes=10612736 cpuMs=297 gc2=0
 - {"seed":4397,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate player-recheck — c76cfb1
+
+94 commands and Release passed. 1765 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The expanded 31-case player-selection fixture included transient and persistent binding failures, unavailable dispatch and late cleanup. Staged tree e1f9fd5e293451049bdc217ae1876176e1cfd2d3. Logs artifacts/stability-gateplayer-recheck-*.log and stability-player-recheck-build.log.
+
+- seed=4409 frames=50000 valid=20099 rejected=29901 elapsedMs=405
+- seed=4411 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4594 handles=275
+- {"seed":4412,"count":2000,"totals":[224,245,245,273,269,233,245,266],"pauses":0,"idleMs":0,"reads":3755,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3062.9863}
+- {"seed":4413,"count":10000,"totals":[1263,1251,1220,1245,1237,1238,1312,1234],"reads":13867,"updates":18723,"maxRetained":2}
+- elapsedMs=5025 rounds=212 executed=1328 expected=1328 expired=208 rejected=160 thrown=9 peak=8 pending=0 p95ms=33.729 handles=268 privateBytes=10805248 cpuMs=234 gc2=0
+- {"seed":4415,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
