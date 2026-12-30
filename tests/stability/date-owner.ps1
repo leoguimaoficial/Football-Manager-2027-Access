@@ -25,7 +25,7 @@ namespace FM27Access.Plugin.Adapters
 {
     internal sealed class DateSelectorAdapter
     {
-        public int Picks, Confirmations, Cancels;
+        public int Picks, Confirmations, Cancels, Opens;
         public int Reads;
         public string Mode;
         public bool Visible, Selected, Committed, Enabled = true;
@@ -42,7 +42,7 @@ namespace FM27Access.Plugin.Adapters
             return Committed;
         }
         public bool IsDateEnabled(int year, int month, int day) => Enabled;
-        public void ShowPopup() => Visible = true;
+        public void ShowPopup() { Opens++; Visible = true; }
         public bool IsPopupVisible() => Visible;
         public void HidePopup() => Visible = false;
         public void ClickCancel() { Cancels++; Visible = false; }
@@ -98,7 +98,16 @@ namespace FM27Access.Plugin.Server
         public static Func<string> CaptureConditionValueValidation(string id) => null;
         public static bool DispatchesAcrossFrames(string id) => false;
     }
-    static class DropdownSessionManager { public static void CloseCurrentOnMainThread() { } }
+    static class DropdownSessionManager
+    {
+        public static bool HasOpenSession => ServerHandles.Field.Mode.StartsWith("popup");
+        public static void CloseCurrentOnMainThread()
+        {
+            if (ServerHandles.Field.Mode == "popup-screen") ServerHandles.Token = "other";
+            if (ServerHandles.Field.Mode == "popup-field") ServerHandles.Field = new() { Mode = "other" };
+            if (ServerHandles.Field.Mode == "popup-condition") ServerHandles.Changed = true;
+        }
+    }
     static class ServerText
     {
         public static string Failure(string message, Exception ex) => throw new InvalidOperationException(message, ex);
@@ -135,6 +144,18 @@ namespace FM27Access.Plugin.Server
         }
         static int Main()
         {
+            foreach (var mode in new[]{"popup-screen","popup-field","popup-condition"})
+            {
+                ServerHandles.Token = "form";
+                ServerHandles.Condition = mode == "popup-condition";
+                ServerHandles.Changed = false;
+                var original = ServerHandles.Field = new() { Mode = mode };
+                var result = DateSelectorSession.Apply("date", "29/02/2028", "form");
+                bool ok = original.Opens == 0 && original.Picks == 0 && original.Confirmations == 0
+                    && !result.StartsWith("Set to ");
+                Console.WriteLine($"{mode} opens={original.Opens} result={result} pass={ok}");
+                if (!ok) failures++;
+            }
             Run("normal", true, 0);
             Run("changed", false, 0);
             Run("closed", false, 0);

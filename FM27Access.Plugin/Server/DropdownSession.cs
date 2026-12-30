@@ -123,6 +123,17 @@ internal static class DropdownSessionManager
 
     // --- Entry points (request thread) ---
 
+    internal static string CloseForOpenOnMainThread(string expectedScreen)
+    {
+        var stale = ServerHandles.ValidateScreen(expectedScreen);
+        if (stale != null) return stale;
+        bool hadPopup = HasOpenSession;
+        CloseCurrentOnMainThread();
+        // The native hide callback can replace the screen before the new
+        // control is resolved. Keep the original request's owner.
+        return hadPopup ? ServerHandles.ValidateScreen(expectedScreen) : null;
+    }
+
     public static string Open(string id, string expectedScreen = null, string expectedContext = null)
     {
         lock (SessionGate)
@@ -143,10 +154,9 @@ internal static class DropdownSessionManager
             {
                 (err, retries) = MainThreadDispatcher.Invoke(() =>
                 {
-                    var stale = ServerHandles.ValidateScreen(expectedScreen);
+                    var stale = CloseForOpenOnMainThread(expectedScreen);
                     if (stale != null) return (stale, false);
                     bool acrossFrames = ServerHandles.DispatchesAcrossFrames(id);
-                    CloseCurrentOnMainThread();
                     // Scroll once. Re-scrolling every read restarts the native
                     // row's asynchronous bind and can keep its control disabled.
                     bool scroll = !scrolled;
@@ -187,9 +197,8 @@ internal static class DropdownSessionManager
         {
             string err = MainThreadDispatcher.Invoke<string>(() =>
             {
-                var stale = ServerHandles.ValidateScreen(expectedScreen);
+                var stale = CloseForOpenOnMainThread(expectedScreen);
                 if (stale != null) return stale;
-                CloseCurrentOnMainThread();
                 var adapter = ServerHandles.ResolveDropdownHandle(cardId, out var error);
                 if (adapter == null) return error;
                 if (adapter.IsDisabled()) return "This control is not available right now.";

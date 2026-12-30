@@ -13,6 +13,8 @@ function Extract([string]$text, [string]$start, [string]$stop) {
 }
 $check = Extract $server '    internal static string ValidateScreen(string expected)' '    // --- Navigation'
 $open = Extract $source '    public static string OpenPanel(' '            if (!WaitForPopupWithReshow())'
+$ordinary = Extract $source '    public static string Open(string id,' '            if (!WaitForPopupWithReshow())'
+$close = Extract $source '    internal static string CloseForOpenOnMainThread(' '    public static string Open(string id,'
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -39,7 +41,8 @@ static class ServerText
 static class MainThreadDispatcher
 {
     public static string Destination;
-    public static T Invoke<T>(Func<T> fn)
+    public static T Invoke<T>(Func<T> fn) => Run(fn);
+    private static T Run<T>(Func<T> fn)
     {
         InteractivePanels.Screen = Destination;
         return fn();
@@ -48,16 +51,22 @@ static class MainThreadDispatcher
 sealed class Adapter
 {
     public static bool Disabled;
+    public Adapter BackingElement => this;
+    public IntPtr Pointer => new(1);
     public bool IsDisabled() => Disabled;
     public void ShowPopup() => Fixture.Opened++;
 }
 sealed class Level
 {
     public Adapter Adapter;
+    public object PlayerChange;
 }
+static class MatchPlayerChange { public static object ForPicker(Adapter adapter) => null; }
 static class ServerHandles
 {
-    public static Adapter ResolveDropdownHandle(string id, out string error)
+    public static bool DispatchesAcrossFrames(string id) => false;
+    public static Func<string> CaptureDropdownValidation(string id, IntPtr pointer) => null;
+    public static Adapter ResolveDropdownHandle(string id, out string error, string context = null, bool scroll = true)
     {
         Fixture.Resolved++;
         error = null;
@@ -73,7 +82,16 @@ static class Fixture
     private static string _ownerId, _ownerContext, _ownerScreen;
     private static Func<string> _conditionGuard;
     internal static int Closed, Opened, Resolved;
-    private static void CloseCurrentOnMainThread() { Closed++; }
+    static int failures;
+    const int FrameMs = 1, RealizeBudgetMs = 20;
+    static bool HasOpenSession => _levels != null;
+    static string CloseDestination;
+    private static void CloseCurrentOnMainThread()
+    {
+        Closed++;
+        _levels = null;
+        if (CloseDestination != null) InteractivePanels.Screen = CloseDestination;
+    }
 '@
 $finish = @'
             return "opened";
@@ -109,17 +127,34 @@ $finish = @'
                 || _ownerId != "existing" || _ownerScreen != "existing-screen" || _ownerContext != "existing-context"
                 || _conditionGuard?.Invoke() != "existing")) throw new Exception("Old session changed");
         }
+        foreach (bool card in new[]{false,true})
+        foreach (var destination in new[]{origin, origin + "\u001fnames:2", "squad#binding:43", origin + "\u001fmenu:actions"})
+        {
+            Closed = Opened = Resolved = 0;
+            MainThreadDispatcher.Destination = origin;
+            CloseDestination = destination;
+            _levels = new() { new Level { Adapter = new Adapter() } };
+            string text = card ? OpenPanel("card", origin) : Open("picker", origin);
+            bool allowed = ActionScreen.Matches(origin, destination);
+            bool ok = Closed == 1 && Resolved == (allowed ? 1 : 0) && Opened == Resolved
+                && (allowed ? text == "opened" : text.Contains("screen changed"));
+            Console.WriteLine($"card={card} owner={destination} opens={Opened} pass={ok}");
+            if (!ok) failures++;
+        }
+        CloseDestination = null;
         Adapter.Disabled = true;
         Closed = Opened = Resolved = 0;
         MainThreadDispatcher.Destination = origin;
         var unavailable = OpenPanel("card", origin);
         if (unavailable != "This control is not available right now." || Opened != 0 || Resolved != 1)
             throw new Exception("Disabled card opened");
-        Console.WriteLine("PASS: eight screen cases and disabled card, no popup on a stale or disabled command");
+        Console.WriteLine("Eight screen cases, disabled card and eight popup closure cases.");
+        if (failures > 0) throw new InvalidOperationException("A popup opened on the wrong screen.");
     }
 }
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
-Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program, $check, $body, $open, $finish -join [Environment]::NewLine) -Encoding utf8
+$ordinary = $ordinary + "            return `"opened`";`n        }`n        catch (Exception ex) { throw new InvalidOperationException(ex.Message, ex); }`n    }"
+Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program, $check, $body, $close, $ordinary, $open, $finish -join [Environment]::NewLine) -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
 exit $LASTEXITCODE

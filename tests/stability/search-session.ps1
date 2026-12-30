@@ -1,5 +1,10 @@
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '../..')
+$dropdown = Get-Content -Raw (Join-Path $root 'FM27Access.Plugin/Server/DropdownSession.cs')
+$start = $dropdown.IndexOf('    internal static string CloseForOpenOnMainThread(')
+$end = $dropdown.IndexOf('    public static string Open(string id,', $start)
+if ($start -lt 0 -or $end -le $start) { throw 'Missing popup closure guard.' }
+$close = $dropdown.Substring($start, $end - $start)
 $work = Join-Path $root ('artifacts/search-session-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
 $project = @'
@@ -31,8 +36,8 @@ namespace FM27Access.Plugin.Adapters
     {
         public (IntPtr Pointer, int Identity) BackingElement => (new IntPtr(1), 1);
         public bool HasNativeFilter, Empty;
-        public int Hides, Picks;
-        public void ShowPopup() { }
+        public int Hides, Picks, Opens;
+        public void ShowPopup() => Opens++;
         public bool IsPopupVisible() => true;
         public void HideDropdown() => Hides++;
         public void SetSearchText(string text) { }
@@ -74,8 +79,15 @@ namespace FM27Access.Plugin.Server
     }
     static class DropdownSessionManager
     {
+        // CloseForOpen
         public static object SessionGate = new();
-        public static void CloseCurrentOnMainThread() => SearchDropdownSession.CloseOnMainThread();
+        public static bool HasOpenSession => SearchDropdownSession.HasOpenSession;
+        public static bool ChangeOwner;
+        public static void CloseCurrentOnMainThread()
+        {
+            SearchDropdownSession.CloseOnMainThread();
+            if (ChangeOwner) ServerHandles.Screen = "another";
+        }
     }
     static class ServerHandles
     {
@@ -146,6 +158,18 @@ namespace FM27Access.Plugin.Server
 
         static int Main()
         {
+            var initial = ServerHandles.Adapter = new();
+            string initialOpen = SearchDropdownSession.Open("city", "one");
+            var replacement = ServerHandles.Adapter = new();
+            DropdownSessionManager.ChangeOwner = true;
+            string stale = SearchDropdownSession.Open("city", "one");
+            bool correct = initialOpen == "" && initial.Hides == 1 && replacement.Opens == 0
+                && stale.Contains("screen changed") && !SearchDropdownSession.HasOpenSession;
+            Console.WriteLine($"popup close changed screen ok={correct} opens={replacement.Opens} status={stale}");
+            if (!correct) Failures++;
+            DropdownSessionManager.ChangeOwner = false;
+            SearchDropdownSession.Close("city");
+            ServerHandles.Screen = "one";
             Case("native", true, 0, 0, true);
             Case("legacy", false, 0, 0, true);
             Case("visibility", true, 2, 0, false);
@@ -163,6 +187,6 @@ namespace FM27Access.Plugin.Server
 }
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
-Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value $program -Encoding utf8
+Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value $program.Replace('// CloseForOpen', $close) -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
 exit $LASTEXITCODE

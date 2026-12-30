@@ -64,12 +64,8 @@ internal static class SearchDropdownSession
             bool nativeFilter = false;
             string err = MainThreadDispatcher.Invoke<string>(() =>
             {
-                var stale = ServerHandles.ValidateScreen(expectedScreen);
+                var stale = DropdownSessionManager.CloseForOpenOnMainThread(expectedScreen);
                 if (stale != null) return stale;
-                // Closes any open dropdown AND any prior search session (cross-wired into
-                // DropdownSessionManager.CloseCurrentOnMainThread), so the game is never left
-                // with two popups.
-                DropdownSessionManager.CloseCurrentOnMainThread();
                 var adapter = ServerHandles.ResolveSearchDropdownHandle(id, out var e);
                 if (adapter == null) return e;
                 adapter.ShowPopup();

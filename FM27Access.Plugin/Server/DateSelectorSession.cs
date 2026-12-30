@@ -118,7 +118,13 @@ internal static class DateSelectorSession
                     }
                     conditionGuard = ServerHandles.CaptureConditionValidation(id);
                     valueGuard = ServerHandles.CaptureConditionValueValidation(id);
+                    bool hadPopup = DropdownSessionManager.HasOpenSession;
                     DropdownSessionManager.CloseCurrentOnMainThread();
+                    if (hadPopup)
+                    {
+                        var changed = ServerHandles.ValidateScreen(expectedScreen) ?? ValidateOwner();
+                        if (changed != null) return changed;
+                    }
                     // Reject a controller-disabled month/year up front, with no popup flicker. This is
                     // a pre-check for a crisp message, not the correctness gate (the post-apply verify
                     // is): if it throws, warn and proceed so the verify still decides truthfully.
