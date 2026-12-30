@@ -184,9 +184,16 @@ internal static class StreamedTableLoader
                     Thread.Sleep(ListRealizeStepMs);
                 }
                 long tCount = Environment.TickCount64 - start;
-                int pageCount = totalRows < 0 ? 1 : TablePaging.PageCount(totalRows, PageRows);
-                int page = totalRows < 0 ? 0 : TablePaging.Clamp(TablePages.Get(item.Path), pageCount);
-                int startIndex = page * PageRows;
+                (int Page, int Pages, int Start, int End, int HarvestEnd) Window(int count)
+                {
+                    int pages = count < 0 ? 1 : TablePaging.PageCount(count, PageRows);
+                    int selected = count < 0 ? 0 : TablePaging.Clamp(TablePages.Get(item.Path), pages);
+                    int first = selected * PageRows;
+                    int end = first + PageRows;
+                    // Only unknown totals need the extra one-past-page row.
+                    return (selected, pages, first, end, count < 0 ? end : end - 1);
+                }
+                var (page, pageCount, startIndex, pageEnd, harvestEnd) = Window(totalRows);
                 // Batch cache: rows that are already realized and fully bound are harvested up front
                 // (and re-harvested after each real scroll realizes a fresh window), instead of two
                 // dispatches — two frames — per row. The ops below answer from the cache: a cached
@@ -204,10 +211,7 @@ internal static class StreamedTableLoader
                 // means one entity, and the harvest starts over. Only ever written inside main-thread
                 // dispatches while this thread blocks on them, so there is no concurrent access.
                 var cache = new Dictionary<int, TableRow>();
-                // A known total already answers the reader's one-past-page
-                // probe. Only unpaged lists need to realize that extra row.
-                int pageEnd = startIndex + PageRows;
-                int harvestEnd = totalRows < 0 ? pageEnd : pageEnd - 1;
+                int observedCount = totalRows;
                 bool duplicatesLogged = false;
                 // One slice. Each game-touching op aborts when a context menu is open or opening: the
                 // sweep's scrolling would recycle the menu's anchor row and the game would drop the
@@ -233,7 +237,8 @@ internal static class StreamedTableLoader
                     foreach (var kv in swept) cache[kv.Key] = kv.Value;
                     // Read in the same dispatch as the sweep, so it describes the very window the
                     // slice saw rather than one the game has since moved on from.
-                    return new HarvestSlicer.Slice(swept.Count, elapsed, ctx.RowCount(), hitCap);
+                    observedCount = ctx.RowCount();
+                    return new HarvestSlicer.Slice(swept.Count, elapsed, observedCount, hitCap);
                 });
                 // Must be called from THIS (background) thread, never from inside a dispatch: Invoke
                 // runs inline on the main thread, so a slice loop there would run start to finish in
@@ -244,17 +249,21 @@ internal static class StreamedTableLoader
                 // let a long table spend it over and over and blow past TableLoadBudgetMs — and past
                 // the route timeouts that constant exists to stay under. The floor keeps a harvest
                 // starting late from being cancelled before it reads a single row.
+                bool unstable = false;
                 HarvestSlicer.Outcome HarvestFrom(int fromIdx, HarvestSlicer.PendingRows pendingRows = null)
                 {
                     long left = TableLoadBudgetMs - (Environment.TickCount64 - start);
                     var slicer = new HarvestSlicer(SliceTargetMs, FirstSliceRows, 1, PageRows,
                                                    Math.Max(MinHarvestBudgetMs, left));
-                    return slicer.Run(new HarvestSlicer.Ops
+                    var result = slicer.Run(new HarvestSlicer.Ops
                     {
+                        ExpectedCount = totalRows,
                         RunSlice = cap => RunSlice(fromIdx, cap, pendingRows),
                         Yield = () => Thread.Sleep(SliceYieldMs),
                         NowMs = () => Environment.TickCount64,
                     });
+                    unstable = result is HarvestSlicer.Outcome.ListUnreadable or HarvestSlicer.Outcome.RowCountChanged;
+                    return result;
                 }
                 long tHarvestStart = Environment.TickCount64;
                 var pendingBefore = new HarvestSlicer.PendingRows();
@@ -266,15 +275,15 @@ internal static class StreamedTableLoader
                     // Restart the ready rows and pending observations against the new indices.
                     ServerText.LogBackground("[StreamedTableLoader] rows changed mid-harvest; restarting once");
                     cache.Clear();
+                    totalRows = observedCount;
+                    (page, pageCount, startIndex, pageEnd, harvestEnd) = Window(totalRows);
                     pendingBefore = new HarvestSlicer.PendingRows();
                     outcome = HarvestFrom(startIndex, pendingBefore);
                 }
-                if (outcome == HarvestSlicer.Outcome.ListUnreadable)
+                if (unstable)
                 {
-                    // The list went away mid-harvest (panel teardown, tab switch). What the cache
-                    // holds is part of a table that no longer exists; rendering it would present a
-                    // short table as a whole one.
-                    ServerText.LogBackground("[StreamedTableLoader] list vanished mid-harvest; rendering table as unloaded");
+                    // Never publish a vanished list or a second mixed harvest.
+                    ServerText.LogBackground($"[StreamedTableLoader] harvest ended {outcome}; rendering table as unloaded");
                     item.Rows = null;
                     item.Page = 0;
                     item.PageCount = 1;
@@ -384,6 +393,7 @@ internal static class StreamedTableLoader
                     ExpectedTotal = totalRows,
                     ScrollAndCheckReady = idx =>
                     {
+                        if (unstable) return -1;
                         if (idx == pageEnd && totalRows >= 0) return idx < totalRows ? 0 : -1;
                         if (cache.ContainsKey(idx)) return 0;
                         bool realized = MainThreadDispatcher.Invoke(() =>
@@ -400,6 +410,7 @@ internal static class StreamedTableLoader
                         var window = new HarvestSlicer.PendingRows();
                         var harvest = HarvestFrom(idx, window);
                         SettleWindow(idx, window, harvest);
+                        if (unstable) return -1;
                         if (harvest != HarvestSlicer.Outcome.Complete)
                             ServerText.LogBackground($"[StreamedTableLoader] post-scroll harvest at {idx} ended {harvest}");
                         // The sweep already checked the binding state. A
@@ -452,9 +463,9 @@ internal static class StreamedTableLoader
                 // empty tbody fabricates an empty table and reads as "this team has no players".
                 // Leave Rows null: the renderer degrades to "table not loaded; refresh" and the
                 // compose is marked provisional so the settle tick re-reads it (see BuildBody).
-                if (totalRows < 0 && result.Rows.Count == 0)
+                if (unstable || (totalRows < 0 && result.Rows.Count == 0))
                 {
-                    ServerText.LogBackground("[StreamedTableLoader] list not realized; rendering table as unloaded");
+                    ServerText.LogBackground("[StreamedTableLoader] list unavailable or changed during reading; rendering table as unloaded");
                     item.Rows = null;
                     item.Page = 0;
                     item.PageCount = 1;

@@ -97,6 +97,9 @@ internal sealed class HarvestSlicer
 
     internal sealed class Ops
     {
+        // A page may already have been selected from a known native count
+        // before the first dispatch arrives.
+        public int ExpectedCount = -1;
         /// <summary>Dispatch one slice, capped at this many rows, and report what it did.</summary>
         public required Func<int, Slice> RunSlice;
         /// <summary>Hand the frame back between slices.</summary>
@@ -124,7 +127,7 @@ internal sealed class HarvestSlicer
     {
         long start = ops.NowMs();
         int rows = _firstRows;
-        int expectedCount = -1;
+        int expectedCount = ops.ExpectedCount;
         while (true)
         {
             var slice = ops.RunSlice(rows);
