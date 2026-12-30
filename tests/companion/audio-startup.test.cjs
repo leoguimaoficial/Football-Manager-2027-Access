@@ -16,7 +16,7 @@ function start(AudioContext, matchAudio = true) {
     },
     fetch: async () => ({ok: true, arrayBuffer: async () => new ArrayBuffer(0)})
   });
-  for (const name of ['soundsettings', 'audio']) {
+  for (const name of ['soundsettings', 'audio', 'sim']) {
     const offset = source.indexOf('FM.' + name + ' = {');
     const end = source.indexOf('\n};', offset);
     assert.ok(offset >= 0 && end > offset);

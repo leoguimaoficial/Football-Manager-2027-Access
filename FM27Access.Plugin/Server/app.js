@@ -2914,19 +2914,25 @@ FM.save = {
 // The server pushes 'simarrive' (with the arrival page's token) only when a sim actually
 // changed screens; same-screen hops never move the reading position. Focus lands on the
 // last content section heading, so every arrival starts reading from the landed panel's
-// title. The token gate means a late event can never yank focus on an unrelated page:
-// the focus waits (via the refresh hook) until the page renders the arrival token, and is
-// dropped when the player has already navigated elsewhere (token never matches again —
-// the next sim overwrites it).
+// title. A newer screen or a deliberate cursor choice cancels the handoff
+// even if the same native panel is revisited later.
 FM.sim = {
   token: null,
   anchor: null,
-  arrive: function (tok) { var parts = tok.split('\t'); FM.sim.token = parts[0]; FM.sim.anchor = parts[1] || null; FM.sim.focusAnchor(); },
-  focusAnchor: function () {
-    if (!FM.sim.token || FMTOKEN !== FM.sim.token) { return; }
+  cancel: function () {
     FM.sim.token = null;
-    var origin = FM.sim.anchor && document.getElementById(FM.sim.anchor);
     FM.sim.anchor = null;
+  },
+  arrive: function (tok) {
+    var parts = tok.split('\t');
+    FM.sim.token = FM.core.screenIdentity(parts[0]);
+    FM.sim.anchor = parts[1] || null;
+    FM.sim.focusAnchor();
+  },
+  focusAnchor: function () {
+    if (!FM.sim.token || FM.core.screenIdentity(FMTOKEN) !== FM.sim.token) { return; }
+    var origin = FM.sim.anchor && document.getElementById(FM.sim.anchor);
+    FM.sim.cancel();
     if (origin && !origin.disabled) { origin.focus(); return; }
     var heads = document.querySelectorAll('[id^="fmsec"][id$="-h"]');
     if (!heads.length) { return; }
@@ -5271,6 +5277,7 @@ document.addEventListener('keydown', function (e) {
   FM.core.historyMove = null;
   FM.core.historyFocus = null;
   FM.core.nativeReturn = null;
+  FM.sim.cancel();
   FM.core.actionFocus = null;
   FM.core.provisionalFocus = null;
   FM.tablepager.pending = null;
@@ -5282,6 +5289,7 @@ document.addEventListener('keydown', function (e) {
   for (var i = 0; i < hs.length; i++) { if (hs[i](e)) { return; } }
 });
 document.addEventListener('pointerdown', function (e) {
+  FM.sim.cancel();
   var button = e.target.closest?.('button[id]');
   if (button === document.activeElement && FM.core.pendingButtonAction(button)) { return; }
   FM.core.historyMove = null; FM.core.historyFocus = null; FM.core.nativeReturn = null; FM.core.actionFocus = null; FM.core.provisionalFocus = null; FM.tablepager.pending = null; FM.dialog.actionOrigin = null; FM.msgview.returnFocus = null; FM.msgview.pendingOpen = null; FM.msgview.cancelSearchReturn();
@@ -6250,6 +6258,7 @@ function resetMatchCues() {
 FMES.addEventListener('error', resetMatchCues);
 FMES.addEventListener('open', function () {
   resetMatchCues();
+  FM.sim.cancel();
   FM.msgview.deliveredOpen = null;
   FM.core.deliveredScreen = null;
   FM.core.confirmedScreen = null;
@@ -6284,6 +6293,7 @@ FMES.addEventListener('screen', function (e) {
   // still using. A different token, however, means the old control no longer belongs to the live
   // game screen; preserving that session would strand every later refresh behind ddpend.
   var owner = FM.core.screenIdentity(e.data);
+  if (FM.sim.token && FM.sim.token !== owner) { FM.sim.cancel(); }
   if (owner !== FM.core.screenEventOwner) {
     FM.core.screenEventOwner = owner;
     FM.core.screenEventRevision++;
