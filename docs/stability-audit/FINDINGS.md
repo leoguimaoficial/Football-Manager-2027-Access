@@ -695,3 +695,7 @@ P1, live value ownership. Two reads for a new screen preceded its notification. 
 ## EXP-010 — A detached source throws and leaves an obsolete value visible
 
 P1, LiveValues.Snapshot. A failed detached read was removed from tracking without signaling a replacement body. The ordinary marker path did request one. Isolated candidate 8e19bd1 on codex/stability-live-source.
+
+## RACE-078 — Refocusing a rejected text field leaves the rejected value visible
+
+P1, FM.core.settext and refresh. Tab submitted a text edit and focus returned before the refusal. The native body supplied Existing but the browser still displayed Unavailable name. Fixed in 24d7841.
