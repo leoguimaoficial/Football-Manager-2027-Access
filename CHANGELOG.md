@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Ignore malformed match sound names and settings so an invalid update cannot start a cue or enable an audio bed.
 - Release a calendar when a pending page read changes screens and ignore obsolete dropdown confirmations, playback requests and table updates.
 - Prevent earlier set-piece actions, inbox filters and menu result counts from interrupting a return to the same screen.
 - Keep the last valid match score when a live update carries an invalid sequence number.

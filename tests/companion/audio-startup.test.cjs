@@ -252,6 +252,49 @@ test('a fresh event stream discards the previous stream’s pending levels', asy
   assert.equal(starts.length, 0);
 });
 
+test('malformed switches cannot enable a pending audio bed', async () => {
+  const {FM, decoders, starts, load, resolveSettings} = await delayedBeds(true);
+  resolveSettings('{"wingdrones":"false","pressureon":"false","master":1e999}');
+  await load;
+  for (const resolve of decoders) resolve({});
+  await new Promise(setImmediate);
+  assert.equal(FM.soundsettings.wingdrones, false);
+  assert.equal(FM.soundsettings.pressureon, false);
+  assert.equal(starts.length, 0);
+  assert.equal(FM.soundsettings.levels.master, 100);
+});
+
+test('inherited object keys cannot start a cue, sound effect or replay', async () => {
+  const result = start(class {
+    state = 'running';
+    createGain() { return {connect() {}, gain: {setTargetAtTime() {}}}; }
+    async decodeAudioData() { return {}; }
+    createBufferSource() { throw Error('Unknown sound reached the audio graph'); }
+  });
+  await new Promise(setImmediate);
+  const {FM} = result.context;
+  result.context.setTimeout = () => 1;
+  result.context.clearTimeout = () => {};
+  for (const key of ['constructor', '__proto__', 'toString']) {
+    FM.cue.set(key);
+    assert.equal(FM.cue.timer, null);
+    FM.audio.play(key);
+    FM.audio.playDirect(key);
+  }
+});
+
+test('unknown sound names cannot reach the audio graph', async () => {
+  const result = start(class {
+    state = 'running';
+    createGain() { return {connect() {}, gain: {setTargetAtTime() {}}}; }
+    async decodeAudioData() { return {}; }
+    createBufferSource() { throw Error('Unknown sound reached the audio graph'); }
+  });
+  await new Promise(setImmediate);
+  result.audio.play('constructor');
+  result.audio.playDirect('toString');
+});
+
 test('a late settings read also restores the first active levels', async () => {
   const {FM, decoders, starts, load, resolveSettings} = await delayedBeds(true);
   for (const resolve of decoders) resolve({});

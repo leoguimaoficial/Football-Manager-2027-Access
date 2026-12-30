@@ -6113,9 +6113,9 @@ FM.soundsettings = {
     return FM.core.requestText('/soundsettings').then(JSON.parse).then(function (s) {
       if (!s) { return; }
       ['master', 'possession', 'playback', 'events', 'drones', 'pressure'].forEach(function (k) {
-        if (!FM.soundsettings.versions[k] && typeof s[k] === 'number') { FM.soundsettings.levels[k] = s[k]; }
+        if (!FM.soundsettings.versions[k] && Number.isFinite(s[k])) { FM.soundsettings.levels[k] = s[k]; }
       });
-      if (!FM.soundsettings.versions.wingdrones) { FM.soundsettings.wingdrones = !!s.wingdrones; }
+      if (!FM.soundsettings.versions.wingdrones && typeof s.wingdrones === 'boolean') { FM.soundsettings.wingdrones = s.wingdrones; }
       if (!FM.soundsettings.versions.pressureon && typeof s.pressureon === 'boolean') { FM.soundsettings.pressureon = s.pressureon; }
       FM.soundsettings.apply();
     }).catch(function () {
@@ -6202,7 +6202,7 @@ FM.audio = {
   panner: null,       // shared StereoPannerNode; null -> sounds play centred
   tickBus: null,      // GainNode for the possession metronomes (ducked under event sounds)
   eventBus: null,     // GainNode for one-shots + the contested/air clips
-  buffers: {},        // name -> decoded AudioBuffer
+  buffers: Object.create(null), // name -> decoded AudioBuffer
 
   init: function () {
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -6496,7 +6496,7 @@ FM.metronome = function (map) {
     set: function (zone) {
       if (zone === m.zone) { return; }
       m.zone = zone;
-      var sound = m.MAP[zone];
+      var sound = Object.hasOwn(m.MAP, zone) ? m.MAP[zone] : null;
       if (!sound) { m.stop(); return; }           // off / unknown -> silence
       if (m.timer) {
         // Already ticking (a zone move): keep the metronome's phase and just swap which sound the
