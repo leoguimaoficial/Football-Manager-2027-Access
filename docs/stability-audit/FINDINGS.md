@@ -679,3 +679,7 @@ P2, the values event listener. JSON null and an unexpected property name caused 
 ## RACE-075 — A delayed update restores an obsolete player name
 
 P1, the values listener and FM.core.refresh. An older live update rewrote the current player label. A body read before a newer event could also overwrite that event when its response arrived last. Fixed in 43959a5.
+
+## RACE-076 — An early live update is lost before its control exists
+
+P1, FMES values and FM.core.refresh. The server registered a new label before its HTTP response was delivered. A newer event arrived first and was discarded, leaving the earlier label on the page. Fixed in 8d2c615.
