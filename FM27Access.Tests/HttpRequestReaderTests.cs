@@ -27,6 +27,22 @@ public class HttpRequestReaderTests
     [Fact]
     public void EmptyPreconnectionDoesNotBecomeAnEntryPageRequest() => Assert.Null(Read(""));
 
+    [Fact]
+    public void RequestProgressDistinguishesAnIdleReadFromAnInterruptedFrame()
+    {
+        const string first = "GET /health HTTP/1.1\r\n\r\n";
+        var idle = new HttpRequestReader.ConnectionReader(new MemoryStream(Encoding.ASCII.GetBytes(first)));
+        Assert.NotNull(idle.Read());
+        Assert.True(idle.RequestStarted);
+        Assert.Null(idle.Read());
+        Assert.False(idle.RequestStarted);
+
+        var partial = new HttpRequestReader.ConnectionReader(new MemoryStream(Encoding.ASCII.GetBytes(first + "POST")));
+        Assert.NotNull(partial.Read());
+        Assert.Throws<HttpRequestReader.ProtocolException>(() => partial.Read());
+        Assert.True(partial.RequestStarted);
+    }
+
     [Theory]
     [InlineData("POST /eval HTTP/1.1\r\nContent-Length: 4\r\n\r\nabc")]
     [InlineData("POST /eval HTTP/1.1\r\nContent-Length: 4\r\n\r\n")]

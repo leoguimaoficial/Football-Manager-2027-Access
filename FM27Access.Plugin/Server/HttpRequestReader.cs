@@ -34,6 +34,7 @@ internal static class HttpRequestReader
         private int offset, available;
         internal ConnectionReader(Stream stream) => this.stream = stream;
         internal bool HasBufferedData => offset < available;
+        internal bool RequestStarted { get; private set; }
         private int ReadByte()
         {
             if (offset == available) { available = stream.Read(buffer, 0, buffer.Length); offset = 0; }
@@ -41,6 +42,7 @@ internal static class HttpRequestReader
         }
         internal Request? Read()
         {
+        RequestStarted = false;
         var data = new List<byte>();
         int end = -1;
         while (end < 0)
@@ -51,6 +53,7 @@ internal static class HttpRequestReader
                 if (data.Count == 0) return null;
                 throw new ProtocolException("Incomplete request headers.");
             }
+            RequestStarted = true;
             data.Add((byte)next);
             int n = data.Count;
             if (n >= 4 && data[n-4] == 13 && data[n-3] == 10 && data[n-2] == 13 && data[n-1] == 10) end = n-4;

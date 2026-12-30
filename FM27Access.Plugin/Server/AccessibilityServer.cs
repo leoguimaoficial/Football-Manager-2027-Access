@@ -178,6 +178,7 @@ internal static class AccessibilityServer
     {
         TraceRequest(trace, "reading");
         bool keepOpen = false;
+        HttpRequestReader.ConnectionReader reader = null;
         string requestLabel = "before headers";
         var elapsed = System.Diagnostics.Stopwatch.StartNew();
         try
@@ -185,7 +186,7 @@ internal static class AccessibilityServer
             client.NoDelay = true;
             client.ReceiveTimeout = 2000;
             client.SendTimeout = 10000;
-            var reader = new HttpRequestReader.ConnectionReader(client.GetStream());
+            reader = new HttpRequestReader.ConnectionReader(client.GetStream());
             for (int index = 0; _running && index < 256; index++)
             {
                 if (index != 0)
@@ -228,8 +229,10 @@ internal static class AccessibilityServer
             // A client that opens a socket then sends nothing within ReceiveTimeout (2s) trips
             // the read here. That is a benign idle/aborted keep-alive probe, not a handler
             // failure; label it so it stops masquerading as a real error in the log.
-            bool idle = ex.Message.IndexOf("period of time", StringComparison.OrdinalIgnoreCase) >= 0
-                     || ex.Message.IndexOf("aborted", StringComparison.OrdinalIgnoreCase) >= 0;
+            // Exception text varies with the OS language. A timeout after part
+            // of a request or while writing a response remains a real failure.
+            bool idle = reader != null && !reader.RequestStarted
+                     && ex.InnerException is SocketException { SocketErrorCode: SocketError.TimedOut or SocketError.OperationAborted };
             if (_running) ServerText.LogBackground(idle
                 ? $"Idle connection closed ({requestLabel}, {elapsed.ElapsedMilliseconds}ms): {ex.Message}"
                 : $"Request failed ({requestLabel}, {elapsed.ElapsedMilliseconds}ms): {ex.GetType().Name}: {ex.Message}");
