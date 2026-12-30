@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Confirm ordinary text edits and search conditions after a temporary read error while keeping protected fields private.
 - Resume live updates for a control that is still on screen after a temporary read error.
 - Keep possession cues aligned with the current passage of play when a delayed read arrives after a cut, replay or camera change. Reset the previous match's tracking when a match ends or is replaced.
 - Check that a row is selectable and confirm the selected row itself before announcing a change in a multi-select table. Preserve a verified checkbox state when its label is unavailable.
