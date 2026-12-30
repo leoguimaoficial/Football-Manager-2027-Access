@@ -1518,6 +1518,22 @@ async function run() {
       await body(tactical, 'tactic-chords');
       assert.equal(await page.evaluate(() => FM.core.dd), null);
     }
+    const move = page.locator('[data-spmove]');
+    await move.focus();
+    await page.keyboard.press('ArrowDown');
+    const startMove = await page.evaluate(() => window.requests.length);
+    await page.keyboard.down('Enter');
+    await reply('/activate?id=move-id', 'Moved player to Box Threats');
+    await reply('/speak?text=Moved%20player', '');
+    await page.keyboard.down('Enter');
+    const moveCount = () => page.evaluate(i => window.requests.slice(i).filter(r => r.url.startsWith('/activate?id=move-id')).length, startMove);
+    assert.equal(await moveCount(), 1);
+    await page.keyboard.up('Enter');
+    await page.keyboard.press('Enter');
+    assert.equal(await moveCount(), 1);
+    const destination = '<main><h1>Tactics</h1><button id="box">Box Threats, (2/9)</button></main>';
+    await body(destination, 'tactic-chords');
+    assert.equal(await focus(), 'box');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

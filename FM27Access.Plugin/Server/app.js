@@ -4962,12 +4962,13 @@ FM.spmove = {
   key: function (e) {
     var s = e.target;
     if (!FM.spmove.is(s) || e.altKey || e.ctrlKey || e.metaKey) { return false; }
-    if (FM.spmove.committing && /^(Enter|Space|Escape|Home|End|Arrow(Up|Down|Left|Right))$/.test(e.code)) {
+    if ((FM.spmove.committing || FM.spmove.pending?.origin === s)
+        && /^(Enter|Space|Escape|Home|End|Arrow(Up|Down|Left|Right))$/.test(e.code)) {
       e.preventDefault();
       return true;
     }
     // Enter on the resting value has nothing to commit (commit ignores the empty value).
-    if (e.code === 'Enter') { e.preventDefault(); FM.spmove.commit(s); return true; }
+    if (e.code === 'Enter') { e.preventDefault(); if (!e.repeat) FM.spmove.commit(s); return true; }
     if (e.code === 'Escape') { e.preventDefault(); FM.spmove.reset(s, true); return true; }
     // Sideways would move the selection identically to Up/Down - accidental noise, like data-dd.
     if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); return true; }
@@ -4985,10 +4986,10 @@ FM.spmove = {
       FM.spmove.committing = null;
       if (owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
       // A body already in flight cannot establish the move's new count.
-      if (t.indexOf('Moved ') === 0 && destination) {
-        if (document.activeElement === sel || document.activeElement === document.body) {
-          FM.spmove.pending = { name: destination, owner: owner, seq: FM.core.fetchSeq, origin: sel };
-        }
+      if (t.indexOf('Moved ') === 0) {
+        // The old handle is spent even if the player has left the control.
+        var ownsFocus = document.activeElement === sel || document.activeElement === document.body;
+        FM.spmove.pending = { name: ownsFocus ? destination : null, owner: owner, seq: FM.core.fetchSeq, origin: sel };
       } else { sel.selectedIndex = 0; }
       FM.core.say(t);
       FM.core.refresh(true);
@@ -5000,7 +5001,7 @@ FM.spmove = {
     var move = FM.spmove.pending;
     if (!move || FM.core.fetchSeq <= move.seq) { return; }
     FM.spmove.pending = null;
-    if (move.owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
+    if (!move.name || move.owner !== FM.core.screenIdentity(FMTOKEN)) { return; }
     if (document.activeElement !== move.origin && document.activeElement !== document.body) { return; }
     // Match a complete category name and its optional count, never a
     // similarly named category or an unrelated button sharing the prefix.
