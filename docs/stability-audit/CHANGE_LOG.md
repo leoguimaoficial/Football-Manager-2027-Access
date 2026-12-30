@@ -292,3 +292,9 @@
 - P1, origin 7a057c4, candidate 3be57ba. Run `node tests/stability/companion-browser.cjs`. Send three keydowns before release for Alt+H, Alt+C and Ctrl+1 separately. Each produced three requests instead of one.
 - Cause — keyboard repeats reached the regular handlers. Extend the early check to those shortcuts and the existing bookmark slot mapping. Preserve navigation on separate presses and leave all server commands unchanged.
 - Verification — Chromium recorded one request per held shortcut. Seed 2740 passed 1000 transitions. Seven focused, 210 JS, nine distribution, 1719 mod and seven script suites passed. Release clean. No real vacation, bookmark or game action. Rollback with git revert 3be57ba.
+
+## RACE-022 — Retire a pending calendar opening
+
+- P1, origin ff8e5d9, candidate cb5a02f. Run `node --test tests/companion/match-player-change.test.cjs`. Open a calendar over a menu, hold the close response, then navigate or open another calendar. The late response opened the old picker in both cases. Forty-five passed and two failed.
+- Cause — the callback reused a field identifier after its owning interaction ended. Reuse the guarded close and retain the separate regular and searchable close routes. A new calendar takes ownership before its first read.
+- Verification — 49 focused tests passed including both normal close routes and the two stale cases. Tenth cumulative gate passed. No native calendar or NVDA run. Rollback with git revert cb5a02f.

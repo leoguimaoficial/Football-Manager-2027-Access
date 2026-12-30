@@ -155,3 +155,7 @@ P1, FM.nav and global key handling. A held Back chord sent repeated commands and
 ## RACE-021 — Repeated navigation shortcuts
 
 P1, keyboard dispatch. Holding a calendar, vacation or bookmark shortcut sent repeated requests. Corrected in 3be57ba. The browser fixture intercepted every request.
+
+## RACE-022 — Calendar opens after the originating interaction ends
+
+P1, FM.date.openCal. An old menu close could open a date picker after navigation or displace a newer calendar. Corrected in cb5a02f. The stale callback no longer sends a calendar read.
