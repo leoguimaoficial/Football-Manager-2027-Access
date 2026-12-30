@@ -80,3 +80,11 @@
 - Cause — FM.spmove stored the destination before confirmation, and its in-flight select was used only for blur handling.
 - Fix — guard the commit and invalidate it on screen change. Only a confirmed reply produces a focus target, consumed by a later body on the same screen. Refusal restores the original option.
 - Verification — four focused, 173 JS, 9 distribution, 1711 mod and seven script suites passed. Release build clean. Panel fixture and seed 2711 passed. Controlled transport only. Native set-piece handoff pending. Rollback with git revert 223571a. Next exercise both selectors with repeated input and delayed replies.
+
+## A11Y-005 — Follow the next unread record
+
+- P1, origin 223571a, candidate 19c5e57. After an unread message is removed, the replacement row can move or disappear during a later refresh. The user could land on a different message.
+- Reproduce with `node --test tests/companion/message-return-focus.test.cjs`. Return from message 22 to unread 33. Reuse the DOM id for 44, remove focus, and move or remove 33. Both original cases wrongly focused 44. Exit 1, 35 passed and two failed. See artifacts/stability-unread-red.log.
+- Cause — the fallback stored only a DOM id. The original-message path already used the actual native record.
+- Fix — store the identity from the row that received focus. Preserve the existing first landing, next unread position, ambiguity protection and explicit user choice cancellation.
+- Verification — 37 focused, 175 JS, 9 distribution, 1711 mod and seven script suites passed. Release build clean. Six tactics browser cases and seed 2712 passed. Native inbox and NVDA pending. Rollback with git revert 19c5e57. Next investigate message close and delayed replies.

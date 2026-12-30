@@ -35,3 +35,7 @@ P1, Companion FM.ti. Three Enter presses before the first reply produced three r
 ## RACE-005 — Duplicate set-piece move and premature focus
 
 P1, Companion FM.spmove. Two Enter presses sent two move requests and an unrelated refresh could displace focus before confirmation. Fixed in 223571a. Native move and NVDA pending.
+
+## A11Y-005 — Recycled unread row after a second reorder
+
+P1, Companion FM.msgview.restoreUnreadFocus. After the unread origin disappeared, a second reorder could recover focus on an unrelated message. Fixed in 19c5e57. Live inbox and NVDA pending.
