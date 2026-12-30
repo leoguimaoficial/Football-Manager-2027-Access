@@ -501,3 +501,9 @@
 - P1, origin 3fbd90d, candidate 7c5b6ea. Run `node tests/stability/navigator-browser.cjs`. Send a navigation request, deliver a new screen, then activate its own menu. The second request was absent.
 - Cause — a shared pending flag blocked later screens. Associate each request with its screen and release only that request. Ignore obsolete replies.
 - Verification — the second screen accepted its command. The old refusal produced no speech or refresh and could not release the new request. The full client regression required preserving false for an idle navigator. Gate 21 passed. Native and manual NVDA pending. Rollback with git revert 7c5b6ea.
+
+## A11Y-032 — Avoid repeated search announcements during refresh
+
+- P2, origin d321c25, candidate 5a29f4b. Run `node tests/stability/navigator-browser.cjs`. Filter for tra, wait for the count, and deliver another identical body. The speech total rose from two to three. Expected no additional announcement.
+- Cause — body restoration invoked the input path and scheduled new speech on every refresh. Retain the previous result count and only announce a changed count on restoration. Explicit input still schedules feedback.
+- Verification — Chromium kept the query and produced one new announcement when the result count increased. A pending keystroke announcement survived a background read. The fixture now waits for the actual debounce to finish before checking requests. Sixty-four focused, 220 JS, nine distribution, 1720 mod and seven script suites passed. Seed 2803 passed 2000 transitions. Release clean. Manual NVDA pending. Rollback with git revert 5a29f4b.

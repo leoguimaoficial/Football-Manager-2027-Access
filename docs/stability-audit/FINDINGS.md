@@ -299,3 +299,7 @@ P1, FM.navigator.focusBox and FM.core.refresh. A reordered menu left focus on th
 ## RACE-037 — An older menu request blocks navigation on the next screen
 
 P1, FM.navigator.goEl. A pending navigation request from the first screen prevented Enter on a destination in the next screen. Fixed in 7c5b6ea.
+
+## A11Y-032 — A background read repeats the unchanged search count
+
+P2, FM.navigator.filter. A neutral body read repeated the search count even with the same text and results. Fixed in 5a29f4b.
