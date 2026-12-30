@@ -1667,3 +1667,11 @@ P1 controlled, DropdownReadback.Confirm. A transient read exception escaped afte
 ## RACE-177 — A verified dropdown value could be reported as a failed choice after an interrupted callback
 
 P1 model. DropdownSession.Select only preserved the observation path for player selections. A regular selection could change a bound value before its callback threw. Close the menu and use its existing key, index and caption readback. A previously selected value alone cannot verify a new action. Fixed in a7c99ec.
+
+## RACE-178 — A refused range anchor could select unintended rows
+
+P0 model. TableContext.SelectRowRange extended the previous native selection after the new anchor was refused. Require a Many list and the original first index as the sole selected row. A single-row range needs only the anchor. Fixed in ab1d507.
+
+## RACE-179 — A completed bulk selection or clear could return a generic action failure
+
+P1 model. Exceptions escaped before the count readback. Preserve the native count and report partial results without repeating any uncertain operation. Fixed in ab1d507.

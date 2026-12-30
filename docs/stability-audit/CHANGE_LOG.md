@@ -2112,3 +2112,11 @@ Origin c76cfb1. Run `./.tools/dotnet/dotnet.exe test FM27Access.Tests -c Release
 ## RACE-177 — Use the captured value binding after an interrupted choice
 
 Origin 9dd5321. Run `pwsh -NoProfile -File tests/stability/substitution-outcomes.ps1`. Three added cases originally returned a generic failure. The changed value now confirms once. A missing binding and already selected option remain unconfirmed. All 34 cases passed, including the original refusal and player checks. See artifacts/stability-bound-before.log and stability-bound-after.log. Native qualification remains pending. Rollback with git revert a7c99ec.
+
+## RACE-178 — Verify the first selected row before extending a range
+
+Origin a7c99ec. Run `pwsh -NoProfile -File tests/stability/bulk-selection.ps1`. A refused anchor originally expanded two prior selections to 98. The revised command left the original two intact and did not extend the range. A single-select list received zero calls. A short page selected exactly indices 100–102. See artifacts/stability-bulk-before.log and stability-bulk-after.log. Rollback with git revert ab1d507.
+
+## RACE-179 — Report the actual selected count after an interrupted callback
+
+The same fixture passed all fifteen cases. A failure before range extension retained one selected row. An exception after application confirmed 103 rows, a capped result reported five, and an interrupted clear reported the actual remaining count. Native range and selection-mode qualification remain open. Rollback with git revert ab1d507.

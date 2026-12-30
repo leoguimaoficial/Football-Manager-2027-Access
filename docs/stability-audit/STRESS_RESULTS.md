@@ -1530,3 +1530,14 @@ The five screen families ran 643, 619, 638, 604, 657 times in message, form, Cal
 - {"seed":4443,"count":10000,"totals":[1289,1263,1233,1249,1234,1261,1258,1213],"reads":13756,"updates":18664,"maxRetained":2}
 - elapsedMs=5032 rounds=220 executed=1368 expected=1368 expired=224 rejected=168 thrown=21 peak=8 pending=0 p95ms=33.526 handles=276 privateBytes=10743808 cpuMs=203 gc2=0
 - {"seed":4445,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate bulk-selection — ab1d507
+
+95 commands and Release passed. 1767 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The fifteen bulk-selection cases included page bounds, capped selection, invalid selection modes and callback failures. Staged tree 834ba8299b519241be403cdced0176fa76011dcb. Logs artifacts/stability-gatebulk-selection-*.log and stability-bulk-selection-build.log.
+
+- seed=4463 frames=50000 valid=19865 rejected=30135 elapsedMs=413
+- seed=4465 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4585 handles=275
+- {"seed":4466,"count":2000,"totals":[250,239,268,234,243,273,254,239],"pauses":0,"idleMs":0,"reads":3732,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3072.4622}
+- {"seed":4467,"count":10000,"totals":[1211,1269,1277,1276,1271,1276,1191,1229],"reads":13659,"updates":18752,"maxRetained":2}
+- elapsedMs=5029 rounds=243 executed=1520 expected=1520 expired=224 rejected=200 thrown=29 peak=8 pending=0 p95ms=33.272 handles=297 privateBytes=10977280 cpuMs=234 gc2=0
+- {"seed":4469,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
