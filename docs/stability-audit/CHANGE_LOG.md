@@ -2000,3 +2000,11 @@ Origin 72d5e4a. Run `pwsh -NoProfile -File tests/stability/step-confirmation.ps1
 ## RACE-162 — Require an initial value before dispatching a search adjustment
 
 Origin 72d5e4a. The same fixture supplies a missing value in both directions. The condition branch previously attempted a click, while the ordinary control already refused. The corrected branch rejects the change with no activation and preserves the disabled and limit cases. See artifacts/stability-step-before.log and stability-step-after.log. Rollback with git revert fa8b52d.
+
+## RACE-163 — Observe row selection after an interrupted activation
+
+Origin fa8b52d. Run `pwsh -NoProfile -File tests/stability/attribute-chart.ps1`. The original committed and refused calls threw from the simulated activation. The confirmed toggle now returns its activation result after one click, an unchanged toggle reports uncertainty and a replacement row cannot confirm the change. The original chart and ordinary control cases passed. See artifacts/stability-toggle-before.log and stability-toggle-after.log. Native selection is pending. Rollback with git revert 4712f22.
+
+## RACE-164 — Keep the confirmed selection count when optional row text fails
+
+Origin fa8b52d. Run `pwsh -NoProfile -File tests/stability/many-selection.ps1`. Five scenarios failed on the original code. The corrected tests distinguished adding, removing, callback interruption before and after a change, label failure, unchanged count and unavailable count. All seven used one action. See artifacts/stability-many-before.log and stability-many-after.log. Actual native selection remains open. Rollback with git revert 4712f22.

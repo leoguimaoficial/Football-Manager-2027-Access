@@ -1555,3 +1555,11 @@ P1 model, ServerHandles.Step and ConditionRowHandle.Step. A callback exception c
 ## RACE-162 — An unreadable condition value could be changed without a baseline
 
 P1 model, ConditionRowHandle.Step. The search row could dispatch with a missing previous value. Use the ordinary stepper’s baseline guard before the first click. Fixed in fa8b52d.
+
+## RACE-163 — A changed row selection could report a failure after the checkbox callback
+
+P1 model, ServerHandles.CellHandle.ActivateCore. A callback exception could skip the existing post-click verification. Keep the original row identity and observe the bound toggle without dispatching again. Missing confirmation remains uncertain. Fixed in 4712f22.
+
+## RACE-164 — A callback or label exception hid an applied multi-row selection
+
+P1 model, TableContext.ToggleRowSelection and CellHandle.ToggleManyRow. A native count change could be lost when the controller or a later label read threw. Observe the count once after the single selection attempt. Keep a confirmed state if the label cannot be read. An unknown or unchanged count receives an unconfirmed result. Fixed in 4712f22.
