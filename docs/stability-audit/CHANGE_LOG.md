@@ -1122,3 +1122,9 @@
 - P1, origin c796f45, candidate c26a434. Run `node tests/stability/companion-browser.cjs`. Hold a body request, press Alt+Left Bracket, change screens and deliver the new page. The browser sent /history?dir=back on that page (artifacts/stability-history-await-before.log).
 - Check the original owner and visit after waiting for the history index. Cancel a displaced intent with feedback and preserve the existing deadline. A name-only revision remains eligible.
 - After, a change and an away-and-back transition sent no history commands. A name-only revision sent exactly one. All 17 targeted commands passed with seeds 3042 and 3043. Release and cumulative gate 52 passed. Controlled Chromium only. Rollback with git revert c26a434.
+
+## EXP-016 and EXP-017 — Verify pitch actions independently of move availability
+
+- P1 and P0, origin 82f0e40, candidate b8a9959 on codex/stability-pitch-identity. Run `pwsh -NoProfile -File tests/stability/pitch-identity.ps1`. The real handle and shirt lookup ran with disposable pitch, binding and button models. The first fixture needed an indexable hierarchy. The original then threw for an absent indicator and sent three unverified role actions (artifacts/stability-pitch-identity-before2.log).
+- Treat a missing indicator as unavailable. Require the original person identity for role and instruction actions. Keep movement gated on a known phase. The same player can still use role and instruction actions while the phase is absent.
+- After, all 14 cases passed including a changed player, pitch, phase, slot, tactic and missing identity. All 20 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, seed 3050 and 10,000 live transitions at seed 3051. Both Release builds passed. Verify native combined pitch, move availability and visible player actions before integration. Rollback with git revert b8a9959.

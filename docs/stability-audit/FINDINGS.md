@@ -727,3 +727,11 @@ P1, NativeEditSessionRefresh.DrainPending. The original operation still caused a
 ## RACE-080 — A waiting history shortcut runs on another screen
 
 P1, FM.core.historyCommand. A Back intent waited for a confirmed index. An unrelated screen change overtook the request, and the shortcut ran against the new page. Fixed in c26a434.
+
+## EXP-016 — A disappearing indicator interrupts pitch capture
+
+P1, PitchNameLookup.FindShirt. A missing ancestor indicator caused a null dereference before the action could be verified. Candidate b8a9959 on codex/stability-pitch-identity.
+
+## EXP-017 — A player action can bypass identity checks
+
+P0, PitchActionHandle and PitchMoveSourceHandle. Without a movement phase, a role command reached a different person. A missing person or reference also allowed the action. Candidate b8a9959 on codex/stability-pitch-identity.
