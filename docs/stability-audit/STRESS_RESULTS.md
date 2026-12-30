@@ -535,3 +535,14 @@ EXP-032 and EXP-033 from codex/stability-player-form at e65ea4c integrated at da
 - {"seed":3409,"count":10000,"totals":[1229,1266,1257,1281,1260,1299,1141,1267],"reads":13543,"updates":18772,"maxRetained":2}
 - elapsedMs=5024 rounds=211 executed=1320 expected=1320 expired=200 rejected=168 thrown=20 peak=8 pending=0 p95ms=34.342 handles=267 privateBytes=11169792 cpuMs=312 gc2=0
 - {"seed":3411,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## Integration 21 — 9a0b4c6
+
+EXP-034 and EXP-035 from codex/stability-status-flags at 95a8d8f integrated at 9a0b4c6. 55 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 4c46103db18867adcb10e4184f3dcb6404f16fd7. Logs artifacts/stability-gatemerge21-*.log and stability-merge21-build.log. All twenty badge cases passed. Additional cases reproduced foreign and sibling owners, hidden widgets, duplicate flag records, multiple roots and hidden captions. A nested valid stop and a hidden sibling retained both expected flags.
+
+- seed=3412 frames=50000 valid=19789 rejected=30211 elapsedMs=403
+- seed=3414 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4594 handles=275
+- {"seed":3415,"count":2000,"totals":[277,250,235,255,243,232,284,224],"pauses":0,"idleMs":0,"reads":3765,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3021.3549000000003}
+- {"seed":3416,"count":10000,"totals":[1270,1231,1263,1270,1245,1221,1248,1252],"reads":13742,"updates":18751,"maxRetained":2}
+- elapsedMs=5016 rounds=208 executed=1328 expected=1328 expired=152 rejected=184 thrown=17 peak=8 pending=0 p95ms=33.804 handles=282 privateBytes=10616832 cpuMs=234 gc2=0
+- {"seed":3418,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
