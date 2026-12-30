@@ -834,6 +834,7 @@ FM.core = {
       }
       if (FM.msgview) { FM.msgview.observeToken(b.t, true); }
       FM.dialog.beforeRefresh(b.h, f, b.t || FMTOKEN);
+      var pitchMenu = FM.pitch && FM.pitch.captureMenu();
       // Morph rather than replace: Idiomorph diffs b.h against the live #fmroot and changes only
       // what differs, so the screen reader's reading position over unchanged content is left
       // alone and a focused control that survives keeps focus (and caret). ignoreActiveValue
@@ -918,6 +919,9 @@ FM.core = {
       var restoredPitch = !menuHandoff && !changedOwner && fa && (!f || f === fa) && FM.pitch.focusCell(fa);
       if (FM.pitch && FM.pitch.src) {
         restoredPitch = FM.pitch.restoreMove(f, changedOwner) || restoredPitch;
+      }
+      if (pitchMenu && !changedOwner && !menuHandoff) {
+        restoredPitch = FM.pitch.restoreMenu(pitchMenu) || restoredPitch;
       }
       // A routine same-screen refresh with nothing focused leaves the reader
       // where they are, even when a control was activated through browse mode.
@@ -3701,7 +3705,31 @@ FM.pitch = {
     return true;
   },
 
-  openActions: function (cell) {
+  captureMenu: function () {
+    var active = document.activeElement;
+    if (!active || !active.hasAttribute('data-act') || !active.closest('.fm-pitch')) { return null; }
+    var menu = active.closest('[role="menu"]');
+    if (!menu || menu.hidden) { return null; }
+    return { id: menu.getAttribute('data-return'), move: menu.getAttribute('data-move'),
+      action: active.getAttribute('data-act') };
+  },
+
+  restoreMenu: function (saved) {
+    var cell = document.getElementById(saved.id);
+    if (!cell || !saved.move || saved.move !== cell.getAttribute('data-move')) { return FM.pitch.restoreSource(cell); }
+    return FM.pitch.openActions(cell, saved.action);
+  },
+
+  restoreSource: function (source) {
+    if (source) { return FM.pitch.focusCell(source.id); }
+    var browse = FM.pitch.part('table[data-pitch="browse"]');
+    if (!browse) { return false; }
+    browse.tabIndex = -1;
+    browse.focus();
+    return true;
+  },
+
+  openActions: function (cell, action) {
     var area = cell.closest('.fm-pitch');
     if (!area) { return; }
     if (FM.pitch.areaId && FM.pitch.areaId !== area.id) {
@@ -3718,8 +3746,10 @@ FM.pitch = {
     menu.setAttribute('data-return', cell.id);
     menu.hidden = false;
     var items = menu.querySelectorAll('[role="menuitem"]');
-    for (var i = 0; i < items.length; i++) { items[i].setAttribute('tabindex', i === 0 ? '0' : '-1'); }
-    if (items[0]) { items[0].focus(); }
+    var target = Array.from(items).find(function (item) { return item.getAttribute('data-act') === action; }) || items[0];
+    for (var i = 0; i < items.length; i++) { items[i].setAttribute('tabindex', items[i] === target ? '0' : '-1'); }
+    if (target) { target.focus(); }
+    return document.activeElement === target;
   },
 
   closeActions: function (focusReturn) {
@@ -3778,16 +3808,7 @@ FM.pitch = {
     if (changedOwner || !grid || !source || !FM.pitch.moveId
         || source.getAttribute('data-move') !== FM.pitch.moveId) {
       FM.pitch.src = null;
-      if (inGrid && !changedOwner) {
-        if (source) { return FM.pitch.focusCell(source.id); }
-        var browse = FM.pitch.part('table[data-pitch="browse"]');
-        if (browse) {
-          browse.tabIndex = -1;
-          browse.focus();
-          return true;
-        }
-      }
-      return false;
+      return !!inGrid && !changedOwner && FM.pitch.restoreSource(source);
     }
     FM.pitch.openMove(FM.pitch.src, true);
     return !!inGrid && FM.pitch.focusCell(focused);

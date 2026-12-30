@@ -76,6 +76,7 @@ Version 0.1.0 is the first public release.
 - Keep your place in a player profile when the command that opened it replies after navigation.
 - Send one pitch move while confirmation is pending. Keep the focus you chose if you move away before the result arrives.
 - Keep the selected pitch position during a background update while the same player remains available.
+- Keep the highlighted pitch action when the formation refreshes, or return to the formation if the player changes.
 
 ## [0.10.0] - 2026-12-29
 
