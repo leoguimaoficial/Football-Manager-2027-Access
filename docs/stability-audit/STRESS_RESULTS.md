@@ -25,3 +25,5 @@ On 223571a and 19c5e57, `node tests/stability/tactics-browser.cjs` passed six Ch
 Second cumulative gate at 19c5e57. Release, 1711 mod, seven script suites, 73 installer, 175 JS and 9 distribution cases passed, as did all 20 guide languages. Seed 2712 passed 10,000 panel responses. Cumulative diff check passed. The dispatcher smoke continued on its frozen revision.
 
 Third cumulative gate at fbbf275. Release, 1713 mod, seven script suites, 73 installer, 182 JS, nine distribution cases, ten Chromium interaction scenarios and all 20 guide languages passed. The cumulative diff check passed. The two-hour run remains in progress.
+
+On 52b7db9, `pwsh -NoProfile -File tests/stability/framing.ps1` ran 10,000 seeded in-memory scenarios in 57 ms. Seed 2714, 4083 valid and 5917 rejected as expected. Fragment sizes 1–4096 bytes, Unicode bodies, encoded queries, truncated bodies and subsequent buffered frames. No route or native actions. Timing is diagnostic only.

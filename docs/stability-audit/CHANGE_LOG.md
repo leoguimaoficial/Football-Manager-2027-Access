@@ -135,3 +135,11 @@
 - Cause — accept and client registration were separated by a window where Stop could drain the registry. The accept thread also used a mutable listener reference.
 - Fix — bind each accept loop to the listener it started with. Under the existing client gate reject and close a connection if that listener retired. Preserve concurrent request handling.
 - Verification — two runs passed stop and immediate restart, with zero late workers, zero registered clients, a closed connection and successful acceptance on the replacement listener. 1713 mod, seven script suites, 182 JS and nine distribution tests passed. Release build clean. No live reload or NVDA. Rollback with git revert 3fce625.
+
+## BUG-001 — Reject malformed request controls
+
+- P2, origin 3f993ba, candidate 52b7db9. Invalid target and header bytes could reach routing instead of returning a protocol error.
+- Reproduction — `./.tools/dotnet/dotnet.exe test FM27Access.Tests --filter FullyQualifiedName~HttpRequestReaderTests --nologo`. Four malformed inputs reached the reader without rejection. Exit 1, 40 passing and four failing. See artifacts/stability-framing-red.log.
+- Cause — an incomplete target control check and trimming all whitespace before validation.
+- Fix — reject raw control characters before trimming optional spaces and tabs. Preserve encoded Unicode, ordinary horizontal whitespace, body limits and framing.
+- Verification — 44 focused, 1718 mod, seven script suites, 182 JS and nine distribution cases passed. Release build clean. Seeded 10,000-frame stress passed. No live game or NVDA. Rollback with git revert 52b7db9.

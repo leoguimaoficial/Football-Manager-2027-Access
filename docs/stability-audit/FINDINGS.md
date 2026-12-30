@@ -63,3 +63,7 @@ P2, Companion. A suspended audio context received concurrent resume attempts, wi
 ## RACE-008 — Connection accepted after shutdown
 
 P1, AccessibilityServer.AcceptLoop. A connection held after accept but before registration can reach a worker after Stop. Reproduced with real local TCP on an ephemeral port, corrected in 3fce625. The request handler was a fixture. Full runtime shutdown and reload remain pending.
+
+## BUG-001 — Malformed local framing accepted
+
+P2, HttpRequestReader. Control characters in the request target and at header value boundaries passed validation. Corrected in 52b7db9. No real game requests used.
