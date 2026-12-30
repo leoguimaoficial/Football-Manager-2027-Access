@@ -2168,6 +2168,8 @@ FM.search = {
   // Debounced input handler (oninput). Each settled keystroke runs a filter; the first opens the
   // session. Capturing the value at schedule time keeps the request honest if more keys arrive.
   onInput: function (input) {
+    // A new edit supersedes the previous selection's deferred blur.
+    if (FM.core.blur === input.id) FM.core.blur = null;
     if (FM.search.committing) {
       // The first box is read-only while its native selection settles. A
       // second box can already receive text. Retain only its latest query.
@@ -2192,6 +2194,7 @@ FM.search = {
   // (used by the Down arrow opening an empty box, so the list appears already navigable).
   run: function (input, q, focusFirst, prepareOnly) {
     if (FM.search.committing) { return; }
+    if (FM.core.blur === input.id) FM.core.blur = null;
     clearTimeout(FM.search.timer); FM.search.timer = null;
     var pending = FM.search.filtering;
     if (pending && pending.query === q && pending.input === input && FM.search.current(pending)) {
