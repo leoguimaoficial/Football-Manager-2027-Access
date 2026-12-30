@@ -837,3 +837,9 @@
 - P1, origin b6afa12, candidate 38091fe. Run `node tests/stability/calendar-browser.cjs`. Open a city search, Tab to a date disclosure and press Enter before the blur close returns. Exit 1, two closes instead of one (artifacts/stability-dateclosebefore.log).
 - The calendar interpreted the search id as an open session during its close. Use its existing promise and the same visit and focus checks as the selection handoff.
 - After, a single search close completed, its body settled and the calendar opened with day 29 focused. Gate 40 passed. Native search and calendar and manual NVDA pending. Rollback with git revert 38091fe.
+
+## A11Y-062 — Route modified calendar keys to their shortcut handlers
+
+- P1, origin 38091fe, candidate 5236a59. Run `node tests/stability/calendar-browser.cjs`. Focus February 29 and press Alt+Enter. Exit 1, /date/set instead of /continue/press (artifacts/stability-dateglobalbefore.log). Alt+Left moved focus to day 28 (artifacts/stability-datearrowsbefore.log).
+- The date handler ran before global shortcuts and matched the unmodified physical code. Return control to the other handlers for Alt, Control and Meta. The fixture uses Playwright Control syntax after an initial driver error with Ctrl.
+- After, modified arrows and Control/Meta+Enter kept the same day, Alt+Enter sent only Continue and the calendar closed. Ordinary arrows, Escape and day activation remained covered. 115 focused, 227 JS, nine distribution, 1731 mod and seven scripts passed. Calendar, dropdown, search, Companion, seed 2925 and Release passed. Native gameplay and manual NVDA pending. Rollback with git revert 5236a59.

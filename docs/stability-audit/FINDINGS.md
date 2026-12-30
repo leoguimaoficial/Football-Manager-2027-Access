@@ -527,3 +527,7 @@ P1, FM.date.openCal. Tab and Enter on a date field sent a close against the menu
 ## RACE-060 — A calendar sends a second close for the same search session
 
 P1, FM.date.openCal and FM.search.cancel. Tab from an active search followed by Enter on a date field sent two close commands. Fixed in 38091fe.
+
+## A11Y-062 — Alt+Enter selects a date instead of continuing
+
+P1, FM.date.key. The day grid consumed Alt+Enter as a date selection and Alt+Left as day navigation. Fixed in 5236a59.
