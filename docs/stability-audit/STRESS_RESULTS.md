@@ -1755,3 +1755,16 @@ All four commands passed sequentially against the current client. Logs artifacts
 The disposable probe `pwsh -NoProfile -File artifacts/stability-schedule-random.ps1` uses the same production table, result and reading methods as tests/stability/fixture-headings.ps1. Seed 4645 passed 4,000 pages across seasons of 1–250 fixtures. The HTML and reading view preserved the expected heading sets in English and Portuguese. The HTML contained each of 153,627 expected opponent indices exactly once. The inputs included 54,648 upcoming rows with blank kick-off times and 1,334 pending results. A page with no settled status used the ordinary table and kept its row.
 
 The first probe compared encoded HTML against literal Portuguese text. The second incorrectly required a pending section for a single unresolved row. The corrected probe decodes HTML and checks the ordinary-table fallback when every row is pending. Logs artifacts/stability-calRand{,2,3,4}.log. The passing probe has SHA256 6DB289AFE204098F1734E34699C574E19779D16FBD5C35DA908330F9439344B0. Live competition filters and native status settlement are still open.
+
+## Player reports before the long run — e2fbd78
+
+Six focused commands passed in sequence. Logs artifacts/stability-phase17-0.log through stability-phase17-5.log in this order.
+
+- `node tests/stability/continue-inbox.cjs` — 24 message focus and timing cases.
+- `pwsh -NoProfile -File tests/stability/substitution-outcomes.ps1` — 34 player and ordinary dropdown results.
+- `pwsh -NoProfile -File tests/stability/move-readback.ps1` — 19 position and set-piece move results.
+- `node tests/stability/fixture-headings.cjs` — 14 schedules, six axe scans and one page change.
+- `pwsh -NoProfile -File tests/stability/fixture-result.ps1` — 12 fixture selection outcomes.
+- `pwsh -NoProfile -File tests/stability/ribbon-result.ps1` — 17 Continue outcomes.
+
+The controlled outcomes include accepted callbacks followed by exceptions, refusals, unconfirmed effects, delayed replies and explicit navigation. Live qualification remains open for all three reports.
