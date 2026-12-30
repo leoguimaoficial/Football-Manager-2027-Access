@@ -114,6 +114,14 @@ internal static class StatusFlagsReader
             unreadable = true;
             return null;
         }
+        // The renderer binds the button only to flags[0]. An overflow
+        // record cannot stand in for an unresolved visible badge.
+        if (first == null && flags.Count > 0)
+        {
+            Degrade.Note("[StatusFlags] overflow present without a readable primary badge.");
+            unreadable = true;
+            return null;
+        }
 
         // Never observed live, so record the first sighting rather than assume it away: every cell
         // seen so far hid exactly one flag, which leaves "m_items is the complete overflow" read
@@ -301,12 +309,13 @@ internal static class StatusFlagsReader
     {
         if (cell == null || badge == null) return null;
         var current = badge;
+        VisualElement widget = null;
         for (int i = 0; i < 20 && current != null; i++)
         {
             try
             {
-                if (current.TryCast<SI.Bindable.ExpandingList>() != null) return current;
-                if (current.Pointer == cell.Pointer) return null;
+                if (widget == null && current.TryCast<SI.Bindable.ExpandingList>() != null) widget = current;
+                if (current.Pointer == cell.Pointer) return widget;
                 current = current.hierarchy.parent;
             }
             catch { return null; }
