@@ -1455,3 +1455,11 @@ P1 controlled Companion, FM.msgview. The native selection bypassed the manual op
 ## RACE-153 — A message arriving before the Continue reply lost the return target
 
 P1 controlled Companion, FM.core.command. A native screen event completed before the press response. The later response established acceptance but missed the previous focus hook. Reconcile an already-present modal and respect subsequent input. Fixed in 4f72d7e.
+
+## BUG-060 — A failed engine update left a backup that blocked the next attempt
+
+P1 model, InstallerUpdateService.Apply. File.Replace changed the backup as well as the executable. On failed launch the target was restored, but the previous backup was lost or a new backup orphaned. Retain the old backup until launch and restore its exact bytes with the receipt. Fixed in 5ec1941.
+
+## BUG-061 — A missing process result could be treated as a successful update
+
+P1 model, InstallerUpdateService.Apply. A null launch result left the replaced installer active despite no process being returned. Treat the missing launch as an update failure and perform the same rollback. Fixed in 5ec1941.

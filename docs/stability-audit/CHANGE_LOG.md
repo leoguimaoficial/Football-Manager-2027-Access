@@ -1900,3 +1900,11 @@ Origin 514ac42. The original close returned to message 33 after the modal for 44
 ## RACE-153 — Recognize the already delivered modal on command completion
 
 Origin 514ac42. Run `node tests/stability/continue-inbox.cjs`. The first event-first trial returned to the last row. The corrected trial returned to the actual message, preserved a later keyboard or pointer choice, and withheld handoff on refusal and on another screen. See artifacts/stability-continue-event-before.log, stability-continue-event-after.log and stability-continue-final.log. Rollback with git revert 4f72d7e.
+
+## BUG-060 — Restore the installer backup and its matching receipt
+
+Origin 4f72d7e. Run `pwsh -NoProfile -File tests/stability/installer-update.ps1`. The first fixture needed nullable annotations. The original first update failed its retry with FileNotFoundException and a previous update failed with IOException. See artifacts/stability-engine-before.log and stability-engine-repro.log. A locked target exposed an extra backup at the first retest. Cleanup now checks that the original backup survived unchanged. See artifacts/stability-engine-locked-before.log and stability-engine-final.log. All eight failure and retry pairs preserved the original files. Synthetic executable bytes and a fake process only. Rollback with git revert 5ec1941.
+
+## BUG-061 — Require a launched installer before committing the update
+
+Origin 4f72d7e. Run `pwsh -NoProfile -File tests/stability/installer-update.ps1`. The simulation returned null and the original path completed without restoring the previous version. The updated test verified one launch attempt, full rollback and a successful subsequent retry, with and without an existing history. The locked receipt and target cases produced zero launch attempts before retry. See artifacts/stability-engine-extra-before.log, stability-engine-extra-after.log and stability-engine-final.log. Native process behavior pending. Rollback with git revert 5ec1941.

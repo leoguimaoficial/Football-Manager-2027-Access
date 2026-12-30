@@ -1159,3 +1159,14 @@ A separate Chromium stress driver at artifacts/stability-inbox-soak.cjs exercise
 The disposable offline package check used `pwsh -NoProfile -File artifacts/stability-package.ps1` on the Release outputs. The script used New-ModPayload with the resolved dependencies, the local Steam 27314995 reference pair and the existing player checks. All 32 files matched the candidate manifest. The required API contained 471 types and 5,341 members. Test-PlayerPackage, test-player-binaries.ps1 and the native read-only guard passed. The compiled Companion disables WebView developer tools. See artifacts/stability-playercheck.log. No game or Companion was launched.
 
 The isolated installer test used `pwsh -NoProfile -File artifacts/stability-payload-roundtrip.ps1`. It combined the 32 exact candidate files with a synthetic loader and configuration for a 37-file ZIP. A fresh fixture and an upgrade from a synthetic 0.9.0 receipt both verified 36 installed files and all 32 candidate bytes. The test then detected a damaged module, repaired it, removed the mod and checked the original configuration, synthetic save and unrelated mod. See artifacts/stability-payload-roundtrip.log. The actual release distribution and native runtime remain separate checks.
+
+## Combined gate engineRollback — 5ec1941
+
+83 commands and Release passed. 1760 mod, seven script suites, 90 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Eight isolated update failures restored the full file set and then accepted a new attempt. The standalone Windows installer also compiled in Release. Staged tree 9d178dadb0c0630a8eabd0a9119eb3b4cd539d7d. Logs artifacts/stability-gateengineRollback-*.log and stability-engineRollback-build.log.
+
+- seed=4010 frames=50000 valid=20073 rejected=29927 elapsedMs=417
+- seed=4012 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4566 handles=275
+- {"seed":4013,"count":2000,"totals":[261,243,247,242,266,239,248,254],"pauses":0,"idleMs":0,"reads":3753,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":2991.522}
+- {"seed":4014,"count":10000,"totals":[1290,1262,1238,1224,1199,1258,1269,1260],"reads":13743,"updates":18711,"maxRetained":2}
+- elapsedMs=5026 rounds=213 executed=1344 expected=1344 expired=136 rejected=224 thrown=18 peak=8 pending=0 p95ms=36.369 handles=273 privateBytes=10752000 cpuMs=203 gc2=0
+- {"seed":4016,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
