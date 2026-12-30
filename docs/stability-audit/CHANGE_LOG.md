@@ -1082,3 +1082,9 @@
 - P1, origin c8d3a67, candidate 24d7841. Run `node tests/stability/companion-browser.cjs`. Type Unavailable name, Tab out, refocus and deliver the refusal with the authoritative value Existing. Exit 1, still Unavailable name (artifacts/stability-text-before.log).
 - Extend the numeric edit guard to ordinary text submissions. A newer draft stays protected. The protected password route retains its existing body-only path without saving the submitted value in the guard.
 - After, a refusal and normalized text reconciled with focus retained, an earlier body preserved the draft and a newer draft survived the first reply. Four submissions produced four requests. All 17 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response, seed 3020 and 10,000 value transitions at seed 3021. Release passed. Controlled Chromium only. Rollback with git revert 24d7841.
+
+## RACE-079 — Only announce the latest submitted value
+
+- P1, origin 8eafd5b, candidate b6f0cb4. Run `node tests/stability/companion-browser.cjs`. Submit Alpha and Beta, deliver Beta first and Alpha last. The browser spoke both in reverse order (artifacts/stability-text-order-before.log).
+- Track submission order within the existing edit guard. Keep the authoritative body read after each response and suppress stale feedback. This covers speech order without assuming the order of native writes.
+- After, both response orders retained the latest announcement and final observed value. All 17 targeted commands passed including 1743 mod, seven scripts, 227 JS, nine distribution, seven browser fixtures, EventSource, popup teardown, failed-response, seed 3022 and 10,000 value transitions with seed 3023. Release passed. Controlled Chromium only. Rollback with git revert b6f0cb4.

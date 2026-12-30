@@ -699,3 +699,7 @@ P1, LiveValues.Snapshot. A failed detached read was removed from tracking withou
 ## RACE-078 — Refocusing a rejected text field leaves the rejected value visible
 
 P1, FM.core.settext and refresh. Tab submitted a text edit and focus returned before the refusal. The native body supplied Existing but the browser still displayed Unavailable name. Fixed in 24d7841.
+
+## RACE-079 — An older reply announces a superseded edit
+
+P1, FM.core.sayPost. Two intentional text submissions produced two acknowledgements. The reply for Alpha arrived after Beta and spoke the obsolete choice over the newer result. Fixed in b6f0cb4.
