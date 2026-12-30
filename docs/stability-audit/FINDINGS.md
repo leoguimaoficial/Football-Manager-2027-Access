@@ -119,3 +119,7 @@ P1, FM.navigator. Typing in the tree hid every result and dropped focus to the d
 ## A11Y-012 — Obsolete Navigator result count
 
 P1, FM.navigator. A delayed result count could interrupt the next page's speech. Corrected in ebaa67a. The controlled browser fixture preserves the current search announcement.
+
+## RACE-016 — Repeated Navigator destinations
+
+P1, FM.navigator. Repeated Enter dispatched overlapping navigation requests from both the tree and the search box. Corrected in 8b5197c. Test transport only.

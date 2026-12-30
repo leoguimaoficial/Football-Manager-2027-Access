@@ -238,3 +238,9 @@
 - P1, origin d165ebd, candidate ebaa67a. Run `node tests/stability/companion-browser.cjs` and switch to Inbox before the Navigator's 400 ms timer expires. The count of speech requests increased from eight to nine. Expected no increase.
 - The delayed callback lacked ownership checks. Require the same screen identity, arrival revision and a current search field. Preserve debounce, cancellation and the current query's announcement.
 - Verification — the same fixture confirmed both the current announcement and suppression after departure. 200 JS, nine distribution, 1718 mod and seven script suites passed. Release clean. No native speech or NVDA run. Rollback with git revert ebaa67a.
+
+## RACE-016 — Serialize Navigator destination requests
+
+- P1, origin 29d84bb, candidate 8b5197c. Run `node tests/stability/companion-browser.cjs`. Hold Enter on a tree item, then press it again before the reply. Three requests reached the fixture instead of one. The same action was available from the search box.
+- Cause — both paths submitted on every keydown. Ignore keyboard repeats and guard goEl until the request settles. Keep selection by the current destination address, refusal speech and recovery.
+- Verification — Chromium passed both entry points, a refused destination, a successful new request, and a lost reply with no replay. Seventh cumulative gate passed. Native navigation and NVDA pending. Rollback with git revert 8b5197c.
