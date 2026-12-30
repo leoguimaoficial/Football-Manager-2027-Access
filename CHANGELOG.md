@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Keep the cursor in loading mode when one loading screen closes over another.
 - Restore the correct panel after repeated loading notifications for the same game window.
 - Respect a new cursor position when a previously visited row finishes loading.
 - Finish closing a search before opening a player card, with Escape available to cancel the pending card.

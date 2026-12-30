@@ -62,6 +62,30 @@ public class LoadingScreenLifecycleTests : IDisposable
         Assert.Contains(_spoken, s => s == "Squad. Alpha, button");
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ClosingNestedLoadingScreenKeepsTheUnderlyingLoadActive(bool dismiss)
+    {
+        _first = new FakeElement("Alpha");
+        NavigationManager.OnPanelReady("home", "Home", false);
+        NavigationManager.OnPanelReady("outer", "Loading", true);
+        NavigationManager.OnPanelReady("inner", "Processing", true);
+        _spoken.Clear();
+        if (dismiss) NavigationManager.DismissLoadingScreen();
+        else NavigationManager.OnPanelClosed("inner");
+        Assert.Equal("outer", NavigationManager.GetActivePanel());
+        Assert.Null(NavigationManager.GetCurrentElement());
+        Assert.True(NavigationManager.NeedsRescan);
+        Assert.Empty(_spoken);
+        NavigationManager.OnPanelReady("squad", "Squad", false);
+        Assert.Equal("outer", NavigationManager.GetActivePanel());
+        Assert.Empty(_spoken);
+        NavigationManager.DismissLoadingScreen();
+        Assert.Equal("squad", NavigationManager.GetActivePanel());
+        Assert.Contains("Squad. Alpha, button", _spoken);
+    }
+
     [Fact]
     public void DismissLoadingScreen_RestoresStackedPanel()
     {

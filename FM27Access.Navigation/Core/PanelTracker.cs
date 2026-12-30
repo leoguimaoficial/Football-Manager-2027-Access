@@ -16,7 +16,7 @@ internal sealed class PanelTracker
 
     private bool _activeIsLoadingScreen;
 
-    private record struct SavedPanel(object Panel, string Title);
+    private record struct SavedPanel(object Panel, string Title, bool IsLoadingScreen = false);
     private readonly Stack<SavedPanel> _panelStack = new();
 
     /// <summary>
@@ -43,7 +43,8 @@ internal sealed class PanelTracker
             }
             _session.Memory.CommitCursorPosition();
             if (ActivePanel != null)
-                _panelStack.Push(new SavedPanel(ActivePanel, ActivePanelTitle));
+                _panelStack.Push(new SavedPanel(ActivePanel, ActivePanelTitle, _activeIsLoadingScreen));
+            _session.Memory.ClearLastAnnouncement();
             ActivePanel = panel;
             ActivePanelTitle = title;
             _activeIsLoadingScreen = true;
@@ -127,27 +128,8 @@ internal sealed class PanelTracker
         }
 
         _session.Memory.CommitCursorPosition();
-        _session.Cursor.Current = null;
-        ActivePanel = null;
-        ActivePanelTitle = null;
-        _activeIsLoadingScreen = false;
-        _session.Memory.ClearLastAnnouncement();
-
-        if (_panelStack.Count > 0)
-        {
-            var restored = _panelStack.Pop();
-            ActivePanel = restored.Panel;
-            ActivePanelTitle = restored.Title;
-
-            NotifyActivePanelChanged(restored.Panel);
-            _session.AnnouncePanelEntry(restored.Panel, restored.Title);
-            Log.Info($"[NavigationManager] Restored panel: \"{restored.Title}\", cursor={_session.Cursor.Current?.Role ?? "none"}");
-        }
-        else
-        {
+        if (!RestorePreviousPanel())
             Log.Info("[NavigationManager] Panel closed, no panel to restore.");
-        }
-
         return true;
     }
 
@@ -162,23 +144,30 @@ internal sealed class PanelTracker
             return;
 
         Log.Info("[NavigationManager] Force-dismissing loading screen (ProcessingCard workaround).");
+        RestorePreviousPanel();
+    }
 
+    private bool RestorePreviousPanel()
+    {
         _session.Cursor.Current = null;
         ActivePanel = null;
         ActivePanelTitle = null;
         _activeIsLoadingScreen = false;
         _session.Memory.ClearLastAnnouncement();
 
-        if (_panelStack.Count > 0)
+        if (!_panelStack.TryPop(out var restored)) return false;
+        ActivePanel = restored.Panel;
+        ActivePanelTitle = restored.Title;
+        _activeIsLoadingScreen = restored.IsLoadingScreen;
+        NotifyActivePanelChanged(restored.Panel);
+        if (_activeIsLoadingScreen)
         {
-            var restored = _panelStack.Pop();
-            ActivePanel = restored.Panel;
-            ActivePanelTitle = restored.Title;
-
-            NotifyActivePanelChanged(restored.Panel);
-            _session.AnnouncePanelEntry(restored.Panel, restored.Title);
-            Log.Info($"[NavigationManager] Restored panel: \"{restored.Title}\", cursor={_session.Cursor.Current?.Role ?? "none"}");
+            _session.Cursor.NeedsRescan = true;
+            return true;
         }
+        _session.AnnouncePanelEntry(restored.Panel, restored.Title);
+        Log.Info($"[NavigationManager] Restored panel: \"{restored.Title}\", cursor={_session.Cursor.Current?.Role ?? "none"}");
+        return true;
     }
 
     internal void CyclePanel(int direction)
