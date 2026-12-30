@@ -812,6 +812,48 @@ async function run() {
     await body(pick, 'continue-new');
     assert.equal(await page.evaluate(() => FM.core.dd), null);
     assert.equal(await advances(), 3);
+    const squad = (role, player) => `<main><h1>Squad</h1><table><tbody><tr><td>${player}</td>
+      <td><select id="slot" data-dd="1" aria-label="Role"><option>${role}</option></select></td></tr></tbody></table>
+      <button id="next">Next</button></main>`;
+    await page.evaluate(() => {
+      const schedule = window.setTimeout;
+      window.setTimeout = (fn, delay, ...args) => {
+        if (delay === 2000) { window.finalRead = fn; return; }
+        return schedule(fn, delay, ...args);
+      };
+    });
+    async function commitRole() {
+      await stream('screen', 'squad');
+      await body(squad('Current', 'Alex'), 'squad');
+      await page.locator('#slot').press('Enter');
+      await reply('/dropdown/open?id=slot', '<option value="1">Current</option><option value="2">Other</option>');
+      await reply('/speak?text=Current', '');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await reply('/dropdown/select', 'Other selected');
+      await body(squad('Current', 'Alex'), 'squad');
+      await page.locator('#next').focus();
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await focus(), 'slot');
+    }
+    await commitRole();
+    await stream('screen', 'squad\x1fnames:1');
+    await body(squad('Current', 'Alex'), 'squad\x1fnames:1');
+    await page.evaluate(() => window.finalRead());
+    await body(squad('Other', 'Maria'), 'squad\x1fnames:1');
+    assert.equal(await focus(), 'slot');
+    assert.equal(await page.locator('#slot').inputValue(), 'Other');
+    assert.equal(await page.locator('td').first().textContent(), 'Maria');
+    await commitRole();
+    await stream('screen', 'elsewhere');
+    await body(inbox, 'elsewhere');
+    await stream('screen', 'squad');
+    await body(squad('Current', 'Kim'), 'squad');
+    await page.locator('#slot').focus();
+    const beforeFinal = await page.evaluate(() => requests.length);
+    await page.evaluate(() => window.finalRead());
+    assert.equal(await page.evaluate(() => requests.length), beforeFinal);
+    assert.equal(await focus(), 'slot');
     await stream('screen', 'status');
     await body(controls(61, false, 'Continue'), 'status');
     await page.keyboard.press('Alt+Backslash');

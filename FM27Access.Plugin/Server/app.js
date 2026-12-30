@@ -1844,20 +1844,12 @@ FM.dropdown = {
         // Team-selection bindings finish rebinding well after the dropdown event returns (the
         // goalkeeper row has been observed taking nearly two seconds). The immediate morph may
         // therefore still read the previous player. Do one bounded final morph after that window;
-        // blur a table control first so Idiomorph is free to update its value and surrounding row.
-        // The token gate prevents a late timer from disturbing a screen the player already left.
-        var tableCommitToken = FMTOKEN;
+        // Closed data-dd selects already accept fresh values under focus. Keep the reader's
+        // position and restrict this follow-up to the same visit, even after a name revision.
+        var tableOwner = FM.core.screenIdentity(FMTOKEN);
+        var tableRevision = FM.core.screenEventRevision;
         setTimeout(function () {
-          if (FMTOKEN !== tableCommitToken) { return; }
-          // Only the COMMITTED dropdown needs freeing for the morph (ignoreActiveValue pins the
-          // focused element); blurring whatever else the player has since moved to - or flashing
-          // focus back onto the combobox via the restore - was itself the jarring focus loss this
-          // follow-up used to cause. Neutral: with nothing focused, the morph updates the row and
-          // the reading position stays wherever the player is browsing.
-          var active = document.activeElement;
-          // This follow-up belongs to the preceding commit. A newly loading
-          // or browsed dropdown owns its focus, even when it reuses this id.
-          if (active && active.id === id && !FM.dropdown.pending && !FM.core.dd) { active.blur(); }
+          if (tableRevision !== FM.core.screenEventRevision || tableOwner !== FM.core.screenIdentity(FMTOKEN)) return;
           FM.core.refresh(false, true);
         }, 2000);
       }
