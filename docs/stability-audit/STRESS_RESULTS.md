@@ -1062,3 +1062,14 @@ The synthetic .NET 10 fixture compared exact output from TextFilters.CleanForDis
 ## Temporary DOM retention — b0a7045 and c4482ae
 
 The largest raw profile sample showed 69,463 nodes. A diagnostic copy of the navigation harness collected garbage every 500 transitions, sampling immediately before and after. Four trials in alternating order used `node artifacts/stability-heap-recovery.cjs 3873 2000 profile 4 128 <revision>`. All 16 post-collection samples returned to 283 nodes, two documents and 50 listeners. The previous client ended with 2,095,084 and 2,095,452 heap bytes. The current client ended with 2,107,360 and 2,109,596 bytes. The node peaks are transient in this fixture. Logs artifacts/stability-heap-recovery-0.log through stability-heap-recovery-3.log. These diagnostic runs are separate from the ordinary latency measurements.
+
+## Combined gate stagingChange — be9e4b5
+
+79 commands and Release passed. 1760 mod, seven script suites, 75 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The complete installer executable also built in Release. Clean and update fixtures compared every file byte against the pre-operation snapshot, excluding the operation lock. Staged tree cf23938890ecf03471faa09f80d2db24706ed2d0. Logs artifacts/stability-gatestagingChange-*.log and stability-stagingChange-build.log.
+
+- seed=3881 frames=50000 valid=20020 rejected=29980 elapsedMs=405
+- seed=3883 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4573 handles=275
+- {"seed":3884,"count":2000,"totals":[243,278,270,253,234,235,247,240],"pauses":0,"idleMs":0,"reads":3730,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3025.525}
+- {"seed":3885,"count":10000,"totals":[1241,1272,1267,1219,1259,1250,1279,1213],"reads":13823,"updates":18703,"maxRetained":2}
+- elapsedMs=5023 rounds=232 executed=1416 expected=1416 expired=208 rejected=232 thrown=19 peak=8 pending=0 p95ms=33.484 handles=290 privateBytes=11055104 cpuMs=188 gc2=0
+- {"seed":3887,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

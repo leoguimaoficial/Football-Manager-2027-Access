@@ -1395,3 +1395,7 @@ P1 controlled Companion, FM.core.refresh. A temporary waiting fragment removed t
 ## RACE-147 — An idle screen stayed busy after the cooldown expired
 
 P1 controlled Companion and server model. The busy response was HTTP success, so the ordinary failure recovery path had no timer. When the screen stayed still, no later notification was guaranteed. Return the existing cooldown on busy responses and allow one read per consecutive busy episode. Fixed in c4482ae.
+
+## BUG-054 — A changed staging file could prevent rollback on installation or update
+
+P1 isolated installer, InstallationService.Transact. A staged file changed after journal preparation. Its bytes replaced the target, which then matched neither journal hash. Recovery refused to continue. Validate the temporary copy before replacing the installed file so recovery can restore the other changes. Fixed in be9e4b5.
