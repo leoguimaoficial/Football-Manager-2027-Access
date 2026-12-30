@@ -7,9 +7,9 @@
 | Squad, database, tactics, training | Row identity, selection, paging, keyboard and focus | Existing contracts. Preserve the validated table slicing and timing. |
 | Search, offers, contracts, interviews | Current query, correct targets, one action, cancel and return | Controlled JS and C# suites. Chromium covers active rule replacement and stale search replies. Native results pending. |
 | Dialogs, dropdowns, player cards | Focus isolation, Escape, late replies, correct action owner | Controlled browser and unit coverage of player cards, menu closes, search, tabs, calendar and tactical choices. Native validation pending. |
-| Matches and processing | Score, goal, VAR, audio, substitutions and Continue | Controlled score ordering, audio settings, cue bounds, replay, possession and match shortcuts. The isolated event-window reader passed 10,000 modeled windows. Native incident timing, real speech and audio pending. |
-| League setup and lobbies | Exact row ownership, disabled controls and visible captions | Isolated models checked recycled league controls, changing selection anchors, lobby search ownership and invitation labels. Native qualification pending. |
-| Protected inputs | Local draft ownership, private confirmation and protected POST | Chromium checked type changes, replacement labels, disabled fields and unchanged drafts. A separate candidate checked eleven native text-handler scenarios with synthetic inputs. |
+| Matches and processing | Score, goal, VAR, audio, substitutions and Continue | Controlled score ordering, audio settings, cue bounds, replay, possession and match shortcuts. The integrated event-window reader passed 10,000 modeled windows. Native incident timing, real speech and audio pending. |
+| League setup and lobbies | Exact row ownership, disabled controls and visible captions | The combined candidate checked recycled league controls, changing selection anchors, lobby search ownership and invitation labels. Native qualification pending. |
+| Protected inputs | Local draft ownership, private confirmation and protected POST | Chromium checked type changes, replacement labels, disabled fields and unchanged drafts. The combined candidate passed 14 text-handler scenarios with synthetic inputs and both submit-order cases. |
 | Transport and session changes | Complete framing, no replay, FIFO, cancellation, new session isolation | Seeded HTTP and dispatcher cases, listener restart, delayed client, lost quick-save response and Chromium EventSource retry on loopback. Native reconnect and prolonged slow readers pending. |
 | Resources | Bounded queues, handles, latency and memory | Five-minute, 30-minute and two-hour dispatcher runs passed. Four controlled browser profiles covered CPU slowdown and a 128 MiB V8 old-space limit. The paced browser pilot passed with process and handle sampling. Two-hour paced browser run passed on client 6dcacb4 with harness 1f7e956, seed 3151, artifacts/stability-paced2h.log. The integrated candidate requires a fresh soak. |
 | Installation and updates | Ownership, rollback, compatible API and exact payload | Installer and script fixtures. Candidate package pending. |
@@ -80,3 +80,42 @@ The maintainer requested testing every audit branch and ending with one local ca
 - EXP-046 and EXP-047 from codex/stability-name-callbacks at 15480d8 integrated at 13ce68d. 65 commands and Release passed. 1755 mod, seven script suites, 73 installer, 239 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 23 checks and 10,000 shuffled callback answers passed at seed 3211. Three additional failures involved the same record and key across roots and two simultaneous readers. The current scope shares verified names. An ambiguous key reused during the five-second retention interval stays unnamed.
 
 - EXP-048 through EXP-051 from codex/stability-card-leaf at 2817c7a integrated at 0997581. 65 commands and Release passed. 1755 mod, seven script suites, 73 installer, 270 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All 85 player command cases and the full browser suite passed. Thirteen extra failures involved a changed action with the same text, a re-bound or disabled card, or a stale leaf. The owner is rechecked after waits, and an obsolete root is closed without a selection.
+
+## Consolidated checkpoint — 0997581
+
+The production source and fixtures at 0997581 match the tested Git tree 4d735985de529f632f698142020327692015e585. The final integration ran 65 commands and a Release build. All 1755 mod, seven script suites, 73 installer, 270 JS, nine distribution and 20 guide languages passed. The controlled Chromium runs included the protected submit and player card handoffs. The EventSource fixture launches its own loopback browser. The three live drivers were checked for syntax only.
+
+On 2026-12-30 the 30 original branch tips below were each verified with `git merge-base --is-ancestor` against 9e80d9e. All matched their recorded hash and had no upstream or other checkout. Removed the merged local references with `git branch -d` after a clean diff check. All commits remain reachable on codex/stability-audit. The eight pre-existing local branches, including main at 573003e, were preserved.
+
+| Original branch | Integrated tip |
+| --- | --- |
+| codex/stability-attribute-chart | `cbe944bf73820fc472bd1ac7a373361d3a8ac0ed` |
+| codex/stability-card-leaf | `2817c7ac0a28e41aa78a10ff2cc5dae9fe5e39d2` |
+| codex/stability-cursor-cache | `37b29091c8a73a7f304e6da94c1b88d9ff59a197` |
+| codex/stability-date-owner | `8596553e5d0dd96726b316157707cb756d09b68a` |
+| codex/stability-deferred-owner | `92e8e54578bd39e1c2ebe7254afb26f3fd5a50ab` |
+| codex/stability-dropdown-owner | `cffd91c03416e5ec7dda9d45b21b89d157556de8` |
+| codex/stability-edit-owner | `eb770c0d89176d42746b4fad93c9b39748af95ad` |
+| codex/stability-event-window | `1cf55024cbf0109c4bf2f946ff32d171c0406e45` |
+| codex/stability-form-order | `3fbee89908ebe911210d715b709338683ed84af0` |
+| codex/stability-league-owner | `8cdad0fdb9b52f42eee8c573b58b29a04536b1ac` |
+| codex/stability-live-source | `8e19bd1d776b6eba754700ad10fc66e86564856e` |
+| codex/stability-lobby-visibility | `330162325976713de4b91bd7134086aa34ea931c` |
+| codex/stability-match-stat-reader | `bd0703de1cc63523b9fff23c7e36fdded6ba9092` |
+| codex/stability-mentoring-matrix | `20c9cdbb15d5d60c21c627f7aa12251caf720f8e` |
+| codex/stability-name-callbacks | `15480d80706a8e1e1230933e0e75b1fe7c5c562b` |
+| codex/stability-name-observation | `e46174cbe139f0e37df0b91defd9535b6423a245` |
+| codex/stability-pair-editor | `14adcbbeef798ace474b0cf1df77322c8a2e20f6` |
+| codex/stability-panel-callbacks | `5e52a96435261312e2cc0bf94b0118752d5cb8de` |
+| codex/stability-panel-profile | `6f3539b0b4b26cd910bd328145f7fdb083d6c087` |
+| codex/stability-pitch-identity | `b8a9959c08fe055b332edc8dbbc62c519bb3e7c9` |
+| codex/stability-player-form | `e65ea4c5a277cf843cb65fda3b8bb110f6660024` |
+| codex/stability-player-ownership | `031670552142545b6e986584bffa415dc35df03f` |
+| codex/stability-position-picker | `4d80b9fb61afd1e4ca07622c44950c2c61e6cb1c` |
+| codex/stability-protected-entry | `3e1006d3a167c2966be20af01bb451287b6ac2f4` |
+| codex/stability-search-session | `0434ead13742591e3c75b7fd9d8c96db1dc48a23` |
+| codex/stability-sort-feedback | `1ce576ddca3e5c6921a1fd744ebf1fc08b630b3f` |
+| codex/stability-status-flags | `95a8d8ffbffd8e474232ffeb10acddb442f396e4` |
+| codex/stability-stream-stamps | `fd83bc0e5af31f40eec403fd4444325ff748ce40` |
+| codex/stability-table-snapshot | `992d9269770d9c5492f1abfd6abfdd645cd62eea` |
+| codex/stability-team-form | `57c4f229abf735cf2a833fe096a9a8d33d22735c` |
