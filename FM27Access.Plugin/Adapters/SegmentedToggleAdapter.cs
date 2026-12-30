@@ -55,8 +55,17 @@ internal class SegmentedToggleAdapter : PluginAdapterBase
     /// <summary>Index into <see cref="Options"/> of the segment the game currently has active.</summary>
     internal int SelectedIndex()
     {
-        var (a, _) = SegmentButtons();
-        return IsSelected(a) ? 0 : 1;
+        var (a, b) = SegmentButtons();
+        if (a == null || b == null) return -1;
+        bool first = IsSelected(a), second = IsSelected(b);
+        if (first == second) return -1;
+        return first ? 0 : 1;
+    }
+
+    internal bool OptionEnabled(int index)
+    {
+        var (a, b) = SegmentButtons();
+        return (index == 0 ? a : b)?.enabledInHierarchy == true;
     }
 
     /// <summary>

@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Confirm the Position or Player choice in opposition instructions before announcing it and refuse disabled options.
 - Preserve existing BepInEx configuration encoding and stop before changing a file that cannot be decoded.
 - Start the installer with the system language or bundled guide when the corresponding saved record is empty.
 - Verify the date on the original field after a late error from the calendar confirmation button.

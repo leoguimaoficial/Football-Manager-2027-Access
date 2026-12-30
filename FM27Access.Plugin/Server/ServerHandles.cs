@@ -1889,30 +1889,40 @@ internal static class ServerHandles
         // Choose an option of a two-option segmented cell control (the opposition grid's
         // Position/Player column). Same re-realise-across-frames protocol as Activate — a recycled
         // row's control re-binds asynchronously, so the first attempt on a scrolled-away row finds
-        // nothing. Says nothing about the resulting state: SelectOption drives the game and the
-        // page refresh that follows re-reads the real selection, so a choice the game refused shows
-        // as the game's value rather than as ours.
+        // nothing. Confirm the original option before the client announces it.
         public override string SetSegment(int opt)
         {
             long start = Environment.TickCount64;
+            string requested = null;
             while (true)
             {
                 var result = MainThreadDispatcher.Invoke(() =>
                 {
                     if (!TryValidate(out var error)) return error;
                     var ctx = new Contexts.TableContext(Table, new ClassificationCache());
-                    var el = ctx.RealizeCellElement(Row, Col, ElementIndex);
+                    var el = ctx.RealizeCellElement(Row, Col, ElementIndex, scroll: requested == null);
                     if (!ctx.MatchesRowIdentity(Row, NativeRowIdentity)) return null;
                     if (el is not Adapters.SegmentedToggleAdapter seg) return null; // not re-bound yet
                     if (seg.BackingElement.worldBound.width <= 0f) return null;     // not laid out yet
-                    if (opt < 0 || opt >= seg.Options().Length)
+                    int selected = seg.SelectedIndex();
+                    if (selected < 0) return null;
+                    var options = seg.Options();
+                    if (opt < 0 || opt >= options.Length)
                         return "That option is no longer available. Refresh.";
-                    seg.SelectOption(opt);
-                    return "ok";
+                    if (requested != null)
+                        return selected == opt && options[opt] == requested ? "ok" : null;
+                    if (selected == opt) return "ok";
+                    if (ServerText.IsDisabled(seg) || !seg.OptionEnabled(opt)) return "That option is disabled.";
+                    requested = options[opt];
+                    start = Environment.TickCount64;
+                    try { seg.SelectOption(opt); }
+                    catch (Exception ex) { ServerText.LogBackground("Segment selection interrupted: " + ex.Message); }
+                    return null;
                 });
                 if (result != null) return result;
-                if (Environment.TickCount64 - start >= RealizeBudgetMs)
-                    return "That row is no longer available. Refresh.";
+                if (Environment.TickCount64 - start >= (requested == null ? RealizeBudgetMs : ConfirmBudgetMs))
+                    return requested == null ? "That row is no longer available. Refresh."
+                        : "The selection could not be confirmed. Check the current row before trying again.";
                 System.Threading.Thread.Sleep(RealizeStepMs);
             }
         }
