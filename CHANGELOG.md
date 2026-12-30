@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Preserve the restored panel's reading rules after closing a dialog.
 - Keep the cursor in loading mode when one loading screen closes over another.
 - Restore the correct panel after repeated loading notifications for the same game window.
 - Respect a new cursor position when a previously visited row finishes loading.
