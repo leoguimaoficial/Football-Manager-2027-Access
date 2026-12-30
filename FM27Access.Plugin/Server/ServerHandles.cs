@@ -1850,9 +1850,7 @@ internal static class ServerHandles
                 {
                     if (!TryValidate(out var error)) return error;
                     var ctx = new Contexts.TableContext(Table, new ClassificationCache());
-                    if (!ctx.SelectRow(Row, out var label))
-                        return "The row selection could not be confirmed. Refresh.";
-                    return string.IsNullOrEmpty(label) ? "Selected" : "Selected " + label;
+                    return SelectDisclosure(ctx);
                 });
             }
 
@@ -1896,8 +1894,7 @@ internal static class ServerHandles
                         if (Contexts.TableContext.CountPendingCells(row) > 0 || ++stable < StableFrames) return null;
                         if (ServerText.IsDisabled(el)) return "That control is disabled.";
                         if (IsManySelectRowSelector) return ToggleManyRow(ctx);
-                        if (!ctx.SelectRow(Row, out var label)) return "The row selection could not be confirmed. Refresh.";
-                        return string.IsNullOrEmpty(label) ? "Selected" : "Selected " + label;
+                        return SelectDisclosure(ctx);
                     }
                     // The click has already gone in; the only thing left is to see the game own the
                     // new value. Answered before the geometry below because none of it applies any
@@ -2004,13 +2001,32 @@ internal static class ServerHandles
             }
         }
 
+        private string SelectDisclosure(Contexts.TableContext ctx)
+        {
+            if (!ctx.SelectRow(Row, out var label) || !SelectionStillCurrent(ctx))
+                return "The row selection could not be confirmed. Refresh.";
+            return string.IsNullOrEmpty(label) ? "Selected" : "Selected " + label;
+        }
+
+        private bool SelectionStillCurrent(Contexts.TableContext ctx)
+        {
+            // The selection callback can rebind the ordinal before the
+            // optional label is read. Never announce its new occupant.
+            try { return TryValidate(out _) && ctx.MatchesRowIdentity(Row, NativeRowIdentity); }
+            catch (Exception ex)
+            {
+                Speech.Degrade.Note($"Row selection identity unavailable ({ex.GetType().Name}).");
+                return false;
+            }
+        }
+
         private string ToggleManyRow(Contexts.TableContext ctx)
         {
             if (!ctx.ToggleRowSelection(Row, out var selected, out var label))
                 return "That row is no longer available. Refresh.";
-            if (selected == null)
+            if (selected == null || !SelectionStillCurrent(ctx))
             {
-                Speech.Degrade.Note($"[Cell] row {Row} selection toggle left the selected count unchanged or unreadable");
+                Speech.Degrade.Note($"[Cell] row {Row} selection could not be verified");
                 return "The selection could not be confirmed. Check the current row before trying again.";
             }
             return "Activated " + (string.IsNullOrEmpty(label) ? "" : label + ", ")

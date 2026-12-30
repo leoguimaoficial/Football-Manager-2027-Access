@@ -12,7 +12,7 @@ function Extract($text, $from, $to) {
     $text.Substring($start, $end - $start)
 }
 $selection = Extract $source '    private static int SelectedCount(' '    /// Re-realises a single interactive element'
-$reply = Extract $server '        private string ToggleManyRow(' '        // Choose an option of a two-option'
+$reply = Extract $server '        private string SelectDisclosure(' '        // Choose an option of a two-option'
 $project = @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -106,6 +106,7 @@ namespace Contexts
         Il2CppSystem.Object GetVirtualisedList() => new();
         int RowCount() => 3;
         TableContext FindRowByDataIndex(int index) => this;
+        public bool MatchesRowIdentity(int index, string expected) => expected == null;
         TableContext ReadRow(int index) => Disclosure && Mode == "label" ? throw new InvalidOperationException("label") : this;
         TableContext BuildRowModel(TableContext row, int index) => row;
         object CollectColumnCells(TableContext row) => row;
@@ -122,7 +123,9 @@ class Program
     public static bool Disclosure;
     public static int SelectedIndex;
     public static string Mode;
+    readonly string NativeRowIdentity = null;
     readonly int Row = 1;
+    bool TryValidate(out string error) { error = null; return true; }
 '@
 $test = @'
     static int Main()

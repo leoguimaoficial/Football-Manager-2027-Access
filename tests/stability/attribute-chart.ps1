@@ -11,6 +11,7 @@ function ReadSection($source, $begin, $end) {
     $source.Substring($start, $stop - $start)
 }
 $action = ReadSection $server '    internal sealed class CellHandle : Handle' '        private string ToggleManyRow('
+$toggleMany = ReadSection $server '        private string ToggleManyRow(' '        // Choose an option of a two-option'
 $owner = ReadSection $server '    internal abstract class Handle' '        // Most handles act in a single main-thread call.'
 $reducer = ReadSection $chart '    private static int ChooseSurvivor(' '    /// Re-reads each chart'
 $ticked = $chart.Substring($chart.IndexOf('    private static List<TickedCell> TickedCells('))
@@ -104,6 +105,7 @@ static class ServerText
     public static void LogBackground(string message) {}
 }
 static class Degrade { public static void Note(string text) {} }
+static class Speech { public static class Degrade { public static void Note(string text) {} } }
 static class Log { public static void Debug(string text) {} }
 class ClassificationCache {}
 static class StreamedTableLoader
@@ -133,7 +135,22 @@ static class Contexts
     {
         private readonly VisualElement table;
         public TableContext(VisualElement owner, ClassificationCache cache) { table = owner; }
-        public bool SelectRow(int id, out string label) { label = ""; return false; }
+        public bool SelectRow(int id, out string label)
+        {
+            table.target.clicks++;
+            if (table.name == "replaced") table.identity = "other";
+            if (table.name == "detached") table.panel = null;
+            if (table.name == "screen-change") ServerHandles.screen = "another";
+            label = table.identity == "one" ? "Player" : "Other player";
+            return true;
+        }
+        public bool ToggleRowSelection(int id, out bool? selected, out string label)
+        {
+            selected = true;
+            return SelectRow(id, out label);
+        }
+        public bool MatchesRowIdentity(int row, string expected) => table.name == "read-error"
+            ? throw new InvalidOperationException("identity") : MatchesRowIdentity(table, expected);
         public static int CountPendingCells(VisualElement row) => 0;
         public UnityEngine.Rect ViewportRect() => new(4,10,0,10);
         public void NudgeIntoView(int row, int direction) {}
@@ -156,7 +173,7 @@ static class ServerHandles
     }
 '@
 $between = @'
-        private string ToggleManyRow(Contexts.TableContext ctx) => "Unavailable";
+        // ToggleMany
     }
 }
 static class SingleAttributeChart
@@ -186,6 +203,24 @@ class Test
         };
         if (ordinary.Activate() != "Activated Option" || ordinary.Table.target.clicks != 1) return 10;
         int failed = 0;
+        foreach (var multiple in new[]{false,true})
+        foreach (var mode in new[]{"normal","replaced","detached","screen-change","unbound","read-error"})
+        {
+            ServerHandles.screen = "chart";
+            var table = new VisualElement { name = mode, target = new Adapters.ToggleAdapter() };
+            var handle = new ServerHandles.CellHandle
+            {
+                Table = table, NativeRowIdentity = mode == "unbound" ? null : "one",
+                IsManySelectRowSelector = multiple, IsSelectionDisclosure = !multiple
+            };
+            string result = handle.ForAction("chart").Activate();
+            bool ok = table.target.clicks == 1 && (mode is "normal" or "unbound"
+                ? result == (multiple ? "Activated Player, checkbox, checked" : "Selected Player")
+                : result.Contains("could not be confirmed") && !result.Contains("Other player"));
+            Console.WriteLine($"multiple={multiple} mode={mode} clicks={table.target.clicks} result={result} pass={ok}");
+            if (!ok) failed++;
+        }
+        ServerHandles.screen = "chart";
         foreach (var mode in new[] { "normal", "after", "before", "unchanged", "changed", "read", "read-change", "read-after", "label", "persistent", "disposed" })
         {
             var toggle = new Adapters.ToggleAdapter { Mode = mode, IsMultiSelectRowSelector = true };
@@ -232,6 +267,7 @@ class Test
 '@
 Set-Content -LiteralPath (Join-Path $work 'Fixture.csproj') -Value $project -Encoding utf8
 $program = $program.Replace('// Owner', $owner)
+$between = $between.Replace('// ToggleMany', $toggleMany)
 Set-Content -LiteralPath (Join-Path $work 'Program.cs') -Value ($program,$action,$between,$reducer,$ticked,$test -join [Environment]::NewLine) -Encoding utf8
 & (Join-Path $root '.tools/dotnet/dotnet.exe') run --project (Join-Path $work 'Fixture.csproj') -c Release
 exit $LASTEXITCODE
