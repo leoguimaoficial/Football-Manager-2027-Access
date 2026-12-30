@@ -1875,3 +1875,19 @@ P0 model. DateSelectorSession.Apply resolved the field before closing another po
 ## RACE-224 — Alt+Enter could advance the wrong action after closing a popup
 
 P0 model. The shortcut located Continue before the native menu closed. If the callback changed or covered the ribbon, disabled its action or already initiated processing, the shortcut still sent the old press. Keep the original ribbon context and recheck the live action before dispatch. Fixed in 58b5c71.
+
+## RACE-225 — An unavailable or unidentifiable message could receive a click
+
+P0 model. The handler activated a disabled row or a row with neither an identifier nor a subject. The latter returned an identification error only after dispatch. Check availability and obtain the verification key before changing selection. Recheck read-only and disabled rows on history restoration. Fixed in 5f57ba1.
+
+## RACE-226 — A stale history restore could select a message on another panel
+
+P0 model. A newer history command could take over while the old activation waited for the main thread or while it searched for the row. The old request also clicked a covered or replaced panel. Check the deadline, supersession and top panel before dispatch. Leave the history entry available if the panel or request changes. Fixed in 5f57ba1.
+
+## RACE-227 — A message could open while the companion reported a failed action
+
+P1 model. An interrupted callback could already have changed the selected message. The original click returned an error or retired its history entry before checking the result. Wait for the original pane identity after a single native activation. Fixed in 5f57ba1.
+
+## RACE-228 — A temporary pane read error could hide the requested message
+
+P1 model. The first read could fail while the native flip was binding its title. This hid an already selected message or retired its history entry. Keep the existing timeout and verify the original key before opening. Fixed in 5f57ba1.

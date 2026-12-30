@@ -2081,3 +2081,14 @@ The same probe in artifacts/stability-language-size.cjs varied table size and th
 | 4999 | 200 | 2000 | Changing | 2489 → 1 | 1266 → 761 | 23392256 → 9678848 | 5.6 → 5.1 |
 
 All pairs kept the same number of reads, activations, failures, final nodes and listeners. All queues drained. See artifacts/stability-lang20-*.log, stability-lang50-*.log, stability-lang100-*.log and stability-lang200-*.log. The latency samples are descriptive. The controlled result is the elimination of redundant language writes and fewer style recalculations. Hard replacement and long-term native memory behavior remain under investigation.
+
+## Combined gate message-actions — 5f57ba1
+
+100 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 21 message action cases covered suppressed stale activations, exact identity after callback exceptions, interrupted reads, retained history and unavailable rows. Staged tree bf318a244892399f497bcdd0571c8acfc31173d1. Logs artifacts/stability-gatemessage-actions-*.log and stability-message-actions-build.log.
+
+- seed=5011 frames=50000 valid=20091 rejected=29909 elapsedMs=424
+- seed=5013 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4557 handles=275
+- {"seed":5014,"count":2000,"totals":[240,253,272,226,247,277,241,244],"pauses":0,"idleMs":0,"reads":3728,"p50ms":0.30000001192092896,"p95ms":0.6000000238418579,"elapsedMs":3010.6465}
+- {"seed":5015,"count":10000,"totals":[1243,1235,1211,1239,1259,1269,1206,1338],"reads":13677,"updates":18863,"maxRetained":2}
+- elapsedMs=5044 rounds=215 executed=1368 expected=1368 expired=160 rejected=192 thrown=27 peak=8 pending=0 p95ms=36.066 handles=261 privateBytes=11153408 cpuMs=266 gc2=0
+- {"seed":5017,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}

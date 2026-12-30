@@ -2320,3 +2320,19 @@ Run `pwsh -NoProfile -File tests/stability/date-owner.ps1`. The three stale open
 ## RACE-224 — Recheck the original Continue action after popup teardown
 
 Origin 4264ecc. Run `pwsh -NoProfile -File tests/stability/ribbon-result.ps1`. Ten of twelve new popup cases dispatched when the original action was no longer valid. Both context forms now suppress the stale action. The two ordinary cases still dispatch once. The 17 earlier ribbon cases also passed. See artifacts/stability-continue-popup-before.log and stability-continue-popup-green.log. Actual native ribbon timing and manual NVDA remain pending. Rollback with git revert 58b5c71.
+
+## RACE-225 — Reject unavailable or anonymous rows before a message action
+
+The no-key, disabled and read-only cases now send zero clicks. A valid subject-only row still opens with the existing subject check. Origin fcee846. Run `pwsh -NoProfile -File tests/stability/message-actions.ps1`. See artifacts/stability-msg-before.log, stability-msg-top-before.log and stability-msg-owner-green.log. Native inbox, portal and manual NVDA remain pending. Rollback with git revert 5f57ba1.
+
+## RACE-226 — Stop stale history restores before selecting a row
+
+The superseded, lookup-superseded, covered and replaced probes now leave both the selection and recorded history untouched. A missing row still retires its entry. Origin fcee846. Run `pwsh -NoProfile -File tests/stability/message-actions.ps1`. See artifacts/stability-msg-before.log, stability-msg-top-before.log and stability-msg-owner-green.log. Native inbox, portal and manual NVDA remain pending. Rollback with git revert 5f57ba1.
+
+## RACE-227 — Verify the selected pane after an interrupted message click
+
+Direct and history opens now verify the requested pane after the callback throws. A refused activation and a different message with an identical subject never open the requested view. Origin fcee846. Run `pwsh -NoProfile -File tests/stability/message-actions.ps1`. See artifacts/stability-msg-before.log, stability-msg-top-before.log and stability-msg-owner-green.log. Native inbox, portal and manual NVDA remain pending. Rollback with git revert 5f57ba1.
+
+## RACE-228 — Keep observing the current pane after a transient read error
+
+Both read interruption cases now open the exact pane once, and the delayed history read retains the entry. Origin fcee846. Run `pwsh -NoProfile -File tests/stability/message-actions.ps1`. See artifacts/stability-msg-before.log, stability-msg-top-before.log and stability-msg-owner-green.log. Native inbox, portal and manual NVDA remain pending. Rollback with git revert 5f57ba1.
