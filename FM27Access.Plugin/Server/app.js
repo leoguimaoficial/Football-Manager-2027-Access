@@ -864,6 +864,7 @@ FM.core = {
           FM.core.replaceBody(b.h, seq, b.t || FMTOKEN);
         }
       }
+      if (FM.soundsettings) { FM.soundsettings.restoreEdits(); }
       // The commentary live region belongs to the persistent page shell, outside #fmroot. Once
       // the refreshed body is no longer a match surface, do not leave the final commentary line
       // visible on the post-match screen.
@@ -4984,15 +4985,30 @@ FM.soundsettings = {
 
   pressureEnabled: function () { return FM.soundsettings.pressureon; },
 
+  // A body can arrive before a debounced write, or after an unsuccessful save.
+  // The edited value remains authoritative for this page's audio session.
+  restoreEdits: function () {
+    Object.keys(FM.soundsettings.versions).forEach(function (key) {
+      var input = document.getElementById('fmsnd_' + key);
+      if (!input || input.tagName !== 'INPUT') { return; }
+      if (input.type === 'range' && typeof FM.soundsettings.levels[key] === 'number') {
+        var value = FM.soundsettings.levels[key];
+        input.value = value;
+        input.setAttribute('aria-valuetext', value + ' percent');
+      } else if (input.type === 'checkbox' && (key === 'wingdrones' || key === 'pressureon')) {
+        input.checked = FM.soundsettings[key];
+      }
+    });
+  },
+
   load: function () {
-    var versions = Object.assign({}, FM.soundsettings.versions);
     return FM.core.requestText('/soundsettings').then(JSON.parse).then(function (s) {
       if (!s) { return; }
       ['master', 'possession', 'playback', 'events', 'drones', 'pressure'].forEach(function (k) {
-        if (versions[k] === FM.soundsettings.versions[k] && typeof s[k] === 'number') { FM.soundsettings.levels[k] = s[k]; }
+        if (!FM.soundsettings.versions[k] && typeof s[k] === 'number') { FM.soundsettings.levels[k] = s[k]; }
       });
-      if (versions.wingdrones === FM.soundsettings.versions.wingdrones) { FM.soundsettings.wingdrones = !!s.wingdrones; }
-      if (versions.pressureon === FM.soundsettings.versions.pressureon && typeof s.pressureon === 'boolean') { FM.soundsettings.pressureon = s.pressureon; }
+      if (!FM.soundsettings.versions.wingdrones) { FM.soundsettings.wingdrones = !!s.wingdrones; }
+      if (!FM.soundsettings.versions.pressureon && typeof s.pressureon === 'boolean') { FM.soundsettings.pressureon = s.pressureon; }
       FM.soundsettings.apply();
     }).catch(function () {
       // Unreachable settings leave the defaults in place, which is the authored mix with the drones

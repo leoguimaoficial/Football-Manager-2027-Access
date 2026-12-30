@@ -135,7 +135,41 @@ async function run() {
       assert.equal(await page.locator('#continue').innerText(), 'Continue');
       assert.equal(await page.locator('#continue').isEnabled(), true);
     }
+    const settings = `<main><h1>Sound</h1>
+      <p><label for="fmsnd_master">Master</label><input type="range" id="fmsnd_master"
+        min="0" max="100" step="5" value="100" aria-valuetext="100 percent"
+        oninput="FM.soundsettings.setLevel('master', this)"></p>
+      <p><label><input type="checkbox" id="fmsnd_pressureon"
+        onchange="FM.soundsettings.setToggle('pressureon', this)">Pressure</label></p></main>`;
+    await stream('screen', 'sound');
+    await body(settings, 'sound');
+    await page.locator('#fmsnd_master').press('ArrowLeft');
+    await page.locator('#fmsnd_pressureon').press('Space');
+    await page.waitForFunction(() => requests.some(r => r.url.startsWith('/soundsetting?key=master')));
+    await page.evaluate(() => { window.readSettings = FM.soundsettings.load(); });
+    await reply('/soundsettings', JSON.stringify({master:100, pressureon:false, events:60}));
+    await page.evaluate(() => window.readSettings);
+    assert.deepEqual(await page.evaluate(() => [FM.soundsettings.levels.master,
+      FM.soundsettings.pressureon, FM.soundsettings.levels.events]), [95, true, 60]);
+    for (const hard of [false, true]) {
+      await page.evaluate(hard => FM.core.refresh(hard), hard);
+      await body(settings, 'sound');
+      assert.equal(await page.locator('#fmsnd_master').inputValue(), '95');
+      assert.equal(await page.locator('#fmsnd_master').getAttribute('aria-valuetext'), '95 percent');
+      assert.equal(await page.locator('#fmsnd_pressureon').isChecked(), true);
+    }
+    await reply('/soundsetting?key=master&value=95', 'ok');
+    await reply('/soundsetting?key=pressureon&value=1', 'The sound setting applies to this session, but could not be saved for the next session.');
+    await page.locator('#fmsnd_save_notice').waitFor({timeout:2000});
+    await reply('/speak', '');
+    await page.evaluate(() => FM.core.refresh(false));
+    await body(inbox, 'inbox');
+    await page.evaluate(() => FM.core.refresh(false));
+    await body(settings, 'sound');
+    assert.equal(await page.locator('#fmsnd_pressureon').isChecked(), true);
+    assert.equal(await page.locator('#fmsnd_master').inputValue(), '95');
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
+    assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate')).length, 1);
     assert.ok(requests.every(([url]) => !url.startsWith('/rendered/report')));
     assert.deepEqual(errors, []);
