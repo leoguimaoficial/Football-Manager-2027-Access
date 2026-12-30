@@ -26,3 +26,7 @@ The maintainer requested testing every audit branch and ending with one local ca
 - RACE-003 from codex/stability-player-ownership at 0316705 integrated at f2f425e. 34 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The origin token is included on both card opening and role refresh. Conflict resolution retained the newer pending promise and adoption checks. An outdated URL expectation failed once and was corrected to require the screen token. All 54 player cases and the eight-case player-owner fixture at 7577966 passed.
 
 - EXP-001 from codex/stability-panel-profile at 6f3539b integrated at 5da0f9c. 36 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The profile fixture passed normal and quiet closes, unrelated panels, unregistered profiles, an empty panel name and a restored home panel. The selected profile is resolved through the existing navigation delegate.
+
+- EXP-002 and EXP-003 from codex/stability-table-snapshot at 992d926 integrated at 5667dca. 37 commands and Release 
+passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium 
+fixtures. All 20 table and schedule cases passed, including a last page of 47 rows at the maximum integer count, a shrink to 20 rows and a two-change fallback.

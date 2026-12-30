@@ -324,3 +324,16 @@ EXP-001 from codex/stability-panel-profile at 6f3539b integrated at 5da0f9c. 36 
 - {"seed":3276,"count":10000,"totals":[1227,1239,1242,1316,1279,1236,1235,1226],"reads":13750,"updates":18760,"maxRetained":2}
 - elapsedMs=5022 rounds=238 executed=1544 expected=1544 expired=208 rejected=152 thrown=24 peak=8 pending=0 p95ms=37.446 handles=384 privateBytes=11071488 cpuMs=578 gc2=0
 - {"seed":3278,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
+
+## Integration 03 — 5667dca
+
+EXP-002 and EXP-003 from codex/stability-table-snapshot at 992d926 integrated at 5667dca. 37 commands and Release passed. 1755 mod, seven script suites, 73 installer, 237 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 99a56ef5bde114d90ee124016e02e58a25f180bd. Logs artifacts/stability-gatemerge03-*.log and stability-merge03-build.log. The loader keeps saturated page arithmetic while recomputing counts and bounds after a restart. All 20 controlled cases passed. The last page of a simulated int.MaxValue count exposed 47 rows, shrinking once exposed 20 and a second change withheld the mixed result. The first limit fixture had started at 100 rows and changed twice, so the correct unloaded result failed its one-change expectation. The new fixture models each initial count explicitly.
+
+- seed=3279 frames=50000 valid=20023 rejected=29977 elapsedMs=692
+- seed=3281 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4640 handles=275
+- {"seed":3282,"count":2000,"totals":[234,258,236,245,262,272,269,224],"pauses":0,"idleMs":0,"reads":3764,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3045.8}
+- {"seed":3283,"count":10000,"totals":[1247,1234,1242,1272,1246,1223,1304,1232],"reads":13855,"updates":18751,"maxRetained":2}
+- elapsedMs=5038 rounds=194 executed=1256 expected=1256 expired=128 rejected=168 thrown=16 peak=8 pending=0 p95ms=46.322 handles=316 privateBytes=10371072 cpuMs=281 gc2=0
+- {"seed":3285,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+The initial diff check flagged a trailing blank in the audit record. The whitespace-only correction passed the repeated check. The table smoke used the pre-trim tree 410ff2a, with identical production and test code.
