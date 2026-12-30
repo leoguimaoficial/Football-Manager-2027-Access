@@ -1619,3 +1619,15 @@ P2, same origin and command. Six new failures are recorded in artifacts/stabilit
 ## BUG-040 — Require the played tail for location and possession readouts
 
 P1, origin 9a0b4c6 with 1cf5502. Run `pwsh -NoProfile -File tests/stability/event-window.ps1`. The earlier five scan guards passed 10,000 windows, but the on-demand read still returned a corner on an incomplete list (artifacts/stability-event-probe-integrated.log). Require a valid latest index. Future events stay silent and the played corner retains its owner. All 10,000 extended windows at seed 3154 and the directed checks passed (artifacts/stability-event-final.log). The 56-command gate and Release passed. Native match playback, replay and audio output remain pending. Rollback with git revert -m 1 853d766.
+
+## BUG-041 — Require a single readable status branch
+
+P1, origin 853d766 with 3301623. Run `pwsh -NoProfile -File tests/stability/lobby-visibility.ps1`. The overlap, missing, blank and hidden display cases returned false observations. Require one visible, nonblank branch. Preserve the last valid state only for the same native owner during an incomplete transition. The next complete update still reaches the change detector. Rollback with git revert -m 1 6142740.
+
+## BUG-042 — Exclude hidden search results
+
+P1, same origin and command. The hidden results case originally returned five rows. A searching state now reports zero while the results are hidden. A ready state waits for its table. All five failures are in artifacts/stability-lobby-probe.log. Rollback with git revert -m 1 6142740.
+
+## BUG-043 — Require one visible lobby title
+
+P1, same origin and command. Five additional failures are in artifacts/stability-lobby-headers.log. Check the known native header containers and accept one visible, nonblank caption. The 32-case fixture passed in artifacts/stability-lobby-final.log. All 57 combined commands and Release passed. Offline UI trees only. Online services, a live second client and manual NVDA remain pending. Rollback with git revert -m 1 6142740.

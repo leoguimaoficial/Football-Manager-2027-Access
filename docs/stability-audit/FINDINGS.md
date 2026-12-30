@@ -1171,3 +1171,15 @@ P2, StatusFlagsReader.HasText. A hidden SIText caused an otherwise empty badge t
 ## BUG-040 — An incomplete commentary tail named a stale restart
 
 P1, MatchBallLocation.TryLatestRestart. When playback was at index 7 and the list ended at 2, a superseded corner was returned. The on-demand reader now declines an incomplete window. Fixed in 853d766.
+
+## BUG-041 — Incomplete search controls were reported as settled
+
+P1, OnlineLobbySurface. An overlapping, missing, blank or hidden status could report an arbitrary search state. Display text and stream observations now share the same live switch check. Fixed in 6142740.
+
+## BUG-042 — Hidden results contributed an apparent lobby count
+
+P1, OnlineLobbySurface.ReadSearchState. A hidden table still supplied five rows. A searching switch now ignores hidden results, and a ready switch requires visible results. Fixed in 6142740.
+
+## BUG-043 — Hidden or competing lobby headers masked the current title
+
+P1, OnlineLobbySurface.TitleElement. The first hidden frame masked the current password, guest, syncing and server titles. Two visible frames also selected an arbitrary caption. Fixed in 6142740.
