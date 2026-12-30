@@ -318,11 +318,19 @@ internal sealed class FixtureScheduleContext
         if (vlVE == null) return false;
         var vl = new SI.UI.VirtualisedList(((Il2CppSystem.Object)vlVE).Pointer);
         if (vl.Controller == null || !vl.IsItemSelectable(dataIndex)) return false;
-        vl.SetSelection(dataIndex);
-
-        var row = FindRowByDataIndex(vl, dataIndex);
-        if (row != null)
+        // Both callers observe the native selection separately. An interrupted
+        // callback may already have changed it, so never dispatch again.
+        try { vl.SetSelection(dataIndex); }
+        catch (System.Exception ex)
         {
+            Degrade.Note($"fixture selection interrupted: {ex.GetType().Name}");
+            return true;
+        }
+
+        try
+        {
+            var row = FindRowByDataIndex(vl, dataIndex);
+            if (row == null) return true;
             var parts = new List<string>(2);
             foreach (var key in new[] { "Date", "Opposition" })
             {
@@ -331,6 +339,10 @@ internal sealed class FixtureScheduleContext
                 if (!string.IsNullOrEmpty(text)) parts.Add(text);
             }
             if (parts.Count > 0) label = string.Join(", ", parts);
+        }
+        catch (System.Exception ex)
+        {
+            Degrade.Note($"fixture selection label unavailable: {ex.GetType().Name}");
         }
         return true;
     }

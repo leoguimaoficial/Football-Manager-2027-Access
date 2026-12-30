@@ -2041,12 +2041,20 @@ internal static class ServerHandles
                     {
                         if (!ctx.MatchesRowIdentity(Row, NativeIdentity))
                             return "The fixture selection could not be confirmed because this row changed. Refresh.";
-                        var selected = ctx.ReadRow(Row);
-                        if (selected?.Cells.Count > 0 && selected.Cells[0].On
-                            && FixtureHistorySelection.Read(List)?.Reference == NativeIdentity)
+                        try
                         {
-                            if (++selectionStable < StableFrames) return null;
-                            return string.IsNullOrEmpty(selectionLabel) ? "Selected" : "Selected " + ServerText.Clean(selectionLabel);
+                            var selected = ctx.ReadRow(Row);
+                            if (selected?.Cells.Count > 0 && selected.Cells[0].On
+                                && FixtureHistorySelection.Read(List) is { } current
+                                && current.Index == Row && current.Reference == NativeIdentity)
+                            {
+                                if (++selectionStable < StableFrames) return null;
+                                return string.IsNullOrEmpty(selectionLabel) ? "Selected" : "Selected " + ServerText.Clean(selectionLabel);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Degrade.Note($"fixture selection read interrupted: {ex.GetType().Name}");
                         }
                         selectionStable = 0;
                         return null;
