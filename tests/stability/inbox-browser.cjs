@@ -109,6 +109,22 @@ async function run() {
     await arrive('other', readingPane('Another email','Unrelated item'));
     await page.keyboard.press('Alt+ArrowLeft');
     assert.equal(await focus(), 'list');
+    const twoMessages = readingPane('First message', 'First item').replace(
+      '<button type="button" id="next">Next</button>',
+      '<button type="button" id="second" onclick="fmmsg(\'second\')">Second item</button>');
+    await arrive('mailbox', twoMessages);
+    await page.locator('#mail').press('Enter');
+    await reply('/activate?id=mail', 'Activated First item');
+    const opened = twoMessages.replace('First message', 'First message body');
+    await reply('/body', opened, 'mailbox');
+    assert.equal(await focus(), 'content');
+    await page.locator('#second').press('Enter');
+    await reply('/activate?id=second', 'Message unavailable.');
+    await reply('/speak', '');
+    await reply('/body', opened, 'mailbox');
+    await page.keyboard.press('Alt+ArrowLeft');
+    assert.equal(await focus(), 'mail');
+    assert.equal(await page.evaluate(() => FM.messages.wantBody), false);
     const meeting = text => '<main><h1 id="fmsec0-h" tabindex="-1">Meeting</h1>' +
       '<p id="question" tabindex="-1" data-fm-conversation-question>' + text + '</p>' +
       '<button id="answer" type="button" data-fm-conversation-answer onclick="act(\'answer\')">Discuss</button>' +

@@ -3216,16 +3216,21 @@ FM.messages = {
   // previously shown email - otherwise focus lands on, and the screen reader announces, the old body.
   open: function (id) {
     FM.messages.cancelRead();
-    var request = { owner: FM.core.screenIdentity(FMTOKEN), origin: document.activeElement };
+    var request = { id: id, owner: FM.core.screenIdentity(FMTOKEN), origin: document.activeElement };
     FM.messages.reading = request;
-    FM.messages.current = { id: id, owner: request.owner };
     FM.messages.staleText = FM.messages.bodyText();
     FM.messages.wantBody = true;
     FM.messages.tries = 0;
     FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN),
       function (t) {
         if (FM.messages.reading !== request) { return; }
-        FM.core.actResult(t);
+        if (FM.core.actResult(t)) {
+          // A refused open leaves the previous message in the reading pane.
+          // Reconcile once and keep its return target.
+          FM.messages.cancelRead();
+          FM.core.refresh();
+          return;
+        }
         FM.messages.pump();
       }, function () { if (FM.messages.reading === request) { FM.messages.pump(); } });
   },
@@ -3253,9 +3258,11 @@ FM.messages = {
     var body = document.querySelector('[data-fm-msg-body]');
     var txt = body ? body.textContent : null;
     if (!body || txt === FM.messages.staleText) { FM.messages.pump(); return; }
+    var request = FM.messages.reading;
+    FM.messages.current = { id: request.id, owner: request.owner };
     var active = document.activeElement;
     var ownsFocus = !active || active === document.body || active === body
-      || active === FM.messages.reading.origin || active.id === FM.messages.current.id;
+      || active === request.origin || active.id === request.id;
     FM.messages.cancelRead();
     if (ownsFocus) { FM.messages.refocus(body); }
   },
