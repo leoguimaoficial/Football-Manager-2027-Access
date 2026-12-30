@@ -1905,6 +1905,48 @@ async function run() {
     await page.keyboard.press('Escape');
     await body(instructions('Hold'), 'same-instruction');
     assert.equal(await focus(), 'instruction');
+    const ruleToggle = (context, label) => '<main><h1>Player search</h1><button id="connector" type="button" ' +
+      'data-fm-command-context="' + context + '" onclick="act(\'connector\')">' + label + '</button></main>';
+    await stream('screen', 'condition-button', '290');
+    await body(ruleToggle('prior', 'And'), 'condition-button');
+    const commandButton = page.locator('#connector');
+    await commandButton.press('Enter');
+    await page.evaluate(() => FM.core.refresh());
+    await body(ruleToggle('next', 'Or'), 'condition-button');
+    assert.equal(await focus(), 'connector');
+    const secondCommand = await page.evaluate(() => requests.length);
+    await commandButton.press('Enter');
+    assert.deepEqual(await page.evaluate(start => requests.slice(start).map(r => r.url), secondCommand),
+      ['/activate?id=connector&screen=condition-button&context=next']);
+    await reply('/activate?id=connector&screen=condition-button&context=prior', 'The prior condition changed.');
+    await body(ruleToggle('next', 'Or'), 'condition-button');
+    assert.equal(await page.evaluate(start => requests.slice(start).some(r => r.url.startsWith('/speak')), secondCommand), false);
+    await commandButton.press('Enter');
+    assert.equal(await page.evaluate(start => requests.slice(start).filter(r => r.url.startsWith('/activate')).length, secondCommand), 1);
+    await reply('/activate?id=connector&screen=condition-button&context=next', 'Activated Or');
+    await body(ruleToggle('latest', 'And'), 'condition-button');
+    assert.equal(await commandButton.innerText(), 'And');
+    for (const operation of ['checkbox', 'failure']) {
+      const selector = operation === 'checkbox' ? enabledBox : commandButton;
+      const id = operation === 'checkbox' ? 'enabled' : 'connector';
+      const render = context => operation === 'checkbox' ? enabled(context, false) : ruleToggle(context, 'And');
+      await page.evaluate(() => FM.core.refresh());
+      await body(render('former'), 'condition-button');
+      await selector.press(operation === 'checkbox' ? 'Space' : 'Enter');
+      await page.evaluate(() => FM.core.refresh());
+      await body(render('replacement'), 'condition-button');
+      const beforeReply = await page.evaluate(() => requests.length);
+      const url = '/activate?id=' + id + '&screen=condition-button&context=former';
+      if (operation === 'checkbox') await reply(url, 'Old condition unavailable.');
+      else await page.evaluate(url => {
+        const request = requests.find(r => r.url === url && !r.finished);
+        request.finished = true;
+        request.reject(new Error('Lost reply'));
+      }, url);
+      await body(render('replacement'), 'condition-button');
+      assert.equal(await page.evaluate(start => requests.slice(start).some(r => r.url.startsWith('/speak')), beforeReply), false);
+      assert.equal(await focus(), id);
+    }
     const requests = await page.evaluate(() => window.requests.map(r => [r.url,r.method]));
     assert.equal(requests.filter(([url]) => url.startsWith('/soundsetting?')).length, 2);
     assert.equal(requests.filter(([url]) => url.startsWith('/activate?id=open')).length, 1);

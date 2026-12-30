@@ -157,18 +157,20 @@ FM.core = {
   },
   beginButtonAction: function (button, owner) {
     if (!FM.core.isOrdinaryButton(button)) { return null; }
-    var action = { owner: owner, replySeq: null };
+    var action = { owner: owner, replySeq: null, context: button.getAttribute?.('data-fm-command-context') };
     FM.core.buttonActions.set(button.id, action);
     return action;
   },
   pendingButtonAction: function (el) {
     var action = el && FM.core.buttonActions.get(el.id);
-    return action && action.owner === FM.core.screenIdentity(FMTOKEN);
+    return action && action.owner === FM.core.screenIdentity(FMTOKEN)
+      && action.context === el.getAttribute?.('data-fm-command-context');
   },
   retireButtonActions: function (seq) {
     var owner = FM.core.screenIdentity(FMTOKEN);
     FM.core.buttonActions.forEach(function (action, id) {
-      if (action.owner !== owner || action.replySeq !== null && seq > action.replySeq) {
+      if (action.owner !== owner || action.replySeq !== null && seq > action.replySeq
+          || action.context && document.getElementById(id)?.getAttribute('data-fm-command-context') !== action.context) {
         FM.core.buttonActions.delete(id);
       }
     });
@@ -1455,6 +1457,13 @@ FM.core = {
       FM.core.rememberNativeAction(id);
       var edit = history && history.type === 'checkbox'
         && FM.core.beginValueEdit(id, owner, history.getAttribute('data-fm-command-context'));
+      // A recycled condition can retain its control id while its
+      // native command context changes under an outstanding action.
+      var context = buttonAction?.context || (edit && edit.guard.context);
+      function displaced() {
+        var current = context && document.getElementById(id);
+        return current && current.getAttribute('data-fm-command-context') !== context;
+      }
       return FM.core.command('/activate?id=' + encodeURIComponent(id) + '&screen=' + encodeURIComponent(FMTOKEN), function (t) {
         if (buttonAction) { buttonAction.replySeq = FM.core.fetchSeq; }
         if (edit) { FM.core.answerToggle(id, edit.guard); }
@@ -1464,6 +1473,7 @@ FM.core = {
           if (menuMove || closingMessage) { FM.core.refresh(); }
           return t;
         }
+        if (displaced()) { FM.core.refresh(); return t; }
         if (FM.core.actResult(t)) {
           if (menuMove) { FM.contextmenu.cancelMove(menuMove); }
           if (history && history.hasAttribute('data-fm-message-view-id')) { FM.msgview.searchReturn = null; }
@@ -1473,10 +1483,11 @@ FM.core = {
           if (FM.core.actionFocus && FM.core.actionFocus.id === id) { FM.core.actionFocus.rowMove = null; FM.core.actionFocus.rowRemoval = null; }
         }
         FM.core.refresh(); return t;
-      }, function () {
+      }, function (err, current) {
         if (buttonAction) { buttonAction.replySeq = FM.core.fetchSeq; }
         if (menuMove) { FM.contextmenu.cancelMove(menuMove); }
         if (edit) { FM.core.answerToggle(id, edit.guard); }
+        if (current && displaced()) { FM.core.refresh(); return false; }
       });
     };
     if (closingMessage) { return FM.msgview.requestClose(send); }

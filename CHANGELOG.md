@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Allow a changed search condition to respond while its previous action is finishing and keep old feedback off the new rule.
 - Wait for a dropdown to close before reopening the same control so a late reply cannot cancel the new list.
 - Respect a fresh preview after Escape while the dropdown is still opening.
 - Keep the current screen and focus when a delayed page from a missed visit arrives after reconnection.
