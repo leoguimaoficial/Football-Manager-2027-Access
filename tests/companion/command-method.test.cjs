@@ -8,7 +8,8 @@ test('a double tap keeps the normal summary then detail order when replies arriv
   FMTOKEN: 'match', Date: { now: () => 1000 },
   FM: { core: {
    screenIdentity: token => token,
-   command: (url, reply) => calls.push({ url, reply }),
+   command: (url, reply, failed) => calls.push({ url, reply, failed }),
+   refreshNavigation: () => calls.push({ url: 'refresh' }),
    say: text => spoken.push(text)
   } }
  };
@@ -27,6 +28,14 @@ test('a double tap keeps the normal summary then detail order when replies arriv
  context.FMTOKEN = 'other';
  press('Digit1');
  assert.match(calls[4].url, /taps=1$/);
+ press('Digit7');
+ calls[5].reply('Distance');
+ assert.equal(calls[4].failed(), false);
+ calls[4].reply('');
+ assert.equal(calls[6].url, 'refresh');
+ context.FM.core.screenEventRevision = 2;
+ press('Digit7');
+ assert.match(calls[7].url, /taps=1$/);
 });
 const body=source.slice(source.indexOf('requestText: function'),source.indexOf('\n  command: function')).replace(/^requestText:/,'requestText:').trim().replace(/,$/,'');
 function client(fetch){return vm.runInNewContext('({'+body+'})',{fetch,AbortController,setTimeout,clearTimeout,FM:{core:{refreshing:false}},document:{getElementById(){return null;}}});}
