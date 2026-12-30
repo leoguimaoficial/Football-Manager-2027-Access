@@ -42,6 +42,7 @@ internal static class TouchPossession
     private static readonly LastTouchTracker ReplayTracker = new();
     private static bool _inReplayPass;
     private static long _heartbeatMs;
+    private static long _lastStreamRead;
 
     // The claim every feed writes to and Snapshot reads from: the replay's while one is showing.
     private static LastTouchTracker Active => _inReplayPass ? ReplayTracker : Tracker;
@@ -87,50 +88,58 @@ internal static class TouchPossession
         }
     }
 
-    internal static void NoteRestart(bool forRef, long nowMs)
+    // A newer reader can arrive here between the arbiter's release and the
+    // older reader's entry. Keep the entire evidence batch ordered under Gate.
+    internal static void ObserveStream(long readAt, long nowMs, PossessionHolder claimed,
+        bool? restartForRef, CueControl reference, CueControl opposition)
     {
         lock (Gate)
         {
-#if FM27_DEVELOPER_TOOLS
-            var (holder, restarter) = (Active.Holder, Active.Restarter);
-#endif
-            Active.ObserveRestart(forRef, nowMs);
-#if FM27_DEVELOPER_TOOLS
-            if (Active.Restarter != restarter || Active.Holder != holder)
-                Dev.TouchJournal.Record($"restart {(forRef ? "ref" : "opp")} | {Judgement(holder, Active.Challenger)}");
-#endif
+            if (readAt <= _lastStreamRead) return;
+            _lastStreamRead = readAt;
+            if (claimed != PossessionHolder.None)
+                NoteEngineTurnover(claimed == PossessionHolder.Reference, nowMs);
+            if (restartForRef.HasValue) NoteRestart(restartForRef.Value, nowMs);
+            if (reference == CueControl.InControl) NoteGeometricControl(true, nowMs);
+            else if (opposition == CueControl.InControl) NoteGeometricControl(false, nowMs);
         }
     }
 
-    internal static void NoteEngineTurnover(bool forRef, long nowMs)
+    private static void NoteRestart(bool forRef, long nowMs)
     {
-        lock (Gate)
-        {
 #if FM27_DEVELOPER_TOOLS
-            var holder = Active.Holder;
+        var (holder, restarter) = (Active.Holder, Active.Restarter);
 #endif
-            Active.ObserveEngineTurnover(forRef, nowMs);
+        Active.ObserveRestart(forRef, nowMs);
 #if FM27_DEVELOPER_TOOLS
-            if (Active.Holder != holder)
-                Dev.TouchJournal.Record($"engine turnover {(forRef ? "ref" : "opp")} | {Judgement(holder, Active.Challenger)}");
+        if (Active.Restarter != restarter || Active.Holder != holder)
+            Dev.TouchJournal.Record($"restart {(forRef ? "ref" : "opp")} | {Judgement(holder, Active.Challenger)}");
 #endif
-        }
     }
 
-    internal static void NoteGeometricControl(bool forRef, long nowMs)
+    private static void NoteEngineTurnover(bool forRef, long nowMs)
     {
-        lock (Gate)
-        {
 #if FM27_DEVELOPER_TOOLS
-            var (holder, challenger) = (Active.Holder, Active.Challenger);
+        var holder = Active.Holder;
 #endif
-            Active.ObserveGeometricControl(forRef, nowMs);
+        Active.ObserveEngineTurnover(forRef, nowMs);
 #if FM27_DEVELOPER_TOOLS
-            // Called every SSE sample, so only a sample that moved the judgement is journalled.
-            if (Active.Holder != holder || Active.Challenger != challenger)
-                Dev.TouchJournal.Record($"geometric {(forRef ? "ref" : "opp")} | {Judgement(holder, challenger)}");
+        if (Active.Holder != holder)
+            Dev.TouchJournal.Record($"engine turnover {(forRef ? "ref" : "opp")} | {Judgement(holder, Active.Challenger)}");
 #endif
-        }
+    }
+
+    private static void NoteGeometricControl(bool forRef, long nowMs)
+    {
+#if FM27_DEVELOPER_TOOLS
+        var (holder, challenger) = (Active.Holder, Active.Challenger);
+#endif
+        Active.ObserveGeometricControl(forRef, nowMs);
+#if FM27_DEVELOPER_TOOLS
+        // Called every SSE sample, so only a sample that moved the judgement is journalled.
+        if (Active.Holder != holder || Active.Challenger != challenger)
+            Dev.TouchJournal.Record($"geometric {(forRef ? "ref" : "opp")} | {Judgement(holder, challenger)}");
+#endif
     }
 
     // "holder ref->opp, challenge none" — the judgement before and after one piece of evidence.
@@ -160,13 +169,27 @@ internal static class TouchPossession
     {
         lock (Gate)
         {
-#if FM27_DEVELOPER_TOOLS
-            if (Tracker.Holder != PossessionHolder.None || ReplayTracker.Holder != PossessionHolder.None)
-                Dev.TouchJournal.Record("reset: " + reason);
-#endif
-            Tracker.Reset();
-            ReplayTracker.Reset();
+            ClearClaims(reason);
         }
+    }
+
+    internal static void ResetAfterGoal(long readAt)
+    {
+        lock (Gate)
+        {
+            // A delayed goal from another viewer cannot clear newer play.
+            if (readAt == _lastStreamRead) ClearClaims("goal");
+        }
+    }
+
+    private static void ClearClaims(string reason)
+    {
+#if FM27_DEVELOPER_TOOLS
+        if (Tracker.Holder != PossessionHolder.None || ReplayTracker.Holder != PossessionHolder.None)
+            Dev.TouchJournal.Record("reset: " + reason);
+#endif
+        Tracker.Reset();
+        ReplayTracker.Reset();
     }
 
     /// <summary>

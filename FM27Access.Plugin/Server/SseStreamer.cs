@@ -56,6 +56,7 @@ internal static class SseStreamer
     private static readonly PossessionArbiter SharedPossession = new();
     private static readonly object PossessionGate = new();
     private static TurnoverClaim _turnoverClaim;
+    private static long _lastPossessionRead;
 
     /// <summary>The shared claim gate's played high-water, read under the lock that guards it.</summary>
     private static int TurnoverHighWater()
@@ -456,6 +457,7 @@ internal static class SseStreamer
                 float nearestMan = float.NaN;
                 int audioSlice = -1;
                 long audioSampleAtMs = now;
+                long audioReadAt = 0;
                 bool ff = lastFfActive;
                 float highlightSpeed = 4;
                 int minimumSkippedSlices = 0;
@@ -499,7 +501,7 @@ internal static class SseStreamer
                 {
                     try
                     {
-                        (token, snapshot, shape, commentary, score, cue, cueControl, oppCue, oppControl, outKind, inReplay, contested, air, pan, distRef, distOpp, drone, airLevel, pressRef, pressOpp, nearestMan, audioSlice, ff, filler, goal, restart, defence, shot, turnover, loadingActive, headerState, nativeEventMatch, highlightSpeed, audioSampleAtMs, minimumSkippedSlices) = MainThreadDispatcher.Invoke(() =>
+                        (token, snapshot, shape, commentary, score, cue, cueControl, oppCue, oppControl, outKind, inReplay, contested, air, pan, distRef, distOpp, drone, airLevel, pressRef, pressOpp, nearestMan, audioSlice, ff, filler, goal, restart, defence, shot, turnover, loadingActive, headerState, nativeEventMatch, highlightSpeed, audioSampleAtMs, minimumSkippedSlices, audioReadAt) = MainThreadDispatcher.Invoke(() =>
                         {
                             // Playback advances on Unity frames. Their unscaled clock is
                             // fixed at frame start; callback wall time also includes queued
@@ -604,6 +606,7 @@ internal static class SseStreamer
                             float pRef = float.NaN;
                             float pOpp = float.NaN;
                             float nm = float.NaN;
+                            long audioRevision = 0;
                             try
                             {
                                 var (control, zone, oppCtl, oppZone, outNow, inRep, contestedNow, airNow, panNow, distRefNow, distOppNow, droneNow, airLevelNow, sliceNow, pressRefNow, pressOppNow, nearestNow) = MatchBallLocation.ComputeMatchAudio();
@@ -624,6 +627,7 @@ internal static class SseStreamer
                                 pRef = pressRefNow;
                                 pOpp = pressOppNow;
                                 nm = nearestNow;
+                                audioRevision = NativeValueRevision.Next();
                             }
                             catch (Exception ex)
                             {
@@ -707,7 +711,7 @@ internal static class SseStreamer
                                 catch (Exception ex) { ServerText.LogBackground($"Filler read failed: {ex.Message}"); }
                             }
 
-                            return (t, snap, shp, c, s, cu, ctl, ocu, octl, ok, replay, ct, ar, pn, dRef, dOpp, drn, alv, pRef, pOpp, nm, slc, ffNow, fl, gs, rs, ds, shs, tos, loading, hdr, MatchBallLocation.CurrentMatch()?.Pointer ?? IntPtr.Zero, viewingSpeed, sampleAtMs, minimumGapSlices);
+                            return (t, snap, shp, c, s, cu, ctl, ocu, octl, ok, replay, ct, ar, pn, dRef, dOpp, drn, alv, pRef, pOpp, nm, slc, ffNow, fl, gs, rs, ds, shs, tos, loading, hdr, MatchBallLocation.CurrentMatch()?.Pointer ?? IntPtr.Zero, viewingSpeed, sampleAtMs, minimumGapSlices, audioRevision);
                         });
                     }
                     catch (Exception ex)
@@ -741,6 +745,7 @@ internal static class SseStreamer
                     shot = default; turnover = default;
                     goalQuiet = false; goalQuietSlice = 0; goalQuietLiveSinceMs = 0;
                     lastAudioSlice = int.MinValue;
+                    lastInReplay = null;
                     EventLog.Record("eventwindow", "native match changed; sound bookmarks reset");
                 }
                 // --- fast-forward / pause state, resolved BEFORE any emission so both halves can
@@ -1169,6 +1174,7 @@ internal static class SseStreamer
                 // are shared across streams; it is a few field writes, so a second viewer never waits on it
                 // meaningfully.
                 PossessionHolder holderNow;
+                bool acceptPossession;
                 var claimedForTouch = PossessionHolder.None;
                 // The RAW geometric controls, before the arbiter rewrites them in Observe below: the
                 // touch tracker uses "a team's man is on the ball" as a challenge's confirming second
@@ -1177,53 +1183,41 @@ internal static class SseStreamer
                 var rawOppControl = oppControl;
                 lock (PossessionGate)
                 {
-                    (cueControl, oppControl) = possession.Observe(cueControl, oppControl, now, TurnoverDwellMs);
-
-                    // The engine's own account of a turnover OVERRIDES the geometric dwell, and is applied
-                    // after it so it wins outright. The dwell weighs an uncertain read; an event naming the
-                    // team that won the ball is not a read to be weighed. Applying it here rather than
-                    // inside Observe keeps the arbiter a pure function of the geometry it was written for,
-                    // with authority arriving as a separate, explicit act.
-                    var claimed = _turnoverClaim.Observe(
-                        turnover.Ok, turnover.LastEventIndex, turnover.InReplay, turnover.Occurred, turnover.ForRef);
-                    if (claimed != PossessionHolder.None)
+                    // The dispatcher can time out without observing a break.
+                    // Two viewers can also finish processing in reverse read order.
+                    acceptPossession = audioReadAt > _lastPossessionRead;
+                    if (acceptPossession)
                     {
-                        possession.Concede(claimed);
+                        _lastPossessionRead = audioReadAt;
+                        (cueControl, oppControl) = possession.Observe(cueControl, oppControl, now, TurnoverDwellMs);
+
+                        // The engine's turnover overrides the geometric dwell.
+                        var claimed = _turnoverClaim.Observe(
+                            turnover.Ok, turnover.LastEventIndex, turnover.InReplay, turnover.Occurred, turnover.ForRef);
+                        if (claimed != PossessionHolder.None)
+                        {
+                            possession.Concede(claimed);
 #if FM27_DEVELOPER_TOOLS
-                        Dev.PossessionTrace.NoteEngineTurnover(turnover.ForRef, turnover.Slice);
+                            Dev.PossessionTrace.NoteEngineTurnover(turnover.ForRef, turnover.Slice);
 #endif
-                        claimedForTouch = claimed;
+                            claimedForTouch = claimed;
+                        }
+
+                        // Only an observed break can release the event baseline.
+                        if (possession.Holder == PossessionHolder.None
+                            && cueControl == CueControl.None && oppControl == CueControl.None)
+                            _turnoverClaim.Reset();
+
+                        MatchBallLocation.NoteConfirmedHolder(possession.Holder, now);
                     }
-
-                    // A break that clears the claim clears the event baseline with it. Event indices restart
-                    // with a new match, so a high-water carried over from the last one would sit above every
-                    // index of the next and silently suppress all of its turnovers.
-                    if (possession.Holder == PossessionHolder.None
-                        && cueControl == CueControl.None && oppControl == CueControl.None)
-                        _turnoverClaim.Reset();
-
                     holderNow = possession.Holder;
                 }
-                MatchBallLocation.NoteConfirmedHolder(holderNow, now);
 
-                // The last-touch judgement (the standard tick driver; /posmode?touch=0 falls back
-                // to the legacy geometric arbiter for an A/B). Its touch evidence
-                // arrives from the per-frame TouchSampler; the engine's own events are authority in
-                // both systems, so the same turnover the arbiter just conceded to — and any live
-                // restart — feed it here, AFTER PossessionGate is released (the two locks are never
-                // held together). Both calls are idempotent, so every connected stream feeding the
-                // same event costs nothing.
-                if (claimedForTouch != PossessionHolder.None)
-                    TouchPossession.NoteEngineTurnover(
-                        claimedForTouch == PossessionHolder.Reference, now);
-                if (restart.Ok && restart.Occurred && !restart.InReplay)
-                    TouchPossession.NoteRestart(restart.ForRef, now);
-                // InControl is mutually exclusive between the teams by CueForTeam's complement
-                // invariant, so at most one of these fires per sample.
-                if (rawRefControl == CueControl.InControl)
-                    TouchPossession.NoteGeometricControl(forRef: true, now);
-                else if (rawOppControl == CueControl.InControl)
-                    TouchPossession.NoteGeometricControl(forRef: false, now);
+                // Release PossessionGate before taking the touch tracker's lock.
+                if (acceptPossession)
+                    TouchPossession.ObserveStream(audioReadAt, now, claimedForTouch,
+                        restart.Ok && restart.Occurred && !restart.InReplay ? restart.ForRef : null,
+                        rawRefControl, rawOppControl);
                 var (touchHolder, touchRestarter, touchFresh) = TouchPossession.Snapshot(now);
                 bool touchMode = TouchPossession.Enabled;
                 // Which claim drives the audible ticks: the toggle picks the system, and a stale touch
@@ -1464,7 +1458,7 @@ internal static class SseStreamer
                     }
                     lastInReplay = inReplay;
                 }
-                else
+                else if (audioReadAt != 0)
                 {
                     lastInReplay = null;
                 }
@@ -1593,7 +1587,7 @@ internal static class SseStreamer
                         goalQuiet = true;
                         goalQuietSlice = goal.Slice;
                         goalQuietLiveSinceMs = 0;
-                        TouchPossession.Reset("goal");
+                        TouchPossession.ResetAfterGoal(audioReadAt);
                     }
                     // A goal's event reaches playback inside its own highlight (highlights lead up to
                     // the moment), not during fast-forward, so this mute never swallows a real goal
