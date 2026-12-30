@@ -899,3 +899,15 @@ P1, FM.msgview.refreshUnread. After returning to the same token without an inter
 ## RACE-094 — An old menu count speaks after the player returns
 
 P2, FM.navigator.announceCount. The pending timer could speak a stale count when the menu returned between stream ticks. Require the original visit and the live input. Fixed in b6d97ef.
+
+## RACE-095 — A calendar can block refresh after the body changes screens
+
+P1, FM.core.refresh. An earlier body that returned a new screen after the date picker opened left its interaction gate closed. Abandon the old popup on a changed token before replacing its controls. Fixed in 05730b1.
+
+## RACE-096 — Queued commands outlive the match selection that authorized them
+
+P1, FM.core.requestText and FM.dropdown.resolve. In the command model a token round trip without stream events let a stale selection authorize a confirmation or playback. Require the original visit for the selection and its follow-up. The full browser gate also releases open interactions on a body change. Fixed in 05730b1.
+
+## RACE-097 — The final squad read can follow a player into a later visit
+
+P2, FM.dropdown.resolve. The last role update remained eligible after a body-only departure and return. Use the selection visit for the delayed reread. Fixed in 05730b1.

@@ -1313,3 +1313,15 @@
 ## RACE-094 — Use the current menu visit for debounced results
 
 - P2, origin aae2278. Run `node tests/stability/navigator-browser.cjs`. A previous count of 37 was spoken after an HTTP-only departure and return (artifacts/stability-navigator-return-before.log). After, the timer completes silently and current counts are still reported. Controlled Chromium only. Rollback with git revert b6d97ef.
+
+## RACE-095 — Release the old calendar on a new body
+
+- P1, origin 65728f6. Run `node tests/stability/calendar-browser.cjs`. Start the body, open the leap-day calendar, select the date and deliver the different page. The old owner when survived (artifacts/stability-calendar-away-before.log). After, the gate is clear, a return succeeds and the old selection reply produces neither feedback nor a read. Same-screen deferral remains covered. Rollback with git revert 05730b1.
+
+## RACE-096 — Recheck the visit before a queued match command
+
+- P1, origin 65728f6. Run `node --test tests/companion/match-player-change.test.cjs`. Advancing the body visit twice while keeping the event revision fixed produced two requests instead of one for each deferred command (artifacts/stability-queued-before.log). All 53 tests pass after the change, including one selection request and no follow-up or stale speech on return. The queue model isolates the transport guard. No native action was sent. Rollback with git revert 05730b1.
+
+## RACE-097 — Retire the delayed squad read on a screen change
+
+- P2, origin 65728f6. Run `node tests/stability/companion-browser.cjs`. The captured two-second callback issued request 254 after the return at request 253 (artifacts/stability-final-read-before.log). After, the callback makes no extra request. A names-only update still refreshes the squad and preserves focus. Controlled Chromium only. Rollback with git revert 05730b1.
