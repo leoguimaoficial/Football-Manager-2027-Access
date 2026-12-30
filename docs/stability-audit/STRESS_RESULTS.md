@@ -1664,3 +1664,9 @@ The controlled navigation probe used the Release Navigation assembly, the shippe
 All 28 jumps passed across CalendarTool, CalendarToolFixturesTab, CalendarFixturesToolSubtab and FixturesAIClubTool. The model started on Matches, followed by a completed row, an upcoming row, the selected fixture date and two news headings. Four forward and three backward jumps per profile checked the exact stop and one speech event. Both row dates were ordinary text. The first jump reached the selected fixture's date under HasData. The next two reached the team and opponent news. The last jump at either end kept its stop and emitted the configured boundary announcement.
 
 This probe exercises the same navigation predicate and direction used by DefaultScreenHandler with modeled stops. It excludes live element traversal, Unity key polling, real speech and NVDA. The Companion document has its own generated fixture headings, verified by tests/stability/fixture-headings.cjs.
+
+## One-hour concurrent dispatcher — a7c99ec
+
+Run `pwsh -NoProfile -File tests/stability/dispatcher-concurrency.ps1 -Seconds 3600 -Workers 16 -Seed 4447`. Started 2026-12-30T18:07:30.1243260Z. Dispatcher SHA256 08FB256437CC97B07429E5DCD14E5A96732211987159ED9A44D9FE83BBC7D19C and harness SHA256 53F5056BC45A58F57863462271FAE2B8D091E63BEB31247BF389E30CDB99F9EF matched at completion. Log artifacts/stability-dispatch4447.log.
+
+3600025 ms, 152161 batches, 2434576 attempts. All 1948704 expected callbacks executed exactly once, including 15164 injected exceptions. There were 245728 expirations and 240144 shutdown rejections. All 120 samples confirmed the expected counts with zero pending and a peak queue of 16. Interval p95 31.914–41.196 ms, handles 276–798, private bytes 18870272–23035904, process CPU 170578 ms, generation-two collections 10. The controlled frame and producer barriers include intentional latency. Other builds and independent fixtures overlapped.
