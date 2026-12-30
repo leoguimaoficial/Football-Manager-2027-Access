@@ -943,3 +943,15 @@ P1, MatchBallLocation. Five scans reported the playback index even when the even
 ## RACE-098 — An older viewer can reverse the latest possession claim
 
 P1, TurnoverClaim.Observe. A scan captured before the latest possession could arrive late and move the shared bookmark backwards or repeat a claim. Reject a live scan that does not advance the index, retaining the explicit reset on a break. Fixed in 6d711cd.
+
+## EXP-037 — A hidden server group can supply the visible search state
+
+P1, OnlineLobbySurface.ReadSearchState. The first matching group could belong to a hidden browser or a previous layout. The model returned an obsolete row count and an ambiguous owner. Candidate 3301623 on codex/stability-lobby-visibility.
+
+## EXP-038 — An invitation can announce a hidden account
+
+P1, OnlineLobbySurface.InviteButtonLabel. The model accepted an invisible account, action or enclosing row as the source for an invitation name. Candidate 3301623 on codex/stability-lobby-visibility.
+
+## EXP-039 — A hidden template can supply the invitation title
+
+P2, OnlineLobbySurface.InviteTitleElement. The first template could hide the actual visible heading or choose an ambiguous title. Candidate 3301623 on codex/stability-lobby-visibility.

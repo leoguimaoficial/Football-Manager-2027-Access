@@ -1361,3 +1361,15 @@
 
 - P1, origin 3dcedc2. Run `./.tools/dotnet/dotnet.exe test FM27Access.Tests -c Release --filter 'FullyQualifiedName~TurnoverClaimTests|FullyQualifiedName~PossessionArbiterTests|FullyQualifiedName~LastTouchTrackerTests|FullyQualifiedName~MatchEventWindowTests'`. Two viewers share index 10. The newer scan at 12 concedes to the reference team, then the old scan at 11 or 12 incorrectly concedes to the opposition. Both cases failed (artifacts/stability-turnover-before.log).
 - After, both late scans are ignored and the fresh event at 13 still concedes to the opposition. All 84 focused cases passed. The 28 cumulative commands and Release build passed. Controlled ordering only, no real multiplayer session. Rollback with git revert 6d711cd.
+
+## EXP-037 — Read exactly one visible server group
+
+- P1, origin 330ff13. Run `pwsh -NoProfile -File tests/stability/lobby-visibility.ps1` on codex/stability-lobby-visibility. After removing an unused mock field (artifacts/stability-lobby-before.log), the model showed stale search status and no ambiguity guard (artifacts/stability-lobby-model-before.log and stability-lobby-dual-before.log). The candidate reads only a unique visible group across interactive panels, preserving the native switch and row count. Rollback with git revert 3301623.
+
+## EXP-038 — Check both invitation captions against their visible ancestors
+
+- P1, origin 330ff13. The same fixture returned Invite, Ana in three hidden cases. Check the visible hierarchy for both native captions. The visible account still carries the action and name. Rollback with git revert 3301623.
+
+## EXP-039 — Use a unique visible title in the invitation dialog
+
+- P2, origin 330ff13. The second fixture pass showed a hidden title, a missed replacement and a duplicate choice. After, all 14 checks passed (artifacts/stability-lobby-dual-after.log). Verify actual lobby transitions, invite dialog focus and both languages in an authorized isolated environment before integration. No network lobby or account was used. Rollback with git revert 3301623.
