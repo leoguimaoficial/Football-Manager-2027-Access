@@ -1427,3 +1427,15 @@
 
 - P1, origin a3967c0. Run `node tests/stability/companion-browser.cjs`. A late Old lookup replaced Braga in the ordinary text field (artifacts/stability-input-reuse-before.log). After, the ordinary editor and protected field retain their correct values. An active search and the disabled search representation receive their latest value. A cached search value cannot return during a subsequent morph.
 - All 20 targeted commands passed including 1755 mod, seven scripts, 234 JS, nine distribution, nine browser fixtures, EventSource, popup teardown, failed-response, snapshot comparison, seed 3204 and 10,000 value transitions at seed 3205. Release passed. Controlled Chromium only. Rollback with git revert 8a3b940.
+
+## RACE-103 — Restrict plain updates to leaf controls
+
+- P1, origin 5b56a28. Run `node tests/stability/companion-browser.cjs`. A nested caption vanished after a live value (artifacts/stability-live-controls-before.log). After, the span remains and the same button keeps focus. Rollback with git revert acdbcf4.
+
+## BUG-023 — Recognize explicit checked and unchecked states
+
+- P2, origin 5b56a28. The combined controlled fixture changed a checked input to false on Unexpected (artifacts/stability-live-controls-model-before.log). After, the checked value survives and a later unchecked observation clears it normally. Rollback with git revert acdbcf4.
+
+## BUG-024 — Validate the live slider range before applying it
+
+- P2, origin 5b56a28. With bounds 7 and 1 and value 9 the slider read 7, Invalid instead of 2, Medium (artifacts/stability-live-controls-model-before.log). After, the old value and caption survive and the next valid update succeeds. All 29 cumulative commands and Release passed. Controlled Chromium only. Rollback with git revert acdbcf4.

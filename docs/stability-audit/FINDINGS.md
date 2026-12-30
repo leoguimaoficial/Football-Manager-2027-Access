@@ -1003,3 +1003,15 @@ P2, FM.core.pos. The controlled run retained 8756 positions after 10,000 transit
 ## RACE-102 — A late search value can replace another text field
 
 P1, FM.core.applyPlainValue. A search result could overwrite an ordinary editor after its id was reused. The same path could write into a protected input. Require a searchable control or its disabled text representation and discard the obsolete cached value. Fixed in 8a3b940.
+
+## RACE-103 — A plain value update can erase a nested control
+
+P1, FM.core.applyPlainValue. A late caption could replace a button's entire child tree after its id was reused. Protect structured content and discard the obsolete cached text. Fixed in acdbcf4.
+
+## BUG-023 — An unknown toggle state clears a selection
+
+P2, applyLiveValues. The default false branch interpreted an unrecognized state as a deselection. Keep the state on an unknown token. Fixed in acdbcf4.
+
+## BUG-024 — Invalid slider bounds replace an audible value
+
+P2, applyLiveValues. Reversed bounds or an out-of-range value could make the browser clamp a slider while it reported a contradictory caption. Fixed in acdbcf4.
