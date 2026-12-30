@@ -26,6 +26,7 @@ namespace FM27Access.Plugin.Adapters
     internal sealed class DateSelectorAdapter
     {
         public int Picks, Confirmations, Cancels;
+        public string Mode;
         public bool Visible, Selected, Committed, Enabled = true;
         private static long next;
         public (long Pointer, bool Present) BackingElement { get; } = (++next, true);
@@ -42,7 +43,14 @@ namespace FM27Access.Plugin.Adapters
         public bool IsPopupVisible() => Visible;
         public void HidePopup() => Visible = false;
         public void ClickCancel() { Cancels++; Visible = false; }
-        public void ClickConfirm() { Confirmations++; Committed = Selected; Visible = false; }
+        public void ClickConfirm()
+        {
+            Confirmations++;
+            if (Mode == "before") throw new InvalidOperationException("before");
+            Committed = Selected;
+            Visible = false;
+            if (Mode == "after") throw new InvalidOperationException("after");
+        }
         public void SetYearDropdown(int index) => throw new InvalidOperationException();
         public void ClickNextMonth() => throw new InvalidOperationException();
         public void ClickPreviousMonth() => throw new InvalidOperationException();
@@ -91,7 +99,7 @@ namespace FM27Access.Plugin.Server
     static class ServerText
     {
         public static string Failure(string message, Exception ex) => throw new InvalidOperationException(message, ex);
-        public static void LogBackground(string text) => throw new InvalidOperationException(text);
+        public static void LogBackground(string text) { }
     }
     static class Test
     {
@@ -101,7 +109,7 @@ namespace FM27Access.Plugin.Server
             ServerHandles.Token = "form";
             ServerHandles.Condition = mode.StartsWith("condition");
             ServerHandles.Changed = false;
-            var field = ServerHandles.Field = new();
+            var field = ServerHandles.Field = new() { Mode = mode };
             MainThreadDispatcher.BeforeSlice = () =>
             {
                 if (!field.Selected || field.Committed) return;
@@ -111,9 +119,12 @@ namespace FM27Access.Plugin.Server
                 if (mode == "replaced") ServerHandles.Field = new();
                 if (mode == "condition-changed") ServerHandles.Changed = true;
             };
-            var response = DateSelectorSession.Apply("date", "29/02/2028", "form");
+            string response;
+            try { response = DateSelectorSession.Apply("date", "29/02/2028", "form"); }
+            catch (Exception ex) { response = ex.GetType().Name; }
             bool passed = response.StartsWith("Set to ") == success && field.Picks == 1
-                && field.Confirmations == (success ? 1 : 0) && field.Cancels == cancels;
+                && field.Confirmations == (success || mode == "before" ? 1 : 0) && field.Cancels == cancels
+                && !response.Contains("Exception") && (mode != "before" || response.Contains("could not be confirmed"));
             if (!passed) failures++;
             Console.WriteLine($"{mode} passed={passed} confirmations={field.Confirmations} cancels={field.Cancels} reply={response}");
         }
@@ -126,6 +137,8 @@ namespace FM27Access.Plugin.Server
             Run("replaced", false, 0);
             Run("condition", true, 0);
             Run("condition-changed", false, 0);
+            Run("after", true, 0);
+            Run("before", false, 1);
             return failures;
         }
     }

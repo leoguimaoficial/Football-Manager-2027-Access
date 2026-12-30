@@ -169,7 +169,14 @@ internal static class DateSelectorSession
                 if (stale != null) return stale;
                 if (!adapter.IsPopupVisible()) return "The date picker closed before confirmation.";
                 if (!adapter.IsDateEnabled(year, month, day)) return "That date is not available.";
-                adapter.ClickConfirm(); return null;
+                try { adapter.ClickConfirm(); }
+                catch (Exception ex)
+                {
+                    // The picker can commit and close before the callback throws.
+                    // The original field's selected date still decides the result.
+                    ServerText.LogBackground("date confirmation interrupted: " + ex.Message);
+                }
+                return null;
             });
             if (err != null) return FailAndClose(adapter, err, expectedScreen, ValidateOwner);
             string result = null;
@@ -192,7 +199,8 @@ internal static class DateSelectorSession
                 result = "Set to " + adapter.GetLabel();
                 return true;
             }, ValueTimeoutMs);
-            return result ?? FailAndClose(adapter, "Could not set that date.", expectedScreen, ValidateOwner);
+            return result ?? FailAndClose(adapter, "The date change could not be confirmed. Check the current field before trying again.",
+                expectedScreen, ValidateOwner);
         }
         catch (Exception ex)
         {

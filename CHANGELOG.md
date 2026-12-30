@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Verify the date on the original field after a late error from the calendar confirmation button.
 - Keep the new message in focus when holding Alt+Enter or pressing it again while Continue is pending.
 - Keep installer discovery available when a local package, release list or installer update record is invalid.
 - Verify row selections after interrupted checkbox callbacks and report uncertainty when the current state is unavailable.
