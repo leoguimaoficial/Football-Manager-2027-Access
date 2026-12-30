@@ -1073,3 +1073,14 @@ The largest raw profile sample showed 69,463 nodes. A diagnostic copy of the nav
 - {"seed":3885,"count":10000,"totals":[1241,1272,1267,1219,1259,1250,1279,1213],"reads":13823,"updates":18703,"maxRetained":2}
 - elapsedMs=5023 rounds=232 executed=1416 expected=1416 expired=208 rejected=232 thrown=19 peak=8 pending=0 p95ms=33.484 handles=290 privateBytes=11055104 cpuMs=188 gc2=0
 - {"seed":3887,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Combined gate loggingProfile — c86f5d1
+
+79 commands and Release passed. 1760 mod, seven script suites, 79 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. All five logging profile tests passed. The script suite also checked exact settings, idempotence, duplicate refusal and restoration. Staged tree f442549622aca35a6f451776559ee18c4426cc71. Logs artifacts/stability-gateloggingProfile-*.log and stability-loggingProfile-build.log.
+
+- seed=3893 frames=50000 valid=19959 rejected=30041 elapsedMs=364
+- seed=3895 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4569 handles=275
+- {"seed":3896,"count":2000,"totals":[253,223,229,269,243,260,274,249],"pauses":0,"idleMs":0,"reads":3771,"p50ms":0.30000001192092896,"p95ms":0.7000000476837158,"elapsedMs":3278.5956}
+- {"seed":3897,"count":10000,"totals":[1244,1283,1207,1286,1311,1233,1184,1252],"reads":13685,"updates":18728,"maxRetained":2}
+- elapsedMs=5038 rounds=232 executed=1424 expected=1424 expired=216 rejected=216 thrown=28 peak=8 pending=0 p95ms=33.798 handles=298 privateBytes=10948608 cpuMs=281 gc2=0
+- {"seed":3899,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}

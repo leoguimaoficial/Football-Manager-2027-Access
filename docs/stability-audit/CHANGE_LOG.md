@@ -1844,3 +1844,11 @@ Origin 373a9fa. Run `pwsh -NoProfile -File tests/stability/body-recovery.ps1` an
 ## BUG-054 — Compare temporary bytes against the journal before publishing the file
 
 Origin c4482ae. Run `./.tools/dotnet/dotnet.exe test installer/FM27Access.Installer.Tests -c Release --filter FullyQualifiedName~StagingChangeDuringCopy`. Both synthetic cases originally ended with a recovery conflict in artifacts/stability-staging-before.log. After, both rejected the copy before replacement and restored the entire original file set and byte content. The installation lock alone was excluded from comparison. The test includes synthetic saves, other mod files, receipts and logging. See artifacts/stability-staging-after.log and stability-staging-all.log. The Windows installer compiled with zero warnings and errors. No actual game or personal files were used. Rollback with git revert be9e4b5.
+
+## BUG-055 — Recognize the leading byte order mark in both logging writers
+
+Origin be9e4b5. Run `./.tools/dotnet/dotnet.exe test installer/FM27Access.Installer.Tests -c Release --filter FullyQualifiedName~LoggingProfile` and `pwsh -NoProfile -File scripts/test-player-package.ps1`. The first section was duplicated with the original console value still enabled. The corrected fixture retained one production section, preserved the original bytes on uninstall and produced identical text on a repeated call. See artifacts/stability-logging-before.log, stability-logging-after.log and stability-logging-script-before.log and stability-logging-script-after.log. Rollback with git revert c86f5d1.
+
+## BUG-056 — Match indented sections and keys while preserving their indentation
+
+Origin be9e4b5. The same logging profile commands reproduced duplicate entries with spaces and tabs, and accepted an ambiguous repeated setting. Four of five installer cases and the script failed before correction. All five and the script passed after correction. The synthetic configuration preserved its unrelated Portuguese value and exact original bytes. Duplicate sections and keys were refused. No production configuration used. Rollback with git revert c86f5d1.

@@ -1399,3 +1399,11 @@ P1 controlled Companion and server model. The busy response was HTTP success, so
 ## BUG-054 — A changed staging file could prevent rollback on installation or update
 
 P1 isolated installer, InstallationService.Transact. A staged file changed after journal preparation. Its bytes replaced the target, which then matched neither journal hash. Recovery refused to continue. Validate the temporary copy before replacing the installed file so recovery can restore the other changes. Fixed in be9e4b5.
+
+## BUG-055 — A UTF-8 byte order mark hid the first logging section
+
+P1 isolated installer and player scripts. Decoding a configuration beginning with a UTF-8 byte order mark let the old console section survive and added a second section. Separate the prefix before matching and restore it when producing updated text. Fixed in c86f5d1.
+
+## BUG-056 — Indented logging settings were duplicated or missed by ambiguity checks
+
+P1 isolated installer and player scripts. The parser only recognized a section or setting at the start of a line. Include horizontal whitespace in both types of boundary and preserve the key prefix during replacement. Fixed in c86f5d1.
