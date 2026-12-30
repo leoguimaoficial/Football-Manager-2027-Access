@@ -2347,6 +2347,7 @@ FM.dialog = {
   pending: null,
   returning: null,
   actionOrigin: null,
+  hadFocus: false,
   current: function () { return document.querySelector('[data-fm-native-dialog],[data-fm-native-overlay]'); },
   identity: function (surface) { return surface && (surface.getAttribute('data-fm-native-dialog') || surface.getAttribute('data-fm-native-overlay')); },
   rememberOrigin: function (id) {
@@ -2355,6 +2356,8 @@ FM.dialog = {
   },
   beforeRefresh: function (html, focused, nextToken) {
     var current = FM.dialog.current(), next = null;
+    FM.dialog.hadFocus = !!(current && current.getAttribute('role') === 'dialog'
+      && current.contains(document.activeElement));
     if (html.indexOf(' data-fm-native-dialog=') >= 0 || html.indexOf(' data-fm-native-overlay=') >= 0) {
       var template = document.createElement('template'); template.innerHTML = html;
       next = template.content.querySelector('[data-fm-native-dialog],[data-fm-native-overlay]');
@@ -2392,7 +2395,11 @@ FM.dialog = {
   },
   afterRefresh: function () {
     var dialog = FM.dialog.current();
-    if (dialog && (!FM.dialog.state || FM.dialog.pending === FM.dialog.identity(dialog))) {
+    // A neutral update may remove the focused button without closing the
+    // dialog. Restore its title only if focus was inside before the update.
+    var lostFocus = FM.dialog.hadFocus && document.activeElement === document.body && !FM.dialog.returning;
+    FM.dialog.hadFocus = false;
+    if (dialog && (!FM.dialog.state || FM.dialog.pending === FM.dialog.identity(dialog) || lostFocus)) {
       if(!FM.dialog.state){FM.dialog.state={key:FM.dialog.identity(dialog)};FM.dialog.stack.push(FM.dialog.state);}
       FM.dialog.pending = null;
       // Back can recreate an overlay with a new binding. Preserve the exact
