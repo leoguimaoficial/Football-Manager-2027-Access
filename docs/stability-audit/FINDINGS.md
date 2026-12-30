@@ -1347,3 +1347,15 @@ P1 model, CompanionApp Program. A late failure from an earlier navigation restar
 ## RACE-140 — A pending retry could navigate a closing Companion
 
 P2 model, CompanionApp Program. A queued timer could navigate while the form was disposing. Check form lifetime before navigation, completion handling and after asynchronous initialization. Fixed in 4bbbbab.
+
+## RACE-141 — A cooldown admitted simultaneous expensive screen walks
+
+P1 model, ComposeBreaker and BuildBody. The first request at the cooldown boundary cleared the open state before its own compose finished. All other requests could enter the same expensive walk. Keep the probe exclusive until the outcome and release it on an unexpected exception. Fixed in 8f47362.
+
+## RACE-142 — An old timeout blocked a replacement panel
+
+P1 model, ComposeBreaker. A timeout from the previous panel could reopen the breaker after a panel switch had cleared it. Scope the timeout to the generation that admitted the walk. Fixed in 8f47362.
+
+## RACE-143 — An older successful compose cleared a newer timeout
+
+P1 model, ComposeBreaker. A concurrent success could clear an already recorded timeout. Advance the generation on timeout and accept recovery only after building the full response header. Fixed in 8f47362.

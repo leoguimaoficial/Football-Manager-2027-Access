@@ -888,3 +888,14 @@ The Chromium client on 8982ee4 passed `node tests/stability/form-browser.cjs 366
 - {"seed":3687,"count":10000,"totals":[1347,1253,1239,1222,1195,1181,1299,1264],"reads":13794,"updates":18664,"maxRetained":2}
 - elapsedMs=5039 rounds=223 executed=1376 expected=1376 expired=176 rejected=232 thrown=26 peak=8 pending=0 p95ms=33.610 handles=289 privateBytes=10719232 cpuMs=234 gc2=0
 - {"seed":3689,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Combined gate composeCooldown — 8f47362
+
+76 commands and Release passed. 1756 mod, seven script suites, 73 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The production breaker passed 16 controlled clock checks including 32,000 requests across 1,000 recovery windows. The standalone Companion build also passed. Staged tree 4e2db957b9a5428cdbaf41dee9ce96f1969d7464. Logs artifacts/stability-gatecomposeCooldown-*.log and stability-composeCooldown-build.log.
+
+- seed=3708 frames=50000 valid=20043 rejected=29957 elapsedMs=402
+- seed=3710 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4585 handles=275
+- {"seed":3711,"count":2000,"totals":[250,213,251,259,252,270,259,246],"pauses":0,"idleMs":0,"reads":3749,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3343.3713}
+- {"seed":3712,"count":10000,"totals":[1260,1250,1227,1256,1227,1287,1265,1228],"reads":13758,"updates":18718,"maxRetained":2}
+- elapsedMs=5021 rounds=215 executed=1344 expected=1344 expired=240 rejected=136 thrown=22 peak=8 pending=0 p95ms=34.122 handles=267 privateBytes=10932224 cpuMs=188 gc2=0
+- {"seed":3714,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}

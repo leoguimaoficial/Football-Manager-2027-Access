@@ -1792,3 +1792,15 @@ The stale completion formerly restarted the successful page. A thousand delayed 
 ## RACE-140 — Stop pending navigation during disposal
 
 The timer fixture attempted another navigation after disposal began. The corrected case disables the timer without navigating. The async initialization guard is covered by source inspection and compilation. Run `pwsh -NoProfile -File tests/stability/companion-startup.ps1`. The initial mock needed a property for the warnings-as-errors policy. See artifacts/stability-startup-model-red.log and stability-startup-model-final.log. No WebView2 process or game was launched. Rollback with git revert 4bbbbab.
+
+## RACE-141 — Allow a single recovery probe after a timeout
+
+The old gate admitted all 32 parallel requests at the cooldown boundary. The new gate admitted one and kept the rest out until completion. A thousand windows accepted exactly 1,000 probes from 32,000 requests. An interrupted probe leaves the next attempt available. Run `pwsh -NoProfile -File tests/stability/compose-breaker.ps1`. See artifacts/stability-breaker-epoch-before.log and stability-breaker-final.log. The fixture uses a controlled monotonic clock and the actual breaker. Native compose duration pending. Rollback with git revert 8f47362.
+
+## RACE-142 — Invalidate the old compose generation when a panel opens
+
+The previous screen timeout used to close the new screen for 15 seconds. A panel reset now allows an immediate read and ignores the older timeout. Run `pwsh -NoProfile -File tests/stability/compose-breaker.ps1`. See artifacts/stability-breaker-epoch-before.log and stability-breaker-final.log. The fixture uses a controlled monotonic clock and the actual breaker. Native compose duration pending. Rollback with git revert 8f47362.
+
+## RACE-143 — Apply completion only to the matching recovery attempt
+
+Two live requests began before one reported a timeout. The other completion previously cleared the cooldown. The corrected breaker kept the refusal and released only the matching probe. Run `pwsh -NoProfile -File tests/stability/compose-breaker.ps1`. See artifacts/stability-breaker-epoch-before.log and stability-breaker-final.log. The fixture uses a controlled monotonic clock and the actual breaker. Native compose duration pending. Rollback with git revert 8f47362.
