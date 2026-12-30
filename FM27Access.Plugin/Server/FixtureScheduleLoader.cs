@@ -171,6 +171,7 @@ internal static class FixtureScheduleLoader
                     maxRows, RowReadyBudgetMs, rowBudget);
                 var ops = new StreamedTableReader<FixtureScheduleContext.Row>.Ops
                 {
+                    ExpectedTotal = totalRows,
                     ScrollAndCheckReady = idx =>
                     {
                         if (cache.ContainsKey(idx)) return 0;
@@ -220,7 +221,7 @@ internal static class FixtureScheduleLoader
                 }
                 item.Rows = result.Rows;
                 // Read whole: the cap was the season's own row count, so MoreRows cannot mean "cut
-                // off" — only a spent budget is a real omission. Without a count the fixed cap is
+                // off". A short read against that count is an omission. Without a count the fixed cap is
                 // back and a further row past it IS the omission, which is what Truncated means there.
                 item.Truncated = totalRows < 0 ? result.Truncated : result.Incomplete;
                 if (item.Truncated)

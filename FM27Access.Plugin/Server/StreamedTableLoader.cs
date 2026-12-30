@@ -381,6 +381,7 @@ internal static class StreamedTableLoader
                 long stallSince = 0;
                 var ops = new StreamedTableReader<TableRow>.Ops
                 {
+                    ExpectedTotal = totalRows,
                     ScrollAndCheckReady = idx =>
                     {
                         if (idx == pageEnd && totalRows >= 0) return idx < totalRows ? 0 : -1;

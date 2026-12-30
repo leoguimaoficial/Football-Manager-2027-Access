@@ -270,6 +270,26 @@ public class StreamedTableReaderTests
         Assert.False(result.Incomplete);
     }
 
+    [Theory]
+    [InlineData(200, 200, false)]
+    [InlineData(200, 250, true)]
+    [InlineData(217, 250, true)]
+    [InlineData(250, 250, false)]
+    [InlineData(217, -1, false)]
+    public void ShortPageUsesKnownTotalToDistinguishAnOmissionFromTheEnd(
+        int available, int expectedTotal, bool incomplete)
+    {
+        var h = new Harness { AvailableRows = available };
+        var ops = h.Ops();
+        ops.ExpectedTotal = expectedTotal;
+        var reader = new StreamedTableReader<int>(100, 300, 8000);
+        var result = reader.Read(ops, startIndex: 200);
+        Assert.Equal(available - 200, result.Rows.Count);
+        Assert.Equal(incomplete, result.Incomplete);
+        Assert.False(result.MoreRows);
+        Assert.Equal(available, h.Scrolled.Last());
+    }
+
     [Fact]
     public void StartPastTheEnd_ReadsNothingAndClaimsNoOmission()
     {

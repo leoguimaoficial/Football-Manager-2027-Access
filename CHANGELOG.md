@@ -8,7 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
-- Report an incomplete table when a row disappears during reading and keep subsequent rows available.
+- Report an incomplete table when a row disappears during reading or a page ends before the game's reported row count.
 - Keep earlier descriptions and Continue status readings from interrupting a newly reopened screen.
 - Reveal the first matching menu item with Down Arrow even if its branch was collapsed after filtering.
 - Focus the menu search field with Alt+M when the current filter has no results.

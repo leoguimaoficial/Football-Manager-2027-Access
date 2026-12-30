@@ -27,6 +27,7 @@ public sealed class StreamedTableReader<TRow>
 {
     public sealed class Ops
     {
+        public int ExpectedTotal = -1; // row count observed before reading, or unknown
         public Func<int, int> ScrollAndCheckReady;            // scroll the row in; not-ready cell count (0 = ready), or < 0 if it does not exist
         // Re-check the realized row's not-ready count; the poll that observes 0 also reads the row's
         // cells in the same step. A poll observing pending > 0 may return default for the row — the
@@ -85,7 +86,9 @@ public sealed class StreamedTableReader<TRow>
         {
             if (ops.NowMs() - start >= _totalBudgetMs) { incomplete = true; break; }
             int pending0 = ops.ScrollAndCheckReady(idx);
-            if (pending0 < 0) return new Result(rows, incomplete, false); // past the last row
+            // A missing realized row may mean the end of a list of unknown
+            // size. If a known count extends beyond it, the page is incomplete.
+            if (pending0 < 0) return new Result(rows, incomplete || idx < ops.ExpectedTotal, false);
             var (row, captured) = SettleRow(ops, idx, pending0, start);
             // Not captured means the row was already ready at scroll, a budget was spent before a
             // poll, or a budget cut a stuck row off: all three read once, at the row's honest
