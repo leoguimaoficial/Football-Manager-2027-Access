@@ -8,6 +8,7 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+- Refresh the fixture count when the schedule changes during loading and keep incompatible rows out of the season view.
 - Recalculate the current page after a list changes during loading and withhold mixed rows when the list is still changing.
 - Keep the announced cursor position when the game rebuilds a panel more than once.
 - Remember the last visited row when another dialog opens before the row finishes loading.

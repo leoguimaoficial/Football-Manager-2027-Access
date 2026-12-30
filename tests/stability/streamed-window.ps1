@@ -14,6 +14,7 @@ $project = @'
   <ItemGroup>
     <ProjectReference Include="../../FM27Access.Navigation/FM27Access.Navigation.csproj" />
     <Compile Include="../../FM27Access.Plugin/Server/StreamedTableLoader.cs" />
+    <Compile Include="../../FM27Access.Plugin/Server/FixtureScheduleLoader.cs" />
     <Compile Include="../../FM27Access.Plugin/Server/HarvestSlicer.cs" />
     <Compile Include="../../FM27Access.Plugin/Server/TablePages.cs" />
     <Compile Include="../../FM27Access.Plugin/Server/ActionScreen.cs" />
@@ -84,11 +85,18 @@ namespace FM27Access.Plugin.Server
             public bool Truncated;
         }
         internal static void ReadTableFooter(TableItem item) { }
+        internal sealed class FixtureScheduleItem
+        {
+            public FixtureScheduleContext Context = new();
+            public List<TableHeader> Headers = new();
+            public List<FixtureScheduleContext.Row> Rows;
+            public bool Truncated, LoadFailed;
+        }
     }
 }
 namespace FM27Access.Plugin.Contexts
 {
-    sealed record TableHeader(string Text);
+    sealed record TableHeader(string Text) { public string Key => Text; }
     sealed record TableRow(int Index, int Generation);
     sealed class TableContext
     {
@@ -130,6 +138,26 @@ namespace FM27Access.Plugin.Contexts
         public Row ReadRowIfPendingStill(int i, int pending) => throw new InvalidOperationException();
         public string DescribePendingCells(int i) => "no pending cells";
     }
+    sealed class FixtureScheduleContext
+    {
+        public enum CellKind { Content }
+        public sealed record Cell(CellKind Kind, string Text, string UnmappedOutcomeClass);
+        public sealed record Row(int Index, int Generation)
+        {
+            public List<Cell> Cells = new();
+        }
+        public TableContext Table = new();
+        public int RowCount() => Table.RowCount();
+        public int ScrollToRowPending(int index) => Table.ScrollToRow(index) == null ? -1 : 0;
+        public Row ReadRow(int index) => Table.ReadRow(index) is { } row ? new(row.Index, row.Generation) : null;
+        public (int pending, Row row) CountAndReadRow(int index) => (0, ReadRow(index));
+        public List<KeyValuePair<int, Row>> SweepReadyRows(int from, Func<int,bool> has, int end,
+            int max, bool first, out bool hitCap)
+        {
+            var source = Table.SweepReadyRows(from, has, end, max, first, null, out hitCap);
+            return source.ConvertAll(pair => new KeyValuePair<int, Row>(pair.Key, new(pair.Key, pair.Value.Generation)));
+        }
+    }
 }
 static class Program
 {
@@ -153,6 +181,25 @@ static class Program
             failures++;
         }
     }
+    static void Schedule(string name, int[] counts, int expectedCount, bool provisional = false, int visible = int.MaxValue)
+    {
+        var item = new ScreenWalker.FixtureScheduleItem();
+        var table = item.Context.Table;
+        table.Changes = counts;
+        table.Visible = visible;
+        FixtureScheduleLoader.Load(item);
+        var generations = item.Rows?.Select(row => row.Generation).Distinct().ToArray() ?? Array.Empty<int>();
+        Console.WriteLine($"schedule {name} sweeps={table.Sweeps} actual={table.Count} " +
+            $"rows={item.Rows?.Count.ToString() ?? "unloaded"} generations={string.Join(",",generations)}");
+        if (provisional && item.Rows == null && item.LoadFailed) return;
+        if (item.Rows?.Count != expectedCount || item.Truncated || item.LoadFailed ||
+            !item.Rows.Select(r => r.Index).SequenceEqual(Enumerable.Range(0, expectedCount)) ||
+            generations.Length != 1 || generations[0] != table.Generation)
+        {
+            Console.WriteLine("FAIL: schedule " + name);
+            failures++;
+        }
+    }
     public static void Main()
     {
         Run("stable", new[] {100}, 50, 2);
@@ -166,6 +213,13 @@ static class Program
         Run("stable second page", new[] {100}, 50, 2, expectedPage: 1);
         Run("stored second page shrinks", new[] {100, 20}, 20, 1);
         Run("second page grows", new[] {100, 150}, 50, 3, expectedPage: 1);
+        Schedule("stable", new[] {100}, 100);
+        Schedule("grow", new[] {100, 120}, 120);
+        Schedule("shrink", new[] {100, 20}, 20);
+        Schedule("changes twice", new[] {100, 120, 120, 130}, 130, true);
+        Schedule("changes before first slice", new[] {120}, 120);
+        Schedule("stable post-scroll", new[] {100}, 100, visible: 4);
+        Schedule("changed post-scroll", new[] {100, 120}, 120, true, 4);
         if (failures != 0) throw new InvalidOperationException($"{failures} failed scenarios");
         Console.WriteLine("PASS: page count and generation consistency");
     }

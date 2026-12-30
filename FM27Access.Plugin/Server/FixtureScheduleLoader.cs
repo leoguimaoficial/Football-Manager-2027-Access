@@ -107,6 +107,7 @@ internal static class FixtureScheduleLoader
                 // still binding. Written only inside main-thread dispatches while this thread blocks
                 // on them, so there is no concurrent access.
                 var cache = new Dictionary<int, FixtureScheduleContext.Row>();
+                int observedCount = totalRows;
                 bool duplicatesLogged = false;
                 // One slice. Aborts when a context menu is open or opening — the sweep's scrolling
                 // would recycle the menu's anchor row and kill it (see ContextMenuGuard).
@@ -121,24 +122,29 @@ internal static class FixtureScheduleLoader
                     foreach (var kv in swept) cache[kv.Key] = kv.Value;
                     // Read in the same dispatch as the sweep, so it describes the very window the
                     // slice saw rather than one the game has since moved on from.
-                    return new HarvestSlicer.Slice(swept.Count, elapsed, item.Context.RowCount(), hitCap);
+                    observedCount = item.Context.RowCount();
+                    return new HarvestSlicer.Slice(swept.Count, elapsed, observedCount, hitCap);
                 });
                 // Must be called from THIS (background) thread, never from inside a dispatch: Invoke
                 // runs inline on the main thread, so a slice loop there would run start to finish in
                 // one frame and its yield would sleep the main thread — the opposite of the point.
                 // Each harvest gets what is left of the load's overall budget, not a budget of its
                 // own, so repeated post-scroll harvests cannot blow past TableLoadBudgetMs.
+                bool unstable = false;
                 HarvestSlicer.Outcome HarvestFrom(int fromIdx)
                 {
                     long left = TableLoadBudgetMs - (Environment.TickCount64 - start);
                     var slicer = new HarvestSlicer(SliceTargetMs, FirstSliceRows, 1, MaxSliceRows,
                                                    Math.Max(MinHarvestBudgetMs, left));
-                    return slicer.Run(new HarvestSlicer.Ops
+                    var result = slicer.Run(new HarvestSlicer.Ops
                     {
+                        ExpectedCount = totalRows,
                         RunSlice = cap => RunSlice(fromIdx, cap),
                         Yield = () => Thread.Sleep(SliceYieldMs),
                         NowMs = () => Environment.TickCount64,
                     });
+                    unstable = result is HarvestSlicer.Outcome.ListUnreadable or HarvestSlicer.Outcome.RowCountChanged;
+                    return result;
                 }
                 var outcome = HarvestFrom(0);
                 if (outcome == HarvestSlicer.Outcome.RowCountChanged)
@@ -149,14 +155,14 @@ internal static class FixtureScheduleLoader
                     // more against the settled list.
                     ServerText.LogBackground("[FixtureScheduleLoader] rows changed mid-harvest; restarting once");
                     cache.Clear();
+                    totalRows = observedCount;
+                    maxRows = harvestEnd = totalRows;
                     outcome = HarvestFrom(0);
                 }
-                if (outcome == HarvestSlicer.Outcome.ListUnreadable)
+                if (unstable)
                 {
-                    // The list went away mid-harvest (panel teardown, tab switch). What the cache
-                    // holds is part of a schedule that no longer exists; rendering it would present
-                    // a fragment of the season as the whole of it.
-                    ServerText.LogBackground("[FixtureScheduleLoader] list vanished mid-harvest; rendering schedule as unloaded");
+                    // A second change makes the cached fixtures incompatible.
+                    ServerText.LogBackground($"[FixtureScheduleLoader] harvest ended {outcome}; rendering schedule as unloaded");
                     item.Rows = null;
                     item.Truncated = false;
                     item.LoadFailed = true;
@@ -188,6 +194,7 @@ internal static class FixtureScheduleLoader
                         if (pending >= 0)
                         {
                             var harvest = HarvestFrom(idx + 1);
+                            if (unstable) return -1;
                             if (harvest != HarvestSlicer.Outcome.Complete)
                                 ServerText.LogBackground($"[FixtureScheduleLoader] post-scroll harvest at {idx + 1} ended {harvest}");
                         }
@@ -211,9 +218,9 @@ internal static class FixtureScheduleLoader
                 // null), so the very first row answered -1 and the reader stopped empty —
                 // indistinguishable here from a genuinely empty schedule, which reports a count of 0.
                 // Rendering that as an empty schedule fabricates "this club has no fixtures".
-                if (totalRows < 0 && result.Rows.Count == 0)
+                if (unstable || (totalRows < 0 && result.Rows.Count == 0))
                 {
-                    ServerText.LogBackground("[FixtureScheduleLoader] list not realized; rendering schedule as unloaded");
+                    ServerText.LogBackground("[FixtureScheduleLoader] list unavailable or changed during reading; rendering schedule as unloaded");
                     item.Rows = null;
                     item.Truncated = false;
                     item.LoadFailed = true;
