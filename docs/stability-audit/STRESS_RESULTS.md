@@ -601,3 +601,16 @@ EXP-043 and EXP-044 from codex/stability-protected-entry at 3e1006d integrated a
 - {"seed":3458,"count":10000,"totals":[1296,1246,1255,1190,1248,1258,1229,1278],"reads":13707,"updates":18736,"maxRetained":2}
 - elapsedMs=5017 rounds=213 executed=1368 expected=1368 expired=240 rejected=96 thrown=18 peak=8 pending=0 p95ms=33.651 handles=277 privateBytes=10641408 cpuMs=266 gc2=0
 - {"seed":3460,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.6000000238418579}
+
+## Integration 27 — c3e5c94
+
+EXP-045 from codex/stability-cursor-cache at 37b2909 integrated at c3e5c94. 64 commands and Release passed. 1755 mod, seven script suites, 73 installer, 239 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Staged tree 54012d8dfb4147b9a92b4bed90db3f933849fd9b. Logs artifacts/stability-gatemerge27-*.log and stability-merge27-build.log. All 66 history and focus checks passed. Name-only revisions before an overlay now preserve cursor identity. The 10,000-report run at seed 3198 kept 512 positions and 19 exact history entries with zero queued reads. Three manual drivers passed syntax checks only.
+
+- seed=3461 frames=50000 valid=20049 rejected=29951 elapsedMs=394
+- seed=3463 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4575 handles=275
+- {"seed":3464,"count":2000,"totals":[220,254,255,273,236,238,256,268],"pauses":0,"idleMs":0,"reads":3745,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3011.2181}
+- {"seed":3465,"count":10000,"totals":[1268,1267,1241,1290,1232,1225,1215,1262],"reads":13663,"updates":18727,"maxRetained":2}
+- elapsedMs=5019 rounds=197 executed=1344 expected=1344 expired=152 rejected=80 thrown=21 peak=8 pending=0 p95ms=33.671 handles=267 privateBytes=10801152 cpuMs=219 gc2=0
+- {"seed":3467,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5999999642372131}
+
+Seed 3198 on the integrated tree completed 10,000 transitions with 18,822 reads, 1314 simulated failures, 22 nodes, 49 listeners and 1,986,300 bytes of used JS heap after collection. Median 0.2 ms and p95 0.6 ms. The cap can evict a long-unused fallback. Native history and manual NVDA remain pending.
