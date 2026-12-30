@@ -107,3 +107,7 @@ P1, Companion FM.core. A reused ID could copy an outgoing checked state or disab
 ## A11Y-010 — Stale sound controls
 
 P1, Companion FM.soundsettings. A body read or a delayed settings load could replace a player's local volume and switch changes before confirmation. Reopening could show a disabled cue even though it was active. Corrected in e931ed2 with controlled keyboard and transport checks.
+
+## RACE-015 — Multiple quick-save requests from a held chord
+
+P1, FM.save. The browser sent three requests for a single held Alt+S. Corrected in 411b18e. Only the client request count is established. The native handler's availability gate and actual save effects remain outside this test.
