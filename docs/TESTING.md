@@ -1,5 +1,38 @@
 # FM27 Access testing
 
+## Native stability follow-up — Arsenal, September 12
+
+On Steam 27314995, the Portuguese disposable career opened all 143
+enabled navigator destination and context pairs from 173 tree entries.
+The original 0.11.0 Debug client recorded 12,330 controls and 241 tables.
+Each destination passed axe, unique-ID and command registration checks.
+The sweep inspected the initial view of each destination. Individual tab
+and command results require separate tests.
+
+The agent offers card had 40 identical Delete buttons and 165 headings.
+After the change, all 40 action names matched their own native player
+reference. All 160 value captions remained readable. The five remaining
+headings and unchanged controls passed axe. Enter discarded only Pau
+Navarro from the in-memory career. The old ID returned Unknown element.
+Reloading the disposable checkpoint restored the original 40 offers.
+
+The calendar originally reported a 0–0 win against Coventry. The match
+report confirmed a 0–0 draw. Four native scroll sequences showed the
+previous win badge with zero pending cells, then the draw badge on the
+following frame. The revised client passed six rereads and both page
+directions, with 12 played and 38 upcoming matches on page one and four
+more upcoming on page two. Disabling Premier League, UEFA Champions
+League and Carabao Cup left seven played fixtures. Restoring the three
+filters restored the exact first page, the Walsall selection and filter
+button focus. The live message pager also refused stale commands and
+restored the original newest message. Its test now reads the current
+pressed button as well as the earlier tab form of the All filter.
+
+The 1,775 mod tests, seven script suites, 298 Companion tests, calendar,
+fixture heading and paging browser checks and the Release build passed.
+The native tests used the original client in Chromium. Manual NVDA and
+the player's own calendar state remain separate checks.
+
 ## Published 0.11.0 installer qualification — 2026-12-31
 
 The local release checks passed 1,773 mod tests, seven script suites,

@@ -10,6 +10,7 @@ internal sealed class TableContext : IContainerContext
 {
     private readonly VisualElement _container;
     private readonly ClassificationCache _cache;
+    private FixtureOutcomeReadiness _fixtureOutcomes;
 
     private static PropertyInfo _listElementProperty;
     private static PropertyInfo _columnHeadersProperty;
@@ -867,7 +868,7 @@ internal sealed class TableContext : IContainerContext
         if (row == null) return (0, null);
         int pending = CountPendingCells(row);
         var model = pending == 0 ? BuildRowModel(row, dataIndex) : null;
-        return model != null && HasUnresolvedControl(model) ? (1, null) : (pending, model);
+        return model != null && HasUnresolvedControl(row, model) ? (1, null) : (pending, model);
     }
 
     /// <summary>
@@ -888,7 +889,9 @@ internal sealed class TableContext : IContainerContext
     public TableRow ReadRow(int dataIndex)
     {
         var row = FindRowByDataIndex(dataIndex);
-        return row == null ? null : BuildRowModel(row, dataIndex);
+        if (row == null) return null;
+        var model = BuildRowModel(row, dataIndex);
+        return IsOutcomePending(row, model) ? null : model;
     }
 
     /// <summary>
@@ -953,7 +956,7 @@ internal sealed class TableContext : IContainerContext
                     continue;
                 }
                 var model = BuildRowModel(row, idx);
-                if (HasUnresolvedControl(model)) continue;
+                if (HasUnresolvedControl(row, model)) continue;
                 result.Add(new KeyValuePair<int, TableRow>(idx, model));
             }
         }
@@ -997,14 +1000,26 @@ internal sealed class TableContext : IContainerContext
         if (row == null) return null;
         if (CountPendingCells(row) != expectedPending) return null;
         var model = BuildRowModel(row, dataIndex);
-        return HasUnresolvedControl(model) ? null : model;
+        return HasUnresolvedControl(row, model) ? null : model;
     }
 
     // A row's text binders can finish before its menu caption or the native
     // club-name request for a clause crest. Use the bounded row settle path
     // before caching an incomplete interactive row.
-    private bool HasUnresolvedControl(TableRow row)
+    private bool IsOutcomePending(VisualElement source, TableRow row)
     {
+        if (row.FixturePlayed != true) return false;
+        int index = _container.Cast<SI.Bindable.StreamedTable>().m_columnIDs.IndexOf("result");
+        if (index < 0 || index >= row.Cells.Count || row.Cells[index].Elements.Count != 1) return false;
+        var result = row.Cells[index].Elements[0].Text;
+        _fixtureOutcomes ??= new FixtureOutcomeReadiness();
+        return !_fixtureOutcomes.IsSettled(row.DataIndex, source.Pointer, row.NativeIdentity,
+            result, UnityEngine.Time.frameCount);
+    }
+
+    private bool HasUnresolvedControl(VisualElement source, TableRow row)
+    {
+        if (IsOutcomePending(source, row)) return true;
         foreach (var cell in row.Cells)
             foreach (var element in cell.Elements)
             {

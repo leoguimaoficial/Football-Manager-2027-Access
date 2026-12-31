@@ -12,7 +12,11 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
  try{
   mvid=JSON.parse(await c.fetchText('/health')).coreMvid;
   await page.keyboard.press('Alt+1');await poll(()=>page.getByRole('heading',{name:'Mensagens',exact:true}).count(),'actual Messages');await settled();
-  const all=page.getByRole('tab',{name:'Tudo',exact:true});if(await all.getAttribute('aria-selected')!=='true')await c.activate(all);await c.newestMessages();await settled();
+  const all=page.getByRole('tab',{name:'Tudo',exact:true}).or(page.getByRole('button',{name:'Tudo',exact:true}));
+  const filterState=await all.evaluate(e=>e.getAttribute('aria-selected')??e.getAttribute('aria-pressed'));
+  assert.ok(['true','false'].includes(filterState),'Native All filter exposes its selected state');
+  if(filterState==='false')await c.activate(all);
+  await c.newestMessages();await settled();
   observations.before=await rows();const id=await page.getByRole('button',{name:'Show older messages',exact:true}).getAttribute('id'),owner=await page.evaluate(()=>FMTOKEN);
   const capture='object qaRetainedPagerOwnerHandle=null;foreach(var a in System.AppDomain.CurrentDomain.GetAssemblies())if(a.ManifestModule.ModuleVersionId.ToString()=="'+mvid+'"){var f=System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;var hs=(System.Collections.IDictionary)a.GetType("FM27Access.Plugin.Server.ServerHandles").GetField("_handles",f).GetValue(null);qaRetainedPagerOwnerHandle=hs["'+id+'"];System.Console.WriteLine("CAPTURED|"+(qaRetainedPagerOwnerHandle!=null));}';
   assert.match(await read(capture),/CAPTURED\|True/);await audit('Actual Messages pager before native departure');

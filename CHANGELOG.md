@@ -8,6 +8,15 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
+### Accessibility
+
+- Agent offers now identify the player on each discard button. The four
+  value labels in each offer remain readable without interrupting heading
+  navigation. A stale discard command cannot target a replacement player.
+- The calendar checks the result badge across frames before announcing a
+  win, draw or defeat. A recycled row could briefly announce the previous
+  match's outcome beside the correct score.
+
 ## [0.11.0] - 2026-12-31
 
 This stability update includes 426 corrections reproduced in controlled tests

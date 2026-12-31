@@ -18,6 +18,7 @@
     <ProjectReference Include="..\FM27Access.Speech\FM27Access.Speech.csproj" />
     <ProjectReference Include="..\FM27Access.Navigation\FM27Access.Navigation.csproj" />
     <Compile Include="..\FM27Access.Plugin\Server\DropdownReadback.cs" Link="Server\DropdownReadback.cs" />
+    <Compile Include="..\FM27Access.Plugin\Contexts\FixtureOutcomeReadiness.cs" Link="Contexts\FixtureOutcomeReadiness.cs" />
     <Compile Include="..\FM27Access.Plugin\Server\DateGridProgress.cs" Link="Server\DateGridProgress.cs" />
     <Compile Include="..\FM27Access.Plugin\Server\SearchFilterProgress.cs" Link="Server\SearchFilterProgress.cs" />
   </ItemGroup>

@@ -1252,6 +1252,7 @@ internal static class ServerHandles
             var source = NativeElement(el);
             recordHandle.CalendarIdentity = CalendarCommandIdentity.ReadWithReference(source, out recordHandle.CalendarWeekdayReference);
             recordHandle.FixtureIdentity = CompetitionFixtureTable.RowIdentity(source);
+            recordHandle.AgentOfferIdentity = AgentOffers.ReadDiscard(source, out _);
         }
         if (h is StopHandle messageHandle && el is Adapters.MessageButtonAdapter message)
             messageHandle.MessageId = message.MessageId;
@@ -1300,7 +1301,8 @@ internal static class ServerHandles
     private static string WithRecordIdentity(string key, IAccessibleElement el)
     {
         var source = NativeElement(el);
-        var identity = CalendarCommandIdentity.Read(source) ?? CompetitionFixtureTable.RowIdentity(source);
+        var identity = CalendarCommandIdentity.Read(source) ?? CompetitionFixtureTable.RowIdentity(source)
+            ?? AgentOffers.ReadDiscard(source, out _);
         return identity == null ? key : key + "|" + identity;
     }
 
@@ -1512,6 +1514,7 @@ internal static class ServerHandles
         internal string CalendarIdentity;
         internal SI.Core.Record CalendarWeekdayReference;
         internal string FixtureIdentity;
+        internal string AgentOfferIdentity;
         public override bool DispatchesAcrossFrames => HistoryDirection != null
             || El is Adapters.ContextMenuButtonAdapter;
 
@@ -1523,6 +1526,12 @@ internal static class ServerHandles
             if (El is ListWindowSurface.PageAdapter pager && !pager.IsVisible())
             {
                 error = "That list is no longer on screen. Refresh.";
+                return false;
+            }
+            if (AgentOfferIdentity != null && (AgentOfferIdentity == AgentOffers.Pending
+                || AgentOfferIdentity != AgentOffers.ReadDiscard(NativeElement(El), out _)))
+            {
+                error = "That offer changed or is still loading. Refresh before trying again.";
                 return false;
             }
             if (FixtureIdentity != null && (FixtureIdentity == CompetitionFixtureTable.PendingIdentity

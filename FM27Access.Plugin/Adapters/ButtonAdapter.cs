@@ -468,9 +468,16 @@ internal class ButtonAdapter : PluginAdapterBase, FM27Access.Navigation.IButtonT
     private string ScopedNativeLabel() => (Element.name == "CellButton" ? CalendarFixturePresentation.ResultButtonLabel(Element) : null)
         ?? (Element.name is "QuickFlickUp" or "QuickFlickDown" ? CalendarFixturePresentation.TeamSwitcherLabel(Element) : null)
         ?? CompetitionStructureLabel()
+        ?? AgentOfferLabel()
         ?? Server.ShuffleDraftSurface.ButtonLabel(Element)
         ?? Server.AdvancedTeamSelection.NationRandomLabel(Element)
         ?? Server.OnlineLobbySurface.PendingManagersLabel(Element);
+
+    private string AgentOfferLabel()
+    {
+        Server.AgentOffers.ReadDiscard(Element, out var label);
+        return label;
+    }
 
     // Two divisions can share a tier and both can be expanded. Name each
     // action from the league link in this accordion's own summary branch.

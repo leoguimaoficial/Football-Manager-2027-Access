@@ -9,6 +9,12 @@ References to spoken NVDA in individual entries describe that specific session.
 
 ## Stability audit for 0.11.0
 
+The local follow-up confirmed a transient incorrect outcome on a recycled
+calendar row. The corrected reader agreed with the native Coventry match
+report across repeated page and filter changes. The tested Arsenal schedule
+had known kick-off times. The player's own filters and NVDA heading sequence
+remain unverified. See [testing](TESTING.md).
+
 The controlled checks covered delayed Continue responses, substitutions and
 fixture headings. A played-only filter or a first page filled with completed
 matches can reproduce the reported view of a schedule without upcoming fixtures.

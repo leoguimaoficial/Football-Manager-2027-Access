@@ -1,3 +1,19 @@
+## Agent offers and calendar results
+
+The `RecruitmentAgentOffersCard` discard event sends `player.Person`.
+Match the nearest player row's `Player.Person` reference to the embedded
+`UIRecord` under that card's player-name template. The club has its own
+primary text and the agent narrative can link several people. Use the
+matched reference for the command key and validate it again at activation.
+The four value captions under `FullScreenItem` are ordinary text on this
+list. The shared title predicate continues to recognize the enclosing cards.
+
+On Steam 27314995 the streamed calendar can report zero pending cells
+while the result style still belongs to the previous row. Require agreement
+on the native row, record and result across distinct frames within the same
+page harvest. Keep the localized native outcome and original score, including
+shootouts. The existing loading budget bounds the wait for unstable rows.
+
 ## Career labels and analysis cards
 
 Read the localized dynamiccardtitle from GenericDynamicCard. The same

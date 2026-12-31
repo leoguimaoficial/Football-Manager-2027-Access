@@ -416,6 +416,7 @@ public static class CoreEntry
         // native title inside a button does not give the control heading role.
         if (current.Role == "button") return false;
         var element = pab.BackingElement;
+        if (Server.AgentOffers.IsFieldCaption(element)) return false;
 
         // Generic, profile-independent rule: in the tiles-and-cards pattern a section
         // title is an SIText whose element name is "title-text" or a context-prefixed

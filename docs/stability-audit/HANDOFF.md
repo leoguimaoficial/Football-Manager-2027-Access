@@ -1,5 +1,33 @@
 # Resume here
 
+## Native follow-up — 2026-12-31
+
+The additional eight-hour audit started on `codex/native-stability-8h` at
+`63e94a9` (0.11.0). Count 28,800 active seconds from the new conversation
+goal. Steam 27314995, Portuguese, local Debug with developer tools. The
+receipt verifies 35 files. The six pre-existing saves have a separate hash
+baseline in `artifacts/native-audit-originals.json`. The disposable copy of
+Arsenal checkpoint V was selected by its exact filename and checked again
+through Save As and Cancel. The Portal opened on September 12 at 17:15.
+
+The first pass uses the original client, the native navigator, axe and
+registration inspection. The game is 32188, module
+`776ae96e-d0e9-41f4-856e-b9afc466f5df`. The automatic Companion was
+closed for exclusive browser access. Follow `artifacts/native-audit-routes.log`
+and `artifacts/tests/web/route-audit-progress.json`. Of 173 tree entries,
+143 distinct enabled destination and context pairs were found. All passed.
+The native sweep captured 12,330 controls and 241 tables. The current
+module is `dd29474e-253a-4a51-afec-c326bacc3c33` on the senior Agenda.
+The 40 agent discard controls now identify their players. The fixture
+reader waits for the badge across frames. The page turn, filter inverse
+and native message pager passed. See [testing](../TESTING.md). Use
+`artifacts/native-audit-staff.cjs` next. The three staff departments
+have repeated menu captions. Check
+their accessible descriptions and native owners before changing rendering.
+Keep the original save hashes and close both processes at completion.
+
+## Previous controlled campaign
+
 Local branch codex/stability-audit, original checkout, clean baseline 573003e. Started 2026-12-29 23:05:20 UTC−03. See [plan](PLAN.md), [baseline](BASELINE.md) and [findings](FINDINGS.md). Consult the original Portuguese attachment for the full campaign rules.
 
 Verified code now 0d7225a. The ongoing conversation goal supersedes the hourly schedule, which was disabled to avoid concurrent edits. Count actual working intervals and soak durations once, excluding gaps and overlapping tasks.
