@@ -161,7 +161,7 @@ class Test
         int failures = 0;
         foreach (var mode in new[] {"normal", "unbound", "duplicate-player", "duplicate-arrow", "self", "other-group",
             "unknown-grade", "hidden", "three", "hidden-ancestor", "unbound-player", "unreadable-name",
-            "unresolved-link", "deep-arrow", "deep-decoration"})
+            "unresolved-link", "deep-arrow", "deep-decoration", "deep-card", "deep-card-arrow", "truncated-card"})
         {
             var block = new VisualElement();
             var diagram = block.Add(new VisualElement { name = MentoringDiagram.DiagramName });
@@ -198,6 +198,14 @@ class Test
                 if (mode == "deep-arrow") Arrow(container, 1, 2, 2);
                 else container.Add(new VisualElement { name = "Decoration" });
             }
+            if (mode is "deep-card" or "deep-card-arrow" or "truncated-card")
+            {
+                var container = diagram.hierarchy.First(el => el.name == "PlayerOne");
+                int limit = mode == "truncated-card" ? 22 : 14;
+                for (int depth = 1; depth < limit; depth++) container = container.Add(new VisualElement());
+                if (mode == "deep-card-arrow") Arrow(container, 1, 2, 2);
+                else container.Add(new VisualElement { name = "PersonImage" });
+            }
             if (mode == "three")
             {
                 Player(diagram, "PlayerThree", 3, "Rui");
@@ -209,7 +217,7 @@ class Test
             var items = new List<ScreenWalker.RenderItem>();
             bool built = MentoringDiagram.TryBuild(diagram, items);
             bool removed = MentoringDiagram.IsRedundantGraphKey(key);
-            bool expected = mode is "normal" or "unknown-grade" or "hidden" or "three" or "hidden-ancestor" or "deep-decoration";
+            bool expected = mode is "normal" or "unknown-grade" or "hidden" or "three" or "hidden-ancestor" or "deep-decoration" or "deep-card";
             bool pass = built == expected && removed == expected && items.Count == (expected ? 1 : 0);
             if (built)
             {

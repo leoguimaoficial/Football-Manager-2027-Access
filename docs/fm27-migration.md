@@ -1,3 +1,12 @@
+## Mentoring relationship diagrams
+
+The FM27 portrait, flag and name controls extend past the eight-level
+diagram boundary. Inspect their descendants to verify the entire branch.
+Reject any deeper player or arrow and any unverified branch beyond the
+second bound. The two original endpoint IDs still have to agree with
+the actual player slots. Keep the native graph key when the matrix
+cannot be verified.
+
 ## Competition selections
 
 Use the preview's team column, the award's season and winner, and

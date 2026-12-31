@@ -65,6 +65,12 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `7d3440a3-76f5-4ff8-99c2-84b9272b549b` passed the complete
+youth mentoring cycle and the original senior group with asymmetric
+scores. The full evidence is in `artifacts/tests/web/mentoring.json`.
+The older empty senior fixture assumption was inapplicable. Keep the
+existing Criadores group. Continue from the staff report linked by
+the club history page. The dispatcher workload continues at seed 6077.
 Module `d0e15b3b-943f-455f-8377-b4e761a8d836` remains on V. The search
 rule and tactical descriptions now have native round-trip checks. League
 statistics, finance, holiday, roster, medical, Data Hub and delayed

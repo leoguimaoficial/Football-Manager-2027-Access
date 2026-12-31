@@ -2,6 +2,23 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Mentoring groups
+
+The original Arsenal youth diagram exposed three players and six directed
+scores. The player controls were present but the matrix disappeared when
+the arrow reader reached the deeper portrait and flag branches. After the
+fix, the 24-candidate editor, group creation, profile return, cancelled
+edit, confirmed replacement and reopening passed. Deletion restored the
+original empty youth list. Cancelling the initial creation editor leaves
+an empty group in the game. That separate test group was also removed.
+
+The senior Criadores group was already present. The test selected it
+without editing it. Saka and Ødegaard each had significant influence on
+Dowman. The four other directions showed none. All six values matched the
+native arrows and legend. Each of the three profile links returned to its
+own row. Six axe checks passed. All 18 matrix cases, 1,799 mod checks,
+seven script suites, 300 Companion tests and the Release build passed.
+
 ### Search, tactical effectiveness and career controls
 
 The delayed player database returned 193 results across four pages.

@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Mentoring groups now read the direction and strength of each player's
+  influence even when the game uses deeper portrait and flag controls.
 - Season previews identify the team, award winners include the season
   and player, and rankings identify the competition and country.
 - National team and competition headers group each fixture in one table

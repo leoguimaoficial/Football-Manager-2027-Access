@@ -256,9 +256,12 @@ internal static class MentoringDiagram
         if (!ElementBridge.IsVisible(el)) return true;
         string name = el.name ?? "";
         bool isArrow = name.StartsWith("RelationshipArrow", StringComparison.Ordinal);
-        // A decorative leaf at the boundary contributes no relationship.
-        // An unvisited branch or a player or arrow would make the matrix partial.
-        if (depth > 8) return !isArrow && !IsPlayerName(name) && el.hierarchy.childCount == 0;
+        // The FM27 player cards nest their flag, portrait and name controls
+        // deeper than the diagram's slots and arrows. Inspect those branches
+        // too, but reject a relationship beyond the diagram's supported depth
+        // or any branch that cannot be checked completely.
+        if (depth > 8 && (isArrow || IsPlayerName(name))) return false;
+        if (depth > 20) return el.hierarchy.childCount == 0;
         if (isArrow)
         {
             var arrow = ReadArrow(el);
