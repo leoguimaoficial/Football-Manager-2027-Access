@@ -47,6 +47,21 @@ internal class DropdownAdapter : PluginAdapterBase
         // win over field-label resolution, which would otherwise walk up into the screen chrome and
         // adopt the page title or version string ("FM26", "26.3.2").
         var selfLabel = FindSelectionFieldLabel();
+        if (selfLabel != null && Element.name == "dropdown-base-regular-trailing-icon-label"
+            && Element.TryCast<SI.Bindable.SIDropdown>()?.SelectionValueBinding.m_path is
+                "game.detaillevelinternational" or "game.detaillevelclub" or "rulegroup.detaillevel"
+                or "competition.competition.detaillevel"
+            && ElementBridge.IsInPanel(Element, "MatchDetailLevel"))
+        {
+            // The trailing label holds the selected detail level. Its row
+            // supplies the competition, group or bulk action. Reuse the
+            // existing correction for the game's duplicated bulk caption.
+            string subject = FindFieldLabel();
+            if (FieldLabelContainer?.TryCast<SI.Bindable.SIText>() != null)
+                subject = Server.ServerText.RenameOr(new TextAdapter(FieldLabelContainer), subject);
+            subject = Server.ServerText.Clean(subject);
+            if (!string.IsNullOrWhiteSpace(subject)) return subject + ", " + selfLabel;
+        }
         if (selfLabel != null) return selfLabel;
 
         // A divided control names itself by its paired button (the Tactical Planner "Quick Pick"

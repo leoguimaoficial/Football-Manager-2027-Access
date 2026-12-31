@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Match detail selectors now identify the affected competition or group
+  alongside its current setting. The two bulk selectors also identify
+  their different scopes.
 - When closing a news story after inspecting its match report lands on
   the Portal, a return button lets you reopen the world news page and
   continue from the original story.

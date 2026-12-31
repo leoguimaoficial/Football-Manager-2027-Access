@@ -1,3 +1,11 @@
+## Match detail selectors
+
+The trailing label on MatchDetailLevel is a value. For the two bulk
+bindings, rule groups and individual competitions, read the field
+through the existing row-label resolver. Use the corrected caption
+of the all-competitions action when its own native label is duplicated.
+Keep the current choice and ordinal, including rows without a link.
+
 ## Return from a world news article
 
 The native history can hold NewsAroundTheWorldSite followed by

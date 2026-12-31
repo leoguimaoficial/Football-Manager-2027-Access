@@ -65,6 +65,11 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `520013b1-6243-4afa-91e3-9a356352c71e` passed nine detail
+groups and the inverse. See `artifacts/native-audit-detail-results.json`.
+The 32-worker dispatcher run at seed 6077 completed. Controlled browser
+seed 6088 is running for 2,400 seconds. The game is back at Portal on V.
+Continue with the native FM Menu and the final route pass.
 Module `e8ec92c3-63dd-416f-b4ef-b855af2eebe8` passed the world news
 match report return and direct Close using
 `node tests/companion/live-news-reading.cjs --match-return` from the

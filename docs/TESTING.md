@@ -2,6 +2,22 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Match detail settings
+
+The native match detail screen initially exposed 67 selectors with five
+distinct names. Each setting now announces its own subject and value.
+The nine groups contained 144 competitions, including entries without
+a profile link. The test compared all their captions and values with the
+native rows, checked both bulk selectors and the nine group selectors,
+and returned to the initial 67 controls. Five menus per visit opened
+and closed with Escape and exact focus. Ten axe checks passed. No setting
+was applied. The full 1,799 mod checks, seven script suites, 300 Companion
+tests and the Release build passed.
+
+The controlled dispatcher run at seed 6077 completed 3,600.011 seconds
+with 32 workers, 3,476,160 of 3,476,160 expected executions and zero
+pending operations.
+
 ### News return, global search and recruitment
 
 Four world news articles matched their native opening descriptions and
