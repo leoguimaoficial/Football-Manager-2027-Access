@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Each preferred staff role now announces its job title and rating when
+  you move between the choices in a staff report.
 - Mentoring groups now read the direction and strength of each player's
   influence even when the game uses deeper portrait and flag controls.
 - Season previews identify the team, award winners include the season

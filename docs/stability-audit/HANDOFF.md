@@ -65,6 +65,11 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `d360e928-5320-468d-a6fa-8fda90a86c4c` passed the 19 role
+selectors and six club history destinations. The coaching workload
+summary uses the native card button and the assignment footer in V.
+See `artifacts/tests/web/club-history.json`. Continue with same-template
+club returns and other staff and recruitment reports.
 Module `7d3440a3-76f5-4ff8-99c2-84b9272b549b` passed the complete
 youth mentoring cycle and the original senior group with asymmetric
 scores. The full evidence is in `artifacts/tests/web/mentoring.json`.

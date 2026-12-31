@@ -2,6 +2,23 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Club history and staff roles
+
+The linked Arteta report originally exposed 19 generic Select radios.
+The three management, seven coaching, seven scouting and two medical
+choices now match their own native role and rating. Selecting and
+restoring a role in each category passed with the original focus and
+all gauge values. Back returned to the manager's history row. Four
+history cards returned to their exact origins. Six full destinations,
+including the empty best eleven, passed. Eleven axe checks, all 1,799
+mod checks, seven script suites, 300 Companion tests and Release passed.
+
+The staff overview's workload button announced all four counts. The
+assignment table footer matched the nine native areas with five medium
+and four light workloads. Two coach selections and the inverse preserved
+all 144 uniquely named assignment checkboxes and their states. The
+assignment card and Back passed with the original workload summary.
+
 ### Mentoring groups
 
 The original Arsenal youth diagram exposed three players and six directed

@@ -1270,6 +1270,14 @@ internal sealed class TableContext : IContainerContext
                     label = club + ", " + string.Join(", ", parts);
             }
         }
+        else if (ids[0] == "selection-column" && ids.Count == 2 && ids[1] == "role"
+            && _container.name?.StartsWith("roles-", StringComparison.Ordinal) == true
+            && ElementBridge.IsInPanel(_container, "NonPlayerReport"))
+        {
+            // The role gauge already pairs the native job title with its
+            // rating. Use the same complete text for its adjacent radio.
+            label = FirstCellText(row.Cells[1]);
+        }
         else if (ids[0] == "selection-column" && ids.Count > 2)
         {
             if (ids[1] == "inf-team" && ids[2] == "name-description-captain-icon")

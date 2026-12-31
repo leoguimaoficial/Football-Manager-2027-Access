@@ -27,12 +27,26 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   assert.ok((await page.locator('#fmroot').innerText()).includes('Renée Slegers'));
   assert.equal(await page.getByText('Reputação: 7000 of 0 to 9000',{exact:true}).count(),1,'The explicit native reputation caption is preserved');
   const roles=page.locator('table').filter({has:page.getByRole('columnheader',{name:'Cargos preferidos',exact:true})});
+  async function checkRoleLabels(){
+   const rows=await roles.locator('tbody tr').evaluateAll(rows=>rows.map(row=>({
+    text:row.cells[1].innerText.trim(),label:row.querySelector('input[type=radio]')?.getAttribute('aria-label')
+   })));
+   assert.ok(rows.length>0);
+   assert.equal(new Set(rows.map(row=>row.label)).size,rows.length);
+   for(const row of rows){
+    assert.match(row.text,/^.+: \d+ of 0 to 100$/);
+    assert.equal(row.label,row.text);
+   }
+   return rows;
+  }
+  const originalRoles=await checkRoleLabels();
   assert.deepEqual(await roles.locator('tbody tr').allTextContents(),[
    'Treinador: 100 of 0 to 100','Adjunto: 100 of 0 to 100','Treinador Adjunto Principal: 72 of 0 to 100']);
   const radios=roles.getByRole('radio'),initial=await radios.evaluateAll(es=>es.findIndex(e=>e.checked));assert.ok(initial>=0);
   const other=(initial+1)%await radios.count();await activate(radios.nth(other),'Space');
   await poll(()=>radios.nth(other).isChecked(),'actual native preferred role selection');
   await activate(radios.nth(initial),'Space');await poll(()=>radios.nth(initial).isChecked(),'original role view restored');
+  assert.deepEqual(await checkRoleLabels(),originalRoles);
   await audit('Linked staff report and native contextual role gauges');
   checks.push('Actual Renée report; three role gauges name their own native captions once, keep full scales, native role selection and restoration work');
   await activate(page.getByRole('button',{name:'Back',exact:true}));await poll(()=>managers().count(),'native history parent');

@@ -1,3 +1,10 @@
+## Preferred staff roles
+
+The two-column role tables in NonPlayerReport already pair the native
+job title with its gauge. Use that complete cell text for the adjacent
+single-selection control. Match the native role table, column IDs and
+panel to retain other selectors' names and commands.
+
 ## Mentoring relationship diagrams
 
 The FM27 portrait, flag and name controls extend past the eight-level
