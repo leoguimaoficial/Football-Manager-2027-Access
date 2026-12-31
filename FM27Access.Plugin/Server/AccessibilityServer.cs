@@ -1475,12 +1475,46 @@ internal static class AccessibilityServer
             }
             if(isLoading)sb.Append("<div data-fm-native-loading>");
             HtmlRenderer.RenderSection(sb, secTitle, items, index, level, showBack, isLoading, headerPlayback,
-                dialogDescription);
+                dialogDescription, panelName == "PortalScreen" ? NewsReturn(sections) : null);
             if(isLoading)sb.Append("</div>");
             if (nativeDialogOnly || covering) sb.Append(friendlyForm ? "</main>" : "</div>");
             index++;
         }
         return sb.ToString();
+    }
+
+    // After returning from a match report through a news article, the game
+    // can show Portal at the world-news history position. Offer the original
+    // native destination as an explicit action. Never replay Back or rewrite
+    // the game's history, and never offer it on an ordinary Portal visit.
+    private static NavigatorIndex.Entry NewsReturn(
+        List<(object Panel, string Title, bool IsTitleBar, bool IsOverlay, List<ScreenWalker.RenderItem> Items)> sections)
+    {
+        if (GameHistory.TryRead() is not { CanForward: true } history) return null;
+        var names = history.Shape.Split(", ");
+        if (history.Index + 1 >= names.Length || names[history.Index] != "NewsAroundTheWorldSite"
+            || names[history.Index + 1] != "ExternalNewsDynamicCard") return null;
+        var manager = FM.UI.PanelHistoryManagerModule.Instance?.PanelHistoryManager;
+        if (manager == null || manager.m_ignoreEvents || manager.m_history?.Count != names.Length) return null;
+        uint uid = manager.m_history[history.Index].PanelID;
+        NavigatorIndex.Entry match = null;
+        foreach (var section in sections)
+        {
+            if (!section.IsTitleBar) continue;
+            foreach (var item in section.Items)
+            {
+                if (item is not ScreenWalker.StopItem { Element: NavigatorSurface.MenuTreeAdapter tree }
+                    || tree.Entries == null) continue;
+                foreach (var entry in tree.Entries)
+                {
+                    if (entry.PanelUid != uid || entry.Disabled || !entry.ConditionMet) continue;
+                    if (match != null || entry.ObjectUniqueId != -1 || string.IsNullOrWhiteSpace(entry.Label))
+                        return null;
+                    match = entry;
+                }
+            }
+        }
+        return match;
     }
 
     // FM's card header puts its close affordance in a TemplateContainer named "close-button" (a

@@ -1,3 +1,12 @@
+## Return from a world news article
+
+The native history can hold NewsAroundTheWorldSite followed by
+ExternalNewsDynamicCard while the actual foreground is PortalScreen.
+Only in this state, after native replay has finished, offer the unique
+enabled current tree entry for that history panel. The user invokes
+ordinary native navigation. The original history position and story
+focus were verified. Direct closing requires no extra action.
+
 ## Native bookmark filters
 
 The bookmark popup's FiltersDropdown clears SelectedIndex after an

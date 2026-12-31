@@ -160,7 +160,7 @@ internal static class HtmlRenderer
     // under the panel's own profile: registers handles and reads non-table stops live as it emits.
     internal static void RenderSection(StringBuilder sb, string title, List<ScreenWalker.RenderItem> items,
         int index, int headingLevel, bool showBack, bool isLoading = false, ScreenWalker.StopItem renderedInHeader = null,
-        ScreenWalker.StopItem dialogDescription = null)
+        ScreenWalker.StopItem dialogDescription = null, NavigatorIndex.Entry newsReturn = null)
     {
         // During matches the page-top score already owns h1. The generic
         // navigation panel must not introduce a second primary heading (seen
@@ -214,6 +214,13 @@ internal static class HtmlRenderer
         // only exit is the Alt+[ history-back chord. fmback() posts the same /history?dir=back.
         if (showBack)
             sb.Append("<p><button type=\"button\" data-dialog-close onclick=\"fmback()\">Back</button></p>");
+
+        if (newsReturn != null)
+        {
+            sb.Append("<p><button type=\"button\" id=\"fm-news-return\" onclick=\"FM.navigator.goEl(this)\"");
+            NavigatorBoxRenderer.AppendAddress(sb, newsReturn, false);
+            sb.Append(">Return to ").Append(ServerText.EscapeText(newsReturn.Label)).Append("</button></p>");
+        }
 
         // A native loading layer can legitimately precede its bound progress
         // message. Its heading already identifies the wait; an empty frame is

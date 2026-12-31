@@ -65,6 +65,12 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `e8ec92c3-63dd-416f-b4ef-b855af2eebe8` passed the world news
+match report return and direct Close using
+`node tests/companion/live-news-reading.cjs --match-return` from the
+September 12 world news page. The four recruitment pages, unscouted
+profile and global search also passed. See testing for visible
+differences between the native article and the actual match report.
 Module `978b3530-a1fe-4bfc-b7ee-0f1c793c8ca8` passed the five native
 bookmark filters and five pinned destinations. The read-only bar run
 is in `artifacts/native-audit-native-bookmarks-v.cjs`. Four Arsenal

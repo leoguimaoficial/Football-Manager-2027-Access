@@ -2,6 +2,30 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### News return, global search and recruitment
+
+Four world news articles matched their native opening descriptions and
+returned to their original controls. The two news headings survived
+neutral refresh with their story groups intact. The Libertadores report
+returned to its exact link in the article. Closing that article then
+landed on Portal at the NewsAroundTheWorldSite history slot, through
+both Close and Alt+[. The explicit return action reopened the world
+news page at the same slot and restored the original story focus. Direct
+Close and ordinary visits to For You, the news home and Portal had no
+extra action. The match report and article retain their own native values.
+For COR against FLA the away xG was 2.26 in the report and 2.25 in the
+article. Depay's ratings were 8.07 and 8.10 respectively.
+
+The native search overlay closed four times on the squad page and once
+on Portal. Back, Escape and Alt+[ preserved their original history slots
+and focus. Ordinary navigation advanced the history as expected.
+Four recruitment pages contained 50, 50, 50 and 43 rows. All 193
+effectiveness cells reported unknown. The 118 realized native gauges
+checked at their actual indices agreed. The unscouted profile kept the
+scouting action, no visible stars and the unknown values after Back.
+The 1,799 mod checks, seven script suites, 300 Companion tests and
+Release build passed.
+
 ### Native bookmarks and club navigation
 
 The game applied the Suggested filter and showed six rows while the

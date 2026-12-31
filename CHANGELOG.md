@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- When closing a news story after inspecting its match report lands on
+  the Portal, a return button lets you reopen the world news page and
+  continue from the original story.
 - Changing the category in game bookmarks now confirms the actual
   filter and keeps the correct option selected when you reopen the list.
 - Each preferred staff role now announces its job title and rating when
