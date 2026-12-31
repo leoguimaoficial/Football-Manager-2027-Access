@@ -2173,3 +2173,9 @@ The initial dropdown probe used the older unmodified script and passed. The copy
 ## Five-hour checkpoint — seed 4651
 
 The navigation run reached 18050.854 s and 37700 transitions. All 4608 expected actions executed with 70612 reads, 4694 injected failures and zero queued work in 589 samples. The first and last 20-sample windows after five minutes showed browser private memory moving from 101.99 to 130.12 MiB, working set from 234.06 to 262.53 MiB and JS heap from 2.49 to 2.69 MiB. The node means fell from 3432.85 to 2880.3. The handle means stayed at 247 and 1674. The separate 32-producer workload had 2881024 completed calls with no outstanding queue at 3062.352 s. The campaign crossed 22 active hours. Both workers were still running.
+
+## One-hour dispatcher workload — 32 producers, seed 5131
+
+`pwsh -NoProfile -File tests/stability/dispatcher-concurrency.ps1 -Seconds 3600 -Workers 32 -Seed 5131` ran on eb5c819 with 120 samples, 132147 rounds and 3600014 ms of measured time. The queue reached 32 and returned to zero. All 3381632 expected actions executed once. The fixture counted 421152 expired requests, 425920 rejected requests and 13305 injected exceptions. Exceptions are included in the executed count. The measured interval p95 was 33.738–39.08 ms, with 324–376 handles and 19845120–25051136 private bytes. CPU time was 302047 ms and the final generation-two collection count was 21. All accounting checks passed. Log artifacts/stability-dispatch5131.log. This run exercised the managed dispatcher with bounded waits and a synthetic frame pump. It overlapped independent browser workers.
+
+The latest code preserved the tested dispatcher, surface health and log sources. The worker test began at 2026-12-30T23:26:00.4807409+00:00.
