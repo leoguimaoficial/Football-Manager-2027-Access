@@ -2236,6 +2236,12 @@ Resource sampling after the first 300 s. The first and last mean each use ten sa
 | runnerPipes | 6 | 6 | 6 | 6 |
 | sampledChildren | 4 | 4 | 4 | 4 |
 
+## Final integrated journey — seed 5261
+
+`node artifacts/stability-journey-integrated.cjs 5261 100000 900` ran against the committed source at 0d7225a with the repository schedule fixture. Chromium 149.0.7827.55 ran 900.015 s. The 29 samples cover 1568 transitions in the six families, all 36 ordered pairs, 1350 of 1350 actions, 3590 reads, 245 writes, 61 closes, 587 menu requests, 1896 speech requests and 244 injected faults. Every transition drained its queue and cleared pending actions. The median was 1.90 ms and p95 4.00 ms excluding waits. The 130 pauses accounted for 554.082 s. JS heap 2588720–3555556 bytes, runner RSS 105738240–107896832 bytes.
+
+The SHA256 values were a51028b78e5b56cfae1b2280192f48093464cd9c506af69e430eabacba1df396 for the client, 5030b9a16ef68e93e10f7af3af971042f9725d7b5e9a37379f3e2999af41ebd8 for the schedule fixture, ee65d921c3b91b18da47061a193886aafd19bd21307415185d0d3b14e6b46d91 for the workload and 1acff8c8dd54939e4d3d4452014bbffe1fdd0be0cfb9a890b07318a58047b4b9 for the morph library. All checks exited 0. See artifacts/stability-integrated15.log.
+
 ## Final performance comparisons — 0d7225a
 
 The registry used 30 alternating pairs and the three other managed drivers used 31 pairs on the local .NET runtime. The registry, snapshots and frame drivers use 573003e as the reference. The HTTP driver isolates the header allocation change at 08d6722. Each pair verified the same functional output. Times are medians in milliseconds per sample. Allocation is in bytes per sample. Each figure gives the reference followed by the integrated candidate.
