@@ -1228,7 +1228,81 @@ internal sealed class TableContext : IContainerContext
         }
         else
             DescribeSaveFileSelection(rowModel);
+        DescribeRowDisclosure(rowModel);
         return rowModel;
+    }
+
+    private void DescribeRowDisclosure(TableRow row)
+    {
+        // A keyboard user can move between radios without reading the rest
+        // of the row. Keep native overrides and use only the relevant cells
+        // from this realized row, never the previously selected record.
+        if (row.Cells.Count < 2 || row.Cells[0].Elements.Count != 1) return;
+        var selector = row.Cells[0].Elements[0];
+        if (!selector.IsSelectionDisclosure || selector.ToggleLabel != null) return;
+        var ids = _container.TryCast<SI.Bindable.StreamedTable>()?.m_columnIDs;
+        if (ids?.Count != row.Cells.Count) return;
+
+        string label = null;
+        if (ids[0] == "default-selection-column")
+        {
+            int person = ids[1] switch
+            {
+                "portrait-name-playingtime" or "portrait-name-job" or "person" or "scout-staff"
+                    or "name-description" or "name-description-captain-icon" => 1,
+                "inf-team" when ids.Count > 2 && ids[2] == "portrait-name-description-large" => 2,
+                _ => -1
+            };
+            if (person >= 0)
+                label = NameCellText(row.Cells[person]);
+            else if (ids.Count == 8 && ids[1] == "club" && ids[3] == "ip-position"
+                && ids[4] == "oop-position" && ElementBridge.IsInPanel(_container, "TransferRoomOutTool"))
+            {
+                // The same club can advertise several roles, including two
+                // different roles in the same position.
+                var club = NameCellText(row.Cells[1]);
+                var parts = new List<string>();
+                for (int i = 3; i <= 4; i++)
+                    foreach (var element in row.Cells[i].Elements)
+                        if (!string.IsNullOrWhiteSpace(element.Text) && element.Text != "-")
+                            parts.Add(element.Text);
+                if (!string.IsNullOrWhiteSpace(club) && parts.Count > 0)
+                    label = club + ", " + string.Join(", ", parts);
+            }
+        }
+        else if (ids[0] == "selection-column" && ids.Count > 2)
+        {
+            if (ids[1] == "inf-team" && ids[2] == "name-description-captain-icon")
+                label = NameCellText(row.Cells[2]);
+            else if (ids[1] == "manager" && ids[2] == "team" && ElementBridge.IsInPanel(_container, "JobMarketReport"))
+            {
+                var manager = NameCellText(row.Cells[1]);
+                var team = NameCellText(row.Cells[2]);
+                if (!string.IsNullOrWhiteSpace(team))
+                    label = string.IsNullOrWhiteSpace(manager) ? team : team + ", " + manager;
+            }
+            else if (ids.Count == 5 && ids[1] == "formation" && ids[4] is "chances-for" or "chances-ag"
+                && ElementBridge.IsInPanel(_container, "DataHubFormationAnalysis"))
+                label = FirstCellText(row.Cells[1]);
+        }
+        else if (ids[0] == "selection" && ids.Count > 2)
+        {
+            if (ids[1] == "manager" && ids[2] == "datejoined" && ElementBridge.IsInPanel(_container, "ManagerHistoryCard"))
+                label = NameCellText(row.Cells[1]);
+            else if (ids.Count == 6 && ids[1] == "team" && ids[4] == "vacancy"
+                && ElementBridge.IsInPanel(_container, "JobCentreCard"))
+            {
+                var team = NameCellText(row.Cells[1]);
+                var vacancy = FirstCellText(row.Cells[4]);
+                if (!string.IsNullOrWhiteSpace(team) && !string.IsNullOrWhiteSpace(vacancy))
+                    label = team + ", " + vacancy;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(label)) return;
+        selector.ToggleLabel = label;
+        row.Cells[0].Elements[0] = selector;
+        row.SelectionLabel = label;
     }
 
     private void DescribeOpponentInstructions(TableRow row)

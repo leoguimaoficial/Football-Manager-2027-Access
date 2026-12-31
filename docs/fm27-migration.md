@@ -1,3 +1,14 @@
+## Row disclosure labels
+
+Single-selection tables preserve the native radio group and current
+selection. The realized row's column IDs distinguish player and staff
+links from adjacent status icons. The job market uses the club and manager.
+The staff vacancy list pairs the club with its advertised job. TransferRoom
+adds the visible position and role for each phase, omitting empty dashes.
+For formation analysis the formation text identifies the row. An existing
+explicit selector label takes precedence. The same name is available to
+the selection confirmation after its record check.
+
 ## Nested match settings and cup incident lists
 
 The dialog stack retains the immediate parent's action across a brief

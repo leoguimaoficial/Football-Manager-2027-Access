@@ -2,6 +2,31 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Dropdowns and row selectors
+
+The native navigator pass opened and cancelled 959 enabled ordinary
+dropdowns in 143 destinations. Every origin regained focus. Two complete
+World trees from Portal and Messages agreed across 758 submenus and
+2,613 options each. Another 139 World roots opened and closed with the
+same options. The run visited 2,073 nested folders in total. Only the
+verified shared navigation descendants used retained evidence. No leaf
+selection went through the dropdown command. All 117 squad pickers
+retained their closed value.
+
+Seventeen destination and context pairs had 361 radios named Select.
+The corrected names identify the native player, staff member, manager,
+vacancy, role or formation on the same row. The comparison retained every
+row's values, links, selected state and radio group. Both Tactics entries
+still named their three empty form links. The native selection reply now
+includes the same name, including the club and vacancy when switching and
+restoring job listings. The 1,792 C# checks, seven script suites, 300
+Companion tests and Release build passed.
+
+A separate hour of simulated dispatcher traffic with 16 workers verified
+1,781,888 expected executions and zero pending work at seed 6033. The
+one-hour browser journey at seed 6044 covered 6,264 transitions, 4,349
+expected actions and 612 injected faults. Both ran alongside native tests.
+
 ### Additional tab and training checks
 
 Another 13 destinations passed 58 tab activations and 71 checks of

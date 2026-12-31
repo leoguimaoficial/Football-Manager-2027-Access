@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Row selectors now identify their player, staff member or formation. Job
+  listings and TransferRoom opportunities include the club and the relevant
+  job or playing position. Selection confirmations repeat the row name.
 - Cancelling Instant Result restores the original match settings control.
   Cup results distinguish scorers from shootout attempts, with each kick
   marked scored or missed. Replay buttons identify the incident and player

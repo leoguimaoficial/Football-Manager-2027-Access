@@ -65,6 +65,12 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `8d49213f-08b5-4cc3-be7d-d5d73be6c8ae` is on V. The full menu
+sweep passed on the preceding module. The radio comparison and the
+native `live-row-disclosures.cjs` test cover the 17 affected destinations.
+The completed 6033 and 6044 runs are in `artifacts`. The 24-worker 6066
+run and the 6055 browser journey are active. Use the retained World
+and competition menus as discovery data for actual leaf navigation.
 The same module `1733b170-26a6-46e6-b0b8-bf577e60cc45` is now on V
 after three training trials and verified reloads. The tab and training
 evidence is in `artifacts/native-audit-run4-tabs-3.json` and the training
