@@ -2194,3 +2194,7 @@ The latest code preserved the tested dispatcher, surface health and log sources.
 ## Resource comparison before the final hour
 
 The first and last 20-sample windows after five minutes in seed 4651 showed 33630003.2 additional private browser bytes and 34033049.6 additional working-set bytes. The used JS heap changed by 45017 bytes. Average live nodes and event listeners fell by 646.25 and 2 respectively. The paced independent browser and dispatcher workers had finished. The remaining comparison will use the same initial sample window and an equal-length window on the integrated client. The trial cannot establish whether WebView2 has the same allocation pattern.
+
+## Runner working set near the end of seed 4651
+
+At step 42368 the runner reported 113025024 bytes RSS, 116625408 private bytes and 51232216 used heap bytes. At step 42432 the corresponding values were 122413056, 117620736 and 51437392 bytes. The browser private memory moved from 140873728 to 140697600 bytes in the same interval. The runner RSS step therefore merits separate tracking from browser memory and retained JavaScript data. All queues were empty. See artifacts/stability-pace6h.log.
