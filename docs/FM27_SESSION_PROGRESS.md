@@ -1,5 +1,15 @@
 # FM27 Access session progress
 
+## Published 0.12.0 — 2026-12-31
+
+The reviewed release points to 7f67a7381fa1ecb87ce152fb8940d5bc1253a202.
+All eight public assets match build 52962794784. Publication 52963729094
+passed the required environment review. Installer 1.0.6 downloaded 0.12.0
+from the anonymous catalog. Both isolated Steam paths verified 259 files.
+The game and Companion are closed. Six original saves and 35 local deployment
+files match their hashes. The player handles installation.
+[Distribution record](DISTRIBUTION.md) · [Testing record](TESTING.md)
+
 ## Published 0.11.0 — 2026-12-31
 
 The integrated stability audit is now on main. The reviewed release points

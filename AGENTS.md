@@ -1,5 +1,14 @@
 # FM27 Access maintenance instructions
 
+## Published 0.12.0 — 2026-12-31
+
+Stable v0.12.0 points to 7f67a7381fa1ecb87ce152fb8940d5bc1253a202.
+Selected build 52962794784 passed required review in publication 52963729094.
+All eight public assets verify. Installer 1.0.6 discovers 0.12.0 through
+the anonymous catalog. Isolated clean Steam installation and upgrade from
+0.11.0 each verify 259 files. The six existing saves and 35 local deployment
+files verify. Installation is left to the player. See distribution and testing.
+
 ## Published 0.11.0 — 2026-12-31
 
 Stable v0.11.0 points to c4c3ff718026c399a93537f62ca413744828c0ef.

@@ -1,5 +1,26 @@
 # FM27 Access testing
 
+## Published 0.12.0 installer qualification — 2026-12-31
+
+The local release checks passed 1,799 mod tests, seven script suites,
+141 installer tests, 304 Companion tests and nine distribution tests.
+The guide passed browser and axe checks in all 20 languages. The
+trusted main build 52962794784 and reviewed publication 52963729094 passed.
+
+All eight public downloads matched the selected artifact. The unchanged
+installer 1.0.6 found 0.12.0 first in the anonymous GitHub catalog, downloaded
+the mod and retrieved the canonical guide. It offered no engine update.
+Both the selected package and the online download passed isolated clean
+Steam installation and upgrade from 0.11.0. Each verified 259 receipt
+files. The upgrade preserved fixture saves, bookmarks and settings. The
+production guard and the interop freshness check passed on Steam 27314995.
+
+The six personal saves and 35 local source-deployment files matched their
+original hashes. The game and Companion were closed. Player installation
+is separate from these checks. The native tests below used the local Debug
+runtime. The public package was qualified in isolation.
+[Distribution record](DISTRIBUTION.md)
+
 ## Additional native stability hour — December 31
 
 The final FMPedia pass covered all ten categories and 173 links.
