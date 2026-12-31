@@ -2,6 +2,22 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+At 8:10 the quick card accepted Salmon for Konsa. Edit pending changes
+opened Tactics, where Madueke replaced Tzolis. The engine recorded both
+at slice 2002. At 9:15 the score was 0–0, the allowance was 0/5 and one
+stoppage remained. A sixth request opened the native refusal in 153 ms.
+The queued Alt+P sent no playback request. Merino stayed on the pitch.
+Both dugout formation selectors cycled through the two phases and the
+player statistics. All three viewer modes returned to their original
+state. The team and individual orders, group selectors, individual
+adjustments and expanded advice menu passed their keyboard checks.
+
+The eight-producer dispatcher completed 3,600.025 seconds, 164,366
+rounds and 1,050,592 of 1,050,592 expected calls with zero pending.
+The next mixed browser run initially failed to compile its fixture
+because the test model lacked the advice flag and description parameter.
+Updating both stubs restored the fixture and the calendar browser run.
+
 The expanded xG and momentum cards had exposed the chart labels with
 no data table. The Walsall match at 8:10 showed the same two shots
 as the compact view, 0.04 and 0.02 for Arsenal. Both current periods

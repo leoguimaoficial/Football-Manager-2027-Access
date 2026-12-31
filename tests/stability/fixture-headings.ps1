@@ -73,6 +73,7 @@ namespace FM27Access.Plugin.Contexts
         public int DataIndex;
         public string GroupLabel;
         public bool? FixturePlayed;
+        public bool HasAdviceReason = false;
         public List<string> Cells = new();
     }
 }
@@ -135,7 +136,7 @@ namespace FM27Access.Plugin.Server
         static string RowLabel(TableRow row) => "";
         static string RowIdentity(TableRow row) => "";
         static string JoinNonEmpty(string a, string b) => a + b;
-        static void RenderCell(StringBuilder sb, VisualElement table, string path, int index, int c, TableRow row, string text, string label, string header)
+        static void RenderCell(StringBuilder sb, VisualElement table, string path, int index, int c, TableRow row, string text, string label, string header, string descriptionId = null)
             => sb.Append(ServerText.Escape(text));
         static void RenderItem(StringBuilder sb, string item) => sb.Append(item);
         public static string Render(ScreenWalker.TableItem table) { var sb = new StringBuilder(); RenderTable(sb, table); return sb.ToString(); }

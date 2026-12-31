@@ -70,6 +70,13 @@ on Your Squad. The expanded match charts and both opposition tables passed.
 The third change left two substitutions available. Continue with the
 remaining changes and match reports. Use the fixture and formation captures
 when entering another match.
+The same module now has all five substitutions completed. The sixth
+was refused without resuming. At 9:15 the team received Sem Pressão
+and the first dugout advice was dismissed. Continue to the interval.
+The dispatcher seed 6012 finished with zero pending after 3,600 seconds.
+The mixed journey on client 96a22f5, seed 6022, is running in
+`artifacts/native-audit-journey6022-retry.log` after updating the
+fixture model. Count the overlapping native and controlled runs once.
 Module `1d361132-7f34-4078-bfb8-790e8970aa5b` is on the paused
 dugout at 8:10 after cancelling the penalty editor. The initial order
 and set-piece preview inverses passed. Inspect the full dugout and
