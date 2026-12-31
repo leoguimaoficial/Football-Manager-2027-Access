@@ -65,6 +65,12 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `f23a6899-aa58-4b73-8666-cdf3013aba73` reached Messages after
+the final talk and interview. The interview player link now returns to
+the same question. A disposable X checkpoint preserves September 16
+at 21:45 and six unread items. Its hash is recorded with V and W.
+Continue with post-match messages, then replay W to test both entrance
+lineups. The mixed journey seed 6022 is still running.
 The first Walsall match has ended 1–3. Module
 `fdefb92a-f3da-4dc7-b92c-4a1c6718b9d2` is on the final report. The
 expanded cards, formation inverse, events, date discrepancy and detailed

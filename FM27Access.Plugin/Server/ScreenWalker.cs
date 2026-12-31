@@ -5095,6 +5095,11 @@ internal static class ScreenWalker
         // their native menu actions. The original generic adapters own them.
         if (elName == "SecondaryNavigationTabs" && Adapters.BookmarkBar.Module()?.m_currentMainTab.Value != null)
             return;
+        // During a tunnel interview the title bar remains mounted behind
+        // the player report. Its hidden tab list retains an item count but
+        // cannot realise a row or respond to paging.
+        if (elName is "PrimaryNavigationBar" or "SecondaryTabsList" && ElementBridge.IsInPanel(el, "OverviewTitleBar")
+            && !ElementBridge.IsVisibleInHierarchy(el)) return;
 
         // The game's bookmark strip is retired on the HTML surface: the Ctrl chords open MOD
         // bookmarks (ModBookmarks, edited below), so the strip's buttons are clutter the page
@@ -5572,7 +5577,13 @@ internal static class ScreenWalker
             var attrRows = TryCollectAttributeRows(el);
             if (attrRows != null && attrRows.Count > 0)
             {
-                items.Add(new AttributeTableItem { List = el, Rows = attrRows });
+                string group = null;
+                if (ElementBridge.IsInPanel(el, "PlayerReport") && el.parent is { } frame
+                    && frame.hierarchy.childCount == 3 && frame.hierarchy[2].Pointer == el.Pointer
+                    && frame.hierarchy[0].TryCast<SI.Bindable.SIText>() is { } heading
+                    && ElementBridge.IsVisibleInHierarchy(heading))
+                    group = CleanOrNull(ReadSITextValue(heading));
+                items.Add(new AttributeTableItem { List = el, Rows = attrRows, Group = group });
                 return;
             }
             // The Delegation tab's responsibility groups. Emit the whole section as one table read
@@ -9635,6 +9646,7 @@ internal static class ScreenWalker
     internal sealed class AttributeTableItem : RenderItem
     {
         public VisualElement List;
+        public string Group;
         public List<Adapters.AttributeRowAdapter> Rows;
     }
 

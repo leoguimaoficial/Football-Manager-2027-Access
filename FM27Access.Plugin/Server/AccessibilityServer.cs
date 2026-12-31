@@ -1416,6 +1416,14 @@ internal static class AccessibilityServer
                 NavigationManager.GetPanelName(s.Panel) == "OverviewHeader")
                 && GameHistory.TryRead()?.CanBack == true && !HasNativeCloseButton(items))
                 showBack = true;
+            // The tunnel interview's player link opens a report with the
+            // ordinary navigation tree, but no native Back or Close button.
+            if (panelName == "PlayerReport" && GameHistory.TryRead() is { CanBack: true, Index: > 0 } history
+                && history.Shape.Split(", ")[history.Index - 1] == "PostMatchTunnelInterviewPanel"
+                && !HasNativeCloseButton(items) && !sections.Any(s => s.Items.OfType<ScreenWalker.StopItem>()
+                    .Any(stop => stop.Element is Adapters.ButtonAdapter button && button.BackingElement.name == "BackButton"
+                        && button.BackingElement.panel != null && ElementBridge.IsVisibleInHierarchy(button.BackingElement))))
+                showBack = true;
             // Match chrome renders headerless (level 0). ContinuePanel owns the
             // same untitled command/score ribbon at half/full time; its synthetic
             // "Navigation" title adds nothing above the actual report heading.

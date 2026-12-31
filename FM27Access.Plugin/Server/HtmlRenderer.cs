@@ -1330,8 +1330,10 @@ internal static class HtmlRenderer
 
         string tid = LiveValues.AllocateId(ServerHandles.IdentityPath(item.List) + "#attrtable");
         sb.Append("<table id=\"").Append(tid).Append("\"><thead><tr>")
-          .Append("<th scope=\"col\" aria-sort=\"none\"><button type=\"button\" onclick=\"fmattrs('")
-          .Append(tid).Append("')\">Stat</button></th>");
+          .Append("<th scope=\"col\" aria-sort=\"none\"><button type=\"button\"");
+        if (item.Group != null)
+            sb.Append(" aria-label=\"Stat, ").Append(ServerText.Escape(item.Group)).Append('"');
+        sb.Append(" onclick=\"fmattrs('").Append(tid).Append("')\">Stat</button></th>");
         if (showChangeColumn) sb.Append("<th scope=\"col\">Change this month</th>");
         sb.Append("</tr></thead><tbody>");
         for (int i = 0; i < item.Rows.Count; i++)

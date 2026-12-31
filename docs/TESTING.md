@@ -2,6 +2,25 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Final team talk and quick interview
+
+The final talk showed 20 reactions after the assistant's advice. The
+game enabled 16 players and disabled four. The interview moved from
+the comeback to a question about Viktor Gyökeres and focused its text.
+His name opened the player report. The history shortcut returned to the
+question, but the report had no Back button. Its hidden toolbar repeatedly
+requested a refresh and exposed a paging action that could not realise
+any of the eight hidden tabs.
+
+The report now offers one Back action. Returning with Enter in the same
+client restored the exact player link and question. The hidden tab paging
+action disappeared. The technical, set-piece, mental and physical sort
+buttons identify their group and passed both sort directions on 10, 4,
+14 and 8 attributes. The second answer opened the news, the press link
+opened the competition site, and the ribbon returned to Messages.
+The views passed axe. The 1,785 C# cases, seven script suites, 299 JS
+cases and Release build passed.
+
 ### Walsall away, full time
 
 The second half reached the native report at 1–3. The monitor logged

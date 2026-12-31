@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Return from the player report opened in a post-match interview to the
+  same question. The four attribute sort buttons identify their groups.
 - The latest results card confirms the detailed view and announces the
   actual round date when the game's date selector and results disagree.
 - Expanded match events identify the team, event, players and any assist on

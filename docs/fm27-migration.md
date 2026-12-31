@@ -1,3 +1,16 @@
+## Post-match interview and player report
+
+On the player report reached from PostMatchTunnelInterviewPanel, check
+the preceding native history entry and availability of Back. Use the
+existing history action when the native close and usable Back controls
+are absent. The mounted primary toolbar and secondary tab list can be
+hidden by their ancestry. Ignore those hidden trees while retaining the
+screen navigator and the visible controls.
+
+The attribute group's own heading is the first child beside the divider
+and list. Include it in the sort button's name. The column text, ordering
+and original client action remain available.
+
 ## Latest results after a match
 
 The LatestScoresCard selector binds current_display_option to the Basic
