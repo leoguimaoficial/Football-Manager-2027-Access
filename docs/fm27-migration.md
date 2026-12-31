@@ -1,3 +1,15 @@
+## Unread return and suggested lineups
+
+On the current Messages report the pressed Unread button can already
+have removed the read row. Use the existing focus restoration and
+authoritative body read when its identity has disappeared. The older
+filter behavior retains its own reactivation path.
+
+The suggested lineup's Players frame contains a conditional
+SuggestedSubVisible branch and the CurrentPlayerRemapper. Split these
+into separate columns when all rows match this structure. Keep the
+ordinary walker for the position, selection, player links and reason.
+
 ## Advice actions
 
 The streamed advice tables under ActionsList have subject, reason and

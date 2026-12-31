@@ -136,6 +136,17 @@ for (const change of ['after command', 'during delay', 'new message', 'same inbo
 test('Portal to Messages restores the same native message despite changed DOM ids',()=>{const s=create();s.open();s.land([['new-first','11'],['new-origin','22'],['new-last','33']]);assert.equal(s.focus(),'new-origin');});
 test('a retained message follows its native identity after a same-inbox reorder',()=>{const s=create({same:true});s.open();s.land([['new-first','11'],['new-last','33'],['new-origin','22']]);assert.equal(s.focus(),'new-origin');});
 test('Unread removal preserves the inherited next-row position',()=>{const s=create({same:true,unread:true});s.open();s.land([['new-first','11'],['next-unread','33']]);assert.equal(s.focus(),'next-unread');});
+test('a pressed Unread button with the read row already removed restores the next subject directly',()=>{
+ const s=create({same:true,unread:true});
+ s.filter.getAttribute=name=>name==='aria-pressed'?'true':null;
+ s.filter.hasAttribute=name=>name==='data-fm-selected';
+ const requests=[];
+ s.context.FM.core.command=url=>{requests.push(url);return Promise.resolve();};
+ s.open();
+ s.land([['new-first','11'],['next-unread','33']]);
+ assert.equal(s.focus(),'next-unread');
+ assert.equal(requests.filter(url=>url.startsWith('/activate')).length,0);
+});
 test('a late unread reorder follows the actual next message instead of the recycled row id',()=>{
  const s=create({same:true,unread:true});
  s.open();

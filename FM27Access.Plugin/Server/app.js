@@ -4443,12 +4443,18 @@ FM.msgview = {
       FM.msgview.restoreUnreadRow = true;
       return;
     }
+    // The pressed native Unread button can already have removed the read
+    // message before this body arrives. Re-selecting it generates another
+    // screen event and loses the pending position on the fresh list.
+    var removed = button.getAttribute('aria-pressed') === 'true' && FM.msgview.returnMessageId
+      && !FM.msgview.messageRow(document.querySelectorAll('table button[onclick^="FM.msgview.open"]'),
+        FM.msgview.returnMessageId);
     FM.msgview.returnMessageId = null;
     var id = button.id;
     // FM27's cached Unread tab keeps the selected read message in its native
     // list. The shared table reads its live unread flags and excludes that row
     // for this selected filter. No temporary switch to another filter is needed.
-    if (button.getAttribute('role') === 'tab') {
+    if (button.getAttribute('role') === 'tab' || removed) {
       FM.msgview.restoreUnreadRow = true;
       FM.core.refresh(true);
       return;

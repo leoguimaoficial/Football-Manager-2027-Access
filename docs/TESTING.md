@@ -28,6 +28,23 @@ button focus. The live message pager also refused stale commands and
 restored the original newest message. Its test now reads the current
 pressed button as well as the earlier tab form of the All filter.
 
+In the September 16 unread list, three closes initially left focus on
+the document body. The pressed Unread filter had already removed the
+message before a second filter action interrupted the return. After the
+change, 11 consecutive closes preserved the expected subject or the
+empty filter, including first, middle and last positions. All reopened
+the full inbox. The 299 Companion tests, inbox and Continue browser runs,
+the 1,775 mod tests, seven script suites and Release build passed.
+
+The Walsall selection message showed 11 positions, seven proposed
+replacements and four unchanged players. The new columns retained the
+original names, positions and reasons across both possession views.
+Four axe scans passed. Kepa Arrizabalaga and David Raya opened their
+own reports and Back restored each origin. Declining the suggested
+team returned to the inbox. Reopening preserved all rows. Confirming
+the suggestion in the disposable career selected all 11 expected
+players in Tactics. The separate checkpoint W retained the team.
+
 On September 16, the tactical advice message contained 12 recommendations
 across two tables. The 36 action controls now reference the 12 individual
 reasons. Chromium reported the matching description for every button and

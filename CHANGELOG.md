@@ -10,6 +10,10 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Closing a message in Unread keeps focus on the next remaining subject
+  or on the empty filter after the final message.
+- Suggested team selections now separate each proposed replacement from
+  the current player and retain the original selection command.
 - Tactical and development advice actions now include the reason for
   their own recommendation when focused.
 - Player reports now name each role selector in both possession views.

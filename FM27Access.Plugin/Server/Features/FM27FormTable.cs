@@ -229,6 +229,8 @@ internal static class FM27FormTable
             if(position.Count!=1||players.Count!=1||reason.Count!=1)return null;
             plan.Add((position[0],players[0],reason[0],Named(anchor,"SelectionVisible")));
         }
+        if (ElementBridge.IsInPanel(element, "SuggestedLineupCardList")
+            && TrySplitLineup(plan, walk) is { } lineup) return lineup;
         var rendered=new List<List<List<ScreenWalker.RenderItem>>>();
         foreach(var row in plan)
         {
@@ -238,6 +240,45 @@ internal static class FM27FormTable
             rendered.Add(new(){position,walk(row.Players),walk(row.Reason)});
         }
         return new(){Headers=new[]{"Position","Players","Reason"},Rows=rendered};
+    }
+
+    // The substitution arrow distinguishes the suggested player from the
+    // current one. Keep the two native links in separate columns. Unchanged
+    // positions have only their current player and no suggested replacement.
+    private static ScreenWalker.NativeFormTableItem TrySplitLineup(
+        List<(VisualElement Position, VisualElement Players, VisualElement Reason, VisualElement Selection)> plan,
+        Func<VisualElement, List<ScreenWalker.RenderItem>> walk)
+    {
+        var rendered = new List<List<List<ScreenWalker.RenderItem>>>();
+        foreach (var row in plan)
+        {
+            var players = row.Players;
+            if (players.hierarchy.childCount != 2) return null;
+            var suggestion = players.hierarchy[0];
+            var current = players.hierarchy[1];
+            if (suggestion.name != "SuggestedSubVisible" || current.name != "CurrentPlayerRemapper"
+                || !ElementBridge.IsVisible(current)) return null;
+            bool replacement = ElementBridge.IsVisible(suggestion);
+            if (replacement && (suggestion.hierarchy.childCount != 2
+                || suggestion.hierarchy[0].name != "SuggestedPlayerRemapper"
+                || suggestion.hierarchy[1].name != "SubOnAndOff")) return null;
+            var position = new List<ScreenWalker.RenderItem>();
+            if (row.Selection != null) position.AddRange(walk(row.Selection));
+            position.AddRange(walk(row.Position));
+            var suggested = replacement ? walk(suggestion) : new List<ScreenWalker.RenderItem>();
+            var existing = walk(current);
+            if (existing.Count == 0 || replacement && suggested.Count == 0) return null;
+            rendered.Add(new() { position, suggested, existing, walk(row.Reason) });
+        }
+        bool portuguese = DocumentLanguage.FromNative(SI.Translation.TranslationManager.CurrentLanguage)
+            .StartsWith("pt", StringComparison.Ordinal);
+        return new()
+        {
+            Headers = portuguese
+                ? new[] { "Posição", "Substituto sugerido", "Jogador actual", "Motivo" }
+                : new[] { "Position", "Suggested replacement", "Current player", "Reason" },
+            Rows = rendered
+        };
     }
     // The compact competition-fixture row draws four aligned cells but keeps
     // club/nation navigation inside them. Reuse live form cells rather than

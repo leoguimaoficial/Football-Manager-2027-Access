@@ -56,6 +56,14 @@ message sweep covered nine arrivals and the tactical and development
 advice actions. The first two tactical recommendations were acknowledged in
 memory. The full inbox now has 14 unread messages. Use the actual
 Messages ribbon and inspect each pane before advancing to the match.
+The unread list reached zero. A separate disposable W checkpoint
+retains the confirmed Walsall lineup on September 16 at 09:00. Both
+copy hashes are in `artifacts/native-audit-qa-checkpoints.json`. The
+current in-memory session reached the cup fixtures at 20:00 on module
+`fb67b88d-2cfb-4d57-a77f-dd2a7c22eb71`. Verify the cup competition
+links and the ordinary pre-match sequence. Keep the original six files
+intact and archive the disposable checkpoints outside the game folder
+after closing.
 Keep the original save hashes and close both processes at completion.
 
 ## Previous controlled campaign
