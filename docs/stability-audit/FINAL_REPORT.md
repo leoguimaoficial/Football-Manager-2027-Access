@@ -1,6 +1,6 @@
-# Campaign status
+# FM27 Access stability campaign
 
-In progress. The [handoff](HANDOFF.md) identifies the latest checkpoint. Four hundred and twenty-six confirmed defects have local fixes and regression evidence in the [change record](CHANGE_LOG.md).
+The controlled campaign is complete. The [handoff](HANDOFF.md) identifies the latest checkpoint. Four hundred and twenty-six confirmed defects have local fixes and regression evidence in the [change record](CHANGE_LOG.md).
 
 ## Validated local changes
 
@@ -180,4 +180,40 @@ RACE-003 is integrated at f2f425e. The eight-case ownership model and current co
 
 PERF-001 through PERF-006 are separately measured optimizations outside the defect count. They preserve generated identities, live snapshot output, exact event payloads and stable native history. The fourth change limits temporary overlay positions to the 512 most recent keys. The fifth avoids a redundant HTTP header byte copy. The sixth avoids repeated writes to the document language.
 
-**Not recommended for release pending validation.** Native gameplay, manual NVDA, prolonged stress, cumulative review and packaging remain open.
+## Verification and remaining risk
+
+The local candidate is `0d7225a4071f8ff95a14071ba6e51c27ca517c99` on `codex/stability-audit` in the original checkout. The initial revision is `573003e63d116bca7c04c57ed9e33f91f88d8418`. All 30 original experiment tips and the subsequent tested local changes are reachable on this branch. The eight pre-existing branch references were preserved. The final 100-command run and Release build passed on clean checkpoint `9cdab147f18645efb0349cc166645902fc7f269c`, tree `80763a2de4ce3e7a83cda0b75afb4a44d48f773c`. An earlier complete repeat passed at `5dd1374`. Changes after the code revision are limited to these audit records. The [change record](CHANGE_LOG.md) identifies individual commits and rollback commands. The [matrix](TEST_MATRIX.md) lists the branch tips and their tests.
+
+### Player reports after 0.10.0
+
+- **Messages and Continue.** A provisional identity could look like a new arrival. A previously visible subject could become actionable and be mistaken for a new message. The reading pane could also re-open an existing message when its identifier finished binding. The controlled checks now preserve the original position, accept a confirmed arrival and respect a later user movement. The 42 browser cases, 33 native-action models and two 10000-advance workloads passed. Verify the original player's filters, cursor order, resulting message and announcement in a disposable career.
+- **Substitution feedback.** The picker and quick menu can change the player before a callback, read or cleanup fails. The models now check the person in the original slot, preserve a confirmed result and avoid replaying the selection. Lost replies remain explicitly uncertain until the lineup is refreshed. The browser also recovers after queued Alt+P and a refused Continue. The 102 player cases, 34 native selection checks and 31 move cases passed. Native validation still needs the direct pitch move, quick menu, picker, refusal and pending-change paths with actual speech.
+- **Calendar, Matches and H.** A blank kick-off time preserved all 38 future fixtures in the controlled schedule. A played-only filter and the first page of 50 completed matches in a 53-match schedule each reproduced the reported view. Page two contained the three upcoming matches. A partial result binding could remove the headings and a removed fixture could strand focus. The heading and schedule corrections passed 14 cases, six axe scans and eight focus transitions. Confirm the active window, filters, pagination, native competition, date and NVDA browse mode in the reported session. The exact cause remains open.
+
+### Long runs and performance
+
+| Controlled workload | Duration | Result |
+| --- | ---: | --- |
+| Dispatcher, seed 2713 | 7200.013 s | 296944 actions, empty queue |
+| Browser, seed 3151 | 7200.482 s | 14993 transitions and 1860 of 1860 activations |
+| Navigation, seed 4651 | 21600.326 s | 45120 transitions, 5564 of 5564 activations, 84561 reads, 5625 injected failures, 705 samples with empty queues |
+| Mixed browser, seed 5099 | 3600.009 s | 6244 transitions, 5229 of 5229 actions, 36 ordered pairs, 1006 injected failures |
+| Dispatcher, 32 producers, seed 5131 | 3600.014 s | 3381632 of 3381632 actions, 421152 expiries, 425920 refusals, empty queue |
+| Integrated browser, seed 5231 | 1800.317 s | 3770 transitions, 474 of 474 activations, 7069 reads and 59 samples with empty queues |
+| Integrated journey, seed 5261 | 900.015 s | 1568 transitions, 1350 of 1350 actions, 36 ordered pairs and 244 injected faults |
+
+These durations overlap. The [stress record](STRESS_RESULTS.md) contains the commands, actual revisions, seeds, timing distributions, resource measurements and failure logs. The six-hour comparison used a frozen client at 8188e25. The integrated 30-minute run used 0d7225a. The same 30-minute windows show lower browser private-memory growth in the second run. The seeds and other concurrent workloads differ. Renderer allocations during full document replacement remain a concern for longer sessions. The controlled comparison isolated redundant language assignments and removed them without changing real language transitions.
+
+In the registry test, 2000 repeated IDs took a median of 56.286 ms and 146604032 allocated bytes on the reference, versus 0.131 ms and 318392 bytes on the candidate. All identities matched. The 200-row Chromium tests measured lower p95 latency through an accessibility read in both orders at normal and 4× emulated CPU slowdown. The 50-row normal-speed result varied by order. This is offline timing evidence. Native game timing, WebView2 and spoken onset remain unmeasured.
+
+### Production and qualification
+
+The local Release payload at `9e5beaed64fd69bbbc567bbc10db054062f78a50` used the same verified source, with 32 verified files and developer tools disabled. The native reference guard checked 471 types and 5341 members against Steam 27314995. The isolated clean install and synthetic upgrade, repair and removal passed with 36 receipt entries. The rollback matrix preserved the original bytes at 82 interruption points. The 0.10.0 metadata identifies the test payload. No installation in the real game, publication or remote integration took place.
+
+The prior compiler conflict is recorded with its original failed run and the complete serialized repeat. The cumulative checks also covered modal return, input ownership, audio lifecycle, connection recovery, protected fields and localization. The experiments are classified separately from confirmed defects. The regression matrix also records the scope of each controlled experiment. Synthetic accessibility trees and keyboard actions are evidence for the rendered document. A disposable career, real native callbacks, actual Companion startup and manual NVDA remain critical checks. The 52 experimental findings retain their qualification status. No native save, career or online session was exercised during this campaign. The final candidate is available for maintainer review within the verified scope.
+
+## Campaign duration and closeout
+
+The audit began at 2026-12-29 23:05:20 UTC−03. The final review reached approximately 24 active hours over 24 hours and 11 minutes of wall time. Overlapping tests counted once. The final handoff records the active time at closeout. The working tree was clean at the last cumulative gate. All 30 original audit tips remained ancestors of the sole audit branch. The candidate retained all previous source changes, and the final record lists the separate tests, experiments and remaining release checks.
+
+**Not recommended for release until native validation is complete.** The outstanding player checks require an authorized disposable game session and manual NVDA.

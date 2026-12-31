@@ -2236,6 +2236,17 @@ Resource sampling after the first 300 s. The first and last mean each use ten sa
 | runnerPipes | 6 | 6 | 6 | 6 |
 | sampledChildren | 4 | 4 | 4 | 4 |
 
+## Combined gate closeout — 0d7225a
+
+100 commands and Release passed. 1773 mod, seven script suites, 141 installer, 298 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. Final clean checkpoint 9cdab147f18645efb0349cc166645902fc7f269c includes the verified resource, performance and package records. No production or test changes followed 0d7225a. The standalone build and all automated checks passed. Staged tree 80763a2de4ce3e7a83cda0b75afb4a44d48f773c. Logs artifacts/stability-gatecloseout-*.log and stability-closeout-build.log.
+
+- seed=5273 frames=50000 valid=19928 rejected=30072 elapsedMs=441
+- seed=5275 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4583 handles=275
+- {"seed":5276,"count":2000,"totals":[263,236,261,253,251,233,244,259],"pauses":0,"idleMs":0,"reads":3739,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3094.3815999999997}
+- {"seed":5277,"count":10000,"totals":[1271,1256,1287,1214,1271,1254,1222,1225],"reads":13721,"updates":18701,"maxRetained":2}
+- elapsedMs=5040 rounds=217 executed=1352 expected=1352 expired=192 rejected=192 thrown=21 peak=8 pending=0 p95ms=36.786 handles=272 privateBytes=10698752 cpuMs=234 gc2=0
+- {"seed":5279,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
 ## Final integrated journey — seed 5261
 
 `node artifacts/stability-journey-integrated.cjs 5261 100000 900` ran against the committed source at 0d7225a with the repository schedule fixture. Chromium 149.0.7827.55 ran 900.015 s. The 29 samples cover 1568 transitions in the six families, all 36 ordered pairs, 1350 of 1350 actions, 3590 reads, 245 writes, 61 closes, 587 menu requests, 1896 speech requests and 244 injected faults. Every transition drained its queue and cleared pending actions. The median was 1.90 ms and p95 4.00 ms excluding waits. The 130 pauses accounted for 554.082 s. JS heap 2588720–3555556 bytes, runner RSS 105738240–107896832 bytes.
