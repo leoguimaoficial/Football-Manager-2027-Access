@@ -2190,3 +2190,7 @@ The latest code preserved the tested dispatcher, surface health and log sources.
 - {"seed":5165,"count":10000,"totals":[1267,1212,1267,1251,1220,1284,1273,1226],"reads":13772,"updates":18750,"maxRetained":2}
 - elapsedMs=5045 rounds=217 executed=1280 expected=1280 expired=160 rejected=296 thrown=27 peak=8 pending=0 p95ms=36.216 handles=270 privateBytes=10948608 cpuMs=234 gc2=0
 - {"seed":5167,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
+
+## Resource comparison before the final hour
+
+The first and last 20-sample windows after five minutes in seed 4651 showed 33630003.2 additional private browser bytes and 34033049.6 additional working-set bytes. The used JS heap changed by 45017 bytes. Average live nodes and event listeners fell by 646.25 and 2 respectively. The paced independent browser and dispatcher workers had finished. The remaining comparison will use the same initial sample window and an equal-length window on the integrated client. The trial cannot establish whether WebView2 has the same allocation pattern.
