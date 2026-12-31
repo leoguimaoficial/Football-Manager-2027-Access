@@ -766,6 +766,7 @@ FM.core = {
     if (FM.dropdown) {
       FM.dropdown.gen++;
       FM.dropdown.committing = null;
+      FM.dropdown.uncertainOwner = null;
       FM.dropdown.waiting = null;
       FM.dropdown.levelRequest = null;
     }
@@ -980,8 +981,12 @@ FM.core = {
         var title = decodeURIComponent(b.title.replace(/\+/g, ' '));
         if (document.title !== title) { document.title = title; }
       }
-      if (b.language !== null) { document.documentElement.lang = b.language; }
+      if (b.language !== null && document.documentElement.lang !== b.language) {
+        document.documentElement.lang = b.language;
+      }
       var f = document.activeElement ? document.activeElement.id : '';
+      var schedule = f && document.activeElement.closest?.('table[data-fm-schedule]');
+      var scheduleId = schedule && schedule.getAttribute('data-fm-schedule');
       // The dispatcher can temporarily serve a waiting fragment in place
       // of a live page. Keep only the actual focused control for that visit.
       var waiting = b.t === null && b.h.includes('data-fm-surface-waiting');
@@ -1258,6 +1263,18 @@ FM.core = {
       }
       FM.conversation.restore();
       if (!restoredPitch) { FM.core.restoreActionFocus(f); }
+      // A filtered or paged schedule can remove the focused fixture. Anchor
+      // its table without choosing another fixture or moving a later focus.
+      if (scheduleId && !changedOwner && !menuHandoff && !restoredPitch && !historyReturn
+          && !nativeArrival && !openingMessage && !waiting && document.activeElement === document.body
+          && !document.getElementById(f)) {
+        var currentSchedule = document.getElementById(scheduleId);
+        if (currentSchedule && currentSchedule.getAttribute('data-fm-schedule') === scheduleId
+            && currentSchedule.getClientRects().length) {
+          currentSchedule.tabIndex = -1;
+          currentSchedule.focus();
+        }
+      }
       // A native command can close a floating picker before its new full-screen
       // tool arrives. The intermediate parent return consumed ordinary action
       // focus, but the explicit native history intent still identifies this
@@ -1380,13 +1397,23 @@ FM.core = {
           return 'The current screen changed. Try again.';
         }
         if (!selection.accepted && (playback || activation)) {
+          // A refused player change has closed its menu. Playback will
+          // only speak the refusal, so it cannot own the body refresh.
+          if (playback && !FM.core.dd) FM.core.refresh();
           return selection.date ? 'The date change could not be confirmed. Check the current game state before trying again.'
             : 'The dropdown selection could not be confirmed. Check the current game state before trying again.';
         }
         if (checkTarget && !checkTarget()) {
           return 'The action changed. Check the current control before trying again.';
         }
-        return FM.core.requestText(u, options, timeout);
+        var followUp = FM.core.requestText(u, options, timeout);
+        if (!playback) return followUp;
+        // A spoken playback result does not refresh the squad. Wait for
+        // the reply so the body cannot recycle handles before playback.
+        return followUp.then(function (text) {
+          if (text && selectionVisit()) FM.core.refresh();
+          return text;
+        });
       });
     }
     // A body already harvesting native rows can scroll away this popup's
@@ -2873,6 +2900,8 @@ FM.player = {
         return close;
       }
       panel.innerHTML = h;
+      // Only an adopted, fresh session can clear an uncertain previous selection.
+      FM.dropdown.uncertainOwner = null;
       FM.core.player = id;
       FM.core.dd = id;
       var btn = document.getElementById(id);
@@ -2948,6 +2977,11 @@ FM.player = {
 
   collapse: function (id) {
     if (FM.dropdown.committing) { return; }
+    if (FM.core.dd === id && FM.dropdown.uncertainOwner === id) {
+      // The card and its select share the lost-reply recovery path.
+      FM.dropdown.cancel();
+      return;
+    }
     var pending = FM.dropdown.pending;
     if (pending && pending.reopening && pending.id === id) { FM.dropdown.adopt(pending); }
     FM.core.dd = null; FM.core.player = null;
@@ -2992,6 +3026,7 @@ FM.player = {
   // drive a full screen refresh. No path: these are root choices.
   select: function (idx) {
     if (!FM.core.player || FM.core.player !== FM.core.dd || FM.dropdown.committing || FM.dropdown.pending) { return; }
+    if (FM.dropdown.uncertainOwner === FM.core.dd) { return; }
     // Inline leaves have no stable id after the panel is torn down. Commit
     // the card as the outgoing history/focus anchor before native navigation.
     var card = document.getElementById(FM.core.player);
@@ -3029,6 +3064,7 @@ FM.player = {
   // expand needs no close: the root session stays open and the abandoned child level is
   // popped by the next interaction (ResolveAndPop).
   subload: function (s, keys) {
+    if (FM.dropdown.uncertainOwner && FM.dropdown.uncertainOwner === FM.core.dd) { return; }
     var p = FM.dropdown.begin(s, keys);
     // One sub-select open at a time: collapse any other loaded sub-select and remove any
     // chained submenu selects left from a previous one.
@@ -3481,6 +3517,11 @@ FM.continuebtn = {
       var pressVisit = FM.core.captureVisit();
       var dropdownGeneration = FM.dropdown.gen;
       var searchIntent = FM.search.intent;
+      var menu = FM.core.dd;
+      function samePopup() {
+        return menu && menu === FM.core.dd && dropdownGeneration === FM.dropdown.gen
+          && searchIntent === FM.search.intent && pressVisit();
+      }
       FM.continuebtn.pending = true;
       FM.core.command('/continue/press' + (context ? '?context=' + encodeURIComponent(context) : ''), function (t) {
         if (!pressVisit()) { return; }
@@ -3490,7 +3531,7 @@ FM.continuebtn = {
             FM.continuebtn.refusal = { current: pressVisit, text: t, context: context };
             FM.core.say(t);
           }
-          if (context) { FM.core.refresh(); }
+          if (context && !samePopup()) { FM.core.refresh(); }
           return;
         }
         // The native command has closed popup sessions. Release their client
@@ -3500,6 +3541,17 @@ FM.continuebtn = {
           FM.core.abandonInteractionForScreenChange();
         }
         FM.core.refresh();
+      }).then(function (reply) {
+        // A refusal or lost reply may follow native popup teardown. Release
+        // the original session through its own close path and read the body
+        // after it settles. Do not touch a newly opened menu or replay Continue.
+        if (reply === '' || !samePopup() || FM.dropdown.committing || FM.search.committing) return;
+        var owner = document.getElementById(menu);
+        if (FM.search.is(owner)) FM.search.cancel(owner);
+        else {
+          FM.core.ddpend = true;
+          FM.dropdown.cancel(document.activeElement === owner);
+        }
       }).finally(function () {
         FM.continuebtn.pending = false;
       });
@@ -3987,17 +4039,28 @@ FM.msgview = {
 
   // Continue can replace the inbox in place or open the next email itself.
   // A recycled row id alone cannot identify the message that was focused.
+  // Include rows whose native action is temporarily unavailable. Their
+  // subject can be plain text even though the message is already present.
+  continueRows: function (buttons) {
+    var tables = new Set(Array.from(buttons, button => button.closest('table')));
+    var ids = new Set(), count = 0;
+    for (var table of tables) {
+      for (var row of table.querySelectorAll(':scope > tbody > tr')) {
+        count++;
+        if (row.hasAttribute('data-fm-message-id')) ids.add(row.getAttribute('data-fm-message-id'));
+      }
+    }
+    return { ids: ids, count: count };
+  },
+
   beginContinue: function () {
     var rows = document.querySelectorAll('table button[onclick^="FM.msgview.open"]');
     var active = document.activeElement;
     if (!rows.length || (!active.hasAttribute('data-fm-continue') && !Array.from(rows).includes(active))) return null;
-    var previous = new Set();
-    for (var button of rows) {
-      var row = button.closest('tr[data-fm-message-id]');
-      if (row) previous.add(row.getAttribute('data-fm-message-id'));
-    }
+    var inventory = FM.msgview.continueRows(rows);
+    var previous = inventory.ids, unresolved = inventory.count - previous.size;
     var origin = active.closest('tr[data-fm-message-id]');
-    return FM.msgview.advance = { owner: FM.msgview.returnScreen(FMTOKEN), previous: previous,
+    return FM.msgview.advance = { owner: FM.msgview.returnScreen(FMTOKEN), previous: previous, unresolved: unresolved,
       id: active.id, message: origin && origin.getAttribute('data-fm-message-id') };
   },
 
@@ -4028,6 +4091,19 @@ FM.msgview = {
     if (!first) return;
     var newest = first.getAttribute('data-fm-message-id');
     var arrived = !advance.previous.has(newest);
+    // A row may have been visible before Continue with its native identity
+    // still binding. A newly readable id alone is not proof of an arrival.
+    if (arrived && advance.unresolved) {
+      var inventory = FM.msgview.continueRows(rows);
+      var observed = inventory.ids;
+      var complete = observed.size === inventory.count && Array.from(advance.previous).every(id => observed.has(id));
+      var unknown = Array.from(observed).filter(id => !advance.previous.has(id));
+      arrived = complete && unknown.length > advance.unresolved;
+      if (complete && !arrived) {
+        for (var id of unknown) advance.previous.add(id);
+        advance.unresolved -= unknown.length;
+      }
+    }
     var target = FM.msgview.messageRow(rows, arrived ? newest : advance.message);
     if (!FM.core.canFocus(target)) return;
     if (target !== active) target.focus();

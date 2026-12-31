@@ -59,6 +59,28 @@ async function run() {
     await stream('open', '');
     await stream('screen', 'inbox');
     await body(inbox, 'inbox');
+    // The page shell stays in place. Repeated bodies should change its
+    // language only when a new language actually arrives.
+    await page.evaluate(() => {
+      window.languages = [];
+      const observer = new MutationObserver(records => {
+        for (const record of records) languages.push(record.oldValue);
+      });
+      observer.observe(document.documentElement, {attributeFilter:['lang'], attributeOldValue:true});
+    });
+    for (const [language, expected, writes] of [
+      ['en', 'en', 0], ['pt', 'pt', 1], ['pt', 'pt', 1], [null, 'pt', 1],
+      ['pt-BR', 'pt-BR', 2], ['pt-BR', 'pt-BR', 2], ['en', 'en', 3]
+    ]) {
+      await page.evaluate(() => FM.core.refresh());
+      const headers = {'X-FM-Token':'inbox', 'X-FM-History-Index':'4'};
+      if (language !== null) headers['X-FM-Language'] = language;
+      await reply('/body', inbox, headers);
+      await page.waitForFunction(() => !FM.core.refreshing);
+      const state = await page.evaluate(() => [document.documentElement.lang, languages.length]);
+      assert.deepEqual(state, [expected, writes], 'Language changes for ' + language);
+    }
+    assert.deepEqual(await page.evaluate(() => languages), ['en','pt','pt-BR']);
     await page.locator('#open').focus();
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');

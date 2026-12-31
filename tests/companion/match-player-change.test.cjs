@@ -835,3 +835,110 @@ test('a delayed player request carries its original screen through transport', a
   assert.equal(s.core.dd, null);
   assert.deepEqual(s.speech, []);
 });
+
+for (const path of ['return', 'collapse', 'cancel']) {
+  test('a new player session works after a lost selection and ' + path, async () => {
+    const s = setup();
+    s.dropdown.resolve(s.field);
+    const commit = s.dropdown.committing.promise;
+    s.calls[0].reject(new Error('Lost reply'));
+    await commit;
+    s.dropdown.resolve(s.field);
+    assert.equal(s.calls.length, 1);
+    if (path === 'return') {
+      s.core.abandonInteractionForScreenChange();
+      s.core.screenEventRevision += 2;
+    } else {
+      s.button.focus();
+      if (path === 'collapse') s.player.collapse('card');
+      else s.dropdown.cancel(true);
+      assert.equal(s.calls[1].url, '/dropdown/close?id=card');
+      s.calls[1].reply('Dropdown closed.');
+      await new Promise(setImmediate);
+      assert.equal(s.refreshes.length, 1);
+    }
+    const opened = s.calls.length;
+    s.button.focus();
+    s.player.open('card');
+    s.calls[opened].reply('<p>New options</p>');
+    await new Promise(setImmediate);
+    assert.equal(s.core.dd, 'card');
+    assert.equal(s.dropdown.uncertainOwner, null);
+    const next = { ...s.field };
+    s.document.activeElement = next;
+    s.dropdown.resolve(next);
+    assert.equal(s.calls.length, opened + 2);
+    const selection = s.dropdown.committing.promise;
+    s.calls[opened + 1].reply('Replacement selected');
+    await selection;
+    assert.equal(s.speech.at(-1), 'Replacement selected');
+  });
+}
+
+test('a lost player selection prevents another action on the same menu', async () => {
+  const s = setup();
+  s.dropdown.resolve(s.field);
+  const commit = s.dropdown.committing.promise;
+  s.calls[0].reject(new Error('Lost reply'));
+  await commit;
+  const leaf = s.player.select(0);
+  const other = s.player.subload(s.field, []);
+  const sent = s.calls.length;
+  for (const call of s.calls.slice(1)) call.reply('Menu unavailable');
+  await Promise.all([leaf, other]);
+  assert.equal(sent, 1);
+  assert.equal(s.core.dd, 'card');
+  assert.equal(s.dropdown.uncertainOwner, 'card');
+});
+
+for (const card of [true, false]) {
+  for (const outcome of ['played', 'refused', 'unavailable', 'changed-visit']) {
+    test('a queued playback settles the player view after ' + outcome + ' on ' + (card ? 'card' : 'table'), async () => {
+      const s = setup({ card });
+      s.dropdown.resolve(s.field);
+      const selection = s.dropdown.committing.promise;
+      const playback = s.core.requestText('/matchchord?digit=p&taps=1');
+      s.calls[0].reply(outcome === 'refused' ? 'The player change could not be confirmed.' : 'Replacement selected');
+      await selection;
+      assert.equal(s.calls.length, outcome === 'refused' ? 1 : 2);
+      assert.equal(s.core.dd, null);
+      assert.equal(s.core.player, null);
+      if (outcome !== 'refused') {
+        assert.equal(s.refreshes.length, 0, 'no body read may overtake the queued command');
+        if (outcome === 'changed-visit') s.core.screenEventRevision++;
+        s.calls[1].reply(outcome === 'unavailable' ? 'play pause unavailable' : 'resuming');
+      }
+      const reply = await playback;
+      assert.equal(s.calls.filter(call => call.url.startsWith('/dropdown/select')).length, 1);
+      if (outcome === 'refused') assert.match(reply, /could not be confirmed/);
+      assert.equal(s.refreshes.length, outcome === 'changed-visit' ? 0 : 1);
+    });
+  }
+}
+
+for (const [outcome, message] of [['played', 'resuming'], ['unavailable', 'play pause unavailable'], ['refused', 'The player change could not be confirmed.'], ['navigation', ''], ['lost', '']]) {
+  test('Alt+P leaves one authoritative read after a queued substitution and ' + outcome, async () => {
+    const s = setup();
+    s.button.matches = () => false;
+    const start = source.indexOf('FM.matchchord = {');
+    const end = source.indexOf('\n};', start);
+    vm.runInContext(source.slice(start, end + 3), s.context);
+    s.dropdown.resolve(s.field);
+    const selection = s.dropdown.committing.promise;
+    const key = { altKey: true, code: 'KeyP', preventDefault() {} };
+    assert.equal(s.context.FM.matchchord.key(key), true);
+    assert.equal(s.calls.length, 1);
+    s.calls[0].reply(outcome === 'refused' ? message : 'Replacement selected');
+    await selection;
+    if (outcome !== 'refused') {
+      assert.equal(s.refreshes.length, 0);
+      assert.equal(s.calls[1].url, '/matchchord?digit=p&taps=1');
+      if (outcome === 'lost') s.calls[1].reject(new Error('lost response'));
+      else s.calls[1].reply(message);
+    }
+    await new Promise(setImmediate);
+    assert.equal(s.refreshes.length, 1);
+    assert.equal(s.calls.length, outcome === 'refused' ? 1 : 2);
+    if (outcome === 'played' || outcome === 'unavailable') assert.equal(s.speech.at(-1), message);
+  });
+}

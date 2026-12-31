@@ -2894,7 +2894,8 @@ internal static class HtmlRenderer
         AppendSelectionButtons(sb, t, tablePath);
         var sections = FixtureScheduleSections.Build(t);
         if (sections == null)
-            RenderTableGrid(sb, t, tablePath, tableId);
+            RenderTableGrid(sb, t, tablePath, tableId, scheduleId:
+                Adapters.CalendarFixturePresentation.IsTable(t.Table) ? tableId : null);
         else
         {
             // A schedule can split into several tables. Anchor the first
@@ -2902,7 +2903,7 @@ internal static class HtmlRenderer
             string firstId = tableId;
             foreach (var section in sections)
             {
-                RenderTableGrid(sb, t, tablePath, firstId, section);
+                RenderTableGrid(sb, t, tablePath, firstId, section, tableId);
                 firstId = null;
             }
         }
@@ -2945,7 +2946,7 @@ internal static class HtmlRenderer
     }
 
     private static void RenderTableGrid(StringBuilder sb, ScreenWalker.TableItem t, string tablePath, string tableId,
-        FixtureScheduleSections.Section section = null)
+        FixtureScheduleSections.Section section = null, string scheduleId = null)
     {
         var rows = section?.Rows ?? t.Rows;
         string headerPath = tablePath;
@@ -2955,12 +2956,12 @@ internal static class HtmlRenderer
             var heading = LiveValues.AllocateId(headerPath + "|heading");
             sb.Append("<h3 id=\"").Append(heading).Append("\">").Append(ServerText.EscapeText(section.Title))
               .Append("</h3>");
-            StartTable(sb, tableId);
+            StartTable(sb, tableId, scheduleId);
             sb.Append(" aria-labelledby=\"").Append(heading).Append("\">");
         }
         else
         {
-            StartTable(sb, tableId);
+            StartTable(sb, tableId, scheduleId);
             if ((t.Caption ?? ShuffleDraftSurface.GroupTableName(t.Table)) is { } groupName)
                 sb.Append(" aria-label=\"").Append(ServerText.Escape(groupName)).Append("\"");
             sb.Append('>');
@@ -3113,10 +3114,11 @@ internal static class HtmlRenderer
           .Append("\" onclick=\"act('").Append(clearId).Append("')\">Clear selection</button></p>");
     }
 
-    private static void StartTable(StringBuilder sb, string tableId)
+    private static void StartTable(StringBuilder sb, string tableId, string scheduleId = null)
     {
         sb.Append("<table");
         if (tableId != null) sb.Append(" id=\"").Append(tableId).Append('"');
+        if (scheduleId != null) sb.Append(" data-fm-schedule=\"").Append(scheduleId).Append('"');
     }
 
     // The page controls for a table that has more than one page, or nothing at all. slot ("t"/"b")

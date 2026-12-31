@@ -274,6 +274,42 @@ async function run() {
       assert.equal(await page.evaluate(() => FM.core.dd), null);
       assert.equal(await page.evaluate(() => FM.dropdown.closing.size), 0);
     }
+    const withRibbon = '<h1>World</h1><p><select id="region" data-dd="1" aria-label="Region"><option>World</option></select></p>' +
+      '<button id="continue" type="button" data-fm-continue data-fm-command-context="continue:1" onclick="act(\'continue\')">Continue</button>';
+    const check = () => page.evaluate(() => ({
+      owner: FM.core.dd, commands: requests.map(r => r.url.split('?')[0])
+    }));
+    const scenarios = ['success','refused','interrupted','changed-close','new-menu','lost'];
+    for (const mode of scenarios) {
+      await page.evaluate(markup => { FM.core.abandonInteractionForScreenChange(); document.getElementById('fmroot').innerHTML = markup; }, withRibbon);
+      const base = (await urls()).length;
+      await open(base);
+      await page.keyboard.press('Alt+Enter');
+      assert.equal((await urls())[base + 2], '/continue/press?context=continue%3A1');
+      if (mode === 'new-menu') await page.evaluate(() => { FM.dropdown.gen++; });
+      if (mode === 'lost') await page.evaluate(i => requests[i].reject(new Error('lost')), base + 2);
+      else await reply(base + 2, mode === 'success' ? '' : mode === 'refused' ? 'continue not available' :
+        mode === 'interrupted' ? 'Continue could not be confirmed. Check the current screen before trying again.' :
+        'The previous Continue action is no longer available.');
+      await page.waitForFunction(() => !FM.continuebtn.pending, null, {timeout:2000});
+      const state = await check();
+      for (let i = base + 3; i < state.commands.length; i++) {
+        const route = state.commands[i];
+        await reply(i, route === '/body' ? withRibbon : route === '/dropdown/close' ? 'Dropdown closed.' : '');
+      }
+      if (state.commands.slice(base).includes('/dropdown/close')) {
+        await reply(state.commands.length, withRibbon);
+        await page.waitForFunction(() => !FM.core.refreshing, null, {timeout:2000});
+      }
+      const final = await check();
+      const commands = final.commands.slice(base);
+      const count = route => commands.filter(path => path === route).length;
+      assert.equal(count('/continue/press'), 1, mode);
+      assert.equal(count('/dropdown/close'), mode === 'success' || mode === 'new-menu' ? 0 : 1, mode);
+      assert.equal(count('/body'), mode === 'new-menu' ? 0 : 1, mode);
+      assert.equal(final.owner, mode === 'new-menu' ? 'region' : null, mode);
+      assert.equal(await region.getAttribute('data-loaded'), mode === 'new-menu' ? '1' : null, mode);
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: dropdown continuation, expand, collapse, cancellation and same-owner reopen');
   } finally {

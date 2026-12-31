@@ -95,6 +95,41 @@ async function run() {
     assert.equal(await page.locator('tbody tr').count(), 3);
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Previous page');
     assert.deepEqual(await page.evaluate(() => requests.map(r => r.url.split('?')[0])), ['/activate','/speak','/body']);
+    // The fixture number is the stable record key in this model. Filtering
+    // out the played fixtures changes ordinals, not the remaining identities.
+    const schedule = (item, selected) => body(item).replace(/<tr><td>Day (\d+)<\/td>/g, (text, ordinal) => {
+      const key = Number(ordinal) + (item.name === 'upcoming-only' ? 7 : 0);
+      return '<tr><td><input type="radio" name="schedule" id="fixture' + key +
+        '" aria-label="Fixture ' + key + '" ' + (key === selected ? 'checked' : '') + '>Day ' + ordinal + '</td>';
+    });
+    const mixed = cases.find(item => item.name === 'unknown-time');
+    const scheduleId = 'calendar-pager-table';
+    const scenarios = [
+      ['played-only', 8, 1, scheduleId], ['empty', 8, 0, scheduleId],
+      ['upcoming-only', 1, 8, scheduleId], ['page-two', 1, 51, scheduleId],
+      ['upcoming-only', 8, 8, 'fixture8'], ['pending', 1, 1, 'fixture1'],
+      ['played-only', 8, 1, 'matches'], ['played-only', 8, 1, ''],
+    ];
+    for (const [name, initial, selected, focused] of scenarios) {
+      const index = await page.evaluate(() => requests.length);
+      await page.evaluate(markup => { document.getElementById('fmroot').innerHTML = markup; }, schedule(mixed, initial));
+      await page.locator('#fixture' + initial).focus();
+      await page.evaluate(() => FM.core.refresh());
+      if (focused === 'matches') await page.locator('#matches').focus();
+      let markup = schedule(cases.find(item => item.name === name), selected);
+      if (!focused) markup = markup.replaceAll('data-fm-schedule=', 'data-other-schedule=');
+      await reply(index, markup);
+      await page.waitForFunction(() => !FM.core.refreshing, null, {timeout:2000});
+      assert.equal(await page.evaluate(() => document.activeElement.id), focused, name);
+      assert.deepEqual(await page.locator('input:checked').evaluateAll(inputs => inputs.map(input => input.id)),
+        selected ? ['fixture' + selected] : []);
+      if (focused === scheduleId) {
+        assert.equal(await page.locator('#' + scheduleId).getAttribute('tabindex'), '-1');
+        assert.equal(await page.locator('#' + scheduleId).getAttribute('data-fm-schedule'), scheduleId);
+      }
+      assert.equal(await page.evaluate(() => requests.length), index + 1);
+    }
+    console.log('Eight schedule transitions retained the selected record, current table or explicit user focus.');
     assert.deepEqual(errors, []);
     console.log('Page turn: 50 completed fixtures to three upcoming fixtures with no kick-off time, one activation.');
   } finally { await browser.close(); }

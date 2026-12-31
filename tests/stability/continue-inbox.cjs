@@ -16,7 +16,8 @@ const recycled = [['new',44],['first',11],['middle',22],['last',99]];
 async function run() {
   const browser = await chromium.launch({headless:true});
   try {
-    for (const mode of ['direct','recycled','modal','unchanged','elsewhere','button','reordered','unread','user','late','event-first','refused','other-screen','settle','repeat','held','held-late','held-modal','duplicate-pending','slow-reply','slow-modal','slow-user','expired','user-return']) {
+    for (const mode of ['direct','recycled','modal','unchanged','elsewhere','button','reordered','unread','user','late','event-first','refused','other-screen','settle','repeat','held','held-late','held-modal','duplicate-pending','slow-reply','slow-modal','slow-user','expired','user-return',
+      'missing-old', 'missing-old-settle', 'missing-old-retry', 'missing-old-new-arrival', 'missing-old-partial', 'missing-old-reorder', 'missing-old-button', 'missing-old-user', 'missing-old-duplicate', 'readonly', 'readonly-unbound', 'readonly-repeat', 'readonly-new', 'readonly-with-old', 'readonly-button', 'readonly-still', 'readonly-user', 'readonly-later']) {
       const page = await browser.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -47,8 +48,24 @@ async function run() {
       const active = () => page.evaluate(() => ({id:document.activeElement.id,
         message:document.activeElement.closest('tr')?.getAttribute('data-fm-message-id')}));
       if (mode === 'unread') await page.evaluate(() => document.getElementById('filter').setAttribute('aria-selected','true'));
+      if (mode.startsWith('readonly')) {
+        await page.evaluate(mode => {
+          const row = document.getElementById('first').closest('tr');
+          const button = row.querySelector('button');
+          button.replaceWith(document.createTextNode(button.textContent));
+          if (mode === 'readonly-unbound') row.removeAttribute('data-fm-message-id');
+          if (mode === 'readonly-with-old') document.getElementById('middle').closest('tr').removeAttribute('data-fm-message-id');
+        }, mode);
+      }
       await page.locator('#last').focus();
-      if (mode === 'button') {
+      if (mode.startsWith('missing-old')) {
+        await page.evaluate(() => {
+          const row = document.querySelector('#first').closest('tr');
+          row.removeAttribute('data-fm-message-id');
+          row.before(document.createComment('fm-provisional'));
+        });
+      }
+      if (mode === 'button' || mode === 'missing-old-button' || mode === 'readonly-button') {
         await page.locator('#continue').press('Enter');
         await deliver('/activate?id=continue', 'Activated Continue');
       } else {
@@ -70,7 +87,7 @@ async function run() {
         if (mode === 'refused') await deliver('/speak','');
       }
       if (mode === 'elsewhere') await page.locator('#filter').focus();
-      if (mode === 'user' || mode === 'slow-user') await page.keyboard.press('Shift+Tab');
+      if (mode === 'user' || mode === 'slow-user' || mode === 'missing-old-user' || mode === 'readonly-user') await page.keyboard.press('Shift+Tab');
       if (mode === 'user-return') {
         await page.keyboard.press('Shift+Tab');
         await page.keyboard.press('Tab');
@@ -97,7 +114,33 @@ async function run() {
         await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('restructure')));
       }
       if (mode === 'unread') await deliver('/body',inbox(current, 'unread'),'inbox',false);
-      await deliver('/body',inbox(current, mode === 'unread' ? 'unread' : 'all'),mode === 'other-screen' ? 'different' : 'inbox');
+      if (mode.startsWith('readonly')) {
+        let html = inbox(mode === 'readonly-new' || mode === 'readonly-with-old' ? withNew : initial);
+        if (mode === 'readonly-still' || mode === 'readonly-with-old') {
+          html = html.replace(/<button id="first"[^>]+>Subject 11<\/button>/, 'Subject 11');
+        }
+        await deliver('/body',html,'inbox');
+        if (mode === 'readonly-later' || mode === 'readonly-repeat') {
+          assert.equal((await active()).message, '33');
+          await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('restructure')));
+          await deliver('/body',inbox(mode === 'readonly-later' ? withNew : initial),'inbox');
+        }
+      } else if (mode.startsWith('missing-old') && mode !== 'missing-old-new-arrival') {
+        let first = inbox(initial);
+        if (mode === 'missing-old-partial') {
+          first = inbox([['first',11],['last',22],['moved',33]]).replace(' data-fm-message-id="22"', '');
+        }
+        if (mode === 'missing-old-duplicate') {
+          first = inbox([['first',11],['last',11],['middle',22],['moved',33]]);
+        }
+        if (mode === 'missing-old-reorder') first = inbox([['middle',22],['first',11],['moved',33]]);
+        await deliver('/body',first,'inbox');
+        if (mode === 'missing-old-settle' || mode === 'missing-old-retry') {
+          assert.equal((await active()).message, '33');
+          await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('restructure')));
+          await deliver('/body',inbox(mode === 'missing-old-retry' ? withNew : initial),'inbox');
+        }
+      } else await deliver('/body',inbox(current, mode === 'unread' ? 'unread' : 'all'),mode === 'other-screen' ? 'different' : 'inbox');
       if (mode === 'settle') {
         await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('restructure')));
         await deliver('/body',inbox([['other',55],['now',44],['new',33]]),'inbox');
@@ -113,7 +156,9 @@ async function run() {
       const commands = await page.evaluate(() => window.commands);
       assert.equal(commands.filter(url => url === '/continue/press' || url === '/activate').length, mode === 'repeat' ? 2 : 1);
       console.log(JSON.stringify({mode, landed, commands}));
-      const expected = {unchanged:'last', elsewhere:'filter', user:'middle', reordered:'moved', unread:'first',
+      const expected = {readonly:'last', 'readonly-unbound':'last', 'readonly-repeat':'last', 'readonly-still':'last', 'readonly-button':'continue', 'readonly-user':'middle', 'missing-old':'last', 'missing-old-settle':'last', 'missing-old-user':'middle',
+        'missing-old-button':'continue', 'missing-old-partial':'moved', 'missing-old-reorder':'moved',
+        'missing-old-duplicate':'moved', unchanged:'last', elsewhere:'filter', user:'middle', reordered:'moved', unread:'first',
         refused:'last', 'other-screen':'last', settle:'now', repeat:'next', 'slow-user':'middle', expired:'last', 'user-return':'last'};
       assert.equal(landed.id, expected[mode] || 'new', mode);
       if (mode === 'settle') assert.equal(landed.message, '44');

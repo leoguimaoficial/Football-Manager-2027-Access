@@ -22,6 +22,10 @@ Version 0.1.0 is the first public release.
 - Check whether playback and match settings are available before activating them. Recover the play or pause direction when a callback reports an error after the button changes.
 - Keep player menus, dropdowns, searches and date pickers on their original screen when another popup closes.
 - Keep Alt+Enter tied to the original Continue action when closing a menu changes the available action or starts processing.
+- Keep your place after Continue when an existing message finishes loading its identity or becomes available to open. Move to the new message once its arrival is confirmed.
+- Refresh the lineup after a substitution followed by Alt+P, including when playback reports a status. Recover the player menu after a lost reply.
+- Return focus to the Calendar table if a refresh removes the focused fixture. Keep the game’s current selection.
+- Recover the original menu and refresh the screen after a refused or interrupted Continue shortcut.
 - Verify the message in the reading pane after interrupted clicks and temporary read errors. Skip unavailable rows and cancel outdated history restores when another screen takes focus.
 - Check the current option and submenu before acting. Stop when closing a child menu replaces the parent or when the listed option has changed.
 - Confirm a newly opened match settings card after an interrupted Alt+M click. Report an uncertain result when the card cannot be verified.
