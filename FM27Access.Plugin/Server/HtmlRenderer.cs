@@ -3438,10 +3438,10 @@ internal static class HtmlRenderer
                     // row and column headers, which beats reciting another cell's value.
                     ddLabel = header;
                 }
-                if (cell.SlotPlayer != null)
+                if (cell.ControlSubject != null)
                 {
                     if (cell.PhaseSlot && ddLabel != header) ddLabel = JoinNonEmpty(header, ddLabel);
-                    ddLabel = JoinNonEmpty(ddLabel, cell.SlotPlayer);
+                    ddLabel = JoinNonEmpty(ddLabel, cell.ControlSubject);
                 }
                 // The squad-number editor has one identical Nº field per
                 // player. Use the same native name cell as row selection.
@@ -3522,7 +3522,7 @@ internal static class HtmlRenderer
                 //
                 // The commit is "select option N", not "flip whatever is there", so a repeated or
                 // replayed commit lands on the option the player named rather than toggling past it.
-                string segLabel = string.IsNullOrEmpty(header) ? elem.Text : header;
+                string segLabel = JoinNonEmpty(string.IsNullOrEmpty(header) ? elem.Text : header, cell.ControlSubject);
                 string segCurrent = elem.SegmentIndex >= 0 && elem.SegmentIndex < elem.SegmentOptions.Length
                     ? elem.SegmentOptions[elem.SegmentIndex]
                     : Speech.Degrade.Value("segmented cell: no active option");

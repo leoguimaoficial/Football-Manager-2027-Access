@@ -2,6 +2,23 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+The expanded xG and momentum cards had exposed the chart labels with
+no data table. The Walsall match at 8:10 showed the same two shots
+as the compact view, 0.04 and 0.02 for Arsenal. Both current periods
+matched the compact values of 0.65 and 1.00. Full cards used the club
+names. Closing each card restored focus and the original compact data.
+The club profiles, match statistics and return actions also passed.
+
+The match opposition editor had 100 controls across 20 player rows
+and 96 across 24 positions. All names now match their native row.
+The two tabs retained their controls on return. James Connolly's
+pressing menu opened and cancelled with focus. Always changed only
+that field. The inverse restored all 100 values. The position and
+player switch worked in both directions. Declining the discard retained
+the editor. Confirming discard returned to the match at 8:10.
+The 1,775 mod tests, seven script suites, 299 Companion tests, full
+client and dropdown fixtures, Release and both hash checks passed.
+
 The match set-piece view paired all ten attacking markers with their
 own numbered slots. Switching sides changed the taker from Rice to
 Saka. The original ten pairs returned on the inverse. The defensive

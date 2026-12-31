@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Expanded match charts show the shots and the momentum periods.
+  In-match opposition controls identify the player or position they affect.
 - Set-piece previews pair each shirt number with its assignment.
   Match penalties identify the players on the order controls, preserve
   focus after changes and skip unavailable players in bulk selection.

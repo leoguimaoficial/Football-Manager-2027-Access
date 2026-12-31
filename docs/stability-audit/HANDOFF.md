@@ -65,6 +65,11 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `7b8b0cfc-7d45-4546-9511-1fb235759be5` is paused at 8:10
+on Your Squad. The expanded match charts and both opposition tables passed.
+The third change left two substitutions available. Continue with the
+remaining changes and match reports. Use the fixture and formation captures
+when entering another match.
 Module `1d361132-7f34-4078-bfb8-790e8970aa5b` is on the paused
 dugout at 8:10 after cancelling the penalty editor. The initial order
 and set-piece preview inverses passed. Inspect the full dugout and

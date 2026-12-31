@@ -1,3 +1,15 @@
+## Expanded match charts and opposition instructions
+
+The live xGStoryCard and MatchMomentumCard place the legend after the
+chart in the datavalid branch. Use the native team names, the chart
+bindings and the displayed score and xG totals. Restrict live momentum
+to the periods drawn by the widget. The Data Hub and compact tiles keep
+their own legend layouts.
+
+MatchOppositionInstructionsTool has a player grid and a separate position
+grid. Use the name or position cell from the same row for the dropdowns
+and segmented control. Keep the original native values and indices.
+
 ## Set pieces and match penalties
 
 The FMSetPiecesPitchWidget binds each visible marker to a Player with

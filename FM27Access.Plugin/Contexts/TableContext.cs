@@ -1199,6 +1199,9 @@ internal sealed class TableContext : IContainerContext
         else if (_container.name == "InMatchplayertable"
             && ElementBridge.IsInPanel(_container, "MatchPenaltiesTool"))
             DescribePenaltyControls(rowModel);
+        else if (string.IsNullOrEmpty(_container.name)
+            && ElementBridge.IsInPanel(_container, "MatchOppositionInstructionsTool"))
+            DescribeOpponentInstructions(rowModel);
         else if (string.IsNullOrEmpty(_container.name) && ElementBridge.IsInPanel(_container, "ActionsList")
             && ElementBridge.IsInPanel(_container, "PortalMessageBindingRoot"))
         {
@@ -1228,13 +1231,29 @@ internal sealed class TableContext : IContainerContext
         return rowModel;
     }
 
+    private void DescribeOpponentInstructions(TableRow row)
+    {
+        var ids = _container.Cast<SI.Bindable.StreamedTable>().m_columnIDs;
+        if (ids?.Count != row.Cells.Count || ids.Count < 6 || ids[1] != "position") return;
+        bool positions = ids.Count == 6 && ids[2] == "marking-large";
+        bool players = ids.Count == 12 && ids[2] == "name" && ids[6] == "personalised-instructions"
+            && ids[8] == "marking";
+        if (!positions && !players) return;
+        var subject = positions ? FirstCellText(row.Cells[1]) : NameCellText(row.Cells[2]);
+        if (string.IsNullOrWhiteSpace(subject)) return;
+        for (int i = positions ? 2 : 6; i < ids.Count; i++)
+            if (row.Cells[i].Elements.Count == 1 && (row.Cells[i].Elements[0].IsDropdown
+                || row.Cells[i].Elements[0].IsSegmented))
+                row.Cells[i].ControlSubject = subject;
+    }
+
     private void DescribePenaltyControls(TableRow row)
     {
         var ids = _container.Cast<SI.Bindable.StreamedTable>().m_columnIDs;
         if (ids?.Count != row.Cells.Count || ids.Count < 4 || ids[1] != "picked-position"
             || ids[3] != "portrait-name" || NameCellText(row.Cells[3]) is not { Length: > 0 } player) return;
         var cell = row.Cells[1];
-        cell.SlotPlayer = player;
+        cell.ControlSubject = player;
         for (int i = 0; i < cell.Elements.Count; i++)
         {
             var action = cell.Elements[i];
@@ -1274,7 +1293,7 @@ internal sealed class TableContext : IContainerContext
         {
             var cell = row.Cells[i];
             if (cell.Elements.Count == 0 || !cell.Elements[0].IsDropdown) continue;
-            cell.SlotPlayer = columns.Slots == 1 ? row.SelectionLabel : player;
+            cell.ControlSubject = columns.Slots == 1 ? row.SelectionLabel : player;
             cell.PhaseSlot = columns.Slots == 2;
         }
     }
@@ -2067,7 +2086,7 @@ internal sealed class TableCell
 {
     public List<TableCellElement> Elements = new();
     public bool PlayerSwapFirst;
-    public string SlotPlayer;
+    public string ControlSubject;
     public bool PhaseSlot;
     // The squad "Inf" column's status flags, read off the game's ExpandingList rather than walked:
     // it parents only its first badge into the tree and builds the rest in a hover popup. Null when
