@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Changing the category in game bookmarks now confirms the actual
+  filter and keeps the correct option selected when you reopen the list.
 - Each preferred staff role now announces its job title and rating when
   you move between the choices in a staff report.
 - Mentoring groups now read the direction and strength of each player's

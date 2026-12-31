@@ -65,6 +65,11 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `978b3530-a1fe-4bfc-b7ee-0f1c793c8ca8` passed the five native
+bookmark filters and five pinned destinations. The read-only bar run
+is in `artifacts/native-audit-native-bookmarks-v.cjs`. Four Arsenal
+and Sunderland returns passed. Use the recruitment results on V for
+the next profile checks. Seed 6077 is running.
 Module `d360e928-5320-468d-a6fa-8fda90a86c4c` passed the 19 role
 selectors and six club history destinations. The coaching workload
 summary uses the native card button and the assignment footer in V.

@@ -2,6 +2,23 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Native bookmarks and club navigation
+
+The game applied the Suggested filter and showed six rows while the
+Companion reported an unconfirmed selection. The native index cleared
+after the event. The fixed reader verified all five filters, including
+the inverse to All. Suggested, Club, Recruitment and Squad showed 6,
+3, 8 and 2 entries. Two overlapping windows exposed 32 distinct native
+records. All five pinned destinations matched their native IDs, and
+reopening retained the exact bar. The test covered the native tabs,
+keyboard movement, menu cancellation and Alt+1 without editing pins.
+Seven axe checks, 1,799 mod checks, seven script suites, 300 Companion
+tests and Release passed.
+
+The club history link opened Arsenal. Four trips to Sunderland via SUN
+and back alternated Enter and Alt+[. Each restored the exact source
+control and original history slot. Three axe checks passed.
+
 ### Club history and staff roles
 
 The linked Arteta report originally exposed 19 generic Select radios.

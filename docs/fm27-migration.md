@@ -1,3 +1,12 @@
+## Native bookmark filters
+
+The bookmark popup's FiltersDropdown clears SelectedIndex after an
+actual choice. Resolve the position from the current RowData records.
+The selected PropertyValue and the ticked write-back record must agree
+on the category ID and DisplayValue. All has native ID -1. Require an
+unambiguous match in the current menu and the normal caption check.
+The native event runs only once.
+
 ## Preferred staff roles
 
 The two-column role tables in NonPlayerReport already pair the native

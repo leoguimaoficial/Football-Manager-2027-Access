@@ -20,9 +20,11 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
  async function foreground(){const raw=await read('var p=a.GetType("FM27Access.Plugin.FM27PanelCatalog").GetMethod("GetForegroundPanel",f).Invoke(null,null);var id=p.GetType().GetProperty("PanelID",f).GetValue(p,null);System.Console.WriteLine("UID|"+id.GetType().GetProperty("ID",f).GetValue(id,null));');const uid=raw.match(/UID\|(\d+)/)?.[1];assert.ok(uid,raw);return uid;}
  const labels=()=>page.getByRole('checkbox',{name:'Mostrar etiquetas de favoritos',exact:true});
  async function nativeChecked(){const id=await labels().getAttribute('id');const raw=await read('var sh=a.GetType("FM27Access.Plugin.Server.ServerHandles");var hs=(System.Collections.IDictionary)sh.GetField("_handles",f).GetValue(null);var h=hs["'+id+'"];var ad=h.GetType().GetField("El",f).GetValue(h);var el=(UnityEngine.UIElements.VisualElement)sh.GetMethod("NativeElement",f).Invoke(null,new object[]{ad});foreach(var aa in System.AppDomain.CurrentDomain.GetAssemblies()){var t=aa.GetType(el.GetIl2CppType().FullName);if(t==null)continue;var native=System.Activator.CreateInstance(t,new object[]{el.Pointer});System.Console.WriteLine("CHECKED|"+t.GetProperty("value",f).GetValue(native,null));break;}');assert.match(raw,/CHECKED\|(True|False)/);return raw.includes('CHECKED|True');}
- async function open(){await c.activate(page.getByRole('button',{name:/^(?:Game bookmarks|Favoritos)(?:, Alt I for more info)?$/}));await poll(()=>page.getByRole('tab',{name:'Barra de favoritos',exact:true}).count(),'native favorites popup');}
- async function bar(){const tab=page.getByRole('tab',{name:'Barra de favoritos',exact:true});if(await tab.getAttribute('aria-selected')!=='true')await c.activate(tab);}
- async function all(){const tab=page.getByRole('tab',{name:'Todos os favoritos',exact:true});if(await tab.getAttribute('aria-selected')!=='true')await c.activate(tab);}
+ const barTab=page.getByRole('tab',{name:/^Barra de (?:favoritos|marcadores)$/});
+ const allTab=page.getByRole('tab',{name:/^Todos os (?:favoritos|marcadores)$/});
+ async function open(){await c.activate(page.getByRole('button',{name:/^(?:Game bookmarks|Favoritos)(?:, Alt I for more info)?$/}));await poll(()=>barTab.count(),'native favorites popup');}
+ async function bar(){if(await barTab.getAttribute('aria-selected')!=='true')await c.activate(barTab);}
+ async function all(){if(await allTab.getAttribute('aria-selected')!=='true')await c.activate(allTab);}
  async function close(){await c.activate(page.getByRole('button',{name:'Close',exact:true}));assert.match(await c.fetchText('/bookmarkpopup?op=state'),/IsVisible=False/);}
  async function audit(name){const a=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();audits.push({name,violations:a.violations.map(v=>v.id)});assert.deepEqual(a.violations,[]);}
  async function find(identity){
@@ -54,7 +56,6 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   assert.equal(await page.getByRole('button',{name:'Move down: '+baselineRows.at(-1).caption,exact:true}).isDisabled(),true);await audit('Native favorite bar');
   checks.push('Native favorites use the original popup/tabs/table, named actions and genuine boundary availability, separately from Ctrl shortcuts');
 
-  const barTab=page.getByRole('tab',{name:'Barra de favoritos',exact:true}),allTab=page.getByRole('tab',{name:'Todos os favoritos',exact:true});
   await barTab.focus();await page.keyboard.press('ArrowRight');assert.equal(await allTab.evaluate(e=>e===document.activeElement),true);assert.equal(await barTab.getAttribute('aria-selected'),'true');
   await page.keyboard.press('Home');assert.equal(await barTab.evaluate(e=>e===document.activeElement),true);
   await page.keyboard.press('End');assert.equal(await allTab.evaluate(e=>e===document.activeElement),true);assert.equal(await barTab.getAttribute('aria-selected'),'true');
@@ -83,9 +84,11 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   await all();await c.dropdown('Todos');observations.filterChoices=await page.locator('select[data-loaded]').last().locator('option').allTextContents();await c.cancelDropdown();observations.filters=[];
   for(const choice of observations.filterChoices.filter(n=>n!=='Todos')){
    await c.dropdown(await page.getByRole('combobox').last().getAttribute('aria-label'));await c.choose(choice);
+   assert.equal(await page.getByRole('combobox').last().getAttribute('aria-label'),choice);
    const rows=await nativeRows();assert.ok(rows.every(r=>seen.has(r.identity)));observations.filters.push({choice,rows:rows.map(r=>r.identity)});
   }
   await c.dropdown(await page.getByRole('combobox').last().getAttribute('aria-label'));await c.choose('Todos');assert.equal(await module(),baseline);await audit('Native complete favorite list and filters');
+  assert.equal(await page.getByRole('combobox').last().getAttribute('aria-label'),'Todos');
   await c.dropdown('Favoritos');observations.options=await page.locator('select[data-loaded]').last().locator('option').allTextContents();await c.cancelDropdown();
   checks.push('All game-provided category filters work, native menu opens/cancels, and original full filter/membership are restored; reset is not executed');
 

@@ -14,6 +14,53 @@ internal static class NativeBookmarkSurface
 {
     internal const string WidgetName = "BookmarksPopupWidget";
 
+    // Selecting a bookmark category clears SelectedIndex even though the
+    // closed face, selected record and write-back binding agree. Match the
+    // category's own ID to the current menu order, including the All ID -1.
+    internal static int? FilterIndex(SI.Bindable.SIDropdown dropdown)
+    {
+        if (dropdown?.name != "FiltersDropdown"
+            || dropdown.SelectionValueBinding != "gameworldsubtabsandbookmarks.SelectedFilter"
+            || !FilterPopupSurface.Owns(dropdown, WidgetName)) return null;
+
+        var key = dropdown.m_selectionValueBindingKey;
+        var bindings = SI.Core.GameSubsystems.Get<SI.Bindable.BindingSubsystem>();
+        if (key.m_key == 0 || bindings == null || dropdown.m_choices?.Count != dropdown.ChoicesCount)
+            return -1;
+        var selected = BindingRecords.RecordOf(dropdown.SelectedValue);
+        var bound = BindingRecords.RecordOf(bindings.Get(ref key));
+        if (selected == null || bound == null || BindingRecords.FlagOf(BindingRecords.ReadField(bound, "Ticked")) != true)
+            return -1;
+        var current = FilterRecord(selected);
+        var id = BindingRecords.NumberOf(BindingRecords.ReadField(bound, "ID"));
+        var caption = BindingRecords.TextOf(BindingRecords.ReadField(bound, "DisplayValue"));
+        if (id == null || !double.IsFinite(id.Value) || current.Id != id || current.Caption != caption
+            || string.IsNullOrEmpty(caption)) return -1;
+
+        int index = -1;
+        for (int i = 0; i < dropdown.m_choices.Count; i++)
+        {
+            var choice = BindingRecords.RecordOf(dropdown.m_choices[i]);
+            var row = choice == null ? null : BindingRecords.RecordOf(BindingRecords.ReadField(choice, "RowData"));
+            if (row == null) return -1;
+            var candidate = FilterRecord(row);
+            if (candidate.Id == null || string.IsNullOrEmpty(candidate.Caption)) return -1;
+            if (candidate.Id != id && candidate.Caption != caption) continue;
+            if (candidate.Id != id || candidate.Caption != caption || index >= 0) return -1;
+            index = i;
+        }
+        return index;
+    }
+
+    private static (double? Id, string Caption) FilterRecord(SI.Core.Record row)
+    {
+        var value = BindingRecords.RecordOf(BindingRecords.ReadField(row, "PropertyValue"));
+        if (value == null) return (null, null);
+        var caption = BindingRecords.TextOf(BindingRecords.ReadField(row, "DisplayValue"));
+        if (caption != BindingRecords.TextOf(BindingRecords.ReadField(value, "DisplayValue"))) return (null, null);
+        return (BindingRecords.NumberOf(BindingRecords.ReadField(value, "ID")), caption);
+    }
+
     internal static string Title(SI.Bindable.SIFloatingPopupWidget widget)
     {
         if (widget?.name != WidgetName) return null;

@@ -447,7 +447,8 @@ internal class DropdownAdapter : PluginAdapterBase
     public int GetSelectedIndex()
     {
         var native = Element.TryCast<SI.Bindable.SIDropdown>();
-        var canonical = Server.NativeClauseSelection.CurrentIndex(native);
+        var canonical = Server.NativeClauseSelection.CurrentIndex(native)
+            ?? Server.NativeBookmarkSurface.FilterIndex(native);
         if (canonical.HasValue) return canonical.Value;
         var dropdown = GetDropdown();
         return (int)SIDropdownReflection.SelectedIndex.GetValue(dropdown);
@@ -553,7 +554,8 @@ internal class DropdownAdapter : PluginAdapterBase
             return _matchMentality.Read(dropdown);
         if (dropdown == null || dropdown.panel == null || dropdown.m_selectionValueBindingKey.m_key != key
             || !ElementBridge.IsVisibleInHierarchy(dropdown)) return (-1, null);
-        return (dropdown.SelectedIndex, ReadSelectionCaption(dropdown));
+        return (Server.NativeBookmarkSurface.FilterIndex(dropdown) ?? dropdown.SelectedIndex,
+            ReadSelectionCaption(dropdown));
     }
 
     // The live standings use the stage's display title on the closed face
@@ -635,7 +637,8 @@ internal class DropdownAdapter : PluginAdapterBase
     internal bool ConfirmSelection(int index, IReadOnlyList<string> valueChoices, out ulong valueKey)
     {
         var dropdown = GetDropdown();
-        var indexBefore = (int)SIDropdownReflection.SelectedIndex.GetValue(dropdown);
+        var indexBefore = Server.NativeBookmarkSurface.FilterIndex((SI.Bindable.SIDropdown)dropdown)
+            ?? (int)SIDropdownReflection.SelectedIndex.GetValue(dropdown);
         Speech.Log.Info($"[Dropdown] ConfirmSelection: requesting index {index}, current SelectedIndex={indexBefore}");
 
         valueKey = 0;
