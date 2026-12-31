@@ -1,3 +1,12 @@
+## Cup draws and prize-money cards
+
+The FixturesDrawn list beneath DrawnStageSetter uses the existing tie
+template. Read the competition and result from that row. The financial
+card's frames-transfer-budget-graphs wrapper owns the four charts and
+both breakdowns. Use the native text from each graph's own frame, including
+the nested OveralBalanceFrame. The original table caption and column
+action paths now carry their finance group.
+
 ## Post-match interview and player report
 
 On the player report reached from PostMatchTunnelInterviewPanel, check

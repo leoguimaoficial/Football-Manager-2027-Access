@@ -5863,7 +5863,8 @@ internal static class ScreenWalker
             try { chartSeries = FinanceChartReader.TryReadAll(el); }
             catch (Exception ex) { Log.Warn($"[AccessibilityServer] Date-plotted chart read failed: {ex.Message}"); }
             if (chartSeries != null && chartSeries.Count > 0)
-                items.Add(new ValueChartItem { Title = EnclosingHeading(items), Series = chartSeries, Chart = el });
+                items.Add(new ValueChartItem { Title = FinanceChartReader.CardTitle(el) ?? EnclosingHeading(items),
+                    Series = chartSeries, Chart = el });
             else
                 items.Add(new NoteItem { Text = Degrade.Unreadable + " chart" });
             return;
@@ -9976,7 +9977,8 @@ internal static class ScreenWalker
             Context = ctx,
             Headers = ctx.GetHeaders(),
             Caption = Adapters.CalendarFixturePresentation.TableCaption(table)
-                ?? Adapters.CompetitionStatsCategoryAdapter.ResultsTableLabel(table),
+                ?? Adapters.CompetitionStatsCategoryAdapter.ResultsTableLabel(table)
+                ?? FinanceChartReader.CardTitle(table),
             Path = ServerHandles.IdentityPath(table),
             MultiSelect = ctx.IsMultiSelect(),
         };

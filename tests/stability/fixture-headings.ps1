@@ -104,7 +104,11 @@ namespace FM27Access.Plugin.Server
             public string Caption = null;
         }
     }
-    static class ElementBridge { public static bool IsVisibleInHierarchy(VisualElement element) => true; }
+    static class ElementBridge
+    {
+        public static bool IsVisibleInHierarchy(VisualElement element) => true;
+        public static bool IsInPanel(VisualElement element, string name) => false;
+    }
     static class SetPieceTakers { public static bool TryRenderTable(StringBuilder sb, ScreenWalker.TableItem table) => false; }
     static class SetPieceFrequencies { public static bool TryRenderTable(StringBuilder sb, ScreenWalker.TableItem table) => false; }
     static class ShuffleDraftSurface { public static string GroupTableName(VisualElement table) => null; }
@@ -131,7 +135,8 @@ namespace FM27Access.Plugin.Server
         static int DisclosureColumnIndex(List<TableRow> rows) => -1;
         static bool IsBlankHeader(string text) => string.IsNullOrWhiteSpace(text);
         static int[] ColumnOrder(ScreenWalker.TableItem table) => table.DisplayOrder;
-        static void RenderHeader(StringBuilder sb, ScreenWalker.Header h, string path, int index) => sb.Append("<th scope=\"col\">").Append(h.Text).Append("</th>");
+        static void RenderHeader(StringBuilder sb, ScreenWalker.Header h, string path, int index, string group = null)
+            => sb.Append("<th scope=\"col\">").Append(h.Text).Append("</th>");
         static string AriaLabelAttr(string text) => text == null ? "" : " aria-label=\"" + ServerText.Escape(text) + "\"";
         static string RowLabel(TableRow row) => "";
         static string RowIdentity(TableRow row) => "";

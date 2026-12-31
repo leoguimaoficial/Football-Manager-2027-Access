@@ -3030,6 +3030,8 @@ internal static class HtmlRenderer
             // An order may be SHORTER than the header list (a gutter column left out), so it — not
             // the header count — decides how many columns render.
             int headerSlots = order != null ? order.Length : t.Headers.Count;
+            string group = t.Caption != null && ElementBridge.IsInPanel(t.Table, "frames-transfer-budget-graphs")
+                ? t.Caption : null;
             for (int i = 0; i < headerSlots; i++)
             {
                 int hc = order != null ? order[i] : i;
@@ -3040,7 +3042,7 @@ internal static class HtmlRenderer
                 // column is a real data column, not the selection column.
                 if (hc == selCol && IsBlankHeader(h.Text))
                     h.Text = "Selection";
-                RenderHeader(sb, h, headerPath, hc);
+                RenderHeader(sb, h, headerPath, hc, group);
             }
             sb.Append("</tr></thead>");
         }
@@ -3291,7 +3293,7 @@ internal static class HtmlRenderer
     // A column header. A header with a sort button becomes an activatable button so Enter dispatches
     // the game's own sort (universal: any column can be tried, the game decides whether it reorders);
     // aria-sort carries the real state and nothing more. A non-button header is plain text.
-    internal static void RenderHeader(StringBuilder sb, Contexts.TableHeader h, string tablePath, int index)
+    internal static void RenderHeader(StringBuilder sb, Contexts.TableHeader h, string tablePath, int index, string group = null)
     {
         var headerAdapter = h.HeaderButton == null ? null : new ColumnHeaderAdapter(h.HeaderButton);
         bool actionable = headerAdapter != null && (headerAdapter.HasPrimaryClick || h.HasContextMenu);
@@ -3311,6 +3313,8 @@ internal static class HtmlRenderer
               .Append("\" onclick=\"").Append(headerAdapter.HasPrimaryClick ? "act('" : "FM.contextmenu.open('")
               .Append(id).Append("')\"");
             if (ServerText.IsDisabled(headerAdapter)) sb.Append(" disabled");
+            if (group != null && !IsBlankHeader(h.Text))
+                sb.Append(" aria-label=\"").Append(ServerText.Escape(h.Text + ", " + group)).Append('"');
             if (described)
                 sb.Append(" aria-description=\"").Append(ServerText.Escape(h.Description)).Append('"');
             // The game's per-column options menu (insert / remove / replace column, view management),

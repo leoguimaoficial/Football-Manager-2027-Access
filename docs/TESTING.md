@@ -2,6 +2,28 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### September 16, 21:45, post-match messages
+
+The six unread items and the match report all returned to their own
+inbox rows. The native count reached zero. The Salmon fitness report,
+the eight rest options and the empty injury history opened. The rest
+menu was cancelled. Saka's praise conversation returned to Messages.
+The player acknowledged the praise and the response action disappeared.
+The in-memory changes followed the separate X save.
+
+The Bolton draw now identifies all 16 badges and eight fixture actions.
+The Arsenal–Bolton link reached the fourth round. Back restored that
+exact button and Escape returned to the draw message. The prize-money
+card previously labelled every graph with its subject. The four captions
+now match the balance, projections, income and expenses headings. The
+graphs kept 2, 32, 2 and 2 points. The income and expenditure tables kept
+17 and 21 rows, with eight separate sort names. Each Total sort changed
+only its own table in both directions. The first expenses test expected
+the initial unsorted order after two presses. The actual cycle alternates
+descending and ascending. The corrected inverse passed. The table and
+inbox checks, axe, 1,785 C# cases, seven script suites, 299 client cases
+and Release compilation passed.
+
 ### Final team talk and quick interview
 
 The final talk showed 20 reactions after the assistant's advice. The

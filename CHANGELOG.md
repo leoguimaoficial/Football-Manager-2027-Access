@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Cup draw messages name both clubs and their competitions. Prize-money
+  messages give each financial chart and table its own heading and name
+  the income and expenses sort controls separately.
 - Return from the player report opened in a post-match interview to the
   same question. The four attribute sort buttons identify their groups.
 - The latest results card confirms the detailed view and announces the

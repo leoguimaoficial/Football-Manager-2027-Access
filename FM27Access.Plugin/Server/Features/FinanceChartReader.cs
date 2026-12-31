@@ -29,6 +29,29 @@ namespace FM27Access.Plugin.Server;
 /// </summary>
 internal static class FinanceChartReader
 {
+    // A prize-money message embeds four charts and two breakdowns in
+    // one card. Its subject is not the caption for any of those series.
+    internal static string CardTitle(VisualElement element)
+    {
+        if (!ElementBridge.IsInPanel(element, "frames-transfer-budget-graphs")) return null;
+        var (frameName, titleName) = element.name switch
+        {
+            "OveralChart" => ("OveralBalanceFrame", "OveralBalanceText"),
+            "ProjectionChart" => ("ExpendituresTextFrame", "ProjectionsText"),
+            "FMLineChart_TotalIncome" or "IncomeTable" => ("IncomeTextFrame", "IncomeText"),
+            "FMLineChart_Expenditures" or "ExpendituresTable" => ("ExpendituresTextFrame", "ExpenditureText"),
+            _ => (null, null)
+        };
+        if (frameName == null || element.parent == null) return null;
+        var labels = NativeTreeQuery.All<SI.Bindable.SIText>(element.parent, titleName)
+            .Where(t => t.parent?.name == frameName
+                && (t.parent.parent?.Pointer == element.parent.Pointer
+                    || element.name == "OveralChart" && t.parent.parent?.name == "OveralFrame"
+                        && t.parent.parent.parent?.Pointer == element.parent.Pointer)
+                && ElementBridge.IsVisibleInHierarchy(t)).ToList();
+        return labels.Count == 1 ? ServerText.Clean(labels[0].text) : null;
+    }
+
     // One plotted point: the game's own x-axis label and the value formatted for display.
     internal readonly struct Point
     {

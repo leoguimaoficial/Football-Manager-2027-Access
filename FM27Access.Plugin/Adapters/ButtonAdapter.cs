@@ -483,7 +483,10 @@ internal class ButtonAdapter : PluginAdapterBase, FM27Access.Navigation.IButtonT
             && ElementBridge.IsInPanel(Element, "CompetitionFixturesTool");
         bool liveCup = ElementBridge.IsInPanel(Element, "cup-round")
             && ElementBridge.IsInPanel(Element, "LiveTableCard");
-        if (!fixtures && !liveCup) return null;
+        bool draw = ElementBridge.IsInPanel(Element, "FixturesDrawn")
+            && ElementBridge.IsInPanel(Element, "IsCupDraw")
+            && ElementBridge.IsInPanel(Element, "DrawnStageSetter");
+        if (!fixtures && !liveCup && !draw) return null;
         var row = ElementBridge.FindAncestorByTypeName(Element, "BindingRoot");
         if (row == null) return null;
         var strips = NativeTreeQuery.All<VisualElement>(row, "MainPart");

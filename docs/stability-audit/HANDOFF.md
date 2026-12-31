@@ -65,6 +65,13 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `fe523059-af13-4854-9efd-90dcfd44b1e8` is in Messages on X.
+The cup draw links, fitness drill-down, Saka conversation and all six
+finance tables passed. The post-match changes are in memory. Reload W
+using its exact file to qualify the two entrance formations. Use
+`artifacts/native-audit-tabs4.cjs` for later V tab coverage and
+`artifacts/native-audit-dropdowns.cjs --reuse-shared-navigation`
+for the native menu sweep. The drivers verify the disposable save hash.
 Module `f23a6899-aa58-4b73-8666-cdf3013aba73` reached Messages after
 the final talk and interview. The interview player link now returns to
 the same question. A disposable X checkpoint preserves September 16
