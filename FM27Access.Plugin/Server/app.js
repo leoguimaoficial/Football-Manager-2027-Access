@@ -235,6 +235,23 @@ FM.core = {
   historyMove: null,
   historyFocus: null,
   nativeReturn: null,
+  restoreArticleLink: function () {
+    // FMPedia's own Back changes the article within the same native
+    // history entry. Only the related link for the article just left
+    // can take focus, and only while the original toolbar owns it.
+    var origin = FM.core.nativeReturn;
+    if (!origin || !origin.article || origin.article === document.title) { return; }
+    var toolbar = document.getElementById(origin.id);
+    if (Date.now() > origin.until || origin.from !== FM.core.historyIndex
+        || FM.core.screenIdentity(origin.token) !== FM.core.screenIdentity(FMTOKEN)
+        || !toolbar || !toolbar.hasAttribute('data-fm-article-back')) { return; }
+    var links = Array.prototype.filter.call(document.querySelectorAll('#fmroot button[data-fm-article-link]'),
+      function (link) { return link.textContent.trim() === origin.article; });
+    if (links.length !== 1 || !FM.core.canFocus(links[0])
+        || (document.activeElement !== toolbar && document.activeElement !== document.body)) { return; }
+    FM.core.nativeReturn = null;
+    links[0].focus();
+  },
   confirmNativeArrival: function (index) {
     var origin = FM.core.nativeReturn;
     if (!origin || Date.now() > origin.until || index <= origin.from) { return null; }
@@ -1325,6 +1342,7 @@ FM.core = {
         FM.msgview.restoreHistoryReturn(restoredMessage);
       }
       FM.core.runAfterRefresh();
+      FM.core.restoreArticleLink();
       FM.core.refreshing = false;
       if (FM.core.historyReady) {
         var historyWaiters = FM.core.historyWaiters;
@@ -1665,6 +1683,7 @@ FM.core = {
         until: Date.now() + 25000 };
     var origin = FM.core.nativeReturn;
     if (origin && origin.id) {
+      if (control && control.hasAttribute('data-fm-article-back')) { origin.article = document.title.trim(); }
       FM.core.rememberHistoryFocus(origin.from, origin.token, origin.id, origin.message, origin.returnState);
     }
   },

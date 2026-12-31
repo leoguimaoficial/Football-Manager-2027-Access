@@ -1,3 +1,11 @@
+## Related FMPedia articles
+
+The section toolbar's previous button changes the article without moving
+the menu history. Keep its original command. Restore only the unique
+native related link matching the previous article title, while the same
+history position and section still own the return. Another user choice
+cancels the pending focus.
+
 ## Controller settings and gameplay preferences
 
 The selectedKey fields in the controller preferences display an image

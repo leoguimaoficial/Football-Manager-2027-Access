@@ -14,6 +14,45 @@ function create(realRefresh=false){
  context.hasMsgView=token=>token.includes('msgview:');
  return{context,core,timers,feedback,logs,get reads(){return reads;},advance(value){now=value;},land(index=7){core.historyIndex=index;core.historyReady=true;core.refreshing=false;const waiters=core.historyWaiters;core.historyWaiters=[];waiters.forEach(f=>f());},expire(){for(const[id,timer]of timers)if(timer.at<=now){timers.delete(id);timer.fn();}}};
 }
+test('FMPedia Back restores only a unique related link on the original history slot',()=>{
+ const {core,context,advance}=create();
+ const toolbar={id:'previous',hasAttribute:name=>name==='data-fm-article-back'};
+ const link={textContent:'Tutoria',disabled:false,tabIndex:0,getAttribute:()=>null,getClientRects:()=>[{}],
+  focus(){context.document.activeElement=this;}};
+ const body={};
+ let links=[link];
+ context.document={title:'Tutoria',body,activeElement:toolbar,getElementById:id=>id===toolbar.id?toolbar:null,
+  querySelector:()=>null,querySelectorAll:()=>links};
+ context.FMTOKEN='article\x1fnames:1';
+ core.rememberNativeAction(toolbar.id);
+ core.restoreArticleLink();
+ assert.equal(context.document.activeElement,toolbar,'The old article is still on screen');
+ context.document.title='Treino';
+ context.FMTOKEN='article\x1fnames:2';
+ links=[link,link];
+ core.restoreArticleLink();
+ assert.equal(context.document.activeElement,toolbar,'Ambiguous links cannot take focus');
+ links=[link];
+ core.historyIndex=9;
+ core.restoreArticleLink();
+ assert.equal(context.document.activeElement,toolbar,'A different history entry retains its focus');
+ core.historyIndex=8;
+ context.document.activeElement={};
+ core.restoreArticleLink();
+ assert.notEqual(context.document.activeElement,link,'A later choice owns the cursor');
+ context.document.activeElement=toolbar;
+ core.restoreArticleLink();
+ assert.equal(context.document.activeElement,link);
+ assert.equal(core.nativeReturn,null);
+ context.document.activeElement=toolbar;
+ context.document.title='Tutoria';
+ core.rememberNativeAction(toolbar.id);
+ context.document.title='Treino';
+ advance(25001);
+ core.restoreArticleLink();
+ assert.equal(context.document.activeElement,toolbar,'Expired returns cannot steal focus');
+});
+
 test('confirmed menu opens stay silent and failed menu opens remain audible',()=>{
  const s=create();
  assert.equal(s.core.actResult('Opened menu'),false);

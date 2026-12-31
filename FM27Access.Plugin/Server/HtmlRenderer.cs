@@ -1921,6 +1921,15 @@ internal static class HtmlRenderer
             sb.Append(" data-fm-conversation-answer");
         if (el is Adapters.ButtonAdapter dutyAction && IsResponsibilityFooter(dutyAction.BackingElement))
             sb.Append(" data-fm-responsibility-footer");
+        if (el is Adapters.ButtonAdapter article && ElementBridge.IsInPanel(article.BackingElement, "FMpediaSectionScreen"))
+        {
+            var button = article.BackingElement;
+            if (button.name == "previous_section_button")
+                sb.Append(" data-fm-article-back");
+            else if (button.name == "buttons-button-navigation-default"
+                && ScreenWalker.FindDescendantNamed(button, "section_name_text") != null)
+                sb.Append(" data-fm-article-link");
+        }
         if (el is Adapters.ButtonAdapter historyButton
             && historyButton.BackingElement.name is "BackButton" or "ForwardButton"
             && ElementBridge.IsInPanel(historyButton.BackingElement, "OverviewTitleBar"))

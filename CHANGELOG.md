@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- FMPedia now restores keyboard focus to the related article link when
+  you use its Back button within a section.
 - Controller preferences now announce the current button and every
   choice, including the default marker. Gameplay preferences distinguish
   continuation frequency from each section's starting page.

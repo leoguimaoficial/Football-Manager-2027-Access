@@ -2,6 +2,28 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### FMPedia and navigator regression
+
+The original FMPedia Back left focus on its toolbar when an article
+changed within the same history slot. All ten categories exposed 173
+related links. The first article in every category and the two remaining
+training articles returned to their exact links. Forward and a second
+Back also passed on Mentoring. The client test covers ambiguous links,
+other history slots, later focus and expired returns. Both Credits pages
+and their inverse retained the original text.
+
+The complete navigator pass on module
+`43e976e3-55f1-4e6f-95ac-1a06f8b5730a` matched all 173 native tree
+entries and 143 enabled destination and context pairs. All 12,464
+controls and 246 tables were inventoried, with 12,123 registrations
+and 5,598 availability comparisons. All 143 native observations were
+coherent. There were no duplicate IDs, generic Select actions, axe
+violations or request failures. The original sweep had 361 generic
+selectors. These counts describe the visible pages, including repeated
+controls on different routes. The controlled browser journey at seed
+6088 completed 4,200 transitions, 2,916 expected actions and 443
+injected faults in 2,400.011 seconds.
+
 ### Installer regression checks
 
 The standalone refresh test used 1.0.6 as a future update after the
