@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Season previews identify the team, award winners include the season
+  and player, and rankings identify the competition and country.
 - National team and competition headers group each fixture in one table
   row. The previous and next fixture buttons have distinct names from
   the history controls.

@@ -1299,10 +1299,42 @@ internal sealed class TableContext : IContainerContext
             }
         }
 
+        if (label == null && ids.Count is 5 or 6)
+            label = CompetitionDisclosureLabel(row);
         if (string.IsNullOrWhiteSpace(label)) return;
         selector.ToggleLabel = label;
         row.Cells[0].Elements[0] = selector;
         row.SelectionLabel = label;
+    }
+
+    private string CompetitionDisclosureLabel(TableRow row)
+    {
+        var ids = _container.Cast<SI.Bindable.StreamedTable>().m_columnIDs;
+        if (ids[0] == "selection-column" && ids[1] == "position" && ids[2] == "team"
+            && ElementBridge.IsInPanel(_container, "CompetitionSeasonPreviewCard"))
+            return NameCellText(row.Cells[2]);
+        if (ids[0] != "default-selection-column") return null;
+
+        // A player may win the award in several seasons, and competitions
+        // in different nations can share the same name.
+        if (ids[1] == "date" && ids[2] == "team" && ids[3] == "winner"
+            && _container.parent?.name == "PreviousAwardsList"
+            && ElementBridge.IsInPanel(_container, "CompetitionSiteAboutAwardWinnersCard"))
+        {
+            var date = FirstCellText(row.Cells[1]);
+            var winner = NameCellText(row.Cells[3]);
+            return string.IsNullOrWhiteSpace(date) || string.IsNullOrWhiteSpace(winner)
+                ? null : date + ", " + winner;
+        }
+        if (ids[1] == "pos" && ids[2] == "prev" && ids[3] == "name" && ids[4] == "nation"
+            && ElementBridge.IsInPanel(_container, "CompetitionAboutRankingsCard"))
+        {
+            var league = NameCellText(row.Cells[3]);
+            var nation = NameCellText(row.Cells[4]);
+            return string.IsNullOrWhiteSpace(league) || string.IsNullOrWhiteSpace(nation)
+                ? null : league + ", " + nation;
+        }
+        return null;
     }
 
     private void DescribeOpponentInstructions(TableRow row)
@@ -1425,6 +1457,9 @@ internal sealed class TableContext : IContainerContext
                     var reference = Server.BindingRecords.ReferenceIdentity(
                         binding?.Get()?.TryCast<SI.Interop.InteropReference>());
                     if (reference != null) return reference;
+                    if (_container.parent?.name == "PreviousAwardsList"
+                        && ElementBridge.IsInPanel(_container, "CompetitionSiteAboutAwardWinnersCard"))
+                        return AwardIdentity(binding);
                     // Only the demonstrated taker component has the type/side
                     // schema. Other inline rows (including team-talk reactions)
                     // retain their own actual player/team reference context.
@@ -1434,6 +1469,27 @@ internal sealed class TableContext : IContainerContext
                 }
         }
         return null;
+    }
+
+    // An award edition binds a list of placing records. The same person
+    // can win more than once. Require the edition and the first winner's
+    // actual references, even when the list has scrolled past that row.
+    private static string AwardIdentity(SI.Core.TypedValue binding)
+    {
+        var record = Server.BindingRecords.RecordOf(binding);
+        if (record == null) return null;
+        var season = Server.BindingRecords.TextOf(Server.BindingRecords.ReadField(record, "DisplayString"));
+        var winners = Server.BindingRecords.ListOf(Server.BindingRecords.ReadField(record, "Winners"));
+        if (string.IsNullOrWhiteSpace(season) || winners == null || winners.Count == 0
+            || Server.BindingRecords.NumberOf(Server.BindingRecords.ReadField(record, "WinnersCount")) != winners.Count)
+            return null;
+        var winner = Server.BindingRecords.RecordOf(winners[0]);
+        if (winner == null) return null;
+        var player = Server.BindingRecords.PersonOf(Server.BindingRecords.ReadField(winner, "Person"));
+        var team = Server.BindingRecords.TeamOf(Server.BindingRecords.ReadField(winner, "Team"));
+        var personId = Server.BindingRecords.ReferenceIdentity(player);
+        var teamId = Server.BindingRecords.ReferenceIdentity(team);
+        return personId == null || teamId == null ? null : "award|" + season + "|" + personId + "|" + teamId;
     }
 
     // Called after realizing the row in the SAME main-thread dispatch as its

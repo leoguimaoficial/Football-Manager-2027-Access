@@ -1,3 +1,13 @@
+## Competition selections
+
+Use the preview's team column, the award's season and winner, and
+the ranking's competition and nation only on the matching native
+column layouts. An award edition binds its winners inside a list. The
+first winner's person and team references plus the native edition
+distinguish repeat winners. Check the complete native winner count and
+retain the existing realization and identity checks when a row has
+scrolled out of the visible window.
+
 ## Site fixture headers
 
 The national team header uses TodaysFixturesList with a competition

@@ -65,6 +65,11 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `d0e15b3b-943f-455f-8377-b4e761a8d836` is on V. The competition
+sweep passed 68 native paths. The 370 selector comparisons and actual
+selection checks are in `artifacts/native-audit-competition-*.json`.
+Seed 6066 completed its hour. Continue with league statistics, finance,
+holiday and additional roster checks. Seed 6055 is still running.
 Module `16a4714b-33b6-45d3-860b-0a4d2b3bea6e` passed the ten World
 routes and their returns. The two Chelsea sites show their own leagues.
 National and competition fixtures use separate native layouts. Inspect

@@ -2,6 +2,28 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Competition navigation and award history
+
+All 68 enabled navigation paths across the Premier League, Champions
+League, FA Cup, Carabao Cup and Community Shield passed 136 axe checks
+and 68 exact returns. This included 19 native panels and 184 tables at
+the destinations. The native return can rebuild a binding. The test
+compares the actual history slot and panel with the original focus.
+
+The season preview, two award lists and five ranking views contained
+370 generic selectors. The corrected names were unique within each table.
+All cells, links, checked states and groups matched their initial captures.
+The Premier League preview selected Man City. The 2024–2025 Mohamed Salah
+award and its inverse to 2025–2026 Bruno Fernandes confirmed the complete
+names and retained focus after the game scrolled to the selected rows.
+The 50-row first page, 30-row final page and return matched all 80 seasons.
+The ranking selection confirmed Serie A and Italy. The 1,799 mod checks,
+seven script suites, 300 Companion tests and Release build passed.
+
+The controlled 24-worker dispatcher workload at seed 6066 ran for
+3,600.021 seconds with 2,627,016 of 2,627,016 expected executions and
+zero pending operations.
+
 ### World navigation and site fixtures
 
 Ten destinations opened from the retained World tree and returned to
