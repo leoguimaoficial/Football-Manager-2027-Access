@@ -1,3 +1,11 @@
+## Portal messages return
+
+The native Messages ribbon can open the full inbox from the Portal and
+display a message in that new panel. Follow only this transition under
+the same career shell. Use the opened pane's message identity and the
+destination owner for the existing return path. An intermediate inbox
+may arrive first. Explicit user navigation cancels the pending return.
+
 ## Active empty player form
 
 The native `NoMatches` branch can contain a single dash for an actual

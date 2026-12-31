@@ -41,6 +41,10 @@ started on client `97dd200`, seed 6011, in
 `artifacts/native-audit-journey6011.log`. It overlaps the native session.
 The next native check is the Continue command from an older inbox row
 in the disposable career. See `artifacts/native-audit-continue.cjs`.
+The September 13 session reached 20:45 in memory. The Portal-to-Messages
+return fix passed with Enter and Space in module
+`a859f37e-0f56-436b-ab55-57383fc17db4`. The current inbox has three unread
+messages. See the new testing entry. The controlled journey is still running.
 Keep the original save hashes and close both processes at completion.
 
 ## Previous controlled campaign

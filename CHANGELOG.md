@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Closing a message opened by the Portal's Messages button now returns
+  keyboard focus to that message in the full inbox.
 - Tactics now identifies the Form report when a player's rating cell
   contains only a dash.
 - Switching between Detailed and Summary in Individual Training keeps

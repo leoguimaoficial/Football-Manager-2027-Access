@@ -17,6 +17,7 @@ async function run() {
   const browser = await chromium.launch({headless:true});
   try {
     for (const mode of ['direct','recycled','modal','unchanged','elsewhere','button','reordered','unread','user','late','event-first','refused','other-screen','settle','repeat','held','held-late','held-modal','duplicate-pending','slow-reply','slow-modal','slow-user','expired','user-return',
+      'portal-modal', 'portal-intermediate', 'portal-user', 'portal-foreign',
       'missing-old', 'missing-old-settle', 'missing-old-retry', 'missing-old-new-arrival', 'missing-old-partial', 'missing-old-reorder', 'missing-old-button', 'missing-old-user', 'missing-old-duplicate', 'readonly', 'readonly-unbound', 'readonly-repeat', 'readonly-new', 'readonly-with-old', 'readonly-button', 'readonly-still', 'readonly-user', 'readonly-later']) {
       const page = await browser.newPage();
       const errors = [];
@@ -64,6 +65,28 @@ async function run() {
           row.removeAttribute('data-fm-message-id');
           row.before(document.createComment('fm-provisional'));
         });
+      }
+      if (mode.startsWith('portal-')) {
+        await page.evaluate(() => { FMTOKEN = 'shell\x1f989379584#binding:1'; });
+        await page.locator('#continue').press('Enter');
+        await deliver('/activate?id=continue', 'Activated Messages');
+        const target = (mode === 'portal-foreign' ? 'other' : 'shell') + '\x1f3199626752#binding:2';
+        if (mode === 'portal-intermediate' || mode === 'portal-user') {
+          await deliver('/body',inbox(withNew),target);
+          if (mode === 'portal-user') await page.keyboard.press('Tab');
+          await page.evaluate(() => FMES.dispatchEvent(new MessageEvent('restructure')));
+        }
+        await deliver('/body',modal(33),target+'\x1fmsgview:open');
+        const expected = mode === 'portal-foreign' || mode === 'portal-user' ? null : '33';
+        assert.equal(await page.evaluate(() => FM.msgview.returnMessageId),expected,mode);
+        await page.keyboard.press('Escape');
+        await deliver('/message/close','');
+        await deliver('/body',inbox(withNew),target);
+        if (expected) assert.equal((await active()).message,expected,mode);
+        assert.equal(await page.evaluate(() => commands.filter(url=>url==='/activate').length),1);
+        assert.deepEqual(errors, []);
+        await page.close();
+        continue;
       }
       if (mode === 'button' || mode === 'missing-old-button' || mode === 'readonly-button') {
         await page.locator('#continue').press('Enter');

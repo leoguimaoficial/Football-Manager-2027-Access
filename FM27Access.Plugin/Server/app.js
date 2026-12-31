@@ -4101,7 +4101,14 @@ FM.msgview = {
   restoreContinue: function () {
     var advance = FM.msgview.advance;
     if (!advance || !advance.accepted) return;
-    if (Date.now() > advance.until || FM.msgview.returnScreen(FMTOKEN) !== advance.owner) {
+    var destination = FM.msgview.returnScreen(FMTOKEN);
+    // The Portal ribbon opens the full Messages panel before its reading
+    // pane. Only that specific transition under the same career shell can
+    // carry the return to the message identified by the native pane.
+    var portal = /^(.*\x1F)?989379584#binding:[^\x1F]+$/.exec(advance.owner);
+    var inbox = /^(.*\x1F)?3199626752#binding:[^\x1F]+$/.exec(destination);
+    var fromPortal = portal && inbox && portal[1] === inbox[1];
+    if (Date.now() > advance.until || (destination !== advance.owner && !fromPortal)) {
       FM.msgview.advance = null;
       return;
     }
@@ -4110,11 +4117,12 @@ FM.msgview = {
       if (!close) return;
       FM.msgview.advance = null;
       FM.msgview.returnMessageId = close.getAttribute('data-fm-message-view-id');
-      FM.msgview.unreadSourceToken = advance.owner;
+      FM.msgview.unreadSourceToken = destination;
       FM.msgview.unreadRowIndex = 0;
       FM.msgview.refreshAfterClose = true;
       return;
     }
+    if (fromPortal) return;
     var active = document.activeElement;
     if (active !== document.body && active.id !== advance.id) {
       FM.msgview.advance = null;

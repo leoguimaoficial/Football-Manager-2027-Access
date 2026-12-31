@@ -28,6 +28,18 @@ button focus. The live message pager also refused stale commands and
 restored the original newest message. Its test now reads the current
 pressed button as well as the earlier tab form of the All filter.
 
+From the eleventh visible inbox row, one Alt+Enter advanced September 12
+17:15 to September 13 20:45. The Portal showed ten unread messages. The
+Messages ribbon opened a native message in the full inbox. Escape
+initially lost the origin or landed on the navigation tree. With the
+correction, Enter and Space on the Portal each opened the expected next
+message and Escape restored its exact subject. A separate selection from
+the unread filter returned to the current full list after native reading.
+The four added browser cases covered a direct pane, an intermediate
+inbox, a later user choice and a different career shell. All 46 Continue
+cases, 33 message checks, 298 Companion tests, the inbox browser run and
+Release build passed.
+
 The Tactics form column showed three buttons containing only a dash.
 The native NoMatches branch was visible for Mitchell, Timber and Saliba.
 All three now include the native column caption. The original 31 rows
