@@ -2,6 +2,23 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### World navigation and site fixtures
+
+Ten destinations opened from the retained World tree and returned to
+the exact Portal dropdown. Twenty axe checks passed. Both Chelsea
+routes showed the corresponding competition in the native header and
+content. The other clubs were F.C. Andorra, Dijon Football Côte-d'Or
+and Blu-neri Milano. Europa, Portugal, the Brazilian men's team,
+the Portuguese women's team and BWSL also passed.
+
+The national headers contained three Brazilian and four Portuguese
+fixtures. The BWSL header showed 24 rows, ten completed with scores and
+14 with kickoff times. Both scroll arrows were native list commands,
+separate from history. Their keyboard activations kept the full set of
+rows. The London City 1–2 Man Utd match link opened the actual report
+and Back restored the exact link and all 24 rows. All 1,799 mod checks,
+seven script suites, 300 Companion tests and Release compilation passed.
+
 ### Returning from a view submenu
 
 The native folder callback advanced the internal index to the folder

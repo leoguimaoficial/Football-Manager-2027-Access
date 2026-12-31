@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- National team and competition headers group each fixture in one table
+  row. The previous and next fixture buttons have distinct names from
+  the history controls.
 - Returning from a submenu in squad views, tactics or the transfer
   centre now announces the active view and reopens on its option.
 - Row selectors now identify their player, staff member or formation. Job

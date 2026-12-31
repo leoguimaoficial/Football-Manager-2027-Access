@@ -468,6 +468,7 @@ internal class ButtonAdapter : PluginAdapterBase, FM27Access.Navigation.IButtonT
     private string ScopedNativeLabel() => (Element.name == "CellButton" ? CalendarFixturePresentation.ResultButtonLabel(Element) : null)
         ?? (Element.name is "QuickFlickUp" or "QuickFlickDown" ? CalendarFixturePresentation.TeamSwitcherLabel(Element) : null)
         ?? CompetitionStructureLabel()
+        ?? Server.FM27FormTable.FixtureScrollLabel(Element)
         ?? CupFixtureLabel()
         ?? AgentOfferLabel()
         ?? Server.ShuffleDraftSurface.ButtonLabel(Element)

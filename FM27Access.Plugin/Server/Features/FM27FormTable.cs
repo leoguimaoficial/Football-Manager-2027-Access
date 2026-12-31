@@ -29,6 +29,8 @@ internal static class FM27FormTable
         if(element.name=="PlayerRatings")return TryFixtureRatings(element,walk);
         if(element.name=="StreamedObjectList_Fixtures")return TryFixtures(element,walk);
         if(CompetitionFixtureTable.IsFixtureList(element))return CompetitionFixtureTable.TryBuild(element,walk);
+        if (element.GetIl2CppType().Name == "StreamedObjectList" && SiteFixtureOwner(element) != null)
+            return TrySiteFixtures(element, walk);
         if(element.GetIl2CppType().Name=="StreamedObjectList")return TryCareerSeasons(element,walk)??TryFacts(element,walk);
         if(element.name is not("Attributes" or "Positions" or "Other"))return null;
         var header=Named(element,"Header");if(header==null)return null;
@@ -327,6 +329,90 @@ internal static class FM27FormTable
     // The compact competition-fixture row draws four aligned cells but keeps
     // club/nation navigation inside them. Reuse live form cells rather than
     // flattening links into the report tile's read-only string grid.
+    private static VisualElement SiteFixtureOwner(VisualElement list)
+    {
+        var parent = list.parent;
+        if (list.name == "TodaysFixturesList" && parent?.name == "HasFixtures"
+            && parent.parent?.name == "ShowFixturesList" && ElementBridge.IsInPanel(list, "NationalTeamSite"))
+            return parent;
+        if (parent?.name == "HasFixturesOrResults" && parent.parent?.name == "LatestFixtureCount"
+            && parent.parent.parent?.name == "BottomContent" && ElementBridge.IsInPanel(list, "CompetitionSite"))
+            return parent.parent.parent;
+        return null;
+    }
+
+    internal static string FixtureScrollLabel(VisualElement button)
+    {
+        if (button.name is not ("ScrollLeftButton" or "ScrollRightButton")
+            || button.parent is not { } owner || owner.name is not ("HasFixtures" or "BottomContent"))
+            return null;
+        var events = button.TryCast<SI.Bindable.SIButton>()?.Events;
+        if (events?.Count != 1 || events[0]?.GetIl2CppType().Name != "ScrollStreamedListOnHoldEventContext")
+            return null;
+        var lists = Find(owner, child => child.GetIl2CppType().Name == "StreamedObjectList", maxDepth: 3);
+        if (lists.Count != 1 || SiteFixtureOwner(lists[0])?.Pointer != owner.Pointer) return null;
+        bool pt = DocumentLanguage.FromNative(SI.Translation.TranslationManager.CurrentLanguage)
+            .StartsWith("pt", StringComparison.Ordinal);
+        return button.name == "ScrollLeftButton" ? (pt ? "Jogos anteriores" : "Previous fixtures")
+            : (pt ? "Jogos seguintes" : "Next fixtures");
+    }
+
+    private static ScreenWalker.NativeFormTableItem TrySiteFixtures(VisualElement list,
+        Func<VisualElement, List<ScreenWalker.RenderItem>> walk)
+    {
+        // The two headers share scroll commands but have different records.
+        // Preserve each live link, including the competition's whole-match
+        // button. An incomplete window keeps the original list and paging.
+        var roots = ListWindowSurface.ReadBindingWindow(list, requireComplete: true);
+        if (roots == null || roots.Count == 0) return null;
+        bool national = list.name == "TodaysFixturesList";
+        var rows = new List<List<List<ScreenWalker.RenderItem>>>();
+        foreach (var root in roots)
+        {
+            var cells = national ? NationalFixtureCells(root) : CompetitionFixtureCells(root);
+            if (cells == null) return null;
+            var row = cells.Select(walk).ToList();
+            if (row.Any(cell => cell.Count == 0)) return null;
+            rows.Add(row);
+        }
+        return new()
+        {
+            Source = list, Rows = rows, RowHeader = 0,
+            Headers = national ? new[] { "Date", "Competition", "Home", "Away" }
+                : new[] { "Match", "Date", "Time or status", "Home", "Away" }
+        };
+    }
+
+    private static VisualElement[] NationalFixtureCells(VisualElement root)
+    {
+        var frames = Find(root, e => e.name == "Competition");
+        if (frames.Count != 1 || frames[0].parent is not { } content) return null;
+        var columns = Children(content).ToArray();
+        if (columns.Length != 2 || columns[0].Pointer != frames[0].Pointer) return null;
+        var sides = Children(columns[1]).ToArray();
+        var details = Children(columns[0]).ToArray();
+        if (sides.Length != 2 || sides[0].name != "Home" || sides[1].name != "Away"
+            || details.Length != 2 || details[1].TryCast<SI.Bindable.SIText>() == null) return null;
+        return new[] { details[1], details[0], sides[0], sides[1] };
+    }
+
+    private static VisualElement[] CompetitionFixtureCells(VisualElement root)
+    {
+        var links = Find(root, e => e.name == "MatchLink" && e.GetIl2CppType().Name == "ComponentElement");
+        if (links.Count != 1) return null;
+        var parts = Children(links[0]).ToArray();
+        if (parts.Length != 2 || parts[0].name != "MatchLinkButton" || parts[1].name != "BindingRemapper")
+            return null;
+        var frames = Find(parts[1], e => e.name == "Header" || e.name == "FixtureInfo");
+        if (frames.Count != 2 || frames[0].name != "Header" || frames[1].name != "FixtureInfo") return null;
+        var header = Children(frames[0]).ToArray();
+        var sides = Children(frames[1]).ToArray();
+        if (header.Length != 2 || header[0].name != "ShowCompSwitch" || header[1].name != "MatchTimeSwitch"
+            || sides.Length != 2 || sides[0].name != "HomeTeamRemapper" || sides[1].name != "AwayTeamRemapper")
+            return null;
+        return new[] { parts[0], header[0], header[1], sides[0], sides[1] };
+    }
+
     private static ScreenWalker.NativeFormTableItem TryFixtures(VisualElement element,
         Func<VisualElement,List<ScreenWalker.RenderItem>> walk)
     {

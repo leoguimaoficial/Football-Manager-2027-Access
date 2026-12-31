@@ -65,6 +65,12 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `16a4714b-33b6-45d3-860b-0a4d2b3bea6e` passed the ten World
+routes and their returns. The two Chelsea sites show their own leagues.
+National and competition fixtures use separate native layouts. Inspect
+`artifacts/native-audit-competitions-full.json` for the navigation sweep.
+The first Premier League return created a new binding on the same history
+slot. Verify the actual panel, history slot and focus on Back.
 Module `14866d84-37d9-4bd3-a637-bdfd90f0fc87` retains the four
 tested view captions after nested cancellation. Compare the before and
 after reports in `artifacts/native-audit-menu-state-nested*.json`.

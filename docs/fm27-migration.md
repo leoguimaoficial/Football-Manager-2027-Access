@@ -1,3 +1,15 @@
+## Site fixture headers
+
+The national team header uses TodaysFixturesList with a competition
+caption, date and two nation links. The competition header uses the
+list under LatestFixtureCount with the full match link, two header
+fields and two team branches. Walk the original parts in a table only
+when the entire realized binding window has the expected structure.
+The existing fallback handles a partial window or a different template.
+Name the scroll buttons from their actual shared list and scroll event.
+The history controls, linked teams and match reports keep their original
+commands.
+
 ## View menu cursor
 
 On the native selectedView and worldSelection controls, visiting a
