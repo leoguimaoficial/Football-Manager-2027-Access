@@ -2236,6 +2236,85 @@ Resource sampling after the first 300 s. The first and last mean each use ten sa
 | runnerPipes | 6 | 6 | 6 | 6 |
 | sampledChildren | 4 | 4 | 4 | 4 |
 
+## Final performance comparisons — 0d7225a
+
+The registry used 30 alternating pairs and the three other managed drivers used 31 pairs on the local .NET runtime. The registry, snapshots and frame drivers use 573003e as the reference. The HTTP driver isolates the header allocation change at 08d6722. Each pair verified the same functional output. Times are medians in milliseconds per sample. Allocation is in bytes per sample. Each figure gives the reference followed by the integrated candidate.
+
+| Driver | Input | Work per sample | Median ms | Bytes |
+| --- | --- | ---: | ---: | ---: |
+| id-registry | distinct ids=10000 | 10000 IDs | 1.580 / 1.069 | 800000 / 800000 |
+| id-registry | mixed ids=10000 | 10000 IDs | 4.053 / 1.392 | 2144000 / 1184000 |
+| id-registry | repeated ids=20 | 20 IDs | 0.007 / 0.002 | 11632 / 2512 |
+| id-registry | repeated ids=250 | 250 IDs | 0.980 / 0.026 | 1525952 / 31952 |
+| id-registry | repeated ids=1000 | 1000 IDs | 17.717 / 0.109 | 32000032 / 150392 |
+| id-registry | repeated ids=2000 | 2000 IDs | 56.286 / 0.131 | 146604032 / 318392 |
+| snapshot-benchmark | count=0 stream=False failures=0 | 2000 | 0.420 / 0.407 | 448000 / 448000 |
+| snapshot-benchmark | count=8 stream=False failures=0 | 2000 | 3.509 / 3.236 | 2768000 / 1664000 |
+| snapshot-benchmark | count=32 stream=False failures=0 | 2000 | 3.252 / 2.806 | 4944000 / 3120000 |
+| snapshot-benchmark | count=200 stream=False failures=0 | 500 | 5.130 / 4.107 | 11352000 / 3608000 |
+| snapshot-benchmark | count=1000 stream=False failures=0 | 100 | 5.290 / 4.265 | 10260800 / 3140800 |
+| snapshot-benchmark | count=5000 stream=False failures=0 | 20 | 8.186 / 6.356 | 9036320 / 3280320 |
+| snapshot-benchmark | count=200 stream=True failures=0 | 500 | 6.484 / 6.496 | 11384000 / 11384000 |
+| snapshot-benchmark | count=200 stream=False failures=8 | 20 | 0.563 / 0.543 | 261760 / 194400 |
+| snapshot-benchmark | count=200 stream=False failures=200 | 20 | 5.311 / 5.277 | 1356160 / 1356160 |
+| http-benchmark | header=128 | 5000 | 6.377 / 6.289 | 12000000 / 11240000 |
+| http-benchmark | header=512 | 3906 | 12.951 / 12.844 | 26060832 / 23967216 |
+| http-benchmark | header=4096 | 488 | 10.726 / 10.553 | 22529984 / 20519424 |
+| http-benchmark | header=65536 | 30 | 7.340 / 7.145 | 21670880 / 19704080 |
+| value-frames | rows=50 changes=0 payload=0 | 2000 | 7.495 / 7.465 | 272000 / 272000 |
+| value-frames | rows=50 changes=1 payload=90 | 2000 | 4.761 / 4.688 | 2256000 / 1968000 |
+| value-frames | rows=50 changes=5 payload=210 | 2000 | 2.590 / 2.471 | 4800000 / 3968000 |
+| value-frames | rows=50 changes=50 payload=1645 | 2000 | 7.971 / 7.726 | 33872000 / 31200000 |
+| value-frames | rows=200 changes=0 payload=0 | 500 | 1.640 / 1.642 | 68000 / 68000 |
+| value-frames | rows=200 changes=1 payload=90 | 500 | 1.772 / 1.754 | 536000 / 464000 |
+| value-frames | rows=200 changes=20 payload=685 | 500 | 2.414 / 2.334 | 3936000 / 3368000 |
+| value-frames | rows=200 changes=200 payload=6545 | 500 | 7.802 / 7.509 | 34780000 / 32696000 |
+| value-frames | rows=1000 changes=0 payload=0 | 100 | 1.778 / 1.783 | 13600 / 13600 |
+| value-frames | rows=1000 changes=1 payload=90 | 100 | 1.803 / 1.798 | 107200 / 92800 |
+| value-frames | rows=1000 changes=100 payload=3249 | 100 | 2.494 / 2.478 | 3401600 / 3171200 |
+| value-frames | rows=1000 changes=1000 payload=32949 | 100 | 7.607 / 7.572 | 31901600 / 31836800 |
+
+The Chromium comparison against 573003e used 150 measured refreshes per page after eight warm-ups. Each pair ran in both orders. The DOM and accessibility checks verified the current row count, focused control, accessible role and updated name at each step. The 4× profile used emulated CPU throttling. The table gives p95 milliseconds for the original followed by the candidate.
+
+| Rows | CPU rate | Order | DOM | Full replacement | Through accessibility read |
+| ---: | ---: | --- | ---: | ---: | ---: |
+| 50 | 1× | Original first | 2.500 / 1.800 | 2.800 / 2.700 | 6.798 / 5.702 |
+| 50 | 1× | Candidate first | 1.800 / 2.000 | 2.500 / 2.700 | 5.738 / 6.282 |
+| 200 | 1× | Original first | 7.300 / 7.500 | 8.800 / 8.000 | 22.489 / 21.555 |
+| 200 | 1× | Candidate first | 6.200 / 6.500 | 8.500 / 8.600 | 21.569 / 19.124 |
+| 50 | 4× | Original first | 10.000 / 10.500 | 15.700 / 14.300 | 31.217 / 30.214 |
+| 50 | 4× | Candidate first | 10.300 / 11.100 | 14.400 / 14.100 | 32.115 / 30.081 |
+| 200 | 4× | Original first | 35.500 / 35.300 | 52.400 / 47.700 | 95.519 / 89.167 |
+| 200 | 4× | Candidate first | 35.900 / 34.200 | 49.000 / 51.300 | 92.060 / 91.744 |
+
+The browser and managed fixtures use synthetic controls. These measurements do not include game frame time or spoken feedback. The full sample ranges are in artifacts/stability-finalbench2-*.log. The initial registry invocation requested 31 samples, one beyond its limit. The script rejected the input before measurement. The corrected driver used its maximum of 30 samples. See artifacts/stability-finalbench-id-registry.log. The repeated 1000-ID candidate had one 10.047 ms maximum versus a median of 0.109 ms. Treat timing outliers separately from the verified identity and allocation results. The two run orders produced opposite directions for the 50-row accessible p95 at normal speed. The 200-row p95 was lower in both orders and at both CPU rates.
+
+- `pwsh -NoProfile -File tests/stability/id-registry.ps1 -Samples 30`
+- `pwsh -NoProfile -File tests/stability/snapshot-benchmark.ps1 -Samples 31`
+- `pwsh -NoProfile -File tests/stability/http-benchmark.ps1 -Samples 31`
+- `pwsh -NoProfile -File tests/stability/value-frames.ps1 -Samples 31`
+- `node tests/stability/table-latency.cjs 573003e 0d7225a 50 150 1`
+- `node tests/stability/table-latency.cjs 573003e 0d7225a 200 150 1`
+- `node tests/stability/table-latency.cjs 573003e 0d7225a 50 150 4`
+- `node tests/stability/table-latency.cjs 573003e 0d7225a 200 150 4`
+
+## Matched navigation windows — original and integrated browser clients
+
+The first 49 samples after 300 s and before 1800 s in each run form the common comparison. These are the first and last ten means in that interval. Both used the same browser version, morph code, pacing and harness. The seeds differ and the original workload overlapped other checks. The figures describe browser activity rather than a direct WebView2 measurement.
+
+| Metric | 8188e25, seed 4651 | 0d7225a, seed 5231 |
+| --- | ---: | ---: |
+| browserPrivate | 106441113.60 → 108797132.80 | 105508454.40 → 106072883.20 |
+| browserWorkingSet | 245118156.80 → 247206297.60 | 243454771.20 → 244254720.00 |
+| JSHeapUsedSize | 2506334.80 → 2820963.20 | 2634253.60 → 2651067.20 |
+| rendererEmbedder | 5151927.20 → 6455453.60 | 4495557.60 → 3987168.00 |
+| Nodes | 3431.50 → 3934.30 | 3069.10 → 2704.60 |
+| JSEventListeners | 59.50 → 61.00 | 58.40 → 57.30 |
+| browserHandles | 1676.00 → 1672.00 | 1676.60 → 1671.00 |
+| runnerHandles | 247.00 → 247.00 | 247.00 → 247.00 |
+| rss | 107392204.80 → 109833011.20 | 106547200.00 → 109653196.80 |
+| intervalP95ms | 2.63 → 2.81 | 2.61 → 2.52 |
+
 ## Targeted integrated checks — 0d7225a
 
 - `node artifacts/stability-readonly-soak.cjs 5093 10000` exited 0. Log artifacts/stability-final-target-0.log.
