@@ -2278,3 +2278,14 @@ The code at 0d7225a was packaged after documentation updates at 9e5beae. The dif
 The clean installation and the synthetic 0.9.0 upgrade used a disposable 37-file archive with a synthetic loader and 36 receipt entries. Both passed exact-byte verification, repair and removal. The 82 interrupted transactions passed in 12324 ms, with 30 cases each for installation and update and 22 for removal. Only the native reference input was read from the game directory. No player data or live installation was used for the installer tests.
 
 Run `pwsh -NoProfile -File artifacts/stability-package.ps1`, `pwsh -NoProfile -File artifacts/stability-roundtrip-final.ps1` and `pwsh -NoProfile -File artifacts/stability-transaction-matrix.ps1`. The roundtrip fixture points to the exact candidate directory recorded by the package script. See artifacts/stability-package-final.log, stability-roundtrip-final.log and stability-rollback-final.log.
+
+## Combined gate final-quality — 0d7225a
+
+100 commands and Release passed. 1773 mod, seven script suites, 141 installer, 298 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The final clean checkpoint 5dd1374 contains integrated source 0d7225a. Only the audit records differ. The mod and installer compilers ran sequentially. All commands finished successfully. The production package and isolation checks are recorded separately. Staged tree 58be335f76a5f041342777139c516d895d3435ff. Logs artifacts/stability-gatefinal-quality-*.log and stability-final-quality-build.log.
+
+- seed=5257 frames=50000 valid=20232 rejected=29768 elapsedMs=405
+- seed=5259 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4626 handles=275
+- {"seed":5260,"count":2000,"totals":[243,244,267,246,242,246,254,258],"pauses":0,"idleMs":0,"reads":3733,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":2964.713}
+- {"seed":5261,"count":10000,"totals":[1281,1235,1258,1259,1267,1245,1225,1230],"reads":13723,"updates":18717,"maxRetained":2}
+- elapsedMs=5018 rounds=205 executed=1304 expected=1304 expired=176 rejected=160 thrown=21 peak=8 pending=0 p95ms=36.444 handles=270 privateBytes=10862592 cpuMs=297 gc2=0
+- {"seed":5263,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
