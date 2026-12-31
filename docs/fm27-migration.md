@@ -1,3 +1,11 @@
+## Portal card customization
+
+The swap dropdown belongs to a stable Portal slot. Its teardown
+replaces the select before the new card arrives. Keep the acknowledged
+choice and focus the rebuilt card selector only if the original still
+owned focus at acknowledgement. The same-screen morph then reads the
+native card content and its current title.
+
 ## Related FMPedia articles
 
 The section toolbar's previous button changes the article without moving

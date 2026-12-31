@@ -463,6 +463,26 @@ for (const outcome of ['success', 'refusal', 'lost', 'navigation']) {
   });
 }
 
+test('a Portal card swap restores its rebuilt selector only while it owns focus', async () => {
+  for (const moved of [false, true]) {
+    const s = setup({ card: false, change: false });
+    s.field.setAttribute('data-card-options', '1');
+    const replacement = { ...s.field };
+    s.dropdown.teardown = () => {
+      if (s.document.activeElement === s.field) s.document.activeElement = null;
+      s.document.getElementById = id => id === replacement.id ? replacement : null;
+    };
+    s.dropdown.resolve(s.field);
+    const commit = s.dropdown.committing.promise;
+    if (moved) s.button.focus();
+    s.calls[0].reply('Base de Dados selected');
+    await commit;
+    assert.equal(s.field.getAttribute('data-orig'), 'Base de Dados');
+    assert.equal(s.document.activeElement, moved ? s.button : replacement);
+    assert.equal(s.refreshes.length, 1);
+  }
+});
+
 test('a delayed substitution cannot be cancelled by Escape, repeated Enter or a second card', async () => {
   const s = setup();
   s.dropdown.resolve(s.field);

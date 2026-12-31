@@ -2,6 +2,25 @@
 
 ## Native follow-up — 2026-12-31
 
+The eight-hour follow-up is complete on `codex/native-stability-8h`.
+The game and Companion are closed. Native exit was confirmed from the
+disposable Arsenal career. The six original saves and all 35 files
+of the local Debug deployment passed their final hash checks. The
+three disposable checkpoints V, W and X were moved to the ignored
+`artifacts/qa-career` directory and verified against
+`artifacts/native-audit-qa-checkpoints.json`.
+
+The 143-destination report for module `e5b5228b-e42b-40e5-bcd8-a608a48a10dc`
+is preserved at `artifacts/native-audit-route-e5b5228b.json`. The final
+module `a82d79f8-bf83-4c58-9251-96f0823312cd` passed the Portal card
+cycle, FMPedia return and inbox window checks after the card focus fix.
+See [testing](../TESTING.md) for the scope of each pass. The coverage
+includes one offline Steam career, conditional match screens and the
+additional routes recorded there. Other career states, manual NVDA,
+Xbox and Epic require separate qualification.
+
+### Session history
+
 The additional eight-hour audit started on `codex/native-stability-8h` at
 `63e94a9` (0.11.0). Count 28,800 active seconds from the new conversation
 goal. Steam 27314995, Portuguese, local Debug with developer tools. The

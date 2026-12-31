@@ -2,6 +2,72 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Portal card focus and final checks
+
+The first Data Hub to Player Database swap left focus on the document
+body. The native slot retained its identity and the driver restored the
+original card. Module `a82d79f8-bf83-4c58-9251-96f0823312cd` now
+focuses the rebuilt selector if it still owns the action. The client
+test covers a user moving focus before acknowledgement.
+
+All 26 alternatives in the 27-option menu replaced the same slot.
+Each retained its own title, native content, selected value on reopening
+and exact focus after selection and cancellation. The original Data Hub
+card matched its native snapshot after restoration. All 28 axe scans
+passed. FMPedia Training returned from Mentoring to its exact link.
+
+The inbox driver expected an obsolete tab. It now uses the actual
+Tudo button and its pressed state. The 41-row window, the 20-row
+older window and return to the newest message passed three axe scans.
+The native record bindings agreed. An evicted message command was
+refused without changing the reading pane.
+
+The last build passed 1,799 mod tests, seven script suites, 302 Companion
+tests and Release compilation with zero warnings or errors. The final
+controlled client at seed 6101 completed 318 transitions and all 214
+expected actions with 38 injected faults in 180.005 seconds.
+
+### Navigator and browser regression before the Portal card fix
+
+Steam 27314995, Portuguese, local Debug with developer tools, module
+`e5b5228b-e42b-40e5-bcd8-a608a48a10dc`. The final pass matched
+all 173 tree entries and revisited the same 143 enabled destination
+and context pairs in order. The captures contained 12,420 controls,
+including 602 disabled controls, 246 tables and 3,288 rows. All 12,079
+registrations and 5,567 native availability comparisons agreed. Every
+route passed its axe scan. No duplicate IDs, generic Select actions,
+browser errors or failed requests were reported.
+
+Portal showed ten message rows at the start of this pass and 41 on
+a subsequent visit. The older window contained 20 rows. All 20 shared
+message IDs retained their controls. Returning to the native start
+restored the original first message in a 15-row window. The counts
+describe visible windows, which can vary between visits. Three axe
+scans passed across this round trip.
+
+The controlled browser journey on this client at seed 6099 ran
+for 900.014 seconds. It completed 1,585 transitions and all 1,093
+expected actions with 168 injected faults. This revision passed
+1,799 mod tests, seven PowerShell suites, 301 Companion tests, 141
+installer tests and nine distribution checks. Release compiled with
+zero warnings and errors. Native navigation and the controlled
+workloads overlapped.
+
+### Advice settings and message search
+
+On module `b7e5848e-6c5e-4f68-a03a-095eb0371a29`, the four report
+frequency menus and eight advisor menus retained their values and exact
+focus after cancellation. Two frequency edits and one youth advisor
+change passed individual Undo and Redo steps. Reset restored all rows
+and reopening the settings confirmed the original values. Five checks
+and two axe scans passed.
+
+The inbox search kept the query and caret during a neutral refresh.
+Close and Escape returned to the exact older message found by searching
+its body. Clearing the query restored the list. Tab cancelled a delayed
+focus transfer and Close returned to the search opener. Five checks
+and four axe scans passed. Neither run submitted a save or advanced time.
+
 ### FMPedia and navigator regression
 
 The original FMPedia Back left focus on its toolbar when an article

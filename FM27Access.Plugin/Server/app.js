@@ -2291,8 +2291,16 @@ FM.dropdown = {
       // Reuse the normal dropdown teardown and position memory, but retain
       // focus so the new card has a meaningful keyboard origin after refresh.
       if (rb && rb.hasAttribute('data-card-options')) {
+        if (t.endsWith(' selected')) rb.setAttribute('data-orig', t.slice(0, -9));
         FM.dropdown.teardown();
-        if (ownsFocus) { FM.core.rememberPosition(FMTOKEN, id); FM.core.blur = null; }
+        if (ownsFocus) {
+          // Teardown replaces the select. Remembering its id alone cannot
+          // initiate focus on a same-screen refresh with the body active.
+          var slot = document.getElementById(id);
+          if (slot && slot.hasAttribute('data-card-options')) slot.focus();
+          FM.core.rememberPosition(FMTOKEN, id);
+          FM.core.blur = null;
+        }
         FM.core.refresh();
         return;
       }

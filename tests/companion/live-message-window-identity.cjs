@@ -19,7 +19,9 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
  try{
   mvid=JSON.parse(await c.fetchText('/health')).coreMvid;
   await page.keyboard.press('Alt+1');await poll(()=>page.getByRole('heading',{name:'Mensagens',exact:true}).count(),'actual inbox');await settled();
-  const all=page.getByRole('tab',{name:'Tudo',exact:true});if(await all.getAttribute('aria-selected')!=='true')await activate(all);
+  const all=page.getByRole('button',{name:'Tudo',exact:true});
+  if(await all.getAttribute('aria-pressed')!=='true')await activate(all);
+  assert.equal(await all.getAttribute('aria-pressed'),'true');
   observations.newer=await c.newestMessages();await settled();const before=await snapshot();assert.ok(before.length>4);observations.before=before;observations.nativeBefore=await native();assert.ok(observations.nativeBefore.offset<1);assert.equal(await page.getByRole('button',{name:'Show newer messages',exact:true}).count(),0);await audit('Native inbox at its actual physical start');
   checks.push('Newer paging reaches real native scroll0, including the final overscan-only step, before removing its original paging control');
   const owner=await page.evaluate(()=>FMTOKEN);await activate(page.getByRole('button',{name:'Show older messages',exact:true}));await poll(async()=>JSON.stringify(await snapshot())!==JSON.stringify(before),'actual older native window');await settled();const older=await snapshot();observations.older=older;observations.sharedOlder=common(before,older);observations.nativeOlder=await native();assert.ok(observations.nativeOlder.offset>0);await audit('Native older window with stable message identities');
