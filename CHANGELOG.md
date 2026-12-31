@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Controller preferences now announce the current button and every
+  choice, including the default marker. Gameplay preferences distinguish
+  continuation frequency from each section's starting page.
 - Hall of Fame selections now announce the manager and ranking position
   before you open their honours.
 - The league editor now identifies the country for each division limit,

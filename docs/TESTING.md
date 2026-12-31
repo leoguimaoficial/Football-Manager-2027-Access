@@ -2,6 +2,23 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Preferences and controller mapping
+
+The career's Preferences page passed all eleven detailed categories,
+16 menu cancellations, the return to Quick and Close. The original
+controls and values matched. Training frequency and the initial Training
+page now have their own native section names. Their six and seven options
+respectively returned to the correct control.
+
+The navigation menu previously stopped at its second item. Its first
+item announced only the default marker. The two stick menus and sixteen
+button menus now identify their actual icons. All 260 option positions,
+the default markers, selected indices, original mappings and exact
+Escape returns passed. The selected numeric values matched the native
+write-back bindings. The read-only test used the original Portuguese
+career settings. The 1,799 mod checks, seven script suites, 300 Companion
+tests and Release passed.
+
 ### Hall of Fame and game status
 
 World, continent, nation and nationality were checked under All, Men

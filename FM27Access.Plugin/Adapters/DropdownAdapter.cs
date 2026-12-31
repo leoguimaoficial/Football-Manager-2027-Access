@@ -81,7 +81,23 @@ internal class DropdownAdapter : PluginAdapterBase
         // selection becomes the value (see GetState). Only when the dropdown has no row label
         // does it fall back to naming itself by its current value, as a bare toolbar dropdown does.
         var fieldLabel = FindFieldLabel();
-        if (fieldLabel != null) return fieldLabel;
+        if (fieldLabel != null)
+        {
+            // The same destination can be configured for both continuation
+            // frequency and the initial page. Read its own section heading.
+            if (ElementBridge.IsInPanel(Element, "PreferencesFMMenuCard"))
+                for (var owner = Element.parent; owner != null; owner = owner.parent)
+                {
+                    if (owner.name is not ("ContinueFlow" or "LandingPagePreferencesBlock")) continue;
+                    var heading = owner.hierarchy.childCount > 0
+                        ? owner.hierarchy[0].TryCast<SI.Bindable.SIText>() : null;
+                    if (heading != null && ElementBridge.IsVisible(heading)
+                        && !string.IsNullOrWhiteSpace(heading.text))
+                        return Server.ServerText.Clean(heading.text) + ", " + fieldLabel;
+                    break;
+                }
+            return fieldLabel;
+        }
 
         var text = FindAllChildText();
         if (text != null) return text;
@@ -389,11 +405,56 @@ internal class DropdownAdapter : PluginAdapterBase
 
     public override string GetState() => ReadState(resolveNativeCaption: true);
 
+    private bool IsControllerMapping()
+        => Element.TryCast<SI.Bindable.SIDropdown>()?.SelectionValueBinding == "selectedKey"
+            && ElementBridge.IsInPanel(Element, "PreferencesFMMenuCard")
+            && (ElementBridge.IsInPanel(Element, "keyVariables") || ElementBridge.IsInPanel(Element, "KeyVariables"));
+
+    // The binding and option rows contain only controller glyphs. Use the
+    // image on the closed face or in the realized option's BindingRoot.
+    private static string ControllerCaption(VisualElement root, bool option = false)
+    {
+        var owner = option ? FindDescendantByTypeName(root, "BindingRoot")
+            : FindDescendantNamed(root, "SelectionField");
+        if (owner == null) return null;
+        var image = FindDescendantByTypeName(owner, "SIImage");
+        if (image == null || !ElementBridge.IsVisibleInHierarchy(image)) return null;
+        var sprite = SpriteHelper.ReadSpriteName(image);
+        if (sprite == null) return null;
+        if (sprite.EndsWith("_2x", System.StringComparison.Ordinal)
+            || sprite.EndsWith("_3x", System.StringComparison.Ordinal))
+            sprite = sprite[..^3];
+        return sprite switch
+        {
+            "left stick" => "Left stick",
+            "right stick" => "Right stick",
+            "left stick alt" => "Left stick button",
+            "right stick alt" => "Right stick button",
+            "dpad up" => "D-pad up",
+            "dpad down" => "D-pad down",
+            "dpad left" => "D-pad left",
+            "dpad right" => "D-pad right",
+            "a button" => "A button",
+            "b button" => "B button",
+            "x button" => "X button",
+            "y button" => "Y button",
+            "left bumper" => "Left bumper",
+            "right bumper" => "Right bumper",
+            "left trigger" => "Left trigger",
+            "right trigger" => "Right trigger",
+            "menu button" => "Menu button",
+            "view button" => "View button",
+            _ => null
+        };
+    }
+
     // Specialized adapters retain their original positional base state while
     // ordinary labelled icon-only fields can expose their real selected value.
     protected string ReadState(bool resolveNativeCaption)
     {
         if (Element.name == "SecondaryTabDropdownButton") return "";
+        if (resolveNativeCaption && IsControllerMapping() && ControllerCaption(Element) is { } key)
+            return key;
         // When the dropdown is named by its row label, the trailing slot carries the live
         // selection so it reads "Currency, dropdown, £ - UK Pound Sterling". A value-named
         // dropdown (no row label) has no distinct value to add, so it keeps the choice index
@@ -525,18 +586,21 @@ internal class DropdownAdapter : PluginAdapterBase
         IReadOnlyList<string> choices)
     {
         _resultViews = null;
+        _controllerChoices = null;
         if (selected < 0 || selected >= choices.Count) return 0;
         if (dropdown.SelectionEvents?.Events?.Count > 0) return 0;
         ulong key = dropdown.m_selectionValueBindingKey.m_key;
         if (key == 0) return 0;
         if (IsResultView(dropdown) && choices.Count == 2)
             _resultViews = new[] { choices[0], choices[1] };
+        if (IsControllerMapping()) _controllerChoices = choices;
         return Server.ChoiceCaptionMatch.Unique(ReadSelectionCaption(dropdown), choices) == selected
             && Server.ChoiceCaptionMatch.Unique(choices[requested], choices) == requested ? key : 0;
     }
 
     private Server.MatchMentalityReadback _matchMentality;
     private string[] _resultViews;
+    private IReadOnlyList<string> _controllerChoices;
 
     private static bool IsResultView(SI.Bindable.SIDropdown dropdown)
         => dropdown.SelectionValueBinding == "current_display_option"
@@ -578,6 +642,23 @@ internal class DropdownAdapter : PluginAdapterBase
     // selected value and the write-back binding agree on the same stage.
     private string ReadSelectionCaption(SI.Bindable.SIDropdown dropdown)
     {
+        if (IsControllerMapping())
+        {
+            var inputKey = dropdown.m_selectionValueBindingKey;
+            var inputBindings = SI.Core.GameSubsystems.Get<SI.Bindable.BindingSubsystem>();
+            if (inputKey.m_key == 0 || inputBindings == null) return null;
+            var input = Server.BindingRecords.NumberOf(dropdown.SelectedValue);
+            if (input == null || input != Server.BindingRecords.NumberOf(inputBindings.Get(ref inputKey))) return null;
+            // Only the popup carries the additional default marker. Verify
+            // the current numeric binding and the glyph before using it.
+            var glyph = ControllerCaption(dropdown);
+            var index = dropdown.SelectedIndex;
+            if (glyph == null || _controllerChoices == null || index < 0 || index >= _controllerChoices.Count)
+                return null;
+            var choice = _controllerChoices[index];
+            return choice == glyph || choice.StartsWith(glyph + ", ", System.StringComparison.Ordinal)
+                ? choice : null;
+        }
         if (_resultViews != null && IsResultView(dropdown)) return ReadResultView(dropdown);
         if (dropdown.SelectionValueBinding != "selectedstagemenu"
             || !ElementBridge.IsInPanel(dropdown, "LiveTableCard")) return FindAllChildText();
@@ -996,7 +1077,7 @@ internal class DropdownAdapter : PluginAdapterBase
     /// every option is a rating). The stars are drawn from sprites, so the text collection misses
     /// them; the rating is read off the FMStarRatingTemp and read in words ("2 and a half stars").
     /// </summary>
-    private static RowRead TryReadRowLabel(VisualElement row, out string label)
+    private RowRead TryReadRowLabel(VisualElement row, out string label)
     {
         label = null;
         var texts = new List<string>();
@@ -1016,6 +1097,13 @@ internal class DropdownAdapter : PluginAdapterBase
             else Speech.Degrade.Note($"dropdown row \"{string.Join(", ", texts)}\": star rating unbound");
         }
 
+        if (IsControllerMapping())
+        {
+            label = ControllerCaption(row, option: true);
+            if (label == null) return RowRead.NotReady;
+            if (texts.Count > 0) label += ", " + string.Join(", ", texts);
+            return RowRead.Ok;
+        }
         if (texts.Count == 0) return RowRead.Empty;
         label = string.Join(", ", texts);
         return RowRead.Ok;

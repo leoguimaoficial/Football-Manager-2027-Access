@@ -1,3 +1,13 @@
+## Controller settings and gameplay preferences
+
+The selectedKey fields in the controller preferences display an image
+on the closed face. Each actual popup option owns its image under
+BindingRoot. Use the visible sprite and retain the native default
+marker. A missing icon keeps the row pending. A selection readback
+requires the native selected and bound keys to agree. For continuation
+and landing-page settings, qualify the field with the visible heading
+of its own block.
+
 ## Hall of Fame rankings
 
 The ranktable in HallOfFameCard uses the default disclosure column.

@@ -65,6 +65,10 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `43e976e3-55f1-4e6f-95ac-1a06f8b5730a` passed all detailed
+preferences and `node tests/companion/live-controller-mapping.cjs`.
+Current screen is Portal on V. Keep the original route capture before
+running the final navigator regression. The 6088 browser run continues.
 Module `2a80afde-c786-4390-8c40-db9e0fa4ecce` passed 12 Hall of Fame
 views, 142 controls and eight selection inverses. Game Status passed
 both tabs. The detailed Preferences review is in progress. The
