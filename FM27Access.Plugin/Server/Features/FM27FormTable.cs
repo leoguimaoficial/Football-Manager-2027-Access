@@ -22,6 +22,9 @@ internal static class FM27FormTable
         if(element.name=="Frame"&&CareerOwner(element)!=null)return TryCareerSummary(element,walk);
         if(element.name=="LiveTable")return TryLiveTable(element,walk);
         if(element.name=="LineupList")return TryLineup(element,walk);
+        if (element.name is "HomeStarters" or "AwayStarters" or "HomeSubs" or "AwaySubs"
+            && ElementBridge.IsInPanel(element, "TeamNewsPanel"))
+            return TryTeamNews(element, walk);
         if(element.name=="KeyEvents")return TryFixtureEvents(element,walk);
         if(element.name=="PlayerRatings")return TryFixtureRatings(element,walk);
         if(element.name=="StreamedObjectList_Fixtures")return TryFixtures(element,walk);
@@ -210,6 +213,47 @@ internal static class FM27FormTable
         }
         return new(){Headers=headers,Rows=plan.Select(row=>row.Select(walk).ToList()).ToList(),RowHeader=1};
     }
+    // Team News mirrors the away layout. Pair the two fields by native
+    // row, including the captain indicator on the starting lists.
+    private static ScreenWalker.NativeFormTableItem TryTeamNews(VisualElement list,
+        Func<VisualElement, List<ScreenWalker.RenderItem>> walk)
+    {
+        var roots = ListWindowSurface.ReadBindingWindow(list, requireComplete: true);
+        if (roots == null || roots.Count == 0) return null;
+        bool starters = list.name is "HomeStarters" or "AwayStarters";
+        bool portuguese = DocumentLanguage.FromNative(SI.Translation.TranslationManager.CurrentLanguage)
+            .StartsWith("pt", StringComparison.Ordinal);
+        var rows = new List<List<List<ScreenWalker.RenderItem>>>();
+        foreach (var root in roots)
+        {
+            var texts = NativeTreeQuery.All<SI.Bindable.SIText>(root)
+                .Where(ElementBridge.IsVisibleInHierarchy).ToList();
+            if (texts.Count != 2) return null;
+            var name = texts.FirstOrDefault(t => t.name == "person_name");
+            var number = texts.FirstOrDefault(t => t.name == "person_number");
+            if (string.IsNullOrWhiteSpace(name?.text) || string.IsNullOrWhiteSpace(number?.text))
+                return null;
+            var player = walk(name);
+            var shirt = walk(number);
+            if (player.Count != 1 || shirt.Count != 1) return null;
+            if (starters)
+            {
+                var flags = NativeTreeQuery.All<SI.Bindable.SIVisible>(root);
+                if (flags.Count != 1 || flags[0].m_binding?.m_kind != SI.Bindable.BindingMethodKind.Direct
+                    || flags[0].m_binding.m_direct?.Path?.m_path != "Player.IsCaptain") return null;
+                if (ElementBridge.IsVisibleInHierarchy(flags[0]))
+                    player.Add(new ScreenWalker.NoteItem { Text = portuguese ? "Capitão" : "Captain" });
+            }
+            rows.Add(new() { player, shirt });
+        }
+        return new()
+        {
+            Source = list,
+            Headers = portuguese ? new[] { "Jogador", "Número" } : new[] { "Player", "Number" },
+            Rows = rows
+        };
+    }
+
     // The shared suggested-lineup component draws position, player links (including
     // the replaced player) and a reason as aligned rows. Reuse the existing native
     // form table so all links/optional selection controls retain their real handles.

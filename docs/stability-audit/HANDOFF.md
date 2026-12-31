@@ -65,6 +65,9 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `401dae5b-077b-47b9-ba6a-eeedc4859933` is at Team News.
+The 40 native pairs, two captain indicators and two report returns passed.
+Next use Abordar a Equipa. Recheck the shared fixture reader after the match.
 The current pre-match module is `aa085690-ffa0-498d-8f96-0722d2b32e6a`.
 The original W lineup had two ineligible reserves. The in-memory
 selection now has Saka at S6 and Rice at S9. Check Ir para o Jogo and

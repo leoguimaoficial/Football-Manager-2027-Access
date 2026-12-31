@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Pre-match news groups both teams' starters and substitutes into
+  player and shirt number tables. The starting lists identify captains.
 - Pre-match squad selection now places player names beside the position
   menus in all four views. Each menu identifies its player and, when both
   phases are visible, the relevant possession phase.

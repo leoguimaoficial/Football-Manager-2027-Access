@@ -1,3 +1,12 @@
+## Team News lineups
+
+TeamNewsPanel uses HomeStarters, AwayStarters, HomeSubs and AwaySubs.
+Read the complete binding window using the same helper as competition
+fixtures. Match the person_name and person_number fields within each
+row regardless of their display order. The starting list's direct
+Player.IsCaptain visibility binding identifies the captain. Preserve the
+existing team headings and the normal walker for incomplete lists.
+
 ## Pre-match team selection
 
 FullScreenTeamSelection uses overview-position, picked-position or

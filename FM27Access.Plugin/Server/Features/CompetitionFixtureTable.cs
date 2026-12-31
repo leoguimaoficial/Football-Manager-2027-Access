@@ -32,7 +32,7 @@ internal static class CompetitionFixtureTable
     private static ScreenWalker.NativeFormTableItem Build(VisualElement host,
         Func<VisualElement, List<ScreenWalker.RenderItem>> walk)
     {
-        var roots = ReadWindow(host, requireComplete: false);
+        var roots = ListWindowSurface.ReadBindingWindow(host, requireComplete: false);
         if (roots == null || roots.Count == 0) return null;
         var fixtures = new List<Fixture>(roots.Count);
         foreach (var root in roots)
@@ -118,7 +118,7 @@ internal static class CompetitionFixtureTable
                 && !ElementBridge.IsVisible(wrapper.hierarchy[0])) continue;
             var list = SingleDescendant(wrapper, child => child.GetIl2CppType().Name == "StreamedObjectList", 3);
             if (list == null) return null;
-            var roots = ReadWindow(list, requireComplete: true);
+            var roots = ListWindowSurface.ReadBindingWindow(list, requireComplete: true);
             if (roots == null) return null;
             if (roots.Count == 0) continue;
 
@@ -202,24 +202,6 @@ internal static class CompetitionFixtureTable
         var nation = BindingRecords.FindNode(source, "Nation", 0);
         var reference = nation == null ? null : BindingRecords.ValueOf(nation)?.Get()?.TryCast<FM.UI.NationReference>();
         return reference == null ? null : (open.m_asset.AssetGUID, reference.CombinedIndexAndType);
-    }
-
-    private static List<VisualElement> ReadWindow(VisualElement host, bool requireComplete)
-    {
-        var scroll = ListWindowSurface.FindScrollView(host);
-        var list = scroll?.parent?.TryCast<SI.UI.VirtualisedList>();
-        if (list == null) return null;
-        int total = ListWindowSurface.ReadItemCount(list);
-        var view = list.ActiveView;
-        int realised = Math.Min(view.End, total) - view.Start;
-        if (total < 0 || realised < 0 || realised > StreamedTableLoader.PageRows
-            || requireComplete && realised != total) return null;
-        var content = scroll.contentContainer;
-        var rows = content == null ? null : Named(content, "View");
-        if (rows == null) return realised == 0 ? new List<VisualElement>() : null;
-        var roots = Children(rows);
-        return roots.Count == realised && roots.All(root => root.TryCast<SI.Bindable.BindingRoot>() != null)
-            ? roots : null;
     }
 
     private static List<VisualElement> Children(VisualElement element)

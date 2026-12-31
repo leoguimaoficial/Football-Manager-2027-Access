@@ -527,7 +527,8 @@ internal static class ScreenWalker
             // still the first item of the native group, ahead of the number.
             var source = item is StopItem s ? s.Element
                 : item is JoinedTextItem joined && joined.Parts.Count > 0 ? joined.Parts[0] : null;
-            var backing = (source as Adapters.PluginAdapterBase)?.BackingElement;
+            var backing = (item as NativeFormTableItem)?.Source
+                ?? (source as Adapters.PluginAdapterBase)?.BackingElement;
             if (backing == null) continue;
             if (matchInfo == null && AncestorNameContains(backing, "CompInfo")) matchInfo = item;
             else if (homeStarters == null && AncestorNameContains(backing, "HomeStarters")) homeStarters = item;
@@ -9685,6 +9686,7 @@ internal static class ScreenWalker
 
     internal sealed class NativeFormTableItem : RenderItem
     {
+        public VisualElement Source;
         public string[] Headers;
         public List<List<List<RenderItem>>> Rows;
         public int RowHeader;

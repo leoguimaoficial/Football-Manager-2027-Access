@@ -2,6 +2,17 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+The Walsall match selection warning named White, Rüdiger and the
+acting captain. Declining retained the revised bench. Accepting
+reached the warm-up and Team News. The home and away lists reversed
+the shirt and name order. The four new tables matched every native
+pair across 11 starters and nine reserves per club. The captain markers
+identified James Connolly and Antonio Rüdiger. The opposition formation,
+team headings and both player report actions remained available. Closing
+the reports for Ryan Leak and Rico Browne restored the correct button
+and all 40 pairs. Five axe scans, 1,775 mod tests, seven script suites,
+299 Companion tests, the pitch and navigation checks and Release passed.
+
 In pre-match Team Selection, the native validation dialog named Emerson
 Nwaneri and Saurap Sampang as already used elsewhere that day. The
 original overview had nine numbered menus and 17 identical Choose
