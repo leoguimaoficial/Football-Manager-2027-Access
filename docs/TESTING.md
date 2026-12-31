@@ -2,6 +2,16 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Installer regression checks
+
+The standalone refresh test used 1.0.6 as a future update after the
+engine itself reached 1.0.6. The test now derives the next patch from
+the actual engine and separately checks the current version. All eleven
+scenarios passed. Two simultaneous fixture builds initially contended
+for the same installer output. Sequential runs passed the localization
+and refresh checks. Discovery, update rollback and recovery UI passed,
+along with 141 installer tests and nine distribution tests.
+
 ### Preferences and controller mapping
 
 The career's Preferences page passed all eleven detailed categories,

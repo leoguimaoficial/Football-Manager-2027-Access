@@ -28,6 +28,9 @@ using Environment = FakeEnvironment;
 static class FakeEnvironment { public static string ProcessPath = ""; }
 class Fixture
 {
+    static readonly SemVersion Current = SemVersion.Parse(Distribution.EngineVersion);
+    static readonly string NextVersion = $"{Current.Major}.{Current.Minor}.{Current.Patch + 1}";
+
     sealed class Handler(string mode) : HttpMessageHandler
     {
         int reads;
@@ -40,11 +43,12 @@ class Fixture
             string response = "[]";
             if (mode == "catalog" && reads == 1) response = "[{}]";
             if (mode == "installer" && reads == 2) response = "[{}]";
-            if (mode is "metadata" or "missing-url" or "valid" && reads == 2)
+            if (mode is "metadata" or "missing-url" or "valid" or "current" && reads == 2)
                 response = JsonSerializer.Serialize(new[] { new { draft = false, prerelease = false, assets =
                     new[] { "FM27Access-Installer.json", "FM27Access-Installer.exe" }
                         .Select(name => new {name, browser_download_url = folder + name, size = 123}) } });
-            if (reads == 3) response = JsonSerializer.Serialize(new InstallerUpdate(1, "1.0.6", new string('0',64),
+            if (reads == 3) response = JsonSerializer.Serialize(new InstallerUpdate(1,
+                mode == "current" ? Distribution.EngineVersion : NextVersion, new string('0',64),
                 mode == "metadata" ? 456 : 123, mode == "missing-url" ? null! : new Uri(folder + "FM27Access-Installer.exe")), Distribution.Json);
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(response) });
         }
@@ -95,7 +99,7 @@ $test = @'
     public static async Task<int> Main()
     {
         int errors = 0;
-        foreach (string mode in new[] {"empty","valid","local","catalog","installer","metadata","missing-url","catalog-timeout","update-timeout"})
+        foreach (string mode in new[] {"empty","current","valid","local","catalog","installer","metadata","missing-url","catalog-timeout","update-timeout"})
         {
             var fixture = new Fixture(mode);
             using var download = fixture.download;
@@ -104,8 +108,8 @@ $test = @'
                 await fixture.Refresh(default);
                 var expected = mode is "catalog" or "catalog-timeout" ? "offline" : "noReleases";
                 bool ok = fixture.status == expected && (fixture.installerUpdate != null) == (mode == "valid")
-                    && fixture.selfUpdate.Text == (mode == "valid" ? "selfUpdate (1.0.6)" : "selfUpdate")
-                    && fixture.log.Count == (mode is "valid" or "empty" ? 0 : 1);
+                    && fixture.selfUpdate.Text == (mode == "valid" ? $"selfUpdate ({NextVersion})" : "selfUpdate")
+                    && fixture.log.Count == (mode is "valid" or "current" or "empty" ? 0 : 1);
                 Console.WriteLine($"mode={mode} status={fixture.status} logged={fixture.log.Count} pass={ok}");
                 if (!ok) errors++;
             }
