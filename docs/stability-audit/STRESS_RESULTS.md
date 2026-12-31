@@ -2198,3 +2198,40 @@ The first and last 20-sample windows after five minutes in seed 4651 showed 3363
 ## Runner working set near the end of seed 4651
 
 At step 42368 the runner reported 113025024 bytes RSS, 116625408 private bytes and 51232216 used heap bytes. At step 42432 the corresponding values were 122413056, 117620736 and 51437392 bytes. The browser private memory moved from 140873728 to 140697600 bytes in the same interval. The runner RSS step therefore merits separate tracking from browser memory and retained JavaScript data. All queues were empty. See artifacts/stability-pace6h.log.
+
+## Paced navigation — client 8188e25, harness 138c036
+
+Run started 2026-12-30T19:16:38.606Z with Chromium 149.0.7827.55. `node tests/stability/navigation-browser.cjs 4651 1000000 paced 21600` exited 0 after 21600.326 s. Frozen code loaded at startup. Log artifacts/stability-pace6h.log.
+
+- Client SHA256 b6a9a27d49a13039790a68d78606cdd0d3601f9f98d33753b4f63f6c35da7003 and harness SHA256 3477e1b6f3f479e1c9ed9aa8689b3327eca027e5e3ad9c5dc8463f109ad6a81b. Morph SHA256 1acff8c8dd54939e4d3d4452014bbffe1fdd0be0cfb9a890b07318a58047b4b9.
+- 45120 transitions, 5564/5564 activations, 5625 injected failures, 84561 reads and 2820 intentional pauses totaling 12708.868 s. Median 1.70 ms and p95 3.00 ms excluding pauses. Runner CPU 54.48 s and browser CPU 378.66 s.
+- 705 samples. Queue 0–0, positions 14–14, history 33–33, runner handles 247–247, browser handles 1672–1682, sampled processes 4–4, pipes 6–6, runner timers 0–0 and listeners 50–69. After 300 s, the first and last ten samples averaged 102.42 to 117.51 MiB runner RSS, 233.76 to 269.43 MiB browser working set and 2.39 to 2.81 MiB used JS heap. The sampled heap ranged from 2242572–3285596 bytes. Concurrent independent fixtures and builds ran during the soak. Treat latency as descriptive. Offline navigation only.
+
+
+Resource sampling after the first 300 s. The first and last mean each use ten samples.
+
+| Metric | Minimum | Maximum | First ten | Last ten |
+| --- | ---: | ---: | ---: | ---: |
+| runnerPrivate | 112676864 | 118968320 | 113032806.4 | 118313369.6 |
+| browserPrivate | 105291776 | 143937536 | 106441113.6 | 143229747.2 |
+| runnerHeapUsed | 49144024 | 58786712 | 53945679.2 | 52920985.6 |
+| runnerHeapTotal | 55623680 | 61378560 | 55859609.6 | 59416576 |
+| runnerExternal | 4376560 | 6938308 | 4566310.1 | 5890609.3 |
+| runnerBuffers | 216277 | 2771967 | 399679.3 | 1730040.7 |
+| runnerSamples | 643 | 45120 | 928.9 | 44833.1 |
+| rendererBacking | 415264 | 464856 | 438038.2 | 440882.8 |
+| rendererEmbedder | 806320 | 17471464 | 5151927.2 | 14654731.2 |
+| JSHeapUsedSize | 2242572 | 3285596 | 2506334.8 | 2946011.2 |
+| Nodes | 278 | 6560 | 3431.5 | 3827.7 |
+| JSEventListeners | 50 | 69 | 59.5 | 60.7 |
+| rss | 107061248 | 123351040 | 107392204.8 | 123215872 |
+| intervalP95ms | 2.100000023841858 | 4.300000011920929 | 2.63 | 2.86 |
+| queued | 0 | 0 | 0 | 0 |
+| positions | 14 | 14 | 14 | 14 |
+| history | 33 | 33 | 33 | 33 |
+| runnerHandles | 247 | 247 | 247 | 247 |
+| browserHandles | 1672 | 1682 | 1676 | 1674 |
+| browserWorkingSet | 243875840 | 283668480 | 245118156.8 | 282514636.8 |
+| runnerTimers | 0 | 0 | 0 | 0 |
+| runnerPipes | 6 | 6 | 6 | 6 |
+| sampledChildren | 4 | 4 | 4 | 4 |
