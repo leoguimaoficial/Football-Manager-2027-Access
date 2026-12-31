@@ -2,6 +2,31 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Instant Result and a shootout in the same cup round
+
+Cancelling Instant Result at 3:32 briefly exposed the match before the
+preferences card returned. Both the default and a changed plan now return
+to the original control. The nine plan choices were read. One confirmation
+with Jogar para ganhar finished the second disposable Walsall match 0–4.
+The intervening match view, a different match, expiry and later input
+were covered by a client history regression.
+
+The news table listed all 22 Swansea and Aston Villa shootout takers as
+goalscorers. The fixture now shows Vipotnik at 14 minutes and Manzambi
+at 19 minutes in the scoring column. The two ordered lists show nine
+of eleven and ten of eleven, with the three misses in the right positions.
+All entries matched the actual icons, the news article and the past match
+report. The report and its expanded card each had 24 distinct incident
+names, including the 22 attempts at 90+4. The five fixtures and ten club
+actions remained available.
+
+The historical chart and both shot maps agreed on 8 and 6 shots with
+0.32 and 0.66 xG. The report showed 12 and 8 with 0.52 and 0.78.
+The chart retained its existing discrepancy notice. The sampled pages
+passed axe. The first new tests needed the native null cases and test
+document stubs. After correction, 1,792 C# cases, seven script suites,
+300 client cases, nine controlled checks and Release compilation passed.
+
 ### Second Walsall entry and sound settings
 
 Reloading W repeated the 20:00 team selection, both reserve replacements

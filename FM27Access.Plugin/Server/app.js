@@ -3147,6 +3147,7 @@ FM.dialog = {
   state: null,
   pending: null,
   returning: null,
+  parentReturn: null,
   actionOrigin: null,
   hadFocus: false,
   current: function () { return document.querySelector('[data-fm-native-dialog],[data-fm-native-overlay]'); },
@@ -3167,6 +3168,21 @@ FM.dialog = {
     var loading = html.indexOf(' data-fm-native-loading') >= 0;
     if (loading) { return; }
     var stack = FM.dialog.stack, known = -1;
+    // Cancelling a nested confirmation can expose the underlying match
+    // for a few frames before the original preferences card returns.
+    // Only the same parent on the same underlying screen can take focus.
+    var handoff = FM.dialog.parentReturn;
+    if (handoff && Date.now() <= handoff.until && key === handoff.parent.key
+        && FM.core.screenIdentity(nextToken) === handoff.base) {
+      FM.dialog.parentReturn = null;
+      FM.dialog.state = handoff.parent;
+      FM.dialog.stack = [handoff.parent];
+      FM.dialog.returning = { origin: handoff.origin, base: handoff.base };
+      FM.dialog.pending = null;
+      return;
+    }
+    if (handoff && (key || Date.now() > handoff.until || FM.core.screenIdentity(nextToken) !== handoff.underneath))
+      FM.dialog.parentReturn = null;
     for (var i = stack.length - 1; i >= 0; i--) { if (stack[i].key === key) { known = i; break; } }
     if (key && known >= 0 && known < stack.length - 1) {
       // Closing a confirmation over a card returns to the card's own action,
@@ -3185,6 +3201,10 @@ FM.dialog = {
       stack.push(FM.dialog.state);
     } else if (!key && stack.length) {
       var parent = FM.core.screenIdentity(nextToken), source = stack[stack.length - 1];
+      if (stack.length === 2 && source.origin && source.base === stack[0].key && parent !== source.base) {
+        FM.dialog.parentReturn = { parent: stack[0], origin: source.origin, base: source.base,
+          underneath: parent, until: Date.now() + 2500 };
+      }
       for (var j = stack.length - 1; j >= 0; j--) { if (stack[j].base === parent) { source = stack[j]; break; } }
       FM.dialog.returning = { origin: source.origin, base: source.base };
       stack.length = 0;
@@ -6352,6 +6372,7 @@ document.addEventListener('keydown', function (e) {
   FM.core.provisionalFocus = null;
   FM.core.waitingFocus = null;
   FM.tablepager.pending = null;
+  FM.dialog.parentReturn = null;
   if (!document.querySelector('[data-fm-native-loading]')) { FM.dialog.actionOrigin = null; }
   FM.msgview.cancelPendingFocus();
   var hs = FM.core.keyHandlers;
@@ -6373,6 +6394,7 @@ document.addEventListener('pointerdown', function (e) {
   FM.core.provisionalFocus = null;
   FM.core.waitingFocus = null;
   FM.tablepager.pending = null;
+  FM.dialog.parentReturn = null;
   FM.dialog.actionOrigin = null;
   FM.msgview.cancelPendingFocus();
 }, true);

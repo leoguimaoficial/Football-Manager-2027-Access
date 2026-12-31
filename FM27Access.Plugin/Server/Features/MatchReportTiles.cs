@@ -32,6 +32,7 @@ internal static class MatchReportTiles
         public string[] Headers;
         public List<List<string>> Rows;
         public List<IAccessibleElement> RowActions;
+        public bool DescribeRowActions;
         public bool Provisional;
 
         // Which column names the row. Screen readers repeat the row header as the context for every
@@ -81,7 +82,8 @@ internal static class MatchReportTiles
             rows.Add(new(){minute,type,MatchIncidentLabel.FormatPlayers(type,people)});
             actions.Add(new ButtonAdapter(button));
         }
-        return new(){Headers=new[]{"Min","Event","Player"},Rows=rows,RowHeader=2,RowActions=actions,Provisional=provisional};
+        return new(){Headers=new[]{"Min","Event","Player"},Rows=rows,RowHeader=2,RowActions=actions,Provisional=provisional,
+            DescribeRowActions=true};
     }
 
     // The goal/card timeline. Rows live under "ListParent"; each incident is a button holding
@@ -98,7 +100,7 @@ internal static class MatchReportTiles
     // Keep its own club links above the table and each original replay button.
     internal static Grid TryReadIncidentCard(VisualElement list)
     {
-        if (list.name != "IsMatch" || !ElementBridge.IsInPanel(list, "MatchEventsCard")) return null;
+        if (list.name is not ("IsMatch" or "IsFixture") || !ElementBridge.IsInPanel(list, "MatchEventsCard")) return null;
         var content = ScreenWalker.FindAncestorNamed(list, "BindingExpect_MatchEventBlock_4x8");
         if (content == null) return null;
         var roots = ListWindowSurface.ReadBindingWindow(list, requireComplete: true);
@@ -161,7 +163,8 @@ internal static class MatchReportTiles
 
         // A goalless, cardless match draws an empty list; one incident is still worth a table.
         if (rows.Count == 0) return null;
-        return new Grid { Headers = new[] { "Min", "Team", "Event", "Player" }, Rows = rows, RowActions = actions, Provisional=provisional };
+        return new Grid { Headers = new[] { "Min", "Team", "Event", "Player" }, Rows = rows,
+            RowActions = actions, Provisional = provisional, DescribeRowActions = true };
     }
 
     // The two club names above the incident list, home first. Falls back to the positional truth

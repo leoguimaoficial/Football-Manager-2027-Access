@@ -92,6 +92,19 @@ internal static class MatchIncidentLabel
         return string.Join(", ", players);
     }
 
+    // The result tile gives shootout attempts a penalty icon and an
+    // empty time. An in-game penalty still has its own match minute.
+    internal static bool? ShootoutAttempt(string sprite, string time)
+    {
+        if (!string.IsNullOrWhiteSpace(time)) return null;
+        return FromSprite(sprite) switch
+        {
+            "Penalty scored" => true,
+            "Penalty missed" => false,
+            _ => null
+        };
+    }
+
     private static bool Has(string value, params string[] fragments)
     {
         foreach (string fragment in fragments)

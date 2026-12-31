@@ -5533,7 +5533,7 @@ internal static class ScreenWalker
                 ListWindowSurface.AppendChrome(items,el,ListWindowSurface.Labels.Generic);
                 items.Add(new SyntheticTableItem{Headers=viewerEvents.Headers,Rows=viewerEvents.Rows,
                     RowHeader=viewerEvents.RowHeader,RowActions=viewerEvents.RowActions,Provisional=viewerEvents.Provisional,
-                    DescribeRowActions = elName == "IsMatch"});
+                    DescribeRowActions = viewerEvents.DescribeRowActions});
                 return;
             }
             var managerHistory=ManagerHistoryRows.TryRead(el);
@@ -7795,12 +7795,12 @@ internal static class ScreenWalker
         row.HomeTeam = BuildTeamAdapter(home);
         var homePos = FindDescendantNamed(home, "HomeLeaguePositionAndNation");
         row.HomePosition = homePos != null ? ReadFirstText(homePos) : null;
-        row.HomeScorers = CollectScorers(home);
+        row.HomeScorers = CollectScorers(home, row.HomeAttempts);
 
         row.AwayTeam = BuildTeamAdapter(away);
         var awayPos = FindDescendantNamed(away, "AwayLeaguePositionAndNation");
         row.AwayPosition = awayPos != null ? ReadFirstText(awayPos) : null;
-        row.AwayScorers = CollectScorers(away);
+        row.AwayScorers = CollectScorers(away, row.AwayAttempts);
 
         // Skip the subtrees already represented by a dedicated column (teams, status, score). The
         // score cell in particular is a switch that toggles between the score/"vs" and a hidden
@@ -7893,27 +7893,33 @@ internal static class ScreenWalker
     // The goalscorers on one side: each entry is a small frame carrying an "IncidentIcon" plus the
     // player name and the minute (e.g. "John McGinn", "48'"; penalties read "pen 86'"). The two
     // texts come out in document order (name then minute) on both the home and away layouts.
-    private static List<(string Name, string Minute)> CollectScorers(VisualElement teamFrame)
+    private static List<(string Name, string Minute)> CollectScorers(VisualElement teamFrame,
+        List<(string Name, bool Scored)> attempts)
     {
         var list = new List<(string, string)>();
-        CollectScorersRec(teamFrame, list);
+        CollectScorersRec(teamFrame, list, attempts);
         return list;
     }
 
-    private static void CollectScorersRec(VisualElement el, List<(string, string)> list)
+    private static void CollectScorersRec(VisualElement el, List<(string, string)> list,
+        List<(string Name, bool Scored)> attempts)
     {
         if (!ElementBridge.IsVisible(el)) return;
         if (HasChildNamed(el, "IncidentIcon"))
         {
             var texts = new List<string>(2);
             CollectTexts(el, texts, 2);
-            if (texts.Count > 0)
-                list.Add((texts[0], texts.Count > 1 ? texts[1] : ""));
+            if (texts.Count == 0) return;
+            string minute = texts.Count > 1 ? texts[1] : "";
+            var icon = FindChildNamed(el, "IncidentIcon");
+            if (MatchIncidentLabel.ShootoutAttempt(Adapters.SpriteHelper.ReadSpriteName(icon), minute) is bool scored)
+                attempts.Add((texts[0], scored));
+            else list.Add((texts[0], minute));
             return;
         }
         int n = el.hierarchy.childCount;
         for (int i = 0; i < n; i++)
-            CollectScorersRec(el.hierarchy[i], list);
+            CollectScorersRec(el.hierarchy[i], list, attempts);
     }
 
     // --- Tree read helpers (fixtures) ---
@@ -10111,6 +10117,8 @@ internal static class ScreenWalker
         public List<IAccessibleElement> AwayTeamExtra;
         public List<(string Name, string Minute)> HomeScorers;
         public List<(string Name, string Minute)> AwayScorers;
+        public readonly List<(string Name, bool Scored)> HomeAttempts = new();
+        public readonly List<(string Name, bool Scored)> AwayAttempts = new();
         // Per-match interactive controls the dedicated columns don't cover (attend checkbox, options
         // dropdown, view-match button, ...), so consolidating the tile never drops an action.
         public List<IAccessibleElement> Options;

@@ -5,6 +5,17 @@ namespace FM27Access.Tests;
 public sealed class MatchIncidentLabelTests
 {
     [Theory]
+    [InlineData("penalty scored_small_2x", "", true)]
+    [InlineData("penalty missed_small_2x", null, false)]
+    [InlineData("penalty scored_small_2x", "pen 86'", null)]
+    [InlineData("penalty missed_small_2x", "34'", null)]
+    [InlineData("goal_small_2x", "", null)]
+    [InlineData("penelities_small_2x", "", null)]
+    [InlineData(null, "", null)]
+    public void ShootoutNeedsAnUntimedAttemptWithAnExplicitResult(string? sprite, string? time, bool? scored)
+        => Assert.Equal(scored, MatchIncidentLabel.ShootoutAttempt(sprite, time));
+
+    [Theory]
     [InlineData("goal_small_3x", "Goal")]
     [InlineData("own_goal_small_3x", "Own goal")]
     [InlineData("goal down_small_2x", "Own goal")]

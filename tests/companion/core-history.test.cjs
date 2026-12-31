@@ -353,6 +353,31 @@ test('returning to a rebound overlay preserves the exact history link instead of
  dialog.afterRefresh();
  assert.equal(s.context.document.activeElement,heading);
 });
+test('nested cancellation restores only its original overlay across a brief base view',()=>{
+ for(const mode of ['return','different','expired','input']){
+  const s=create(),start=source.indexOf('FM.dialog = {'),end=source.indexOf('\n};',start);
+  vm.runInNewContext(source.slice(start,end+3),s.context);
+  const dialog=s.context.FM.dialog,owner={key:'parent'},child={key:'confirmation',origin:'command',base:'parent'};
+  dialog.stack=[owner,child];dialog.state=child;
+  let shown=null;
+  const overlay=key=>({getAttribute:name=>name==='data-fm-native-overlay'?key:null});
+  const target={id:'command',getClientRects:()=>[1],getAttribute:()=>null,focus(){s.context.document.activeElement=this;}};
+  s.context.document={querySelector:selector=>selector==='[data-fm-native-loading]'?null:shown,
+    querySelectorAll:()=>[],getElementById:id=>id==='command'?target:null,
+    createElement:()=>({content:{querySelector:()=>overlay('parent')}})};
+  s.context.FMTOKEN='match';
+  dialog.beforeRefresh('',null,'match');dialog.afterRefresh();
+  dialog.beforeRefresh('',null,'match');dialog.afterRefresh();
+  if(mode==='different')dialog.beforeRefresh('',null,'another-match');
+  if(mode==='expired')s.advance(2501);
+  if(mode==='input')dialog.parentReturn=null;
+  dialog.beforeRefresh(' data-fm-native-overlay="parent"',null,'parent');
+  if(mode!=='return'){assert.equal(dialog.returning,null);continue;}
+  shown=overlay('parent');s.context.FMTOKEN='parent';dialog.afterRefresh();
+  assert.equal(s.context.document.activeElement,target);
+  assert.equal(dialog.parentReturn,null);
+ }
+});
 test('an unrealized or hidden history target retains its pending exact return',()=>{
  const s=create(),body={};const hidden={focus(){}};
  s.context.FMTOKEN='123';s.context.document={body,activeElement:body,getElementById:()=>hidden};

@@ -2573,7 +2573,8 @@ internal static class HtmlRenderer
         else if (item.Grid != null)
         {
             if(item.Grid.Provisional)sb.Append(ProvisionalComment);
-            AppendStringGrid(sb, item.Grid.Headers, item.Grid.Rows, item.Grid.RowHeader, item.Grid.RowActions);
+            AppendStringGrid(sb, item.Grid.Headers, item.Grid.Rows, item.Grid.RowHeader, item.Grid.RowActions,
+                item.Grid.DescribeRowActions);
         }
         else if (item.Lines.Count > 0)
         {
@@ -3800,13 +3801,14 @@ internal static class HtmlRenderer
         // less data (a stage bracket: no scorers, no status, no per-match controls) doesn't drag
         // empty cells past the screen reader. A row missing a populated column's value still gets
         // an empty cell, keeping the grid rectangular.
-        bool hasOptions = false, hasScorers = false, hasStatus = false;
+        bool hasOptions = false, hasScorers = false, hasStatus = false, hasShootout = false;
         foreach (var m in f.Matches)
         {
             if (m.Options != null && m.Options.Count > 0) hasOptions = true;
             if ((m.HomeScorers != null && m.HomeScorers.Count > 0)
                 || (m.AwayScorers != null && m.AwayScorers.Count > 0)) hasScorers = true;
             if (!string.IsNullOrEmpty(m.Status)) hasStatus = true;
+            if (m.HomeAttempts.Count > 0 || m.AwayAttempts.Count > 0) hasShootout = true;
         }
 
         StartTable(sb, tableId);
@@ -3815,6 +3817,7 @@ internal static class HtmlRenderer
           .Append("<th scope=\"col\">Score</th>")
           .Append("<th scope=\"col\">Away</th>");
         if (hasScorers) sb.Append("<th scope=\"col\">Scorers</th>");
+        if (hasShootout) sb.Append("<th scope=\"col\">Penalty shootout</th>");
         if (hasOptions) sb.Append("<th scope=\"col\">Options</th>");
         // Status (FT / live minute / kickoff time) is the last column: it's supplementary to the
         // result for finished matches, so the player reads Home/Score/Away/Scorers first.
@@ -3831,6 +3834,13 @@ internal static class HtmlRenderer
             sb.Append("</td>");
             sb.Append("<td>"); RenderTeamCellWithExtras(sb, m.AwayTeam, m.AwayTeamExtra, m.AwayPosition); sb.Append("</td>");
             if (hasScorers) { sb.Append("<td>"); RenderScorers(sb, m); sb.Append("</td>"); }
+            if (hasShootout)
+            {
+                sb.Append("<td>");
+                RenderAttempts(sb, m.HomeTeam, m.HomeAttempts);
+                RenderAttempts(sb, m.AwayTeam, m.AwayAttempts);
+                sb.Append("</td>");
+            }
             if (hasOptions)
             {
                 sb.Append("<td>");
@@ -4508,6 +4518,19 @@ internal static class HtmlRenderer
     // The combined goalscorers cell, each scoring side prefixed by its team name so the column reads
     // unambiguously when jumped to directly: "Scotland: Ryan Christie 28', John McGinn 48'". Empty
     // (the screen reader skips it) when neither side has a listed scorer.
+    private static void RenderAttempts(StringBuilder sb, IAccessibleElement team,
+        List<(string Name, bool Scored)> attempts)
+    {
+        if (attempts.Count == 0) return;
+        var name = team == null ? Degrade.Unreadable : DisplayText.Of(team);
+        sb.Append("<p>").Append(ServerText.EscapeText(name)).Append(", ")
+            .Append(attempts.Count(a => a.Scored)).Append(" of ").Append(attempts.Count).Append("</p><ol>");
+        foreach (var attempt in attempts)
+            sb.Append("<li>").Append(ServerText.EscapeText(attempt.Name))
+                .Append(attempt.Scored ? ", scored" : ", missed").Append("</li>");
+        sb.Append("</ol>");
+    }
+
     private static void RenderScorers(StringBuilder sb, ScreenWalker.MatchRow m)
     {
         var parts = new List<string>(2);

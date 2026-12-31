@@ -10,6 +10,10 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Cancelling Instant Result restores the original match settings control.
+  Cup results distinguish scorers from shootout attempts, with each kick
+  marked scored or missed. Replay buttons identify the incident and player
+  even when several share the same minute.
 - The EFL entrance shows each starter's name, number, position and captain
   indicator together. Escape closes the sound cues page and returns to its
   trigger in match preferences.

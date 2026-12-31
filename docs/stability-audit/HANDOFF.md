@@ -65,6 +65,11 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `1733b170-26a6-46e6-b0b8-bf577e60cc45` is in Messages at 21:45
+after Instant Result on W. The cup shootout, past report and shot maps
+were checked. Reload the exact V checkpoint. Both the local test scripts
+and their original native observations are under `artifacts`. Seed 6033
+continues with 16 workers.
 Module `43572ce8-39ef-4e89-9a51-9f064a82f639` is on the second Walsall
 match, paused at 3:32. Both entrance formations passed. The sound page
 returned to its trigger. Seed 6022 completed in 3,600.007 seconds. The

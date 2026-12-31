@@ -1,3 +1,16 @@
+## Nested match settings and cup incident lists
+
+The dialog stack retains the immediate parent's action across a brief
+return to the underlying match. Accept the original parent only within
+the existing 2.5 second window, on the same underlying screen, and until
+new input. The ordinary direct return remains available.
+
+The cup results tile shows timed goals beside untimed penalty icons.
+Classify only explicit scored and missed attempts and retain the game's
+order for each side. Use the same incident grid for IsMatch and IsFixture
+in MatchEventsCard. The minute is the visible action and the complete
+row supplies its accessible name in both the report and the expanded card.
+
 ## EFL entrance and sound cues
 
 The TeamLineupPanel entrance uses a pitch and a separate eleven-player
