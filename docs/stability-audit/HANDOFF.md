@@ -2,6 +2,23 @@
 
 ## Additional native stability hour — December 31
 
+The additional hour is complete. The native exit dialog discarded
+the in-memory Arsenal changes. The game and Companion are closed.
+The six original saves and all 35 local Debug deployment files passed
+the final hash checks. The temporary V copy was removed after verifying
+its hash against the preserved archive. All three archived checkpoints
+V, W and X passed verification.
+
+The final local module was `b09241db-b64f-4921-b33b-0f5a9abc697a`.
+The 143-destination report is in `artifacts/tests/web/route-audit.json`.
+The native comparison and controlled runs are in the ignored
+`artifacts/hour-audit-*` files. The [testing record](../TESTING.md)
+documents actual callbacks, controlled faults and the two driver
+updates. Coverage is limited to the tested Steam career and menus.
+Manual NVDA and other stores remain outside this session.
+
+### Session history
+
 Module `b09241db-b64f-4921-b33b-0f5a9abc697a` passed the opposing
 history checks with actual held Portal and Agenda responses. The
 game is on the disposable V copy. No personal career was opened.

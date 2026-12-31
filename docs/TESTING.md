@@ -2,6 +2,119 @@
 
 ## Additional native stability hour — December 31
 
+The final FMPedia pass covered all ten categories and 173 links.
+All twelve tested articles returned to the exact originating link
+in the same history slot. The game closed without saving. The six
+original saves, three archived checkpoints and 35 deployment files
+matched their hashes. The last full run passed 1,799 mod tests,
+seven script suites and 304 Companion tests. Release compilation
+passed with no warnings or errors.
+
+### Continue, inbox and controlled workloads
+
+Five rounds of the five medical tabs returned 1, 9, 2, 0 and 14
+rows. The empty state and the native action menus matched the
+selected group. The calendar header retained its season, 50 rows
+and focused fixture. Global search closed four times from Squad
+and once from Portal while preserving the history slot and opener.
+
+A delayed Continue under the exit dialog was refused. The old test
+expected a speech request on the new modal. The stale action was
+silent, the dialog stayed open and cancellation restored the same
+clock. A separate pair of requests from Portal was held while
+opening Squad. The first advanced the disposable career and the
+duplicate returned an empty reply. The game returned to Portal
+instead of the driver's expected Squad and showed 11 unread items
+on September 13 at 20:45. Alt+Backslash read the matching status.
+Opening the message and pressing Escape reached Messages with ten
+unread. These were in-memory changes only.
+
+Eight message-return checks and three axe scans passed, including
+a delayed body, a held native command, a cancelled pending open,
+the exact non-first message across Portal and Messages, and the
+next row after unread removal. The driver now follows the real
+pressed filter buttons. The calendar driver identifies the week by
+date and checks the full session date. Both revised scripts passed
+again in the running career.
+
+The controlled journey with seed 6201 used the initial client
+and completed 5,243 transitions and all 3,642 expected actions
+with 531 injected faults in 3,000.003 seconds. Seed 6203 used the
+corrected client and completed 2,365 transitions and all 1,634
+expected actions with 253 injected faults in 1,350.014 seconds.
+The dispatcher run at seed 6202 used 24 workers for 1,800.012
+seconds. All 1,316,352 expected executions completed. The test
+accounted for 163,632 timeouts, 165,960 stopped-queue rejections
+and 6,737 deliberate exceptions. No work remained pending. These
+controlled workloads overlapped each other and the native session.
+
+### Squad records, table navigation and tactical views
+
+The senior squad's native sorting moved Bukayo Saka between rows
+without changing his control ID. With the new body held, the game
+rebound the old display slot to Viktor Gyökeres. Both stale commands
+were refused. The current profile and lineup menus still worked.
+Back, delayed focus restoration, a neutral read and cancellation by
+Tab preserved the expected target. The initial sort, checked state
+and lineup assignments were restored. Eight checks and two axe scans
+passed.
+
+The native speech cursor entered the sixteenth and last column.
+Right stayed at the boundary. Left and Right, then Down and Up,
+returned to the original player and announcement. The driver used
+the actual table edge after its first attempt expected a further
+column. The database selection inverse and page return retained the
+original 50 rows. The attribute selector retained focus and all five
+options during its preceding commit's delayed refresh. Both tests
+passed two axe scans each.
+
+The tactics planner exposed 20 enabled and 11 disabled name-cell
+selectors. Three opened and cancelled with exact focus and Tab
+round trips. The four views each retained 31 player rows. The
+additional pitch tables accounted for the larger total row counts
+in the possession views. Both rounds through all four views passed
+axe and restored Overview.
+
+### Complete navigator repeat and conditional controls
+
+The two focus fixes were present in module
+`b09241db-b64f-4921-b33b-0f5a9abc697a`. The live pass took 643.603
+seconds and matched all 173 tree entries and all 143 enabled destination
+and context pairs in order. The pages contained 12,330 controls,
+including 602 disabled, 245 tables and 3,316 rows. All 11,989 native
+registrations were coherent. All 5,443 availability comparisons
+agreed. No duplicate IDs, generic selection names, axe violations,
+browser errors or failed requests were recorded.
+
+Visible counts depend on the actual window. The Portal showed 41
+messages. The competition list passed through all 80 items in five
+forward and five reverse steps with overlapping windows. The mentoring
+group was initially unselected. Selecting Criadores exposed the three
+players and all six directed influence values. Back from Saka's
+profile restored the table and original link. The senior squad
+matched the first complete ratings read after entering from Portal and
+Agenda, including the second run with fourfold browser CPU throttling.
+The senior, under-21 and under-18 tables contained 31, 27 and 21 rows.
+Four overlapping body reads and first/last selection commands restored
+every original senior row and focus. Three axe scans passed.
+
+The September 21 training week and session commands refused after the
+native October rebind, including while the replacement body was held.
+The old IDs were unknown after delivery. The October picker cancelled
+with exact focus. The September return restored every original cell and
+both date-scoped commands. The session used the full date 2026-09-21
+instead of the driver's old day-only expectation. Four checks and
+three scans passed.
+
+Six controlled transport refusals covered the navigation, Continue,
+Quick Save, bookmark, navigator destination and context menu paths.
+Each sent one request. Actual Messages and Portal navigation recovered
+without unexpected failures. The standalone reconnect check requires
+the loopback fixture from events.ps1. That fixture completed the startup
+retry and reconnect, restored focus and released every connection.
+The other controlled checks included command ownership, dropdowns,
+calendar, selections, forms, recovery and the client browser suite.
+
 ### History, paging and diagnostic reads
 
 The September 12 Arsenal copy opened on Portal at 17:15. Back and
