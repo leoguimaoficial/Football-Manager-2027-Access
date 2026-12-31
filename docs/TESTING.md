@@ -2,6 +2,18 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+The Carabao Cup on September 16 used a different fixture list from the
+ordinary competition screen. The five upcoming matches had appeared
+as plain expandable labels. The table now retains all ten club links,
+five kickoff times and four observation menus. Opening and cancelling
+each menu restored its focus. The roundup tab and return also retained
+focus. The eight ties in the phase card had 16 generic badge actions
+and eight score links. All 40 controls now identify the correct teams.
+The Walsall and Arsenal badges opened League Two and the Premier League.
+The Bournemouth 2–1 Southampton score opened the match report. Back
+restored the exact origin each time. Four axe scans, 1,775 mod tests,
+seven script suites, 299 Companion tests and the Release build passed.
+
 On Steam 27314995, the Portuguese disposable career opened all 143
 enabled navigator destination and context pairs from 173 tree entries.
 The original 0.11.0 Debug client recorded 12,330 controls and 241 tables.

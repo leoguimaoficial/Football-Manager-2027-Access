@@ -1,3 +1,13 @@
+## Cup fixtures and phase cards
+
+The single-group results view uses SingleGroupFixtures under SingleGroup.
+Its realised rows share the full fixture layout and reference checks of
+FixturesObjectList. Match options remain native. On the separate 0_CupTies
+card, read both teams from the same binding row's MainPart. The competition
+badge belongs to the HomeTeam or AwayTean branch. The original Versus
+button supplies the score or separator. Keep the native fallback when
+the visible captions or row structure are ambiguous.
+
 ## Unread return and suggested lineups
 
 On the current Messages report the pressed Unread button can already

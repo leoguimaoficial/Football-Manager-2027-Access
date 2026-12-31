@@ -65,6 +65,11 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+The Walsall fixtures now use module
+`6ee3d688-60ec-492e-9a6e-9d67f0a0d719`. The single-group results table,
+cup badges, score links, roundup tab and return checks passed. The
+current ribbon reads Confirmar Equipa on September 16 at 20:00. Proceed
+through the pre-match screens using the disposable W career.
 
 ## Previous controlled campaign
 

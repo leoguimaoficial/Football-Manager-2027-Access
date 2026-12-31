@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Cup fixtures now present each match in a table and identify the teams
+  on competition badges and score links.
 - Closing a message in Unread keeps focus on the next remaining subject
   or on the empty filter after the final message.
 - Suggested team selections now separate each proposed replacement from

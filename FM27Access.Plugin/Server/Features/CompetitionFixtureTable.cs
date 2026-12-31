@@ -6,7 +6,9 @@ namespace FM27Access.Plugin.Server;
 /// <summary>The competition fixture list's full-size match rows and their side-specific events.</summary>
 internal static class CompetitionFixtureTable
 {
-    internal const string ListName = "FixturesObjectList";
+    internal static bool IsFixtureList(VisualElement element)
+        => element.name == "FixturesObjectList"
+            || element.name == "SingleGroupFixtures" && element.parent?.name == "SingleGroup";
     internal const string PendingIdentity = "fixture-pending";
 
     private sealed record Fixture(
@@ -156,7 +158,7 @@ internal static class CompetitionFixtureTable
         VisualElement row = null;
         for (var ancestor = element; ancestor != null; ancestor = ancestor.parent)
         {
-            if (ancestor.name == ListName && row != null && ElementBridge.IsInPanel(ancestor, "CompetitionFixturesTool"))
+            if (IsFixtureList(ancestor) && row != null && ElementBridge.IsInPanel(ancestor, "CompetitionFixturesTool"))
                 return BindingRecords.ReferenceIdentity(ReadReference(row)) ?? PendingIdentity;
             if (ancestor.parent?.name == "View" && ancestor.TryCast<SI.Bindable.BindingRoot>() != null)
                 row = ancestor;

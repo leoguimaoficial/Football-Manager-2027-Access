@@ -468,10 +468,59 @@ internal class ButtonAdapter : PluginAdapterBase, FM27Access.Navigation.IButtonT
     private string ScopedNativeLabel() => (Element.name == "CellButton" ? CalendarFixturePresentation.ResultButtonLabel(Element) : null)
         ?? (Element.name is "QuickFlickUp" or "QuickFlickDown" ? CalendarFixturePresentation.TeamSwitcherLabel(Element) : null)
         ?? CompetitionStructureLabel()
+        ?? CupFixtureLabel()
         ?? AgentOfferLabel()
         ?? Server.ShuffleDraftSurface.ButtonLabel(Element)
         ?? Server.AdvancedTeamSelection.NationRandomLabel(Element)
         ?? Server.OnlineLobbySurface.PendingManagersLabel(Element);
+
+    // The fixtures screen carries a competition badge on each side of
+    // the tie, separate from the club link inside its main score strip.
+    private string CupFixtureLabel()
+    {
+        if (Element.name is not ("CompButton" or "FixturesButton" or "MatchReportButton")
+            || !ElementBridge.IsInPanel(Element, "0_CupTies")
+            || !ElementBridge.IsInPanel(Element, "CompetitionFixturesTool")) return null;
+        var row = ElementBridge.FindAncestorByTypeName(Element, "BindingRoot");
+        if (row == null) return null;
+        var strips = NativeTreeQuery.All<VisualElement>(row, "MainPart");
+        if (strips.Count != 1) return null;
+        var main = strips[0];
+        if (Element.name == "CompButton")
+        {
+            var side = ElementBridge.IsInPanel(Element, "HomeTeam") ? "LeftSide"
+                : ElementBridge.IsInPanel(Element, "AwayTean") ? "RightSide" : null;
+            if (side == null || !ElementBridge.IsInPanel(Element, "CompetitionVisible")) return null;
+            var link = ElementBridge.FindAncestorByTypeName(Element, "NavigableLink");
+            var competition = CupCaption(link);
+            var club = CupTeam(main, side);
+            return club == null || competition == null ? null : club + ", " + competition;
+        }
+        if (!ElementBridge.IsInPanel(Element, "Versus")) return null;
+        var home = CupTeam(main, "LeftSide");
+        var away = CupTeam(main, "RightSide");
+        var score = FindChildText();
+        return home == null || away == null || string.IsNullOrWhiteSpace(score)
+            ? null : home + ", " + score + ", " + away;
+    }
+
+    private static string CupTeam(VisualElement main, string side)
+    {
+        var sides = NativeTreeQuery.All<VisualElement>(main, side);
+        if (sides.Count != 1) return null;
+        var links = NativeTreeQuery.All<VisualElement>(sides[0], "ClubLink")
+            .Where(ElementBridge.IsVisibleInHierarchy).ToList();
+        return links.Count == 1 ? CupCaption(links[0]) : null;
+    }
+
+    private static string CupCaption(VisualElement link)
+    {
+        var labels = NativeTreeQuery.All<SI.Bindable.SIText>(link, "primary-text")
+            .Where(ElementBridge.IsVisibleInHierarchy).ToList();
+        if (labels.Count != 1) return null;
+        var text = Speech.TextFilters.CleanForDisplay(labels[0].text);
+        return string.IsNullOrWhiteSpace(text) ? null : text;
+    }
 
     private string AgentOfferLabel()
     {
