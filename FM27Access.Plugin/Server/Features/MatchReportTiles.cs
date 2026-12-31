@@ -520,6 +520,88 @@ internal static class MatchReportTiles
             CollectLineupRows(root.hierarchy[i], into);
     }
 
+    // The EFL entrance animation shows shirt numbers on the pitch and
+    // a separate roster. Each belongs to the same current team animation.
+    // Only combine the two when they give a complete one-to-one mapping.
+    internal static bool TryEmitEntranceLineup(VisualElement body, List<ScreenWalker.RenderItem> items,
+        Func<VisualElement, List<ScreenWalker.RenderItem>> walk)
+    {
+        if (!ElementBridge.IsInPanel(body, "TeamLineupPanel")
+            || !ElementBridge.IsInPanel(body, "BindingExpect_PreMatchLineup_EFL")) return false;
+        var pitch = ScreenWalker.FindDescendantNamed(body, "PitchPlacement");
+        var roster = ScreenWalker.FindDescendantNamed(body, "TitleAndSubstitutes");
+        var team = roster == null ? null : ScreenWalker.FindDescendantNamed(roster, "TeamName_font56");
+        var background = pitch?.parent;
+        var horizontal = roster?.parent;
+        if (background?.name != "Background" || horizontal?.name != "Horizontal"
+            || horizontal.parent?.Pointer != background.Pointer || background.parent?.Pointer != body.Pointer
+            || team == null || !ElementBridge.IsVisibleInHierarchy(team)) return false;
+        var lists = NativeTreeQuery.All<SI.Bindable.StreamedObjectList>(roster)
+            .Where(ElementBridge.IsVisibleInHierarchy).ToList();
+        if (lists.Count != 1) return false;
+        var list = ListWindowSurface.FindScrollView(lists[0])?.parent?.TryCast<SI.UI.VirtualisedList>();
+        if (ListWindowSurface.ReadItemCount(list) != 11 || ListWindowSurface.IsUnderRealised(lists[0])) return false;
+        var roots = NativeTreeQuery.All<SI.Bindable.BindingRoot>(lists[0])
+            .Where(ElementBridge.IsVisibleInHierarchy).ToList();
+        if (roots.Count != 11) return false;
+
+        var slots = new Dictionary<string, string>();
+        var indicators = new List<VisualElement>();
+        CollectTyped(pitch, "FMPitchIndicator", indicators);
+        foreach (var indicator in indicators)
+        {
+            var texts = NativeTreeQuery.All<SI.Bindable.SIText>(indicator)
+                .Where(ElementBridge.IsVisibleInHierarchy).ToList();
+            if (texts.Count == 0) continue;
+            if (texts.Count != 1 || !int.TryParse(texts[0].text, out _)
+                || PitchNavigation.SlotPhrase(indicator.name) is not { } position
+                || !slots.TryAdd(texts[0].text, position)) return false;
+        }
+        if (slots.Count != roots.Count) return false;
+        bool portuguese = DocumentLanguage.FromNative(SI.Translation.TranslationManager.CurrentLanguage)
+            .StartsWith("pt", StringComparison.Ordinal);
+        var rows = new List<List<List<ScreenWalker.RenderItem>>>();
+        foreach (var root in roots)
+        {
+            var number = ScreenWalker.FindDescendantNamed(root, "PlayerNumber")?.TryCast<SI.Bindable.SIText>();
+            var surname = ScreenWalker.FindDescendantNamed(root, "PlayerSurname")?.TryCast<SI.Bindable.SIText>();
+            if (number == null || surname == null || string.IsNullOrWhiteSpace(surname.text)
+                || !ElementBridge.IsVisibleInHierarchy(number) || !ElementBridge.IsVisibleInHierarchy(surname)
+                || !slots.Remove(number.text, out var position)) return false;
+            var captain = ScreenWalker.FindDescendantNamed(root, "iscaptain");
+            if (captain == null) return false;
+            var player = new List<ScreenWalker.RenderItem>();
+            foreach (var text in NativeTreeQuery.All<SI.Bindable.SIText>(root))
+            {
+                if (text.Pointer == number.Pointer || !ElementBridge.IsVisibleInHierarchy(text)) continue;
+                if (text.parent?.Pointer == captain.Pointer)
+                {
+                    player.Add(new ScreenWalker.NoteItem { Text = portuguese ? "Capitão" : "Captain" });
+                    continue;
+                }
+                player.AddRange(walk(text));
+            }
+            var shirt = walk(number);
+            if (shirt.Count != 1 || player.Count == 0) return false;
+            rows.Add(new() { player, shirt, new() { new ScreenWalker.NoteItem { Text = position } } });
+        }
+        var title = walk(team);
+        if (title.Count == 0) return false;
+        for (int i = 0; i < background.hierarchy.childCount; i++)
+        {
+            var child = background.hierarchy[i];
+            if (child.Pointer == pitch.Pointer) continue;
+            if (child.Pointer == horizontal.Pointer) items.AddRange(title);
+            else items.AddRange(walk(child));
+        }
+        items.Add(new ScreenWalker.NativeFormTableItem
+        {
+            Headers = portuguese ? new[] { "Jogador", "Número", "Posição" } : new[] { "Player", "Number", "Position" },
+            Rows = rows
+        });
+        return true;
+    }
+
     // --- Formation pitch ---
 
     // A team's shape drawn on a pitch (the report's lineup carousels, the in-match header's

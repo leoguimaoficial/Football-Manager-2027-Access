@@ -1922,7 +1922,7 @@ internal static class HtmlRenderer
             { "BackButton" => "back", "ForwardButton" => "forward", _ => null };
             if (direction != null) sb.Append(" data-fm-history=\"").Append(direction).Append('"');
         }
-        if (!disabled && (el is FilterPopupSurface.CloseAdapter
+        if (!disabled && (el is FilterPopupSurface.CloseAdapter or SoundCuesSurface.CloseAdapter
             || el is Adapters.ButtonAdapter close
             && Adapters.NativeButtonCommand.IsCloseControl(close.BackingElement)))
             sb.Append(" data-dialog-close");

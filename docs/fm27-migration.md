@@ -1,3 +1,15 @@
+## EFL entrance and sound cues
+
+The TeamLineupPanel entrance uses a pitch and a separate eleven-player
+list. Require a complete visible roster and a unique match for each shirt
+number within the same team animation. Read the named captain marker and
+group the original text stops beside the position. Keep the club action and
+decline the consolidation on a partial or ambiguous roster.
+
+The sound cues page has its own overlay identity on the existing dialog
+stack. The Close action participates in Escape handling. The preferences
+card remains the parent and receives its original focus on either return.
+
 ## Cup draws and prize-money cards
 
 The FixturesDrawn list beneath DrawnStageSetter uses the existing tie

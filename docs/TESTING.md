@@ -2,6 +2,28 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Second Walsall entry and sound settings
+
+Reloading W repeated the 20:00 team selection, both reserve replacements
+and the team news. During the entrance, the live shirt numbers in the
+pitch matched the eleven names in each team roster. Both tables matched
+all 22 positions and marked Connolly and Rüdiger as captains. A brief
+empty frame occurred as the animation switched clubs. Both settled tables
+passed axe. The kickoff was followed by a pause at 0:04.
+
+The sound settings page exposed 23 previews, six volume controls and
+two switches. Three preview commands were exercised. Both Escape and
+Enter on Close now restore the exact original control in Preferences.
+The sound settings readback remained identical. The established resume
+behavior was checked and Alt+P paused the game again. The audio graph
+test processed 512,000 frames and 14,000 events. The 1,785 C# cases,
+seven script suites, 299 client tests and Release compilation passed.
+
+The mixed journey seed 6022 finished at 3,600.007 seconds on the client
+from 96a22f5. All 4,430 expected actions occurred across 6,325 transitions,
+including 649 injected faults. The independent 16-worker dispatcher run
+started with seed 6033. Both runs overlap native work.
+
 ### September 16, 21:45, post-match messages
 
 The six unread items and the match report all returned to their own

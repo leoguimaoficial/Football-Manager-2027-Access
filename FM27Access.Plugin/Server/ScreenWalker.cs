@@ -5493,6 +5493,8 @@ internal static class ScreenWalker
             return;
         }
 
+        if (elName == "Body-SIAnimation" && MatchReportTiles.TryEmitEntranceLineup(el, items, child =>
+            { var parts = new List<RenderItem>(); WalkRec(child, null, parts); return parts; })) return;
         if (elName == "LeagueTable" && MatchReportTiles.TryEmitPreMatchLeague(el, items)) return;
 
         // An attributes list — a streamed list whose realized rows are clickable attribute rows

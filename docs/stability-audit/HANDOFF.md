@@ -65,6 +65,12 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `43572ce8-39ef-4e89-9a51-9f064a82f639` is on the second Walsall
+match, paused at 3:32. Both entrance formations passed. The sound page
+returned to its trigger. Seed 6022 completed in 3,600.007 seconds. The
+16-worker dispatcher seed 6033 runs in `artifacts/native-audit-dispatch6033.log`.
+Proceed through the alternate match exit, then return to V for tabs and
+menus. The six original saves and the receipt still verify.
 Module `fe523059-af13-4854-9efd-90dcfd44b1e8` is in Messages on X.
 The cup draw links, fitness drill-down, Saka conversation and all six
 finance tables passed. The post-match changes are in memory. Reload W

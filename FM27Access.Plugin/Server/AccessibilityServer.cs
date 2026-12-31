@@ -834,7 +834,10 @@ internal static class AccessibilityServer
                     };
                     return (soundBuilt, soundCues.Title,
                             ServerText.ScreenToken(InteractivePanels.Current()),
-                            RenderSectionsToBody(soundBuilt),
+                            // Keep the preferences card on the overlay stack so
+                            // its own sound settings trigger receives focus on return.
+                            "<div data-fm-overlay-title=\"fmsec0-h\" data-fm-native-overlay=\"soundcues:open\">"
+                                + RenderSectionsToBody(soundBuilt) + "</div>",
                             (string)null);
                 }
             }

@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- The EFL entrance shows each starter's name, number, position and captain
+  indicator together. Escape closes the sound cues page and returns to its
+  trigger in match preferences.
 - Cup draw messages name both clubs and their competitions. Prize-money
   messages give each financial chart and table its own heading and name
   the income and expenses sort controls separately.
