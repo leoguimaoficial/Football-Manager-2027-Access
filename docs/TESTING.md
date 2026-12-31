@@ -1,5 +1,27 @@
 # FM27 Access testing
 
+## Published 0.11.0 installer qualification — 2026-12-31
+
+The local release checks passed 1,773 mod tests, seven script suites,
+141 installer tests, 298 Companion tests and nine distribution tests.
+The guide passed browser and axe checks in all 20 languages. The trusted
+main build 52888423393 and reviewed publication 52889330300 passed.
+
+The original 1.0.5 installer service discovered and downloaded the exact
+1.0.6 executable. The 1.0.6 service used the public GitHub catalog without
+authentication, listed 0.11.0 first, downloaded the package and retrieved
+the canonical guide. All eight public assets matched the hosted build.
+
+The selected and public packages each passed an isolated clean Steam install
+and upgrade from 0.10.0. Each path verified 259 receipt files. The upgrade
+preserved fixture saves, bookmarks and settings and passed the interop
+freshness check. The production guard accepted the installed Steam files.
+All six real saves and 35 local deployment files matched their recorded hashes.
+
+The [stability audit](stability-audit/FINAL_REPORT.md) documents the controlled
+reproductions, performance measurements and scope of the gameplay evidence.
+[Distribution record](DISTRIBUTION.md)
+
 ## Published 0.10.0 installer qualification — 2026-12-29
 
 Trusted main build 52522998032 and reviewed publication 52524073658

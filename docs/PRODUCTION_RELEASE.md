@@ -1,5 +1,14 @@
 # Production release record
 
+## Published 0.11.0 — 2026-12-31
+
+The hosted Release passed the production guard against Steam 27.2.1,
+build 27314995. Installer 1.0.6 verified 259 files in each isolated clean
+install and upgrade from 0.10.0 using the selected and public packages.
+The public catalog, installer update and guide downloads worked without
+authentication. The [stability report](stability-audit/FINAL_REPORT.md)
+describes the controlled gameplay checks. [Distribution record](DISTRIBUTION.md)
+
 ## Published 0.10.0 — 2026-12-29
 
 The hosted Release passed the production guard against Steam 27.2.1,

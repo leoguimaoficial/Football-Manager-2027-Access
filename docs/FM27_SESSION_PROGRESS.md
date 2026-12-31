@@ -1,5 +1,15 @@
 # FM27 Access session progress
 
+## Published 0.11.0 — 2026-12-31
+
+The integrated stability audit is now on main. The reviewed release points
+to c4c3ff718026c399a93537f62ca413744828c0ef. All eight public
+downloads match build 52888423393. Installer 1.0.5 discovered 1.0.6 and the
+new engine downloaded 0.11.0 from the anonymous catalog. Both clean install
+and upgrade from 0.10.0 verified 259 files. All six existing saves and 35
+local deployment files verify. [Distribution record](DISTRIBUTION.md) ·
+[Stability audit](stability-audit/FINAL_REPORT.md)
+
 ## Published 0.10.0 — 2026-12-29
 
 The reviewed release points to 8d54e01b187699d107dcd637a2bbd4781290a0be.
