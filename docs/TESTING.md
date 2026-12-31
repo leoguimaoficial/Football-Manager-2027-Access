@@ -2,6 +2,25 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+The pre-match talk initially showed two bulk actions above a disabled
+roster. The table and its enclosing gate were disabled despite Many
+selection mode. The actions disappeared after reload. The assistant's
+recommended talk enabled the 11 starters. Before the range correction,
+Select all checked all 20 players, including nine disabled substitutes.
+Clear selection restored zero. The corrected command selected only the
+11 enabled starters, revealed the three native choices and cleared to
+zero. Kepa's individual selector and its inverse passed. The defenders,
+midfielders and forwards selected five, five and one respectively.
+Individual restored an empty selection. The browser briefly reported
+items 1 to 0 while loading the answers. The new message gave the correct
+count for one and three pending items before the choices arrived.
+
+Seven additional cases in the bulk-selection fixture verified the
+disabled table, stale action, contiguous starter and middle ranges,
+gaps, pending rows and an empty eligible set. The 1,775 mod tests,
+seven script suites, 299 Companion tests, full browser fixture and
+Release build passed. All six original saves and 35 files verified.
+
 The Walsall match selection warning named White, Rüdiger and the
 acting captain. Declining retained the revised bench. Accepting
 reached the warm-up and Team News. The home and away lists reversed

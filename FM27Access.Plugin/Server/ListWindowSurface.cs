@@ -200,7 +200,7 @@ internal static class ListWindowSurface
 
         // ActiveView is the realised range the walk below will render. 1-based for the player.
         if (!labels.OmitWindowMarker)
-            items.Add(new ScreenWalker.NoteItem { Text = $"Showing {labels.Noun} {start + 1} to {Math.Min(end, total)} of {total}" });
+            items.Add(new ScreenWalker.NoteItem { Text = WindowMarker(labels.Noun, start, end, total) });
         // A native overscan window can already include item0 while its viewport
         // is still scrolled. Later row-height binding then evicts that first
         // message again. Keep the original paging control until the viewport
@@ -255,9 +255,19 @@ internal static class ListWindowSurface
             if (start <= 0 && end >= total) continue;
 
             if (total <= TileExpandMaxItems) TryAutoExpand(list, total);
-            note ??= $"Showing rows {start + 1} to {Math.Min(end, total)} of {total}";
+            note ??= WindowMarker("rows", start, end, total);
         }
         return note;
+    }
+
+    private static string WindowMarker(string noun, int start, int end, int total)
+    {
+        // A newly populated list can expose its count before the first
+        // row is realised. The exclusive upper bound can still be zero.
+        int first = Math.Max(0, start);
+        int last = Math.Min(end, total);
+        return last <= first ? $"No {noun} shown, {total} in the list"
+            : $"Showing {noun} {first + 1} to {last} of {total}";
     }
 
     // A tile list is never more than a competition's clubs or fixtures; anything larger keeps its

@@ -3126,7 +3126,9 @@ internal static class HtmlRenderer
     // selected, and the refresh that follows every activation re-reads the checkboxes live.
     private static void AppendSelectionButtons(StringBuilder sb, ScreenWalker.TableItem t, string tablePath)
     {
-        if (!t.MultiSelect || tablePath == null) return;
+        // The game can keep Many mode while an enclosing SIEnabled
+        // disables the entire roster, e.g. before the first team talk.
+        if (!t.MultiSelect || tablePath == null || !t.Table.enabledInHierarchy) return;
         string allId = ServerHandles.RegisterKey(
             new ServerHandles.TableSelectionHandle { Table = t.Table, Clear = false }, tablePath + "|selall");
         string clearId = ServerHandles.RegisterKey(

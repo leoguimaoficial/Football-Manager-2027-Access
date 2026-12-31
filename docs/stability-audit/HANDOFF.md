@@ -65,6 +65,11 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+The pre-match talk now uses module `0a429df2-c101-41d0-a033-1d6ce1acf590`.
+The general talk followed the assistant's advice. All group selections
+and the individual inverse passed. The current selection is empty.
+Continue through the press interview and actual match. Check the
+dispatcher log and elapsed goal time independently.
 Module `401dae5b-077b-47b9-ba6a-eeedc4859933` is at Team News.
 The 40 native pairs, two captain indicators and two report returns passed.
 Next use Abordar a Equipa. Recheck the shared fixture reader after the match.

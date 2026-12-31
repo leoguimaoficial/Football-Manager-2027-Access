@@ -1651,6 +1651,18 @@ internal sealed class TableContext : IContainerContext
         }
     }
 
+    private bool? TeamTalkRowEnabled(int index)
+    {
+        var row = FindRowByDataIndex(index);
+        if (row == null || CountPendingCells(row) != 0) return null;
+        var cells = CollectColumnCells(row);
+        if (cells.Count == 0) return null;
+        var stops = FindVisibleStops(cells[0]);
+        if (stops.Count != 1 || stops[0] is not ToggleAdapter { IsManySelectRowSelector: true } toggle)
+            return null;
+        return toggle.BackingElement.enabledInHierarchy;
+    }
+
     /// <summary>
     /// Selects every row through the list's own range-selection entry - anchor row 0, then the
     /// shift-click range to the last row (<c>UpdateSelection(selectRange: true)</c>), so the game's
@@ -1664,7 +1676,7 @@ internal sealed class TableContext : IContainerContext
         int rows = RowCount();
         if (rows == 0) return "no rows";
         if (rows < 0) return Speech.Degrade.Value("table select all: row count unreadable");
-        return SelectRowRange(0, rows - 1);
+        return SelectAvailableRange(0, rows - 1);
     }
 
     public string SelectPageRows(int page, int pageSize, int expectedPages, int visibleRows)
@@ -1675,7 +1687,27 @@ internal sealed class TableContext : IContainerContext
         var (start, count) = TablePaging.Window(rows, pageSize, page);
         if (TablePaging.PageCount(rows, pageSize) != expectedPages || count != visibleRows)
             return "The table page changed. Refresh before selecting rows.";
-        return SelectRowRange(start, start + count - 1);
+        return SelectAvailableRange(start, start + count - 1);
+    }
+
+    private string SelectAvailableRange(int first, int last)
+    {
+        if (!ElementBridge.IsInPanel(_container, "TeamTalkPanel"))
+            return SelectRowRange(first, last);
+
+        // The native range command can include disabled substitutes. Read
+        // each current selector before issuing either part of the range.
+        int start = -1, end = -1;
+        for (int i = first; i <= last; i++)
+        {
+            bool? enabled = TeamTalkRowEnabled(i);
+            if (enabled == null) return "The player list is changing. Refresh before selecting rows.";
+            if (!enabled.Value) continue;
+            if (start < 0) start = i;
+            else if (i != end + 1) return "Select the available players individually.";
+            end = i;
+        }
+        return start < 0 ? "No players available." : SelectRowRange(start, end);
     }
 
     private string SelectRowRange(int first, int last)

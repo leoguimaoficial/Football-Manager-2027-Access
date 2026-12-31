@@ -34,9 +34,13 @@ using FM27Access.Navigation;
 using Navigation = FM27Access.Navigation;
 using System.Text;
 using static Fixture;
-class VisualElement { public object panel = new(); }
+class VisualElement { public object panel = new(); public bool enabledInHierarchy = true; }
 class ClassificationCache {}
-static class ElementBridge { public static bool IsVisible(VisualElement table) => true; }
+static class ElementBridge
+{
+    public static bool IsVisible(VisualElement table) => true;
+    public static bool IsInPanel(VisualElement table, string name) => Mode.StartsWith("talk-") && name == "TeamTalkPanel";
+}
 static class StreamedTableLoader { public const int PageRows = 50; }
 static class TablePages { public static int Get(string path) => StoredPage; }
 static class ScreenWalker
@@ -105,6 +109,15 @@ class Fixture
     public static int Writes, StoredPage, Total;
     public static List<int> Selected;
     Il2CppSystem.Object GetVirtualisedList() => new();
+    readonly VisualElement _container = new();
+    bool? TeamTalkRowEnabled(int i) => Mode switch
+    {
+        "talk-pending" when i == 12 => null,
+        "talk-gap" when i == 5 => false,
+        "talk-none" => false,
+        "talk-middle" => i >= 2 && i < 11,
+        _ => i < 11
+    };
     public int RowCount() => Mode == "empty" ? 0 : Mode == "one" ? 1 : Total;
 '@
 $between = @'
@@ -157,7 +170,8 @@ $tests = @'
         if (Mode == "missing-row") rows[0] = null;
         AppendSelectionButtons(output, new ScreenWalker.TableItem
         {
-            Page = page, Rows = rows, Truncated = partial
+            Page = page, Rows = rows, Truncated = partial,
+            Table = new VisualElement { enabledInHierarchy = Mode != "disabled" }
         }, "players");
         return output.ToString();
     }
@@ -202,7 +216,23 @@ $tests = @'
             Console.WriteLine($"mode={mode} writes={Writes} count={Selected.Count} response={result} pass={ok}");
             if (!ok) failed++;
         }
-        foreach (var mode in new[]{"rendered","page-turn","new-body","shorter","longer","clamped","partial","missing-context","missing-row","empty-page","changed-total"})
+        foreach (var mode in new[]{"talk-starters","talk-middle","talk-gap","talk-pending","talk-none"})
+        {
+            Mode = mode;
+            Total = 20;
+            Writes = 0;
+            Selected = [5,6];
+            var reply = new Fixture().SelectAllRows();
+            bool ok = mode switch
+            {
+                "talk-starters" => reply == "11 selected" && Writes == 2 && Selected.SequenceEqual(Enumerable.Range(0,11)),
+                "talk-middle" => reply == "9 selected" && Writes == 2 && Selected.SequenceEqual(Enumerable.Range(2,9)),
+                _ => Writes == 0 && Selected.SequenceEqual(new[]{5,6})
+            };
+            Console.WriteLine($"mode={mode} writes={Writes} response={reply} pass={ok}");
+            if (!ok) failed++;
+        }
+        foreach (var mode in new[]{"rendered","disabled","disabled-after-render","page-turn","new-body","shorter","longer","clamped","partial","missing-context","missing-row","empty-page","changed-total"})
         {
             Mode = mode;
             Writes = 0;
@@ -218,11 +248,14 @@ $tests = @'
             if (mode == "changed-total") { StoredPage = 1; html = Render(1, 50); context = Context(html); Total = 150 + 1; }
             if (mode == "clamped") StoredPage = 9;
             if (mode == "missing-context") context = null;
+            if (mode == "disabled-after-render") ServerHandles.PageHandle.Table.enabledInHierarchy = false;
             string result = ServerHandles.PageHandle == null ? "omitted"
                 : ServerHandles.Activate(ServerHandles.PageHandle, context);
             bool ok = mode switch
             {
                 "rendered" or "clamped" => result == "3 selected" && Writes == 2 && Selected.SequenceEqual(new[]{100,101,102}),
+                "disabled" => Writes == 0 && html == "" && ServerHandles.PageHandle == null,
+                "disabled-after-render" => Writes == 0 && result == "That table is disabled." && Selected.SequenceEqual(new[]{5,6}),
                 "partial" or "missing-row" or "empty-page" => Writes == 0 && !html.Contains("Select all on page"),
                 _ => Writes == 0 && Selected.SequenceEqual(new[]{5,6})
             };

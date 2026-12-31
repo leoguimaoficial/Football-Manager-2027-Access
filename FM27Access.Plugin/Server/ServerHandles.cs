@@ -2797,6 +2797,11 @@ internal static class ServerHandles
                 error = "That table is no longer on screen. Refresh.";
                 return false;
             }
+            if (!Table.enabledInHierarchy)
+            {
+                error = "That table is disabled.";
+                return false;
+            }
             error = null;
             return true;
         }

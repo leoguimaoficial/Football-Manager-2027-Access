@@ -1,3 +1,13 @@
+## Team talk selection and loading lists
+
+A Many table can be disabled by an ancestor. Check enabledInHierarchy
+both when presenting the bulk buttons and when dispatching. TeamTalkPanel
+can retain disabled substitutes after the roster becomes active. Read the
+current row selectors in the same dispatch as the range command. Only
+issue a contiguous range of enabled players. Missing selectors, incomplete
+bindings or gaps leave selection unchanged. A positive list count with an
+empty realised window reports the count without a reversed range.
+
 ## Team News lineups
 
 TeamNewsPanel uses HomeStarters, AwayStarters, HomeSubs and AwaySubs.
