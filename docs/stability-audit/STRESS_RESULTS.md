@@ -2179,3 +2179,14 @@ The navigation run reached 18050.854 s and 37700 transitions. All 4608 expected 
 `pwsh -NoProfile -File tests/stability/dispatcher-concurrency.ps1 -Seconds 3600 -Workers 32 -Seed 5131` ran on eb5c819 with 120 samples, 132147 rounds and 3600014 ms of measured time. The queue reached 32 and returned to zero. All 3381632 expected actions executed once. The fixture counted 421152 expired requests, 425920 rejected requests and 13305 injected exceptions. Exceptions are included in the executed count. The measured interval p95 was 33.738–39.08 ms, with 324–376 handles and 19845120–25051136 private bytes. CPU time was 302047 ms and the final generation-two collection count was 21. All accounting checks passed. Log artifacts/stability-dispatch5131.log. This run exercised the managed dispatcher with bounded waits and a synthetic frame pump. It overlapped independent browser workers.
 
 The latest code preserved the tested dispatcher, surface health and log sources. The worker test began at 2026-12-30T23:26:00.4807409+00:00.
+
+## Combined gate late-review-serial — eb5c819
+
+100 commands and Release passed. 1773 mod, seven script suites, 141 installer, 281 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The original checkpoint attempt returned 99 of 100 commands. The compiler reported CS2012 on the shared FM27Access.Speech output during concurrent mod and installer test builds. The same staged tree was rerun with those two commands serialized. The original failure and the successful repeat are retained in artifacts/stability-gatelate-review-4.log and stability-gatelate-review-serial-4.log. Neither code nor assertions changed. Staged tree ed8d06fa4d9f85ce5ec6df2e818ff4ca4ae88d4e. Logs artifacts/stability-gatelate-review-serial-*.log and stability-late-review-serial-build.log.
+
+- seed=5161 frames=50000 valid=19902 rejected=30098 elapsedMs=425
+- seed=5163 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4542 handles=275
+- {"seed":5164,"count":2000,"totals":[234,246,263,223,253,261,256,264],"pauses":0,"idleMs":0,"reads":3737,"p50ms":0.30000001192092896,"p95ms":0.699999988079071,"elapsedMs":3021.9271}
+- {"seed":5165,"count":10000,"totals":[1267,1212,1267,1251,1220,1284,1273,1226],"reads":13772,"updates":18750,"maxRetained":2}
+- elapsedMs=5045 rounds=217 executed=1280 expected=1280 expired=160 rejected=296 thrown=27 peak=8 pending=0 p95ms=36.216 handles=270 privateBytes=10948608 cpuMs=234 gc2=0
+- {"seed":5167,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5999999642372131}
