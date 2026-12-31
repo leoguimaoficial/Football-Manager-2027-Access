@@ -1,3 +1,10 @@
+## Career league settings
+
+The in-career NationsTable has three columns and two settings per row.
+Use the nation link from the same realized row for the dropdowns and
+removal command. Preserve the native availability and the separate
+restriction text. The initial game setup uses its own form table.
+
 ## Match detail selectors
 
 The trailing label on MatchDetailLevel is a value. For the two bulk

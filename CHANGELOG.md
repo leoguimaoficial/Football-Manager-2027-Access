@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- The league editor now identifies the country for each division limit,
+  playability setting and removal button, including unavailable actions.
 - Match detail selectors now identify the affected competition or group
   alongside its current setting. The two bulk selectors also identify
   their different scopes.

@@ -1176,6 +1176,8 @@ internal sealed class TableContext : IContainerContext
             Server.OnlineLobbySurface.DescribeManager(columnCells, rowModel, draft: false);
         else if (Server.AdvancedTeamSelection.IsTeamTable(_container))
             Server.AdvancedTeamSelection.DescribeTeam(columnCells, rowModel);
+        else if (_container.name == "NationsTable" && ElementBridge.IsInPanel(_container, "AddRemoveLeaguesGameplayCard"))
+            DescribeLeagueSettings(rowModel);
         else if (rowModel.Cells.Count == 2 && ElementBridge.IsInPanel(_container, "RecruitmentClausesCard"))
         {
             // The clause cell begins with the club crest. The player link in
@@ -1230,6 +1232,27 @@ internal sealed class TableContext : IContainerContext
             DescribeSaveFileSelection(rowModel);
         DescribeRowDisclosure(rowModel);
         return rowModel;
+    }
+
+    private void DescribeLeagueSettings(TableRow row)
+    {
+        var ids = _container.Cast<SI.Bindable.StreamedTable>().m_columnIDs;
+        if (ids?.Count != 3 || row.Cells.Count != 3 || ids[0] != "nation"
+            || ids[1] != "leagueselector" || ids[2] != "setting") return;
+        var nation = NameCellText(row.Cells[0]);
+        if (string.IsNullOrWhiteSpace(nation)) return;
+        // Each country has its own division limit, playability setting
+        // and removal action. Keep the native restriction text and state.
+        row.Cells[1].ControlSubject = nation;
+        var settings = row.Cells[2];
+        settings.ControlSubject = nation;
+        for (int i = 0; i < settings.Elements.Count; i++)
+        {
+            var action = settings.Elements[i];
+            if (!action.CanActivate || action.IsDropdown || string.IsNullOrWhiteSpace(action.Text)) continue;
+            action.Text += ", " + nation;
+            settings.Elements[i] = action;
+        }
     }
 
     private void DescribeRowDisclosure(TableRow row)

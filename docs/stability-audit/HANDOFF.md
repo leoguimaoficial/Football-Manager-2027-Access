@@ -65,6 +65,10 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `a02793cc-bea5-493b-935e-0e87e9cb8679` passed both league lists,
+all five native folders and the Spain draft inverse. The game is on
+Portal. See `artifacts/native-audit-leagues.json`. Continue with native
+FM Menu pages and the full final navigator sweep.
 Module `520013b1-6243-4afa-91e3-9a356352c71e` passed nine detail
 groups and the inverse. See `artifacts/native-audit-detail-results.json`.
 The 32-worker dispatcher run at seed 6077 completed. Controlled browser

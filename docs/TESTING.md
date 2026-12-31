@@ -2,6 +2,19 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### League editor in an active career
+
+The FM Menu opened the men's and women's league lists. Four men's
+rows and one women's row retained their country and division links,
+both selectors and their removal states. The English men's removal was
+disabled with its Premier League reason. The English women's action
+was available. All ten row menus returned to their own controls.
+The five continental folders exposed 59 choices and closed with their
+original focus. The Spain draft changed from playable to view only.
+Undo restored the exact original settings and 40,500 players. The
+confirmation remained unsubmitted. Six axe checks, 1,799 mod checks,
+seven script suites, 300 Companion tests and the Release build passed.
+
 ### Match detail settings
 
 The native match detail screen initially exposed 67 selectors with five
