@@ -2,6 +2,27 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Walsall away, interval
+
+At 45:00 the EFL ribbon and team talk both repeated the loose score
+under the live heading. Each now reads WAL 1–0 ARS once. The expanded
+event card matched the report's three rows and retained the three native
+actions and both club links. Enter on the 19th-minute goal reached the
+game's incident command. The name included Sprangler and Crew's assist.
+Connolly and Hincapié had separate yellow cards for the correct teams.
+The score remained 1–0 after closing the card.
+
+The momentum chart had nine periods and the xG chart had 15 shots.
+The momentum card displayed 0–0 in its native header while the match,
+events and xG card showed 1–0. The Companion now announces that difference
+and keeps both figures. Both statistics tabs and the return to the interval
+passed. After the assistant's recommended talk, bulk selection covered
+11 starters only. Defence, midfield, forwards and individual selected
+5, 5, 1 and 0 respectively. The individual check and clear passed. The
+four remaining reserves and five replaced players stayed disabled.
+The tested pages passed axe. The 1,775 C# cases, seven script suites,
+299 client cases and Release compilation passed.
+
 At 8:10 the quick card accepted Salmon for Konsa. Edit pending changes
 opened Tactics, where Madueke replaced Tzolis. The engine recorded both
 at slice 2002. At 9:15 the score was 0–0, the allowance was 0/5 and one

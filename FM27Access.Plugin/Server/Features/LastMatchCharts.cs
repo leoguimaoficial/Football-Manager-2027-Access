@@ -61,6 +61,8 @@ internal static class LastMatchCharts
         string name = el.name;
         try
         {
+            if (name == "Momentum" && ElementBridge.IsInPanel(el, "MatchMomentumCard"))
+                NoteMomentumScore(el, items);
             if(el.GetIl2CppType().Name=="FMSpiderChart")
             {
                 var grid=RadarSeriesReader.ReadSpider(el,out var reason);
@@ -103,6 +105,20 @@ internal static class LastMatchCharts
 
     // The expanded match cards place their two-team legend after the
     // drawing. The compact tile and Data Hub use different layouts.
+    // At the interval the expanded card can retain the kick-off score.
+    // Keep its native heading and distinguish it from the live match result.
+    private static void NoteMomentumScore(VisualElement card, List<ScreenWalker.RenderItem> items)
+    {
+        var match = MatchBallLocation.CurrentMatch();
+        if (match == null || !MatchWatcher.TryReadState(match, out var state)) return;
+        var scores = NativeTreeQuery.All<SI.Bindable.SIText>(card, "Score")
+            .Where(ElementBridge.IsVisibleInHierarchy).ToList();
+        if (scores.Count != 2 || !int.TryParse(scores[0].text, out var home)
+            || !int.TryParse(scores[1].text, out var away)) return;
+        if (home != state.HomeGoals || away != state.AwayGoals)
+            items.Add(new ScreenWalker.NoteItem { Text = $"Card score differs from the live score, {state.HomeGoals} - {state.AwayGoals}." });
+    }
+
     private static bool BuildMatchCard(VisualElement content, List<ScreenWalker.RenderItem> items)
     {
         bool xg = ElementBridge.IsInPanel(content, "xGStoryCard");

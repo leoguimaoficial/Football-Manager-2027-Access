@@ -440,7 +440,7 @@ internal static class HtmlRenderer
     private static void RenderSyntheticTable(StringBuilder sb, ScreenWalker.SyntheticTableItem item)
     {
         if(item.Provisional)sb.Append(ProvisionalComment);
-        AppendStringGrid(sb, item.Headers, item.Rows, item.RowHeader, item.RowActions);
+        AppendStringGrid(sb, item.Headers, item.Rows, item.RowHeader, item.RowActions, item.DescribeRowActions);
     }
 
     // A table of already-cleaned strings: column headers, then the naming cell of each row as its
@@ -449,7 +449,7 @@ internal static class HtmlRenderer
     // which is the label column in a label/value consolidation. A row with an action renders its
     // naming cell as a button driving that control, labelled by the cell's own text.
     private static void AppendStringGrid(StringBuilder sb, string[] headers, List<List<string>> rows,
-        int rowHeader = 0, List<IAccessibleElement> rowActions = null)
+        int rowHeader = 0, List<IAccessibleElement> rowActions = null, bool describeActions = false)
     {
         sb.Append("<table><thead><tr>");
         foreach (var h in headers)
@@ -470,6 +470,8 @@ internal static class HtmlRenderer
                     string id = disabled ? LiveValues.AllocateId(ServerHandles.KeyFor(action))
                         : ServerHandles.Register(new ServerHandles.StopHandle { El = action }, action);
                     sb.Append("<button type=\"button\" id=\"").Append(id).Append('"');
+                    if (describeActions)
+                        sb.Append(" aria-label=\"").Append(ServerText.Escape(string.Join(", ", row))).Append('"');
                     if (disabled) sb.Append(" disabled");
                     else sb.Append(" onclick=\"act('").Append(id).Append("')\"");
                     AppendContextMenuAttr(sb, action.HasContextMenu);

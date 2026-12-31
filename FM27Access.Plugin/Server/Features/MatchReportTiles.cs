@@ -94,9 +94,22 @@ internal static class MatchReportTiles
     // slots are the same.
     private static readonly string[] IncidentButtonNames = { "SIButtonGoToIncident", "SIButtonGoToPastMatch" };
 
-    private static Grid TryReadMatchEvents(VisualElement content)
+    // The expanded card has the same two incident slots as the report tile.
+    // Keep its own club links above the table and each original replay button.
+    internal static Grid TryReadIncidentCard(VisualElement list)
     {
-        var listParent = ScreenWalker.FindDescendantNamed(content, "ListParent");
+        if (list.name != "IsMatch" || !ElementBridge.IsInPanel(list, "MatchEventsCard")) return null;
+        var content = ScreenWalker.FindAncestorNamed(list, "BindingExpect_MatchEventBlock_4x8");
+        if (content == null) return null;
+        var roots = ListWindowSurface.ReadBindingWindow(list, requireComplete: true);
+        if (roots == null || roots.Count == 0) return null;
+        var grid = TryReadMatchEvents(content, list);
+        return grid?.Rows.Count == roots.Count ? grid : null;
+    }
+
+    private static Grid TryReadMatchEvents(VisualElement content, VisualElement list = null)
+    {
+        var listParent = list ?? ScreenWalker.FindDescendantNamed(content, "ListParent");
         if (listParent == null) return null;
 
         var teams = ReadTeamsBlock(content);

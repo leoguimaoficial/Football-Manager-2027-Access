@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Expanded match events identify the team, event, players and any assist on
+  the replay button. The live momentum card flags a conflicting score, and
+  the EFL interval and team talk read the match clock and score once.
 - Expanded match charts show the shots and the momentum periods.
   In-match opposition controls identify the player or position they affect.
 - Set-piece previews pair each shirt number with its assignment.

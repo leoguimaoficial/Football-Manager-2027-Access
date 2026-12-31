@@ -1,3 +1,17 @@
+## EFL interval and expanded events
+
+The EFLShared clock appears in ContinuePanel's absolute match period and
+TeamTalkHeaderPanel. Require the native team pair and use the existing
+scoreboard item. The expanded MatchEventsCard uses the same two incident
+slots as the report, under BindingExpect_MatchEventBlock_4x8. Require a
+complete binding window and one row per native item. The minute remains
+the action and its accessible name includes the complete row. The native
+club links remain separate.
+
+The full Momentum header has two Score fields. When both are readable
+and differ from the engine's live match state, announce the difference
+before the native header. The chart continues to use its own observations.
+
 ## Expanded match charts and opposition instructions
 
 The live xGStoryCard and MatchMomentumCard place the legend after the

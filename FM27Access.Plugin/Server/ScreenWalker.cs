@@ -5300,6 +5300,9 @@ internal static class ScreenWalker
         // score heading. Same team-name gate, so a non-scoreboard never matches.
         if (elName == "scorebar"
             || (elTypeName == "DynamicItem" && HasAncestorNamed(el, "ScoreBug") && MatchWatcher.HasTeamNames(el))
+            || (elName == "EFLShared" && MatchWatcher.HasTeamNames(el)
+                && (ElementBridge.IsInPanel(el, "TeamTalkHeaderPanel")
+                    || ElementBridge.IsInPanel(el, "ContinuePanel") && HasAncestorNamed(el, "SIVisible_MatchStatePeriod_ABSOLUTE")))
             || (elTypeName == "BindingExpect" && elName != null && elName.StartsWith("BindingExpect_Scoreboard_", StringComparison.Ordinal)
                 && MatchWatcher.HasTeamNames(el)))
         {
@@ -5517,12 +5520,13 @@ internal static class ScreenWalker
                 });
                 return;
             }
-            var viewerEvents=MatchReportTiles.TryReadTeamIncidentList(el);
+            var viewerEvents = MatchReportTiles.TryReadIncidentCard(el) ?? MatchReportTiles.TryReadTeamIncidentList(el);
             if(viewerEvents!=null)
             {
                 ListWindowSurface.AppendChrome(items,el,ListWindowSurface.Labels.Generic);
                 items.Add(new SyntheticTableItem{Headers=viewerEvents.Headers,Rows=viewerEvents.Rows,
-                    RowHeader=viewerEvents.RowHeader,RowActions=viewerEvents.RowActions,Provisional=viewerEvents.Provisional});
+                    RowHeader=viewerEvents.RowHeader,RowActions=viewerEvents.RowActions,Provisional=viewerEvents.Provisional,
+                    DescribeRowActions = elName == "IsMatch"});
                 return;
             }
             var managerHistory=ManagerHistoryRows.TryRead(el);
@@ -9712,6 +9716,7 @@ internal static class ScreenWalker
         // that player), rendered as a button carrying the cell's text; null for a plain text table
         // or a row with no action.
         public List<IAccessibleElement> RowActions;
+        public bool DescribeRowActions;
     }
 
     // A set-piece category's instruction chips as one editable table (slot, instruction select,
