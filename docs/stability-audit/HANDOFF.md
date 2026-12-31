@@ -51,6 +51,11 @@ the Portal at September 16, 09:00 with 25 unread messages before the
 Walsall match. The original V copy has not been saved over. Keep a hash
 baseline for the six original files and recheck the source receipt before
 closing. Continue with conditional inbox actions and the cup match.
+The current module is `161eba6a-8ea4-4714-8716-5e93f2e8102c`. The
+message sweep covered nine arrivals and the tactical and development
+advice actions. The first two tactical recommendations were acknowledged in
+memory. The full inbox now has 14 unread messages. Use the actual
+Messages ribbon and inspect each pane before advancing to the match.
 Keep the original save hashes and close both processes at completion.
 
 ## Previous controlled campaign

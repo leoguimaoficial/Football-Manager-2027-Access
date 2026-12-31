@@ -20,7 +20,11 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   await c.dropdown('FM Menu');await c.choose('Gravar Jogo Como');const filename=page.getByRole('textbox',{name:'File name',exact:true});await poll(()=>filename.count(),'owned QA identity');
   observations.ownedSave=await filename.inputValue();assert.match(observations.ownedSave,/^FM27Access QA /);await activate(page.getByRole('button',{name:'Cancelar',exact:true}));
   await page.keyboard.press('Alt+1');await poll(async()=>await page.title()==='Mensagens','native Messages');await settled();
-  await activate(page.getByRole('tab',{name:'Tudo',exact:true}));await c.newestMessages();
+  const all=page.getByRole('tab',{name:'Tudo',exact:true}).or(page.getByRole('button',{name:'Tudo',exact:true}));
+  const selected=await all.evaluate(e=>e.getAttribute('aria-selected')??e.getAttribute('aria-pressed'));
+  assert.ok(['true','false'].includes(selected));
+  if(selected==='false')await activate(all);
+  await c.newestMessages();
   const subject=()=>page.locator('tr[data-fm-message-id] button[onclick^="FM.msgview.open"]').filter({hasText:/^Conselho táctico$/});
   observations.windows=[];
   while(!await subject().count()){
@@ -33,6 +37,17 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   const id=await subject().first().locator('xpath=ancestor::tr').getAttribute('data-fm-message-id');assert.match(id,/^\d+$/);observations.messageId=id;await open(id);
   assert.equal(await page.getByRole('button',{name:'unlabeled icon button',exact:true}).count(),0);
   const beforeGui=await c.fetchText('/gui'),before=await acknowledgments().count();assert.ok(before>0);assert.equal(nativeCount(beforeGui,'AcknowledgeSuggestionButton'),before);
+  const reasons=await acknowledgments().evaluateAll(es=>es.map(e=>{
+   const row=e.closest('tr'),reason=row.cells[1];
+   const actions=[...row.cells[2].querySelectorAll('button,select')];
+   return {id:reason.id,text:reason.innerText,owners:actions.map(a=>a.getAttribute('aria-describedby'))};
+  }));
+  assert.equal(new Set(reasons.map(r=>r.id)).size,before);
+  for(const reason of reasons){
+   assert.ok(reason.text.trim()&&reason.id);
+   assert.ok(reason.owners.every(id=>id===reason.id));
+  }
+  checks.push('Each tactical action references the reason belonging to its own row');
   const first=acknowledgments().first(),row=first.locator('xpath=ancestor::tr'),cells=await row.locator('th,td').allTextContents();assert.ok(cells.length>=3);const reaction=cells[1];assert.ok(reaction.trim());
   observations.before={count:before,cells,commandId:await first.getAttribute('id'),nativeAcknowledged:nativeCount(beforeGui,'SuggestionAcknowledgedFrame')};
   await audit('Native tactical advice rows with real command captions');checks.push('Every actual native acknowledgment button has a name; semantic rows retain subject/reaction/context and independent Apply controls');

@@ -1194,6 +1194,15 @@ internal sealed class TableContext : IContainerContext
         else if (_container.name == "RoleTable" && _container.parent?.name == "role-list-table-frame"
             && ElementBridge.IsInPanel(_container, "PlayerReport"))
             DescribeRoleSelection(rowModel);
+        else if (string.IsNullOrEmpty(_container.name) && ElementBridge.IsInPanel(_container, "ActionsList")
+            && ElementBridge.IsInPanel(_container, "PortalMessageBindingRoot"))
+        {
+            var columns = _container.Cast<SI.Bindable.StreamedTable>().m_columnIDs;
+            rowModel.HasAdviceReason = columns?.Count == 3 && columns[0] == "subject"
+                && columns[1] == "reason" && columns[2] == "action"
+                && rowModel.Cells.Count == 3 && !string.IsNullOrWhiteSpace(FirstCellText(rowModel.Cells[1]))
+                && rowModel.Cells[2].Elements.Exists(element => element.CanActivate || element.IsDropdown);
+        }
         else if (_container.name == "PlayersTable" && ElementBridge.IsInPanel(_container, "SquadLoansCard"))
         {
             // The loan detail selector precedes the player and club links.
@@ -1943,6 +1952,7 @@ internal sealed class TableRow
     public string NativeIdentity;
     public string GroupLabel;
     public bool? FixturePlayed;
+    public bool HasAdviceReason;
     public int? GoalsAgainst;
     public List<TableCell> Cells = new();
     // The row's selection-checkbox name ("<entity>, <position>"), or null on rows with no name cell

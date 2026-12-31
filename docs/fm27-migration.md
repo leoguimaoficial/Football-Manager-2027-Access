@@ -1,3 +1,11 @@
+## Advice actions
+
+The streamed advice tables under ActionsList have subject, reason and
+action columns. Each recommendation's action buttons and dropdown
+reference the rendered reason cell in the same row. A player or team
+can have multiple suggestions. Preserve the existing command names
+and the native acknowledgement and menu paths.
+
 ## Player roles and match shot maps
 
 The player report's RoleTable exposes selection, star-rating and

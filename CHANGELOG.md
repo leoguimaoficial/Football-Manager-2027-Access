@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Tactical and development advice actions now include the reason for
+  their own recommendation when focused.
 - Player reports now name each role selector in both possession views.
 - Match shot maps now group attempts and expected goals by named pitch
   area, including the left and right sides of the penalty area.

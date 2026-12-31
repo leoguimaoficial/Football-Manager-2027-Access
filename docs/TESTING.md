@@ -28,6 +28,18 @@ button focus. The live message pager also refused stale commands and
 restored the original newest message. Its test now reads the current
 pressed button as well as the earlier tab form of the All filter.
 
+On September 16, the tactical advice message contained 12 recommendations
+across two tables. The 36 action controls now reference the 12 individual
+reasons. Chromium reported the matching description for every button and
+dropdown. Three menus opened and cancelled with exact focus. Acknowledging
+one recommendation changed only that row to Ciente after native binding.
+The maintained live test acknowledged a second recommendation and verified
+its persistence on reopening, with four checks and two clean axe scans.
+Six development advice tables retained all ten recommendations and their
+own actions. Switching to the three observations and back preserved the
+message's return focus. The nine-message inbox sweep, dropdown browser
+regression, 298 Companion tests and Release build passed.
+
 The player report reached from Ødegaard's work permit message showed
 six in-possession and four out-of-possession roles. Each radio had been
 named Select. The revised labels matched each role. Selecting the second

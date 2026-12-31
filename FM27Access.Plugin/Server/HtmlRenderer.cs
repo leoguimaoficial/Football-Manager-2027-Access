@@ -3053,6 +3053,10 @@ internal static class HtmlRenderer
             }
             string rowLabel = RowLabel(row);
             string rowIdentity = isGrid ? RowIdentity(row) : null;
+            // Multiple recommendations can concern the same player. Their
+            // reason cells distinguish the otherwise identical actions.
+            string reasonId = row.HasAdviceReason && (order == null || Array.IndexOf(order, 1) >= 0)
+                ? LiveValues.AllocateId(tablePath + "|advice-reason:" + row.DataIndex) : null;
             sb.Append("<tr>");
             // A reordered row iterates every header slot (padding a short, still-streaming row with
             // empty cells so the permuted grid stays aligned) plus any extra cells past the header
@@ -3077,8 +3081,11 @@ internal static class HtmlRenderer
                 string header = c < t.Headers.Count && !IsBlankHeader(t.Headers[c].Text)
                     ? t.Headers[c].Text : "";
                 string toggleLabel = isGrid ? JoinNonEmpty(rowIdentity, header) : rowLabel;
-                sb.Append("<td>");
-                RenderCell(sb, t.Table, tablePath, row.DataIndex, c, row, row.Cells[c], toggleLabel, header);
+                sb.Append("<td");
+                if (c == 1 && reasonId != null) sb.Append(" id=\"").Append(reasonId).Append('"');
+                sb.Append('>');
+                RenderCell(sb, t.Table, tablePath, row.DataIndex, c, row, row.Cells[c], toggleLabel, header,
+                    descriptionId: c == 2 ? reasonId : null);
                 sb.Append("</td>");
             }
             sb.Append("</tr>");
@@ -3383,7 +3390,7 @@ internal static class HtmlRenderer
         }, key);
     }
 
-    internal static void RenderCell(StringBuilder sb, VisualElement table, string tablePath, int dataIndex, int col, Contexts.TableRow row, Contexts.TableCell cell, string rowLabel, string header, int firstElement = 0)
+    internal static void RenderCell(StringBuilder sb, VisualElement table, string tablePath, int dataIndex, int col, Contexts.TableRow row, Contexts.TableCell cell, string rowLabel, string header, int firstElement = 0, string descriptionId = null)
     {
         if (cell.StatusFlagsUnreadable || cell.StatusFlags != null)
         {
@@ -3393,6 +3400,7 @@ internal static class HtmlRenderer
 
         // Screen-reader table navigation enters at the first control. In a tactics name cell,
         // read the swap control first while keeping each handle keyed to its native stop index.
+        string description = descriptionId == null ? "" : $" aria-describedby=\"{descriptionId}\"";
         bool swapFirst = firstElement == 0 && cell.PlayerSwapFirst && cell.Elements.Count == 2;
         for (int position = firstElement; position < cell.Elements.Count; position++)
         {
@@ -3443,7 +3451,7 @@ internal static class HtmlRenderer
                 // openable select would announce an operability the game does not offer.
                 if (elem.IsDisabled)
                 {
-                    sb.Append("<select disabled").Append(AriaLabelAttr(ddLabel))
+                    sb.Append("<select disabled").Append(description).Append(AriaLabelAttr(ddLabel))
                       .Append("><option selected>").Append(ServerText.EscapeText(ddValue))
                       .Append("</option></select>");
                 }
@@ -3455,7 +3463,7 @@ internal static class HtmlRenderer
                     sb.Append("<select id=\"").Append(id)
                       .Append("\" data-dd=\"1\"");
                     if (matchSwap) sb.Append(" data-fm-player-change=\"1\"");
-                    sb.Append(AriaLabelAttr(ddLabel)).Append("><option selected>")
+                    sb.Append(description).Append(AriaLabelAttr(ddLabel)).Append("><option selected>")
                       .Append(ServerText.EscapeText(ddValue))
                       .Append("</option></select>");
                 }
@@ -3555,7 +3563,7 @@ internal static class HtmlRenderer
             {
                 if (elem.IsDisabled)
                 {
-                    sb.Append("<button type=\"button\" disabled");
+                    sb.Append("<button type=\"button\" disabled").Append(description);
                     AppendContextMenuAttr(sb, elem.HasContextMenu);
                     sb.Append('>').Append(ServerText.EscapeText(elem.Text)).Append("</button>");
                     continue;
@@ -3563,6 +3571,7 @@ internal static class HtmlRenderer
                 string id = RegisterCellHandle(table, tablePath, dataIndex, col, e, row.NativeIdentity);
                 sb.Append("<button type=\"button\" id=\"").Append(id)
                   .Append("\" onclick=\"act('").Append(id).Append("')\"");
+                sb.Append(description);
                 AppendContextMenuAttr(sb, elem.HasContextMenu);
                 sb.Append(">").Append(ServerText.EscapeText(elem.Text)).Append("</button>");
             }
