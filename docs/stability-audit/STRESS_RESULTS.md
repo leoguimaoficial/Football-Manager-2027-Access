@@ -2157,3 +2157,9 @@ The concurrent mixed workload had 1540 transitions, 1299 of 1299 actions, 3524 r
 - {"seed":5127,"count":10000,"totals":[1185,1238,1253,1265,1267,1248,1249,1295],"reads":13771,"updates":18875,"maxRetained":2}
 - elapsedMs=5037 rounds=210 executed=1328 expected=1328 expired=176 rejected=176 thrown=12 peak=8 pending=0 p95ms=37.146 handles=261 privateBytes=10760192 cpuMs=453 gc2=0
 - {"seed":5129,"count":1000,"events":14000,"frames":512000,"p50ms":0.30000001192092896,"p95ms":0.5}
+
+## One-hour mixed browser run — seven pending changes
+
+`node --require ./artifacts/stability-combined-seven.cjs artifacts/stability-journey-real.cjs 5099 100000 3600` completed in 3600.009 s with Chromium 149.0.7827.55 and 115 samples. All 6244 transitions covered 36 ordered pairs. The six families recorded 1028, 1008, 1064, 1066, 1031, 1047 runs for inbox, form, calendar, pitch, reconnect and player menu respectively. 5229 of 5229 expected actions, 14365 reads, 1008 writes, 254 message closes, 2356 menu requests, 7578 speech requests and 1006 injected faults. The runner recorded 520 pauses and 2229.872 s idle. Median 1.80 ms and p95 4.10 ms excluding pacing. The JS heap range was 2683968–3867420 bytes, the node range 20–7560 and the runner RSS range 106430464–114094080 bytes.
+
+The client SHA256 was a51028b78e5b56cfae1b2280192f48093464cd9c506af69e430eabacba1df396. Harness 1f73daa11665f7866fa53cdcbc31512203eb2dd0dc8525c83d3c022b4aee87d7, fixture 5030b9a16ef68e93e10f7af3af971042f9725d7b5e9a37379f3e2999af41ebd8 and morph 1acff8c8dd54939e4d3d4452014bbffe1fdd0be0cfb9a890b07318a58047b4b9. The worker verified the queue and pending action state at each transition. The test used synthetic messages, fixtures and callbacks. Plain H left the selected fixture in place. Selection recovery, played and upcoming headings and queued playback were verified in Chromium. Native gameplay and manual NVDA remain open. See artifacts/stability-real60.log.
