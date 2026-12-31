@@ -1278,6 +1278,14 @@ internal sealed class TableContext : IContainerContext
             };
             if (person >= 0)
                 label = NameCellText(row.Cells[person]);
+            else if (ids.Count == 10 && ids[1] == "rank" && ids[2] == "name" && ids[9] == "score"
+                && _container.name == "ranktable" && ElementBridge.IsInPanel(_container, "HallOfFameCard"))
+            {
+                var rank = FirstCellText(row.Cells[1]);
+                var manager = NameCellText(row.Cells[2]);
+                if (!string.IsNullOrWhiteSpace(rank) && !string.IsNullOrWhiteSpace(manager))
+                    label = rank + ", " + manager;
+            }
             else if (ids.Count == 8 && ids[1] == "club" && ids[3] == "ip-position"
                 && ids[4] == "oop-position" && ElementBridge.IsInPanel(_container, "TransferRoomOutTool"))
             {

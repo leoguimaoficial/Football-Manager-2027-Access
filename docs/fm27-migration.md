@@ -1,3 +1,10 @@
+## Hall of Fame rankings
+
+The ranktable in HallOfFameCard uses the default disclosure column.
+Take the rank and name from the same row, including managers without
+a profile link. Selection stays on the native list and its honours
+table remains independent.
+
 ## Career league settings
 
 The in-career NationsTable has three columns and two settings per row.

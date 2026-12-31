@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Hall of Fame selections now announce the manager and ranking position
+  before you open their honours.
 - The league editor now identifies the country for each division limit,
   playability setting and removal button, including unavailable actions.
 - Match detail selectors now identify the affected competition or group

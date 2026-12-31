@@ -2,6 +2,18 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Hall of Fame and game status
+
+World, continent, nation and nationality were checked under All, Men
+and Women. The 142 ranking rows across those twelve views used their
+own rank and manager instead of the generic Select label. Eight
+populated lists passed selection and inverse with the original honours
+restored. Two single-entry lists and two empty women's lists passed.
+The Guardiola profile returned to its exact link. Fourteen axe checks,
+1,799 mod checks, seven script suites, 300 Companion tests and Release
+passed. The offline Game Status manager and details tabs returned to
+the original controls and administrator availability.
+
 ### League editor in an active career
 
 The FM Menu opened the men's and women's league lists. Four men's
