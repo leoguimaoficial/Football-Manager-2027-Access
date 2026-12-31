@@ -2289,3 +2289,40 @@ Run `pwsh -NoProfile -File artifacts/stability-package.ps1`, `pwsh -NoProfile -F
 - {"seed":5261,"count":10000,"totals":[1281,1235,1258,1259,1267,1245,1225,1230],"reads":13723,"updates":18717,"maxRetained":2}
 - elapsedMs=5018 rounds=205 executed=1304 expected=1304 expired=176 rejected=160 thrown=21 peak=8 pending=0 p95ms=36.444 handles=270 privateBytes=10862592 cpuMs=297 gc2=0
 - {"seed":5263,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Paced navigation — client 0d7225a, harness 138c036
+
+Run started 2026-12-31T01:24:08.241Z with Chromium 149.0.7827.55. `node tests/stability/navigation-browser.cjs 5231 1000000 paced 1800` exited 0 after 1800.317 s. Frozen code loaded at startup. Log artifacts/stability-afterpatchpace.log.
+
+- Client SHA256 a51028b78e5b56cfae1b2280192f48093464cd9c506af69e430eabacba1df396 and harness SHA256 3477e1b6f3f479e1c9ed9aa8689b3327eca027e5e3ad9c5dc8463f109ad6a81b. Morph SHA256 1acff8c8dd54939e4d3d4452014bbffe1fdd0be0cfb9a890b07318a58047b4b9.
+- 3770 transitions, 474/474 activations, 465 injected failures, 7069 reads and 235 intentional pauses totaling 1057.919 s. Median 1.70 ms and p95 2.70 ms excluding pauses. Runner CPU 5.13 s and browser CPU 27.27 s.
+- 59 samples. Queue 0–0, positions 13–13, history 33–33, runner handles 247–247, browser handles 1671–1685, sampled processes 4–4, pipes 6–6, runner timers 0–0 and listeners 50–68. After 300 s, the first and last ten samples averaged 101.61 to 104.66 MiB runner RSS, 232.18 to 233.15 MiB browser working set and 2.51 to 2.61 MiB used JS heap. The sampled heap ranged from 2308216–3139384 bytes. Concurrent independent fixtures and builds ran during the soak. Treat latency as descriptive. Offline navigation only.
+
+
+Resource sampling after the first 300 s. The first and last mean each use ten samples.
+
+| Metric | Minimum | Maximum | First ten | Last ten |
+| --- | ---: | ---: | ---: | ---: |
+| runnerPrivate | 111198208 | 114044928 | 111724953.6 | 113732812.8 |
+| browserPrivate | 104804352 | 106856448 | 105508454.4 | 106137600 |
+| runnerHeapUsed | 53542304 | 56514376 | 53866374.4 | 56010412 |
+| runnerHeapTotal | 55091200 | 57450496 | 55169843.2 | 57214566.4 |
+| runnerExternal | 4513655 | 5366317 | 4566376.6 | 5287326.5 |
+| runnerBuffers | 347314 | 1199976 | 399744.7 | 1120985.5 |
+| runnerSamples | 643 | 3770 | 928.8 | 3488.7 |
+| rendererBacking | 411715 | 455524 | 431838.2 | 431464.1 |
+| rendererEmbedder | 680064 | 8676576 | 4495557.6 | 4308863.2 |
+| JSHeapUsedSize | 2308216 | 3139384 | 2634253.6 | 2734184 |
+| Nodes | 333 | 6220 | 3069.1 | 2933.9 |
+| JSEventListeners | 50 | 68 | 58.4 | 58 |
+| rss | 106311680 | 110166016 | 106547200 | 109745766.4 |
+| intervalP95ms | 2.199999988079071 | 3.199999988079071 | 2.61 | 2.49 |
+| queued | 0 | 0 | 0 | 0 |
+| positions | 13 | 13 | 13 | 13 |
+| history | 33 | 33 | 33 | 33 |
+| runnerHandles | 247 | 247 | 247 | 247 |
+| browserHandles | 1671 | 1685 | 1676.6 | 1671 |
+| browserWorkingSet | 242192384 | 245305344 | 243454771.2 | 244470988.8 |
+| runnerTimers | 0 | 0 | 0 | 0 |
+| runnerPipes | 6 | 6 | 6 | 6 |
+| sampledChildren | 4 | 4 | 4 | 4 |
