@@ -9,6 +9,13 @@ References to spoken NVDA in individual entries describe that specific session.
 
 ## Stability audit for 0.11.0
 
+On Steam 27314995, clearing a training override can change the underlying
+sessions. In the disposable Arsenal career, Limpar removed the modified
+flag for the week of September 21. The game replaced Estilo de passe
+with Intensidade da pressão in the first session on the 21st and the
+second on the 23rd. Both the native text and the Companion showed these
+changes. Reloading the untouched checkpoint restored all 35 days.
+
 The local follow-up confirmed a transient incorrect outcome on a recycled
 calendar row. The corrected reader agreed with the native Coventry match
 report across repeated page and filter changes. The tested Arsenal schedule

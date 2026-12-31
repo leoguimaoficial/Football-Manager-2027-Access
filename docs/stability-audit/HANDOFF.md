@@ -65,6 +65,13 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+The same module `1733b170-26a6-46e6-b0b8-bf577e60cc45` is now on V
+after three training trials and verified reloads. The tab and training
+evidence is in `artifacts/native-audit-run4-tabs-3.json` and the training
+reports under `artifacts/tests/web`. Follow the native dropdown sweep in
+`artifacts/native-audit-dropdowns.json`. Only one browser may control
+the game at a time. The dispatcher and browser workloads use seeds 6033
+and 6044. Use the retained World tree to qualify actual destinations.
 Module `1733b170-26a6-46e6-b0b8-bf577e60cc45` is in Messages at 21:45
 after Instant Result on W. The cup shootout, past report and shot maps
 were checked. Reload the exact V checkpoint. Both the local test scripts

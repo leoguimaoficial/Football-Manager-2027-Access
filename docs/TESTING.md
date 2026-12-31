@@ -2,6 +2,26 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Additional tab and training checks
+
+Another 13 destinations passed 58 tab activations and 71 checks of
+focus, control names, identifiers and axe results. The additional tab
+sweeps now cover 50 multi-tab destination and context pairs with 220
+activations. The single-tab management statistics and FPF views passed
+their initial checks too.
+
+The native training calendar passed ten axe checks across six scenarios
+including all five schedule categories, Escape with exact return focus,
+and the unsent editor. The edit test now targets the unique unmodified
+week starting on September 21. The earlier week already had an override.
+Both the weekly preset and an independent single-session trial exposed
+the same change after Limpar. The individual edit to Construção and its
+inverse restored all 35 days before clearing the override. Clearing
+disabled the button and changed two passing sessions to pressing
+intensity on September 21 and 23. The native SIText confirmed the
+displayed values. The exact restoration assertion remains in place.
+Each reload of the untouched test file restored the full calendar.
+
 ### Instant Result and a shootout in the same cup round
 
 Cancelling Instant Result at 3:32 briefly exposed the match before the

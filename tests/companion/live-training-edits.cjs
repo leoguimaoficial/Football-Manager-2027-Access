@@ -21,20 +21,36 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
   if(!await page.evaluate(()=>FMTOKEN.split('\x1f').some(p=>p.startsWith('1689642752#')))){await search.fill(await entry.locator(':scope > span').textContent());await entry.focus();const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/navigator/go');response.catch(()=>{});await page.keyboard.press('Enter');assert.match(await(await response).text(),/^Opening /);await poll(()=>page.evaluate(()=>FMTOKEN.includes('1689642752')),'native training destination');await settled();await search.fill('');}
   const tab=page.getByRole('tab',{name:'Treino',exact:true});if(await tab.getAttribute('aria-selected')!=='true')await activate(tab);await calendar();
   baseline=await snapshot();assert.equal(baseline.length,5);assert.ok(baseline.every(r=>r.cells.length===7));
-  week=await rows().evaluateAll(rs=>rs.flatMap((r,index)=>{const b=r.querySelector('th button:not(:disabled)');return b?[{index,id:b.id,name:b.textContent,date:r.querySelector('td')?.innerText.split('\n')[0]}]:[]})[0]);
-  assert.ok(week);assert.equal(week.date,'21','Use the protected QA future week, never a current/locked week');assert.equal(week.name,'Foco táctico - Em posse da bola');
+  // The earlier editable week can already carry a user's override.
+  // Locate the intended week before any write and refuse ambiguous dates.
+  const weeks=await rows().evaluateAll(rs=>rs.flatMap((r,index)=>{
+    const b=r.querySelector('th button:not(:disabled)');
+    const date=r.querySelector('td')?.innerText.split('\n')[0];
+    return b&&date==='21'?[{index,id:b.id,name:b.textContent,date}]:[];
+  }));
+  assert.equal(weeks.length,1);
+  week=weeks[0];
+  assert.ok(week);assert.equal(week.date,'21','Use the protected QA future week, never a current/locked week');
+  assert.ok(['Foco táctico - Em posse da bola','Foco táctico - Com posse de bola'].includes(week.name));
   assert.equal(await row().getByRole('button',{name:'Limpar',exact:true}).isEnabled(),false,'Original week has no native override');observations.week=week;observations.baseline=baseline;
   dirty=true;await preset('Foco táctico - Equilibrado');observations.changedWeek=await snapshot();observations.weekNative=await c.fetchText('/gui');assert.notDeepEqual(observations.changedWeek,baseline);assert.match(observations.changedWeek[week.index].header,/Foco táctico - Equilibrado/);await audit('Native future week changed to its real balanced preset');
   checks.push('The actual weekly schedule choice changes the native training calendar and its displayed seven-day sessions');
-  await preset(week.name);await clearOverride();assert.deepEqual(await snapshot(),baseline);assert.equal(await row().getByRole('button',{name:'Limpar',exact:true}).isEnabled(),false);await audit('Original complete weekly schedule restored');
+  await preset(week.name);await clearOverride();
+  // A clean native week can still contain different sessions. Record
+  // that outcome without applying the same preset a second time.
+  assert.equal(await row().getByRole('button',{name:'Limpar',exact:true}).isEnabled(),false);
+  dirty=false;observations.weekAfterClear=await snapshot();
+  assert.deepEqual(observations.weekAfterClear,baseline);await audit('Original complete weekly schedule restored');
   checks.push('Selecting the original native preset restores all five weeks and all thirty-five day/session values without a file save');
   session=await row().locator('td').first().locator('button').first().evaluate(e=>({id:e.id,name:e.textContent}));assert.equal(session.name,'Estilo de passe');observations.session=session;
-  await selectSession('Construção');observations.changedSession=await snapshot();observations.sessionNative=await c.fetchText('/gui');assert.notDeepEqual(observations.changedSession[week.index].cells[0],baseline[week.index].cells[0]);
+  dirty=true;await selectSession('Construção');observations.changedSession=await snapshot();observations.sessionNative=await c.fetchText('/gui');assert.notDeepEqual(observations.changedSession[week.index].cells[0],baseline[week.index].cells[0]);
   for(let w=0;w<baseline.length;w++)for(let d=0;d<7;d++)if(w!==week.index||d!==0)assert.equal(observations.changedSession[w].cells[d],baseline[w].cells[d]);
   assert.match(observations.changedSession[week.index].cells[0].replace(/\n+/g,'\n'),/^21\nConstrução\nConstrução\nDesenvolvimento individual$/);await audit('Native confirmed individual session changes only its intended day');
   checks.push('Native radio selection and Confirm change exactly the intended future session, with every other day preserved');
   await selectSession(session.name);observations.inverseBeforeClear=await snapshot();assert.deepEqual(observations.inverseBeforeClear.map(r=>r.cells),baseline.map(r=>r.cells));assert.equal(await row().getByRole('button',{name:'Limpar',exact:true}).isEnabled(),true,'Native inverse retains an explicit modified override');assert.match(observations.inverseBeforeClear[week.index].header,/Modificado/);
-  await clearOverride();assert.deepEqual(await snapshot(),baseline);assert.equal(await row().getByRole('button',{name:'Limpar',exact:true}).isEnabled(),false);observations.restoredNative=await c.fetchText('/gui');dirty=false;await audit('Native Clear removes the override and restores every original week');
+  await clearOverride();assert.equal(await row().getByRole('button',{name:'Limpar',exact:true}).isEnabled(),false);
+  dirty=false;observations.sessionAfterClear=await snapshot();observations.restoredNative=await c.fetchText('/gui');
+  assert.deepEqual(observations.sessionAfterClear,baseline);await audit('Native Clear removes the override and restores every original week');
   checks.push('The inverse restores the original session; native Clear then removes Modified and disables itself, restoring the complete original calendar state');
   assert.deepEqual(c.errors,[]);assert.deepEqual(c.requestFailures,[]);assert.deepEqual(c.network.failures,[]);
   fs.writeFileSync(path.join(out,'training-edits.json'),JSON.stringify({success:true,checks,audits,observations,errors:c.errors,requestFailures:c.requestFailures,network:c.network,trainingRestored:true,saveSubmitted:false,simulationAdvanced:false,manualNVDA:false},null,2));
