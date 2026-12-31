@@ -1036,7 +1036,17 @@ internal static class ScreenWalker
         foreach (var item in items)
         {
             if (item is not TableItem t || t.Headers == null || t.Headers.Count == 0) continue;
-            t.DisplayOrder = ComputeColumnOrder(t.Headers, moves, panelName);
+            // This view uses localized headers. Its native column IDs are
+            // stable across languages and preserve the original cell index.
+            var columns = panelName == "FullScreenTeamSelection"
+                ? Contexts.TableContext.TeamSelectionColumns(t.Table, t.Headers.Count) : default;
+            if (columns.Name > columns.Slots)
+            {
+                t.DisplayOrder = Enumerable.Range(0, t.Headers.Count).ToArray();
+                Array.Copy(t.DisplayOrder, columns.Slots, t.DisplayOrder, columns.Slots + 1, columns.Name - columns.Slots);
+                t.DisplayOrder[columns.Slots] = columns.Name;
+            }
+            else t.DisplayOrder = ComputeColumnOrder(t.Headers, moves, panelName);
         }
     }
 

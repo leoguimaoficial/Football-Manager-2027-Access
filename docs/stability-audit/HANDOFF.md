@@ -65,6 +65,12 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+The current pre-match module is `aa085690-ffa0-498d-8f96-0722d2b32e6a`.
+The original W lineup had two ineligible reserves. The in-memory
+selection now has Saka at S6 and Rice at S9. Check Ir para o Jogo and
+the actual match entry. The controlled seed 6011 journey completed
+3,600 seconds. The eight-producer dispatcher seed 6012 runs separately
+in `artifacts/native-audit-dispatch6012.log`.
 The Walsall fixtures now use module
 `6ee3d688-60ec-492e-9a6e-9d67f0a0d719`. The single-group results table,
 cup badges, score links, roundup tab and return checks passed. The

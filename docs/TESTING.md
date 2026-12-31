@@ -2,6 +2,24 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+In pre-match Team Selection, the native validation dialog named Emerson
+Nwaneri and Saurap Sampang as already used elsewhere that day. The
+original overview had nine numbered menus and 17 identical Choose
+menus. All 26 now identify their own player and position. Five menus
+opened and cancelled with exact focus. Selecting Saka for S6 and Rice
+for S9 removed the two ineligible players. All 11 starters remained
+in place. A further S6 exchange with Ødegaard and its inverse restored
+Saka. The committed field followed the established focus and blur
+sequence. The four views then showed 24, 24, 24 and 48 slot controls
+for 35 players. Each name matched its row. Both phase menus opened
+and cancelled independently. Five axe scans on the final module,
+1,775 mod tests, seven script suites, 299 Companion tests, the dropdown
+and table browser runs and Release compilation passed.
+
+The controlled journey on client 97dd200, seed 6011, completed
+3,600.011 seconds, 6,272 transitions and 4,373 of 4,373 expected
+actions with 656 injected faults. This ran alongside live exploration.
+
 The Carabao Cup on September 16 used a different fixture list from the
 ordinary competition screen. The five upcoming matches had appeared
 as plain expandable labels. The table now retains all ten club links,

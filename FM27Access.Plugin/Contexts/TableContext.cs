@@ -1157,6 +1157,8 @@ internal sealed class TableContext : IContainerContext
             selector.Text = rowModel.SelectionLabel ?? "";
             rowModel.Cells[0].Elements[0] = selector;
         }
+        if (_container.name == "Table" && ElementBridge.IsInPanel(_container, "FullScreenTeamSelection"))
+            DescribeTeamSelection(rowModel, TeamSelectionColumns(_container, rowModel.Cells.Count));
         if (Server.Features.CompetitionStandings.IsOverviewTable(_container))
             rowModel.GoalsAgainst = Server.Features.CompetitionStandings.ReadGoalsAgainst(row);
         if (CalendarFixturePresentation.IsTable(_container))
@@ -1221,6 +1223,41 @@ internal sealed class TableContext : IContainerContext
         else
             DescribeSaveFileSelection(rowModel);
         return rowModel;
+    }
+
+    internal static (int Name, int Slots) TeamSelectionColumns(VisualElement table, int count)
+    {
+        var ids = table?.TryCast<SI.Bindable.StreamedTable>()?.m_columnIDs;
+        if (ids?.Count != count || count < 2) return default;
+        int slots = ids[0] switch
+        {
+            "overview-position" or "picked-position" => 1,
+            "ip-position" when ids[1] == "oop-position" => 2,
+            _ => 0
+        };
+        if (slots == 0) return default;
+        int name = ids.IndexOf("name");
+        if (name < slots) return default;
+        for (int i = name + 1; i < count; i++)
+            if (ids[i] == "name") return default;
+        return (name, slots);
+    }
+
+    private static void DescribeTeamSelection(TableRow row, (int Name, int Slots) columns)
+    {
+        // The position and bench menus have identical faces on unpicked
+        // rows. Use the same player's name and position as row selection.
+        if (columns.Slots == 0 || string.IsNullOrEmpty(row.SelectionLabel)
+            || NameCellText(row.Cells[columns.Name]) is not { } player
+            || (row.SelectionLabel != player && !row.SelectionLabel.StartsWith(player + ", ", StringComparison.Ordinal)))
+            return;
+        for (int i = 0; i < columns.Slots; i++)
+        {
+            var cell = row.Cells[i];
+            if (cell.Elements.Count == 0 || !cell.Elements[0].IsDropdown) continue;
+            cell.SlotPlayer = columns.Slots == 1 ? row.SelectionLabel : player;
+            cell.PhaseSlot = columns.Slots == 2;
+        }
     }
 
     private void DescribeRoleSelection(TableRow row)
@@ -1966,6 +2003,8 @@ internal sealed class TableCell
 {
     public List<TableCellElement> Elements = new();
     public bool PlayerSwapFirst;
+    public string SlotPlayer;
+    public bool PhaseSlot;
     // The squad "Inf" column's status flags, read off the game's ExpandingList rather than walked:
     // it parents only its first badge into the tree and builds the rest in a hover popup. Null when
     // the cell holds no such widget (every other column). Unreadable means the widget was there but

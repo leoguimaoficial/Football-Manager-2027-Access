@@ -1,3 +1,13 @@
+## Pre-match team selection
+
+FullScreenTeamSelection uses overview-position, picked-position or
+the adjacent ip-position and oop-position columns. Use the unique name
+column to move the player beside those slots in the displayed grid.
+Preserve native column indices for sorting and row commands. The same
+row's selection label distinguishes players in a single-phase menu.
+The dual view uses the player's name and each native phase heading.
+Keep the game value and the normal dropdown lifecycle.
+
 ## Cup fixtures and phase cards
 
 The single-group results view uses SingleGroupFixtures under SingleGroup.

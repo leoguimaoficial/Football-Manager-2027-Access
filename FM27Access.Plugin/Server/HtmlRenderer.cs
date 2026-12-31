@@ -3436,6 +3436,11 @@ internal static class HtmlRenderer
                     // row and column headers, which beats reciting another cell's value.
                     ddLabel = header;
                 }
+                if (cell.SlotPlayer != null)
+                {
+                    if (cell.PhaseSlot && ddLabel != header) ddLabel = JoinNonEmpty(header, ddLabel);
+                    ddLabel = JoinNonEmpty(ddLabel, cell.SlotPlayer);
+                }
                 // The squad-number editor has one identical Nº field per
                 // player. Use the same native name cell as row selection.
                 if (!string.IsNullOrEmpty(row.SelectionLabel) && ElementBridge.IsInPanel(table, "SquadNumbersTool"))

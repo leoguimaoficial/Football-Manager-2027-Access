@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Pre-match squad selection now places player names beside the position
+  menus in all four views. Each menu identifies its player and, when both
+  phases are visible, the relevant possession phase.
 - Cup fixtures now present each match in a table and identify the teams
   on competition badges and score links.
 - Closing a message in Unread keeps focus on the next remaining subject
