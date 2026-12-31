@@ -28,6 +28,14 @@ button focus. The live message pager also refused stale commands and
 restored the original newest message. Its test now reads the current
 pressed button as well as the earlier tab form of the All filter.
 
+The senior and two youth staff overviews exposed six, five and five
+menus respectively. All 16 initially lacked an accessible description.
+The revised client linked each to the current department heading. The
+Chromium accessibility tree reported the correct department and count.
+All menu options matched the baseline. Each menu opened and cancelled
+with exact origin focus and no business action. The 298 Companion tests,
+dropdown browser regression and Release build passed.
+
 The 1,775 mod tests, seven script suites, 298 Companion tests, calendar,
 fixture heading and paging browser checks and the Release build passed.
 The native tests used the original client in Chromium. Manual NVDA and

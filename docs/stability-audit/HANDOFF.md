@@ -21,9 +21,13 @@ module is `dd29474e-253a-4a51-afec-c326bacc3c33` on the senior Agenda.
 The 40 agent discard controls now identify their players. The fixture
 reader waits for the badge across frames. The page turn, filter inverse
 and native message pager passed. See [testing](../TESTING.md). Use
-`artifacts/native-audit-staff.cjs` next. The three staff departments
-have repeated menu captions. Check
-their accessible descriptions and native owners before changing rendering.
+`artifacts/native-audit-tabs.cjs` for the next tab groups. The 16 staff
+menus passed across all three squads. Module
+`d00c60b1-88ef-40b4-a0fa-b669f814e5e6` uses the original permanent
+assembly revision and `artifacts/native-audit.sourcelink.json` for local
+reloads. Set SourceRevisionId to the baseline, EnableSourceLink to false
+and SourceLink to the absolute path of that file for the build. The
+standard reload hash guard remains in force.
 Keep the original save hashes and close both processes at completion.
 
 ## Previous controlled campaign

@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- The staff overview now announces the department and its staffing count
+  when you focus a board request or job advertisement menu.
 - Agent offers now identify the player on each discard button. The four
   value labels in each offer remain readable without interrupting heading
   navigation. A stale discard command cannot target a replacement player.

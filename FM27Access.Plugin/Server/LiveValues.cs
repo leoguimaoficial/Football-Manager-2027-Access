@@ -53,6 +53,19 @@ internal static class LiveValues
     internal static bool TryGetSource(string id, out IAccessibleElement source)
         => _sources.TryGetValue(id, out source);
 
+    internal static string RenderedHeadingId(UnityEngine.UIElements.VisualElement heading)
+    {
+        string id = null;
+        foreach (var pair in _sources)
+        {
+            if (pair.Value is not Adapters.PluginAdapterBase adapter
+                || adapter.BackingElement.Pointer != heading.Pointer || !ServerText.IsHeading(adapter)) continue;
+            if (id != null) return null;
+            id = pair.Key;
+        }
+        return id;
+    }
+
     // Allocates an id and tracks an element that has no action handle (heading, progress
     // bar, plain text). Returns the id to stamp on the rendered element.
     internal static string RegisterReadOnly(IAccessibleElement el)

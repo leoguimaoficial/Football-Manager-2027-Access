@@ -20,6 +20,23 @@ const root=path.resolve(__dirname,'../..'),out=path.join(root,'artifacts/tests/w
   const checkpoint=JSON.parse(fs.readFileSync(path.join(root,'artifacts/career-coverage-working-save.json'),'utf8')).staffRecruitmentWorking;await c.dropdown('FM Menu');await c.choose('Gravar Jogo Como');assert.equal(await page.getByRole('textbox',{name:'File name',exact:true}).inputValue(),checkpoint);await c.activate(page.getByRole('button',{name:'Cancelar',exact:true}));report.checkpoint=checkpoint;
   const entry=page.locator('#fmnav-tree [role=treeitem][data-uid="1204137728"][data-obj="2000104296"]').first(),search=page.getByRole('textbox',{name:'Search all screens',exact:true});await search.fill(await entry.locator(':scope > span').textContent());await entry.focus();const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/navigator/go');response.catch(()=>{});await page.keyboard.press('Enter');assert.match(await(await response).text(),/^Opening /);await settled();await search.fill('');await settled();report.initialCount=await controls().count();await poll(async()=>await controls().count()===6,'six actual department menus arrive without manual refresh');await settled();
   const dom=await controls().evaluateAll(es=>es.map(e=>({id:e.id,caption:e.getAttribute('aria-label'),enabled:!e.disabled})));report.native=await require('./native-staff-department-controls.cjs')(c,report.health.coreMvid,dom.map(d=>d.id));assert.equal(report.native.native.length,6);assert.equal(report.native.commands.length,6);assert.equal(new Set(report.native.native.map(n=>n.department)).size,3);for(const d of dom){const command=report.native.commands.find(n=>n.id===d.id),native=report.native.native.find(n=>n.pointer===command?.pointer);assert.ok(native,'Each DOM command is the actual visible native widget, not a caption/index guess');assert.equal(d.caption,native.caption);assert.equal(d.enabled,native.enabled);assert.equal(d.enabled,true);}if(report.native.receipt?.partial)assert.equal(report.native.receipt.suppresses,false);await audit('Actual six native staff department controls');report.checks.push('All six enabled native footer widgets match exact current DOM command pointers/captions and three real department owners; no F5 or synthetic body');
+  const departments=new Map();
+  for(const field of dom){
+   const command=report.native.commands.find(n=>n.id===field.id);
+   const owner=report.native.native.find(n=>n.pointer===command.pointer).department;
+   const heading=await page.locator('#'+field.id).evaluate(e=>{
+    const id=e.getAttribute('aria-describedby');
+    const title=document.getElementById(id);
+    return {id,tag:title?.tagName,caption:title?.textContent};
+   });
+   assert.equal(heading.tag,'H3');
+   const labels={ClubCoachingStaff:'Equipa Técnica',ClubRecruitmentStaff:'Equipa de Recrutamento',ClubMedicalStaff:'Equipa Médica'};
+   assert.ok(heading.caption.endsWith(labels[owner]));
+   assert.equal(heading.id,departments.get(owner)??heading.id);
+   departments.set(owner,heading.id);
+  }
+  assert.equal(new Set(departments.values()).size,3);
+  report.checks.push('The two menus in each department reference its own live heading');
   report.menuPhaseStarted=true;
   for(const d of dom){const field=page.locator('#'+d.id);await settled();await field.focus();const opened=page.waitForResponse(r=>new URL(r.url()).pathname==='/dropdown/open');opened.catch(()=>{});await page.keyboard.press('Enter');const reply=await opened;assert.equal(reply.status(),200);assert.match(await reply.text(),/^</);await poll(()=>field.getAttribute('data-loaded'),'actual own native menu options');const options=await field.locator('option').evaluateAll(es=>es.map(e=>({label:e.textContent,disabled:e.disabled})));assert.ok(options.length>0);const department=report.native.native.find(n=>n.pointer===report.native.commands.find(n=>n.id===d.id).pointer).department;report.menus.push({department,caption:d.caption,options});await audit(department+': '+d.caption);await submenus(field,department+': '+d.caption);await c.cancelDropdown();await settled();assert.equal(await page.evaluate(()=>document.activeElement.id),d.id);assert.equal(await controls().count(),6);}
   report.checks.push('Every real department Board Request/Place Advert menu opens native options, cancels with exact focus and preserves all six controls; no business leaf selected');assert.equal(report.menuSelectionRequests,0);

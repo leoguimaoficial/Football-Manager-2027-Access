@@ -2012,6 +2012,31 @@ internal static class HtmlRenderer
         return false;
     }
 
+    // All three departments reuse the same menu captions. Reference the
+    // actual rendered heading so its live staff count stays current too.
+    private static string StaffDepartmentDescription(VisualElement menu)
+    {
+        if (menu.name != "dropdown-base-regular-leading-icon-trailing-icon-label"
+            && (!string.IsNullOrEmpty(menu.name) || !ElementBridge.IsInPanel(menu, "PlaceAdvertAction"))) return "";
+        if (!ElementBridge.IsInPanel(menu, "LargeResBoardActions")
+            || !ElementBridge.IsInPanel(menu, "ClubAllStaffTool")) return "";
+        var department = ElementBridge.FindAncestorByTypeName(menu, "BindableVariableSizedGridElement");
+        var headerName = department?.name switch
+        {
+            "ClubCoachingStaff" => "CoachingStaffHeader",
+            "ClubRecruitmentStaff" => "RecruitmentStaffHeader",
+            "ClubMedicalStaff" => "MedicalStaffHeader",
+            _ => null,
+        };
+        if (headerName == null) return "";
+        var headers = NativeTreeQuery.All<VisualElement>(department, headerName);
+        if (headers.Count != 1 || !ElementBridge.IsVisibleInHierarchy(headers[0])) return "";
+        var captions = NativeTreeQuery.All<SI.Bindable.SIText>(headers[0], "text");
+        if (captions.Count != 1 || !ElementBridge.IsVisibleInHierarchy(captions[0])) return "";
+        var id = LiveValues.RenderedHeadingId(captions[0]);
+        return id == null ? "" : $" aria-describedby=\"{id}\"";
+    }
+
     // labelOverride supplies an accessible name for a control the game renders icon-only (so the
     // adapter would otherwise fall back to an unrelated sibling text). Used by the fixtures Options
     // cells; null everywhere else, leaving the normal label path untouched.
@@ -2265,6 +2290,7 @@ internal static class HtmlRenderer
                 // does), else the live value; it is set once here and never mutated by browsing,
                 // so the announced value can never go stale mid-session.
                 string ddName = labelOverride ?? ServerText.RenameOr(el, null) ?? label;
+                var description = StaffDepartmentDescription(((Adapters.DropdownAdapter)el).BackingElement);
                 // A disabled (greyed-out) dropdown must not be openable: drop data-dd and the action
                 // handle and emit the native disabled attribute, so the screen reader announces it as
                 // unavailable and the client never tries to open the game popup (which would NRE on a
@@ -2274,7 +2300,8 @@ internal static class HtmlRenderer
                     string did = LiveValues.RegisterReadOnly(el);
                     sb.Append("<p><select id=\"").Append(did)
                       .Append("\" data-fm-value-at=\"").Append(stateReadAt)
-                      .Append("\" disabled aria-label=\"").Append(ServerText.EscapeText(ddName)).Append("\"><option selected>")
+                      .Append("\" disabled").Append(description)
+                      .Append(" aria-label=\"").Append(ServerText.EscapeText(ddName)).Append("\"><option selected>")
                       .Append(ServerText.EscapeText(state))
                       .Append("</option></select></p>");
                     break;
@@ -2288,6 +2315,7 @@ internal static class HtmlRenderer
                 sb.Append("<p><select id=\"").Append(id)
                   .Append("\" data-fm-value-at=\"").Append(stateReadAt).Append("\" data-dd=\"1\"");
                 if (((Adapters.DropdownAdapter)el).IsCardOptions) sb.Append(" data-card-options=\"1\"");
+                sb.Append(description);
                 sb.Append(" aria-label=\"").Append(ServerText.EscapeText(ddName)).Append("\"><option selected>")
                   .Append(ServerText.EscapeText(state))
                   .Append("</option></select></p>");

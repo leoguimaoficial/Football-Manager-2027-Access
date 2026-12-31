@@ -1,3 +1,11 @@
+## Staff department menus
+
+The `ClubAllStaffTool` overview has repeated board request and advert
+captions in each department. The large layout has a named request dropdown
+and an unnamed dropdown inside `PlaceAdvertAction`. Resolve the visible
+header in the same native grid and reference its existing live heading with
+`aria-describedby`. The menu keeps its native name, command and availability.
+
 ## Agent offers and calendar results
 
 The `RecruitmentAgentOffersCard` discard event sends `player.Person`.
