@@ -1191,6 +1191,9 @@ internal sealed class TableContext : IContainerContext
                 rowModel.SelectionLabel = name;
             }
         }
+        else if (_container.name == "RoleTable" && _container.parent?.name == "role-list-table-frame"
+            && ElementBridge.IsInPanel(_container, "PlayerReport"))
+            DescribeRoleSelection(rowModel);
         else if (_container.name == "PlayersTable" && ElementBridge.IsInPanel(_container, "SquadLoansCard"))
         {
             // The loan detail selector precedes the player and club links.
@@ -1209,6 +1212,24 @@ internal sealed class TableContext : IContainerContext
         else
             DescribeSaveFileSelection(rowModel);
         return rowModel;
+    }
+
+    private void DescribeRoleSelection(TableRow row)
+    {
+        // Several roles can have the same rating. The native role-name
+        // column identifies the selection in both possession modes.
+        var columns = _container.Cast<SI.Bindable.StreamedTable>().m_columnIDs;
+        if (columns?.Count != 3 || columns[0] != "selection" || columns[1] != "star-rating"
+            || columns[2] != "role-name" || row.Cells.Count != 3
+            || row.Cells[0].Elements.Count != 1 || !row.Cells[0].Elements[0].IsSelectionDisclosure)
+            return;
+        var role = row.Cells[2];
+        if (role.Elements.Count != 1 || CellHasControl(role)
+            || FirstCellText(role) is not { } name) return;
+        var selector = row.Cells[0].Elements[0];
+        selector.ToggleLabel = name;
+        row.Cells[0].Elements[0] = selector;
+        row.SelectionLabel = name;
     }
 
     private void DescribeSaveFileSelection(TableRow row)

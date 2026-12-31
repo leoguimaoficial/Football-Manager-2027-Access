@@ -28,6 +28,25 @@ button focus. The live message pager also refused stale commands and
 restored the original newest message. Its test now reads the current
 pressed button as well as the earlier tab form of the All filter.
 
+The player report reached from Ødegaard's work permit message showed
+six in-possession and four out-of-possession roles. Each radio had been
+named Select. The revised labels matched each role. Selecting the second
+role and restoring the first preserved focus, ratings and both views.
+All five axe scans passed.
+
+The Arsenal and Fulham under-18 match report opened both shot maps.
+Each map retained 13 zones, its displayed attempts and xG, the long-range
+note and totals. Arsenal had 21 shots and 3.48 xG, Fulham ten and 0.34.
+Independent native bindings confirmed the order within each side column.
+Both maps passed axe. Close restored focus to the Arsenal map button.
+The main and additional statistics tabs restored the original table and
+opener. The news story opened from the Manchester derby message also
+returned to its exact origin.
+
+The full mod and script suites, 298 Companion tests, values and Continue
+browser checks and Release build passed. A further Alt+Enter from the
+older inbox row advanced to Wednesday, September 16 at 09:00 in memory.
+
 From the eleventh visible inbox row, one Alt+Enter advanced September 12
 17:15 to September 13 20:45. The Portal showed ten unread messages. The
 Messages ribbon opened a native message in the full inbox. Escape

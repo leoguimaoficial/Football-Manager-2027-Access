@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Player reports now name each role selector in both possession views.
+- Match shot maps now group attempts and expected goals by named pitch
+  area, including the left and right sides of the penalty area.
 - Closing a message opened by the Portal's Messages button now returns
   keyboard focus to that message in the full inbox.
 - Tactics now identifies the Form report when a player's rating cell

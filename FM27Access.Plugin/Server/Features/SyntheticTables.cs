@@ -448,6 +448,43 @@ internal static class SyntheticTables
         return rows;
     }
 
+    // The match card reverses the two cells in each side column compared
+    // with the goal-analysis template. Use the actual location remapper.
+    private static string MatchShotArea(VisualElement zone)
+    {
+        var parent = zone.parent;
+        if (parent == null) return null;
+        var remapper = parent.TryCast<SI.Bindable.BindingRemapper>()
+            ?? zone.TryCast<SI.Bindable.BindingRemapper>();
+        if (parent.name == "FarFromGoalRow" && zone.hierarchy.childCount == 1)
+            remapper = zone.hierarchy[0].TryCast<SI.Bindable.BindingRemapper>();
+        if (remapper == null)
+            return parent.name switch
+            {
+                "OutsideBoxLeftCornerFlag" => GoalAreaNames[0],
+                "OutsideBoxRightCornerFlag" => GoalAreaNames[7],
+                "OutsideBoxWideLeft" => GoalAreaNames[8],
+                "OutsideBoxLeftCentral" => GoalAreaNames[9],
+                "OutsideBoxRightCentral" => GoalAreaNames[10],
+                "OutsideBoxWideRight" => GoalAreaNames[11],
+                _ => null
+            };
+        var mappings = remapper.m_core?.Mappings;
+        if (mappings?.Count != 2 || mappings[0].from != "goalsnumber"
+            || mappings[1].from != "withinownhalf") return null;
+        return mappings[0].to?.m_path switch
+        {
+            "context.LocationPenaltyBoxLeftCorner" => GoalAreaNames[1],
+            "context.LocationPenaltyBoxLeftClose" => GoalAreaNames[2],
+            "context.LocationSixYardBox" => GoalAreaNames[3],
+            "context.LocationPenaltyBoxNearSpot" => GoalAreaNames[4],
+            "context.LocationPenaltyBoxRightCorner" => GoalAreaNames[5],
+            "context.LocationPenaltyBoxRightClose" => GoalAreaNames[6],
+            "context.LocationOutsideBoxFarFromGoal" => GoalAreaNames[12],
+            _ => null
+        };
+    }
+
     // FM27 reuses the goal-area layout for shots with xG. Recognise the actual
     // paired native values, rather than calling attempts goals or joining two
     // statistics under one header. Goal-only layouts retain the FM26 reader.
@@ -1131,6 +1168,13 @@ internal static class SyntheticTables
             Panel = "Data Hub", Container = "GoalTimes",
             Mode = RowMode.RowNames, RowNames = new[] { "Frame" },
             Headers = new[] { "Minutes", "Goals" }, Columns = 2, SwapFirstTwo = true,
+        },
+        new Spec
+        {
+            Panel = "OnThePitchShotMapGraphCard", Container = "data_display-graph-shotmap-layout",
+            Mode = RowMode.ValueAnchors, RowNamePrefix = "data_display-graph-shotmap-data-",
+            OrdinalIndexLabel = "Zone", RowLabelFrom = MatchShotArea, MinRows = 13,
+            Headers = new[] { "Area", "Shots" }, Columns = 2, WidenColumns = ShotMapColumns,
         },
         new Spec
         {

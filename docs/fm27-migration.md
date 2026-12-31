@@ -1,3 +1,17 @@
+## Player roles and match shot maps
+
+The player report's RoleTable exposes selection, star-rating and
+role-name in that order. The disclosure radio uses the plain role text
+from its own row. Ratings can coincide across roles.
+
+The OnThePitchShotMapGraphCard uses the existing indexed shot layout
+with paired attempts and xG. Its left and right columns reverse the
+close and corner order compared with the goal analysis layout. Resolve
+the location from each cell's goalsnumber mapping and the surrounding
+named components. The far zone nests its remapper inside the row and
+retains the native own-half note. Keep the shared positional fallback
+when the zone labels cannot all be resolved.
+
 ## Portal messages return
 
 The native Messages ribbon can open the full inbox from the Portal and
