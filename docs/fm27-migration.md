@@ -1,3 +1,10 @@
+## Active empty player form
+
+The native `NoMatches` branch can contain a single dash for an actual
+player. Include its own column caption before that value. Preserve the
+original button, and continue reading any populated rating series in
+recent-first order.
+
 ## Individual Training tab focus
 
 The Detailed and Summary views can replace the native tab bar within the

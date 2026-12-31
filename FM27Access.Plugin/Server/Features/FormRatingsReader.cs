@@ -81,6 +81,10 @@ internal static class FormRatingsReader
             if (hasList || ratings.Count > 0)
                 return Degrade.Read("[FormRatings] conflicting empty and populated form branches.");
             string empty = FirstTextIn(noMatches, 0);
+            // An actual player with no appearances can have a dash as the
+            // entire native caption. Keep the value and name its report.
+            if (empty == "-" && Contexts.TableContext.ReadColumnLabel(button) is { Length: > 0 } column)
+                return column + ", " + empty;
             return string.IsNullOrEmpty(empty)
                 ? Degrade.Read("[FormRatings] NoMatches branch active but its text would not read.")
                 : empty;

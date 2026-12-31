@@ -28,6 +28,23 @@ button focus. The live message pager also refused stale commands and
 restored the original newest message. Its test now reads the current
 pressed button as well as the earlier tab form of the All filter.
 
+The Tactics form column showed three buttons containing only a dash.
+The native NoMatches branch was visible for Mitchell, Timber and Saliba.
+All three now include the native column caption. The original 31 rows
+and 17 headers matched on reopening. The Mitchell report opened and Back
+restored its exact button. One view immediately after a development reload
+had 16 header actions without menu markers. A fresh navigation restored
+all 17 menu markers and retained them on return. The 50 targeted tests,
+axe and Release build passed.
+
+The additional tab sweeps reached 37 different destination and context
+pairs with 162 recorded tab activations. The four focus failures in
+Individual Training were reproduced and corrected below. The sweeps
+included both TransferRoom views, discipline, international fixtures,
+medical risk, club vision, partnerships, financial periods, history,
+opposition instructions, performance feedback and Data Hub subtabs.
+The installer and distribution suites passed 141 and nine tests.
+
 The under-21 and under-18 Individual Training views rebuilt both tab
 handles on each switch. Focus initially returned to the section heading.
 After the fix, both directions retained the selected tab for the senior,

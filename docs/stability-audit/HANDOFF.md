@@ -34,6 +34,13 @@ squads. The tab driver `artifacts/native-audit-tabs2.cjs` uses the actual
 captions when a native view replaces its IDs. Each numeric argument is
 the one-based destination index in the original route audit. Keep the
 first-run failures and examine focus leads separately from action results.
+The next module is `940dc3cc-e818-42eb-a8d7-1afa201e5f9e`. Tactics
+now names the three dash-only form actions. The tab audit recorded
+162 selections across 37 destinations. A one-hour controlled journey
+started on client `97dd200`, seed 6011, in
+`artifacts/native-audit-journey6011.log`. It overlaps the native session.
+The next native check is the Continue command from an older inbox row
+in the disposable career. See `artifacts/native-audit-continue.cjs`.
 Keep the original save hashes and close both processes at completion.
 
 ## Previous controlled campaign
