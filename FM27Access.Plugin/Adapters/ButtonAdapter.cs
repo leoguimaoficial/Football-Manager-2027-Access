@@ -478,9 +478,12 @@ internal class ButtonAdapter : PluginAdapterBase, FM27Access.Navigation.IButtonT
     // the tie, separate from the club link inside its main score strip.
     private string CupFixtureLabel()
     {
-        if (Element.name is not ("CompButton" or "FixturesButton" or "MatchReportButton")
-            || !ElementBridge.IsInPanel(Element, "0_CupTies")
-            || !ElementBridge.IsInPanel(Element, "CompetitionFixturesTool")) return null;
+        if (Element.name is not ("CompButton" or "FixturesButton" or "MatchReportButton")) return null;
+        bool fixtures = ElementBridge.IsInPanel(Element, "0_CupTies")
+            && ElementBridge.IsInPanel(Element, "CompetitionFixturesTool");
+        bool liveCup = ElementBridge.IsInPanel(Element, "cup-round")
+            && ElementBridge.IsInPanel(Element, "LiveTableCard");
+        if (!fixtures && !liveCup) return null;
         var row = ElementBridge.FindAncestorByTypeName(Element, "BindingRoot");
         if (row == null) return null;
         var strips = NativeTreeQuery.All<VisualElement>(row, "MainPart");

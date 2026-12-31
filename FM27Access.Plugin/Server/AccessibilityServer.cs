@@ -1410,6 +1410,12 @@ internal static class AccessibilityServer
             // Match synchronization is a native blocking wait without a close command.
             bool showBack = isOverlay && !coRendersWithBase && !requiresDialogAnswer
                 && panelName != "MatchSyncingPanel" && !HasNativeCloseButton(items);
+            // A match-day fixture link opens the competition panel beside
+            // the playback bar. That bar has no history controls of its own.
+            if (panelName == "CompetitionFixturesTool" && sections.Any(s =>
+                NavigationManager.GetPanelName(s.Panel) == "OverviewHeader")
+                && GameHistory.TryRead()?.CanBack == true && !HasNativeCloseButton(items))
+                showBack = true;
             // Match chrome renders headerless (level 0). ContinuePanel owns the
             // same untitled command/score ribbon at half/full time; its synthetic
             // "Navigation" title adds nothing above the actual report heading.

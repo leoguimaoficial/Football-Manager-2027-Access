@@ -2,6 +2,27 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+The pre-match interview covered three questions and the final reply.
+Four linked cards opened from the questions and returned exact focus.
+The additional actions expanded and collapsed. Both EFL lineup
+animations showed shirt numbers apart from the player list. The
+match started automatically. Alt+P paused Walsall against Arsenal at
+6:43. The score, ratings, condition, body language, attendance, crowd,
+possession and distance shortcuts returned native values. All 12
+requests including the unassigned Alt+6 reached the speech endpoint.
+The match controller and preferences returned focus to their controls.
+
+All five Stats tabs switched with focus and clean axe checks. The
+compact live table reported its native unavailable state. Its full
+card showed 16 cup ties, including five enabled V links. All 16
+score controls now identify both clubs and retain their availability.
+The second-round menu and inverse returned to the third round. The
+Liverpool link reached the fixture table with five live scores, no
+observation menus and the match's own View button. The new Back
+control restored the originating live table button at 6:43. The
+1,775 mod tests, seven script suites, 299 Companion tests, navigation
+run and Release build passed.
+
 The pre-match talk initially showed two bulk actions above a disabled
 roster. The table and its enclosing gate were disabled despite Many
 selection mode. The actions disappeared after reload. The assistant's

@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- During a cup match, round links now name both clubs. The fixtures
+  screen provides a Back button when match controls replace navigation.
 - Team talks now select only available players. Bulk actions follow the
   roster's enabled state, and a list awaiting its first row reports its
   count without an invalid range.

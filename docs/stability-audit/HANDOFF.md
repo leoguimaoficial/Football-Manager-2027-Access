@@ -65,6 +65,13 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `f492b2da-bab8-45cb-9dfc-de9973326704` is paused on Your Squad
+at 6:43, Walsall 0–0 Arsenal. The interview, match readouts, Stats and
+cup links passed. Recheck substitutions with the native bench, including
+the delayed confirmation and Alt+P paths. The EFL formation captures are
+`artifacts/native-audit-walsall-entry.txt` and
+`artifacts/native-audit-walsall-formation.txt`. Qualify a new formation
+reader on a subsequent real entry.
 The pre-match talk now uses module `0a429df2-c101-41d0-a033-1d6ce1acf590`.
 The general talk followed the assistant's advice. All group selections
 and the individual inverse passed. The current selection is empty.

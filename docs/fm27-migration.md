@@ -1,3 +1,12 @@
+## Match-day cup navigation
+
+LiveTableCard uses cup-round with the same MainPart and Versus branches
+as the competition phase card. Name the native score controls from the
+two club links, preserving the disabled reports. CompetitionFixturesTool
+can open beside OverviewHeader with no navigation bar. When native history
+can go back and the panel has no close command, provide the ordinary
+history Back control on that panel.
+
 ## Team talk selection and loading lists
 
 A Many table can be disabled by an ancestor. Check enabledInHierarchy
