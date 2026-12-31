@@ -1,11 +1,20 @@
 # Known issues and testing boundaries
 
 The maintainer has played through a full career with a screen reader. Steam
-FM27 27.2.1, build 27314995, is the primary target for 0.11.0.
+FM27 27.2.1, build 27314995, is the primary target for 0.12.0.
 [Testing record](TESTING.md) · [Player guide](user/FM27Access-UserGuide.html)
 
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
+
+## FM27 Access 0.12.0
+
+The native checks used an offline Arsenal career on Steam. The game can
+show different numbers of messages or fixtures as it scrolls a list.
+Use the paging controls to reach the remaining items. The Companion
+announces the date shown by the results when the selected round differs.
+Other career states, Xbox PC, Epic and spoken NVDA remain outside this
+round of testing. [Testing record](TESTING.md)
 
 ## Stability audit for 0.11.0
 
@@ -158,7 +167,7 @@ schedules on Steam.
 
 ## Steam 27.2
 
-FM27 Access 0.11.0 targets Steam 27.2.1, build 27314995. The
+FM27 Access 0.12.0 targets Steam 27.2.1, build 27314995. The
 [testing record](TESTING.md) lists the screens and actions verified on Steam. Tactical
 comparisons for the previous two weeks and month were exercised. Longer
 periods, broader online and Draft scenarios, spoken NVDA, Xbox PC and Epic
