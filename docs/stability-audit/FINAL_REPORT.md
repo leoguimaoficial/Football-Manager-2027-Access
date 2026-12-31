@@ -1,32 +1,32 @@
 # Campaign status
 
-In progress. The [handoff](HANDOFF.md) identifies the latest checkpoint. Four hundred and nineteen confirmed defects have local fixes and regression evidence in the [change record](CHANGE_LOG.md).
+In progress. The [handoff](HANDOFF.md) identifies the latest checkpoint. Four hundred and twenty-six confirmed defects have local fixes and regression evidence in the [change record](CHANGE_LOG.md).
 
 ## Validated local changes
 
 The campaign started at 573003e in the original checkout. All 30 original audit branches are in the history of codex/stability-audit. The [regression matrix](TEST_MATRIX.md) identifies the tested revisions. The [stress record](STRESS_RESULTS.md) gives the commands, seeds and results.
 
-| Category | Accepted through eb5c819 | Evidence |
+| Category | Accepted through 0d7225a | Evidence |
 | --- | ---: | --- |
-| Accessibility | 91 | Keyboard, focus, reading order and feedback |
-| Ordering and ownership | 232 | Queues, current screens, native control models and response ordering |
+| Accessibility | 94 | Keyboard, focus, reading order and feedback |
+| Ordering and ownership | 236 | Queues, current screens, native control models and response ordering |
 | Stability | 6 | Resource cleanup, lifecycle and recovery |
 | Other defects | 90 | Data handling, validation, installation and recovery |
-| Total | 419 | Offline and controlled reproduction with regression checks |
+| Total | 426 | Offline and controlled reproduction with regression checks |
 
-The 51 experiments, RACE-003 and five measured optimizations are tracked separately. The ledger and findings each reference the same 476 distinct identifiers.
+The 51 experiments, RACE-003 and six measured optimizations are tracked separately. The ledger and findings each reference the same 484 distinct identifiers.
 
 | Classification | P0 | P1 | P2 | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Confirmed and corrected with local regression evidence | 26 | 361 | 32 | 419 |
+| Confirmed and corrected with local regression evidence | 26 | 368 | 32 | 426 |
 | Integrated experiments awaiting native qualification, including RACE-003 | 16 | 33 | 3 | 52 |
-| Measured optimizations | 0 | 0 | 5 | 5 |
+| Measured optimizations | 0 | 0 | 6 | 6 |
 
 The priority counts use the individual finding and the corresponding change record for A11Y-077 through A11Y-079. The P0 cases include acting on the wrong player, stale commands, protected fields, the wrong nation and unintended bulk selection. The [matrix](TEST_MATRIX.md) maps the original experiment revisions to integrations. Actual native control behavior remains a release gate.
 
 Three additional investigations sit outside these totals. OBS-001 measured cursor retention as distinct screen tokens grew. TEST-001 corrected a loopback test to accept a reset on its deliberately interrupted connection. The first-modal mismatch hypothesis was rejected because the injected response bypassed the server's delivery guard.
 
-The latest verified tree 49ba49a48d8834b9dbd3efb876b420150af4bc21 passed 100 commands and Release. The baseline had 1,709 mod, 73 installer and 151 JavaScript tests. The combined candidate passed 1,773 mod, 141 installer and 281 JavaScript tests, alongside nine distribution tests, seven script suites, 20 guide editions and the dedicated offline scenarios. The matrix distinguishes the original branch gates from subsequent verification. See [baseline](BASELINE.md) and [stress results](STRESS_RESULTS.md).
+The latest verified tree 702eeb29e49842ec05ea6ebcb775820afc35bb03 passed 100 commands and Release. The baseline had 1,709 mod, 73 installer and 151 JavaScript tests. The combined candidate passed 1,773 mod, 141 installer and 298 JavaScript tests, alongside nine distribution tests, seven script suites, 20 guide editions and the dedicated offline scenarios. The matrix distinguishes the original branch gates from subsequent verification. See [baseline](BASELINE.md) and [stress results](STRESS_RESULTS.md).
 
 - RACE-001 passed offline dispatcher checks.
 - A11Y-001 through A11Y-005, A11Y-007 through A11Y-067, RACE-002, RACE-004 through RACE-007, RACE-009 through RACE-016, RACE-018 through RACE-057 and STAB-001 through STAB-002 passed controlled Companion checks.
@@ -141,7 +141,7 @@ The latest verified tree 49ba49a48d8834b9dbd3efb876b420150af4bc21 passed 100 com
 - RACE-166 and RACE-167 passed opposition instruction selection checks.
 - RACE-168 and RACE-169 passed fixture selection readback checks.
 - BUG-081 through BUG-083 passed temporary-file ownership checks.
-- BUG-084 and BUG-085 passed inconsistent installer state checks. RACE-170 and RACE-171 passed text edit readback checks. RACE-172 and BUG-086 passed numeric and timeline checks. RACE-173 passed tactical response and settlement checks. RACE-174 and RACE-175 passed substitution observation and cleanup checks. RACE-176 passed interrupted dropdown readback checks. RACE-177 passed bound selection confirmation checks. RACE-178 and RACE-179 passed bulk selection checks. RACE-180 and RACE-181 passed disclosure selection checks. A11Y-090 passed delayed Continue focus checks. RACE-182 passed interrupted Continue checks. RACE-183 and RACE-184 passed routine frequency display checks. RACE-185 and RACE-186 passed tactical summary readback checks. BUG-087 and BUG-088 passed installer recovery availability checks. BUG-089 and BUG-090 passed installer timeout and cancellation checks. RACE-187 and RACE-188 passed interrupted date readback checks. RACE-189 and RACE-190 passed the loading navigation and Continue jump checks. RACE-191 and RACE-192 passed the ordinary and search adjustment readback checks. RACE-193 and RACE-194 passed the delayed pitch and set-piece recovery checks. RACE-195 through RACE-198 passed the eligibility, selection identity, interruption and missing-label checks. RACE-199 and RACE-200 passed the playback gap and replay ownership checks. RACE-201 and RACE-202 passed the ongoing controller and match-exit checks. RACE-203 passed the attached source recovery and bounded retry checks. RACE-204 and RACE-205 passed the public field and rule readback checks. RACE-206 and RACE-207 passed the current selection and disclosure checks. RACE-208 and RACE-209 passed bulk page ownership and live window checks. RACE-210 and RACE-211 passed the inline checkbox and switch checks. RACE-212 and RACE-213 passed the search rule state, availability and ownership checks. RACE-214 and RACE-215 passed row replacement and table owner checks. RACE-216 and RACE-217 passed popup teardown and edit owner checks. RACE-218 and RACE-219 passed numeric and timeline readback checks. RACE-220 and RACE-221 passed playback availability and interrupted callback checks. RACE-222 and RACE-223 passed popup replacement and date owner checks. RACE-224 passed Continue shortcut ownership after popup closure. RACE-225 through RACE-228 passed controlled message activation and history checks. RACE-229 through RACE-231 passed submenu and realized choice checks. RACE-232 passed interrupted match settings checks. A11Y-091 and RACE-233 passed native message arrival checks.
+- BUG-084 and BUG-085 passed inconsistent installer state checks. RACE-170 and RACE-171 passed text edit readback checks. RACE-172 and BUG-086 passed numeric and timeline checks. RACE-173 passed tactical response and settlement checks. RACE-174 and RACE-175 passed substitution observation and cleanup checks. RACE-176 passed interrupted dropdown readback checks. RACE-177 passed bound selection confirmation checks. RACE-178 and RACE-179 passed bulk selection checks. RACE-180 and RACE-181 passed disclosure selection checks. A11Y-090 passed delayed Continue focus checks. RACE-182 passed interrupted Continue checks. RACE-183 and RACE-184 passed routine frequency display checks. RACE-185 and RACE-186 passed tactical summary readback checks. BUG-087 and BUG-088 passed installer recovery availability checks. BUG-089 and BUG-090 passed installer timeout and cancellation checks. RACE-187 and RACE-188 passed interrupted date readback checks. RACE-189 and RACE-190 passed the loading navigation and Continue jump checks. RACE-191 and RACE-192 passed the ordinary and search adjustment readback checks. RACE-193 and RACE-194 passed the delayed pitch and set-piece recovery checks. RACE-195 through RACE-198 passed the eligibility, selection identity, interruption and missing-label checks. RACE-199 and RACE-200 passed the playback gap and replay ownership checks. RACE-201 and RACE-202 passed the ongoing controller and match-exit checks. RACE-203 passed the attached source recovery and bounded retry checks. RACE-204 and RACE-205 passed the public field and rule readback checks. RACE-206 and RACE-207 passed the current selection and disclosure checks. RACE-208 and RACE-209 passed bulk page ownership and live window checks. RACE-210 and RACE-211 passed the inline checkbox and switch checks. RACE-212 and RACE-213 passed the search rule state, availability and ownership checks. RACE-214 and RACE-215 passed row replacement and table owner checks. RACE-216 and RACE-217 passed popup teardown and edit owner checks. RACE-218 and RACE-219 passed numeric and timeline readback checks. RACE-220 and RACE-221 passed playback availability and interrupted callback checks. RACE-222 and RACE-223 passed popup replacement and date owner checks. RACE-224 passed Continue shortcut ownership after popup closure. RACE-225 through RACE-228 passed controlled message activation and history checks. RACE-229 through RACE-231 passed submenu and realized choice checks. RACE-232 passed interrupted match settings checks. A11Y-091 and RACE-233 passed native message arrival checks. A11Y-092 through A11Y-094 passed message and Calendar focus cases. RACE-234 through RACE-237 passed player and Continue recovery checks.
 
 ## Integrated experiments
 
@@ -174,10 +174,10 @@ RACE-003 is integrated at f2f425e. The eight-case ownership model and current co
 - EXP-043 and EXP-044 passed controlled protected-field checks on codex/stability-protected-entry at 3e1006d.
 - EXP-045 passed bounded fallback cursor checks on codex/stability-cursor-cache at 37b2909.
 - EXP-046 and EXP-047 passed controlled name callbacks on codex/stability-name-callbacks at 15480d8.
-- EXP-048 through EXP-051 passed controlled player leaf and queued action checks on codex/stability-card-leaf at 2817c7a. These experiments are outside the 419 accepted fixes.
+- EXP-048 through EXP-051 passed controlled player leaf and queued action checks on codex/stability-card-leaf at 2817c7a. These experiments are outside the 426 accepted fixes.
 
 ## Measured optimizations
 
-PERF-001 through PERF-005 are separately measured optimizations outside the defect count. They preserve generated identities, live snapshot output, exact event payloads and stable native history. The fourth change limits temporary overlay positions to the 512 most recent keys. The fifth avoids a redundant HTTP header byte copy.
+PERF-001 through PERF-006 are separately measured optimizations outside the defect count. They preserve generated identities, live snapshot output, exact event payloads and stable native history. The fourth change limits temporary overlay positions to the 512 most recent keys. The fifth avoids a redundant HTTP header byte copy. The sixth avoids repeated writes to the document language.
 
 **Not recommended for release pending validation.** Native gameplay, manual NVDA, prolonged stress, cumulative review and packaging remain open.

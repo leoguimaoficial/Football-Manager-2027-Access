@@ -2360,3 +2360,35 @@ The prior pane is recognized once, a subsequent distinct identifier still opens,
 ## RACE-233 — Keep observing the incoming message after an interrupted binding read
 
 An exception on the first post-command read no longer prevents the next valid observation. The matching message opened exactly once. Origin af350dd. Run `pwsh -NoProfile -File tests/stability/message-actions.ps1`. See artifacts/stability-native-inbox-before.log and stability-native-inbox-final.log. Native Continue timing and manual NVDA remain pending. Rollback with git revert eb5c819.
+
+## A11Y-092 — Preserve the original position while a message is still binding
+
+The initial controlled list moved from 33 to 11. The previous position now survives late binding, reordering and a partial or duplicate identity. A real first arrival still takes focus. See artifacts/stability-unbound-final-baseline.log and stability-unbound-regression.log. Origin 001a991. Targeted commands and results are in STRESS_RESULTS. Native timing and manual NVDA remain pending. Rollback with git revert 0d7225a.
+
+## RACE-234 — Block commands from an uncertain player menu
+
+The seven menu probes tested selection, return, collapse, cancellation, a different card and a fresh session. No uncertain command was repeated. See artifacts/stability-player-loss-final-red.log and stability-player-loss-final-green.log. Origin 001a991. Targeted commands and results are in STRESS_RESULTS. Native timing and manual NVDA remain pending. Rollback with git revert 0d7225a.
+
+## RACE-235 — Refresh the player and lineup after closing an uncertain session
+
+The recovered menu closes once and obtains the live lineup. A new owner can open normally. See artifacts/stability-player-loss-candidate.log and stability-player-loss-final-green.log. Origin 001a991. Targeted commands and results are in STRESS_RESULTS. Native timing and manual NVDA remain pending. Rollback with git revert 0d7225a.
+
+## RACE-236 — Refresh the lineup when queued playback returns a status
+
+The 102 player tests included confirmed, refused, unavailable, changed-visit and lost-reply paths. See artifacts/stability-playback-suite-before.log, stability-playback-suite-after.log and stability-playback-key-green2.log. Origin 001a991. Targeted commands and results are in STRESS_RESULTS. Native timing and manual NVDA remain pending. Rollback with git revert 0d7225a.
+
+## A11Y-093 — Return focus to the original schedule when a fixture disappears
+
+Four of eighteen controlled schedule transitions lost focus before the change. The new checks retain the schedule and current native selection, including a changed filter and a different table. See artifacts/stability-calendar-focus2-before.log, stability-calendar-focus-rendered.log and stability-calendar-full-candidate.log. Origin 001a991. Targeted commands and results are in STRESS_RESULTS. Native timing and manual NVDA remain pending. Rollback with git revert 0d7225a.
+
+## RACE-237 — Recover the current popup after a refused or interrupted advance
+
+Six regular and six searchable cases covered rejection, lost replies and another menu taking over. See artifacts/stability-continue-refusal-before.log, stability-continue-dropdown-final-candidate.log and stability-continue-search-proposed.log. Origin 001a991. Targeted commands and results are in STRESS_RESULTS. Native timing and manual NVDA remain pending. Rollback with git revert 0d7225a.
+
+## A11Y-094 — Include read-only message rows in the Continue inventory
+
+Five of nine extra cases had incorrect focus in the prior candidate. All nine now pass and a genuine arrival still takes focus. See artifacts/stability-readonly-red2.log, stability-readonly-green.log and stability-readonly-final-0.log. Origin 001a991. Targeted commands and results are in STRESS_RESULTS. Native timing and manual NVDA remain pending. Rollback with git revert 0d7225a.
+
+## PERF-006 — Update the page language only when it changes
+
+The repeated-body check failed on the first unchanged English reply. The seven observations now preserve real language changes, regional variants, missing headers and the inverse. The paired Chromium measurements in STRESS_RESULTS cover 20 to 200 rows. The guard reduced language mutations to one in every pair. Browser memory still grew during accelerated full replacements. Native WebView2 and manual NVDA remain pending. Rollback with git revert 0d7225a.

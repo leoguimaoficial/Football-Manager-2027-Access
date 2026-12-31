@@ -2235,3 +2235,38 @@ Resource sampling after the first 300 s. The first and last mean each use ten sa
 | runnerTimers | 0 | 0 | 0 | 0 |
 | runnerPipes | 6 | 6 | 6 | 6 |
 | sampledChildren | 4 | 4 | 4 | 4 |
+
+## Targeted integrated checks — 0d7225a
+
+- `node artifacts/stability-readonly-soak.cjs 5093 10000` exited 0. Log artifacts/stability-final-target-0.log.
+- `node tests/stability/companion-browser.cjs` exited 0. Log artifacts/stability-final-target-1.log.
+- `node --check FM27Access.Plugin/Server/app.js` exited 0. Log artifacts/stability-final-target-2.log.
+- `node --test tests/companion/match-player-change.test.cjs` exited 0. Log artifacts/stability-final-target-3.log.
+- `node tests/stability/continue-inbox.cjs` exited 0. Log artifacts/stability-final-target-4.log.
+- `node tests/stability/fixture-headings.cjs` exited 0. Log artifacts/stability-final-target-5.log.
+- `node tests/stability/dropdown-browser.cjs` exited 0. Log artifacts/stability-final-target-6.log.
+- `node artifacts/stability-continue-refusal-search.cjs` exited 0. Log artifacts/stability-final-target-7.log.
+- `node artifacts/stability-unbound-recycled.cjs` exited 0. Log artifacts/stability-final-target-8.log.
+- `node artifacts/stability-inbox-soak.cjs 4901 10000` exited 0. Log artifacts/stability-final-target-9.log.
+- `node tests/stability/journey-browser.cjs 4902 10000` exited 0. Log artifacts/stability-final-target-10.log.
+- `node tests/stability/navigation-browser.cjs 4903 10000` exited 0. Log artifacts/stability-final-target-11.log.
+- `node artifacts/stability-journey-integrated.cjs 5171 10000` exited 0. Log artifacts/stability-final-target-12.log.
+- `node tests/stability/navigation-browser.cjs 5179 10000 overlays` exited 0. Log artifacts/stability-final-target-13.log.
+- `node tests/stability/navigation-browser.cjs 5189 10000 reports` exited 0. Log artifacts/stability-final-target-14.log.
+- `node tests/stability/values-browser.cjs 5209 10000` exited 0. Log artifacts/stability-final-target-15.log.
+- `node tests/stability/audio-graph.cjs 10000 5227` exited 0. Log artifacts/stability-final-target-16.log.
+
+The ordinary and read-only inbox runs finished 10000 advances each. The six-family sequence completed 8287 of 8287 expected actions, 23096 reads and 1709 injected failures, with all 36 ordered pairs. The original five-family sequence completed 7054 actions and all 25 pairs. All 42 Continue, 102 player, 14 fixture heading and eight additional schedule cases passed. Controlled browser results only.
+
+The Windows checkout initially applied the client patch with CRLF line endings. The normalized file matched the tested 400594-byte client. Restoring the exact LF bytes reproduced SHA256 a51028b78e5b56cfae1b2280192f48093464cd9c506af69e430eabacba1df396. The same normalization was needed after switching back to the audit branch. The staged and committed source tree was verified before the integrated run.
+
+## Combined gate report-recovery — 0d7225a
+
+100 commands and Release passed. 1773 mod, seven script suites, 141 installer, 298 JS, nine distribution, 20 guide languages and eleven Chromium fixtures. The 42 Continue cases, 102 player tests, 18 schedule transitions, 12 popup recovery cases and the language guard passed. The targeted run also covered the two 10000-advance workloads and the mixed and navigation workloads. Staged tree 702eeb29e49842ec05ea6ebcb775820afc35bb03. Logs artifacts/stability-gatereport-recovery-*.log and stability-report-recovery-build.log.
+
+- seed=5241 frames=50000 valid=20158 rejected=29842 elapsedMs=430
+- seed=5243 batches=13 unique=3328 duplicates=0 clients=0 elapsedMs=4587 handles=275
+- {"seed":5244,"count":2000,"totals":[260,214,264,247,235,248,267,265],"pauses":0,"idleMs":0,"reads":3736,"p50ms":0.30000001192092896,"p95ms":0.6000000238418579,"elapsedMs":2984.2456}
+- {"seed":5245,"count":10000,"totals":[1190,1216,1301,1219,1253,1283,1304,1234],"reads":13867,"updates":18831,"maxRetained":2}
+- elapsedMs=5023 rounds=202 executed=1304 expected=1304 expired=128 rejected=184 thrown=14 peak=8 pending=0 p95ms=33.583 handles=264 privateBytes=10596352 cpuMs=156 gc2=0
+- {"seed":5247,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}

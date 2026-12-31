@@ -1915,3 +1915,35 @@ P1 model. The visible pane had a subject but no identifier at dispatch. The next
 ## RACE-233 — A transient read could interrupt a native message arrival
 
 P1 model. The native selection observer could throw while the resolved message was binding. Preserve the current request and continue observing within its original budget. Log the first interruption only. Fixed in eb5c819.
+
+## A11Y-092 — A late message identity could move focus to an old row
+
+P1 browser. The previous list contained a subject without its native identifier. Completing that identity after Continue looked like a new first message. Track unresolved rows and require a complete, distinct set before confirming a new arrival in the ambiguous case. Fixed in 0d7225a.
+
+## RACE-234 — The player menu could send another command after losing a reply
+
+P1 browser. A missing selection reply could leave the player menu available to a second leaf command or a new submenu. The card now respects the dropdown’s uncertainty gate until a fresh session is adopted. Fixed in 0d7225a.
+
+## RACE-235 — A lost player selection reply could leave the old lineup visible
+
+P1 browser. Closing the player card used a separate path that skipped the recovery read after a lost selection reply. Use the existing dropdown close and refresh for the uncertain owner. Fixed in 0d7225a.
+
+## RACE-236 — Queued playback could leave the old lineup on screen
+
+P1 browser. The selection ceded the next read to queued Alt+P. A spoken playback status or a refusal could end the sequence without that read. Refresh after the playback reply or a closed refusal, only on the originating visit. Fixed in 0d7225a.
+
+## A11Y-093 — Removing the focused fixture could strand focus on the page body
+
+P1 browser. A refreshed or filtered schedule could remove the active fixture, leaving focus on the body. The renderer identifies the original table across schedule sections. When the old control disappears, anchor the same schedule without selecting another match or moving later user focus. Fixed in 0d7225a.
+
+## RACE-237 — An interrupted Continue could leave a popup blocking refresh
+
+P1 browser. A refusal or a lost response kept the old dropdown or searchable menu gate set. The browser could not obtain a fresh body. Close the original menu through its existing recovery path and refresh once if the same visit still owns it. Fixed in 0d7225a.
+
+## A11Y-094 — An existing read-only message could be mistaken for a new arrival
+
+P1 browser. A subject rendered as plain text or a span could gain a button after Continue. The previous inventory omitted it. Count the message table’s rows, including those with no action, and keep focus on the original actionable row unless a new arrival is confirmed. Fixed in 0d7225a.
+
+## PERF-006 — Repeated language assignment on unchanged bodies
+
+P2, FM.core.refresh. A repeated assignment to the document language triggered unnecessary style recalculation. Apply a supplied language only when it differs from the current document language. Enabled in 0d7225a.
