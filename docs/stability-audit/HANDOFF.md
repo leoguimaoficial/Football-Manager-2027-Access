@@ -65,6 +65,14 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `d0e15b3b-943f-455f-8377-b4e761a8d836` remains on V. The search
+rule and tactical descriptions now have native round-trip checks. League
+statistics, finance, holiday, roster, medical, Data Hub and delayed
+database selection passed. The 6055 browser journey completed. The
+32-worker dispatcher run uses seed 6077. The native mentoring creation
+command inserts a group immediately. After cancelling its initial editor,
+the new empty group was still present and was removed by its own Delete
+command. Check for an empty baseline before each new creation.
 Module `d0e15b3b-943f-455f-8377-b4e761a8d836` is on V. The competition
 sweep passed 68 native paths. The 370 selector comparisons and actual
 selection checks are in `artifacts/native-audit-competition-*.json`.

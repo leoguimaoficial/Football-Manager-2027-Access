@@ -46,9 +46,14 @@ async function run(c){
  async function verifyDetails(){
   await poll(()=>view().count(),'native tactical effectiveness details');await settled();
   assert.equal(await view().isChecked(),false);
-  const native=await nativeDetails();assert.equal(native.checked,false);assert.deepEqual(native.steppers,summary);
-  const values=await page.locator('#fmroot p').filter({hasText:/ of 100$/}).evaluateAll(es=>es.map(e=>({text:e.textContent,onclick:e.getAttribute('onclick'),tabindex:e.getAttribute('tabindex')})));
-  assert.deepEqual(values,fullCaptions.map((caption,i)=>({text:caption+': '+summary[i],onclick:null,tabindex:null})));
+  const native=await nativeDetails();assert.equal(native.checked,false);
+  // The detail view can add a native description after the overall score.
+  // Compare all five numeric values and then the complete native messages.
+  assert.deepEqual(native.steppers.map(s=>s.split(', ')[0]),summary);
+  const descriptor=native.steppers[0].split(', ')[1];
+  if(descriptor&&developerTools)assert.ok((await c.fetchText('/gui')).includes('SIText visible=True text="'+descriptor+'"'));
+  const values=await page.locator('#fmroot p').filter({hasText:/ of 100(?:, .+)?$/}).evaluateAll(es=>es.map(e=>({text:e.textContent,onclick:e.getAttribute('onclick'),tabindex:e.getAttribute('tabindex')})));
+  assert.deepEqual(values,fullCaptions.map((caption,i)=>({text:caption+': '+native.steppers[i],onclick:null,tabindex:null})));
   assert.equal(await page.getByRole('button').filter({hasText:/ of 100$/}).count(),0,'Native disabled navigation gauges are read-only values');
   const rows=await tables();assert.equal(rows.length,5);assert.ok(rows.every(t=>JSON.stringify(t.headers)==='["Factor","Value"]'));
   const flat=rows.flatMap(t=>t.rows);assert.equal(flat.length,17);assert.ok(flat.every(r=>r.length===2&&r.every(Boolean)));
@@ -117,7 +122,7 @@ async function run(c){
    const row=tacticTable.locator('tbody tr').nth(index),metric=row.locator('th,td').nth(column).getByRole('button'),origin=await metric.getAttribute('id');
    await c.activate(metric);await poll(()=>page.getByRole('heading',{name:'Eficácia táctica',exact:true}).count(),'individual native effectiveness');await settled();
    assert.equal(await view().count(),0);assert.ok((await page.locator('#fmroot').innerText()).includes(rowMetrics[index].name),'Correct native player context');
-   const native=await nativeDetails(false,rowMetrics[index].name),individual=await tables();assert.equal(native.steppers.length,5);assert.equal('Eficácia, '+native.steppers[0],rowMetrics[index].metric);
+   const native=await nativeDetails(false,rowMetrics[index].name),individual=await tables();assert.equal(native.steppers.length,5);assert.equal('Eficácia, '+native.steppers[0].split(', ')[0],rowMetrics[index].metric);
    assert.equal(individual.flatMap(t=>t.rows).length,17);assert.deepEqual(individual.flatMap(t=>t.rows.map(r=>r[1])),native.radials.map(r=>r.state));
    assert.equal(await page.getByRole('button').filter({hasText:/ of 100$/}).count(),0);await audit('Individual effectiveness: '+rowMetrics[index].name);
    observations.push({individual:rowMetrics[index],native,tables:individual});await c.activate(page.locator('[data-fm-history="back"]'));

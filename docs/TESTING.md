@@ -2,6 +2,44 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Search, tactical effectiveness and career controls
+
+The delayed player database returned 193 results across four pages.
+Page selection, clearing, global selection and clearing again passed
+with the original focus. The search test now records the existing rule
+before adding a Corners condition. Presets, keyboard steps and their
+inverses passed. Reopening after Cancel confirmed the original enabled
+transfer status rule, operator and listed value. Three axe checks passed.
+
+Each of the five tactical summary actions opened the same 17 factors.
+The detail view adds the native description Bom to the overall score of
+58 out of 100. The test checks the numeric summary and the complete
+native detail separately. Five player tables matched all 55 gauge values.
+The first and last individual links, the native team-view reset, Back
+and the subsequent keyboard move passed. Eight axe checks passed.
+
+Four league statistics categories exposed 92 choices. The average rating
+and goals tables each showed 50 players. Profile return, filter Escape
+and the inverse metric passed three axe checks. The squad test checked
+first and last player selection and its inverse while the 31-row body
+refreshed. All five medical risk views returned 1, 9, 2, 0 and 14 rows
+on each of five rounds, including the empty Normal view.
+
+All 13 financial destinations passed 15 axe checks. Six budget and
+spending values matched their native sources, including the weekly
+units. Three visible progress bars had their own contexts. Escape
+returned to each of three customization controls. Cancelling the keyboard
+budget draft preserved all six amounts. The three holiday modes and the
+date picker passed with the original selection and career date restored.
+No holiday started.
+
+Eight Portal metrics matched the Data Hub values. Five radar summaries,
+two player charts, an expanded defenders' physical performance chart
+and the linked player report passed four axe checks. Back restored the
+exact chart point. The controlled browser journey at seed 6055 ran for
+3,600.014 seconds with 6,318 transitions, 4,446 expected actions and
+637 injected faults.
+
 ### Competition navigation and award history
 
 All 68 enabled navigation paths across the Premier League, Champions
