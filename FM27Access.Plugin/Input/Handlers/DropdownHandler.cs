@@ -181,7 +181,7 @@ internal class DropdownHandler : IInputHandler
                     bool isHierarchical = false;
                     foreach (var h in hasChildren) { if (h) { isHierarchical = true; break; } }
 
-                    int cursor = rootAdapter.GetSelectedIndex();
+                    int cursor = rootAdapter.GetInitialCursor(choices, hasChildren);
 
                     // Determine if we need scroll-on-demand mode
                     _scrollMode = totalCount > choices.Count;

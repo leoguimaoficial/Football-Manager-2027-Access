@@ -1,3 +1,15 @@
+## View menu cursor
+
+On the native selectedView and worldSelection controls, visiting a
+folder can move SelectedIndex without changing the face. For the closed
+view, use the complete live choice records and match the visible caption
+to a unique leaf. The view records carry RowData.DisplayValue and the
+world records carry DisplayValue directly. A missing or ambiguous closed
+match omits the position. Both the Companion and the navigation cursor
+use the complete popup labels to recover the same leaf on reopening.
+Partial lists and unmatched or ambiguous captions retain the native
+popup cursor. No index, selection or native binding is written.
+
 ## Row disclosure labels
 
 Single-selection tables preserve the native radio group and current

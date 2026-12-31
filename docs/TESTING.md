@@ -2,6 +2,19 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Returning from a view submenu
+
+The native folder callback advanced the internal index to the folder
+even though the visible view and table remained unchanged. After
+returning with Left and Escape, the transfer centre reported 5 of 5
+instead of 1 of 5, senior and under-21 Reports reported 12 of 21
+instead of 9 of 21, and Tactics reported 5 of 10 instead of 1 of 10.
+The four native cases now retain their captions, counts, table headers
+and exact focus, and reopen on the current leaf. A real change to
+Aptidão física and its inverse restored the tactics columns. Tab reached
+Filtrar and Shift+Tab returned to the original view control. The 1,799
+C# checks, seven script suites, 300 Companion tests and Release build passed.
+
 ### Dropdowns and row selectors
 
 The native navigator pass opened and cancelled 959 enabled ordinary

@@ -65,6 +65,11 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `14866d84-37d9-4bd3-a637-bdfd90f0fc87` retains the four
+tested view captions after nested cancellation. Compare the before and
+after reports in `artifacts/native-audit-menu-state-nested*.json`.
+World leaf navigation uses the discovery reference from the 959-menu
+sweep. Follow `artifacts/native-audit-world.json` for actual arrivals.
 Module `8d49213f-08b5-4cc3-be7d-d5d73be6c8ae` is on V. The full menu
 sweep passed on the preceding module. The radio comparison and the
 native `live-row-disclosures.cjs` test cover the 17 affected destinations.

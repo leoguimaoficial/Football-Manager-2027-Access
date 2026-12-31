@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Returning from a submenu in squad views, tactics or the transfer
+  centre now announces the active view and reopens on its option.
 - Row selectors now identify their player, staff member or formation. Job
   listings and TransferRoom opportunities include the club and the relevant
   job or playing position. Selection confirmations repeat the row name.

@@ -5,6 +5,27 @@ namespace FM27Access.Tests;
 public class ChoiceCaptionMatchTests
 {
     [Theory]
+    [InlineData(2, "Relatórios", 1)]
+    [InlineData(2, "Estatísticas", 2)]
+    [InlineData(2, "Atributos", 2)]
+    [InlineData(2, null, 2)]
+    [InlineData(0, "Relatórios", 0)]
+    [InlineData(-1, "Relatórios", -1)]
+    public void OnlyAVisitedFolderCanYieldToTheVisibleLeaf(int current, string? face, int expected)
+        => Assert.Equal(expected, ChoiceCaptionMatch.NavigationCursor(current, face,
+            new[] { "Geral", "Relatórios", "Estatísticas" }, new[] { false, false, true }));
+
+    [Fact]
+    public void DuplicateOrPartialPopupKeepsTheNativeCursor()
+    {
+        var folders = new[] { false, false, true };
+        Assert.Equal(2, ChoiceCaptionMatch.NavigationCursor(2, "Relatórios",
+            new[] { "Relatórios", "Relatórios", "Estatísticas" }, folders));
+        Assert.Equal(2, ChoiceCaptionMatch.NavigationCursor(2, "Relatórios",
+            new[] { "Relatórios", "Estatísticas" }, folders));
+    }
+
+    [Theory]
     [InlineData(0, 0, 0, true, false, "Básico", "Básico")]
     [InlineData(1, 1, 1, false, true, "Detalhado", "Detalhes")]
     [InlineData(1, 1, 0, false, true, "Detalhado", null)]

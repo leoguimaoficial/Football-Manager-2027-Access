@@ -738,7 +738,7 @@ internal static class DropdownSessionManager
         l.HasChildren = l.Adapter.BuildHasChildrenArray();
         stage = 4;
         tChildren = watch.ElapsedMilliseconds - tCount - tRead;
-        l.SelectedIndex = l.Adapter.GetSelectedIndex();
+        l.SelectedIndex = l.Adapter.GetInitialCursor(choices, l.HasChildren);
         stage = 5;
         tSelected = watch.ElapsedMilliseconds - tCount - tRead - tChildren;
         l.ScrollMode = total > choices.Count;

@@ -411,6 +411,11 @@ internal class DropdownAdapter : PluginAdapterBase
             var dropdown = GetDropdown();
             var selectedIndex = GetSelectedIndex();
             var count = (int)SIDropdownReflection.ChoicesCount.GetValue(dropdown);
+            // The native navigation callback moves SelectedIndex to the
+            // visited folder, even when the visible view never changed.
+            if (selectedIndex >= 0 && selectedIndex < count && IsNavigationView(typed)
+                && DoesChoiceHaveSublist(selectedIndex))
+                selectedIndex = ClosedViewIndex(typed, count);
 
             // A SelectedIndex of -1 is a menu with no current value (Set All, More, the squad
             // sub-tabs): there is nothing to orient against, so the positional "index of count"
@@ -446,6 +451,54 @@ internal class DropdownAdapter : PluginAdapterBase
         if (canonical.HasValue) return canonical.Value;
         var dropdown = GetDropdown();
         return (int)SIDropdownReflection.SelectedIndex.GetValue(dropdown);
+    }
+
+    private static bool IsNavigationView(SI.Bindable.SIDropdown dropdown)
+        => dropdown != null && (dropdown.name == "ViewDropdown" && dropdown.SelectionValueBinding == "selectedView"
+            || dropdown.name == "world-dropdown" && dropdown.SelectionValueBinding == "worldSelection");
+
+    private int ClosedViewIndex(SI.Bindable.SIDropdown dropdown, int count)
+    {
+        // The squad and tactics views wrap captions in RowData. World
+        // supplies DisplayValue directly on each of its own choices.
+        if (count > 200 || dropdown.m_choices?.Count != count)
+            return -1;
+        var caption = FindAllChildText();
+        if (string.IsNullOrEmpty(caption)) return -1;
+        var labels = new List<string>(count);
+        try
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var choice = Server.BindingRecords.RecordOf(dropdown.m_choices[i]);
+                if (choice == null) return -1;
+                var row = dropdown.name == "world-dropdown" ? choice
+                    : Server.BindingRecords.RecordOf(Server.BindingRecords.ReadField(choice, "RowData"));
+                if (row == null) return -1;
+                var label = Server.BindingRecords.TextOf(Server.BindingRecords.ReadField(row, "DisplayValue"));
+                if (string.IsNullOrEmpty(label)) return -1;
+                labels.Add(label);
+            }
+        }
+        catch (Il2CppInterop.Runtime.Il2CppException)
+        {
+            return -1;
+        }
+        int match = Server.ChoiceCaptionMatch.Unique(caption, labels);
+        return match >= 0 && !DoesChoiceHaveSublist(match) ? match : -1;
+    }
+
+    internal int GetInitialCursor(IReadOnlyList<string> choices, bool[] folders)
+    {
+        int current = GetSelectedIndex();
+        if (current < 0 || current >= folders.Length || !folders[current]
+            || choices.Count != folders.Length || !IsNavigationView(Element.TryCast<SI.Bindable.SIDropdown>()))
+            return current;
+
+        // Use the actual face only when the complete popup contains one
+        // matching leaf. Keep the game's cursor for a nested view whose
+        // title does not appear at this level, or an ambiguous caption.
+        return Server.ChoiceCaptionMatch.NavigationCursor(current, FindAllChildText(), choices, folders);
     }
 
     // A value-only widget can be checked after the event. Confirm that its

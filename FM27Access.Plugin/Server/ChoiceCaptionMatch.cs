@@ -17,6 +17,15 @@ internal static class ChoiceCaptionMatch
         return choices[index];
     }
 
+    internal static int NavigationCursor(int current, string? face, IReadOnlyList<string?> choices,
+        IReadOnlyList<bool> folders)
+    {
+        if (current < 0 || current >= folders.Count || choices.Count != folders.Count || !folders[current])
+            return current;
+        int match = Unique(face, choices);
+        return match >= 0 && !folders[match] ? match : current;
+    }
+
     internal static int Unique(string? current, IReadOnlyList<string?> choices)
     {
         if (string.IsNullOrEmpty(current)) return -1;
