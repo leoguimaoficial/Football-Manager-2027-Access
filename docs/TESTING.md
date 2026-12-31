@@ -2,6 +2,25 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+At 6:43 the quick card refused White for Aarons with a changed-player
+message. The nine incoming identities were readable. Both the registered
+card and its original slot lacked an identity because the match used
+playerInfo. With the corrected binding the 1,300 ms delayed request
+selected Aarons once. The pending notice and edit and cancel commands
+appeared. Cancel restored White. A 750 ms delay on the menu and submenu
+preserved keyboard replay and skipped the disabled allowance header.
+
+Tactics accepted Aarons for White at 500 ms and Rice for Gómez at
+1,700 ms. Repeated Enter and Escape did not replay the commands.
+Confirm Changes waited for the second selection. The quick substitution
+of Saka for Dowman then held Alt+P until the single 1,800 ms delayed
+selection completed. The engine recorded the exact three pairs at slice
+1780. At 8:10 the allowance was 2/5 and the pending notice had cleared.
+The speech endpoint received the selection, resume and pause messages.
+All 20 picker labels matched their players in the four Tactics views.
+Five later axe scans, 36 controlled outcomes, 1,775 mod tests, seven
+script suites, 299 Companion tests, pitch checks and Release passed.
+
 The pre-match interview covered three questions and the final reply.
 Four linked cards opened from the questions and returned exact focus.
 The additional actions expanded and collapsed. Both EFL lineup

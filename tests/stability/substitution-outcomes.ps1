@@ -62,7 +62,7 @@ namespace FM27Access.Plugin.Adapters
         {
             Fixture.Calls++;
             if (Fixture.Mode == "detached") Fixture.Slot.panel = null;
-            if (Fixture.Mode is "normal" or "late-error" or "value" or "hide" or "read" or "unreadable" or "cleanup" or "dispatch")
+            if (Fixture.Mode is "normal" or "legacy-info" or "late-error" or "value" or "hide" or "read" or "unreadable" or "cleanup" or "dispatch")
                 Fixture.Slot.Player = "Bia";
             if (Fixture.Mode == "delayed-error") Fixture.Pending = 2;
             if (Fixture.Mode is "late-error" or "delayed-error" or "unknown-error" or "ordinary-error" or "bound-applied" or "bound-stale" or "bound-same")
@@ -92,7 +92,12 @@ namespace FM27Access.Plugin.Server
     static class BindingRecords
     {
         public static VisualElement NodeOf(VisualElement el) => el;
-        public static VisualElement FindNode(VisualElement el, string field, int depth) => el;
+        public static VisualElement FindNode(VisualElement el, string field, int depth)
+        {
+            if (el.name != "BindingRoot_SquadOverviewPlayerBlock" || depth != 0) return el;
+            var actual = Fixture.Mode == "legacy-info" ? "playerinfo" : "playerInfo";
+            return field == actual && Fixture.Mode != "missing-info" ? el : null;
+        }
         public static string ValueOf(VisualElement el)
         {
             if (Fixture.Calls > 0 && (Fixture.Mode == "unreadable" || Fixture.Mode == "read" && ++Fixture.Reads == 1))
@@ -160,23 +165,25 @@ $cases = @'
         {
             int failed = 0;
             foreach (bool quick in new[] { false, true })
-            foreach (var mode in new[] { "normal", "late-error", "delayed-error", "hide", "value", "unknown-error", "modal", "detached", "timeout", "stale", "read", "unreadable", "cleanup", "dispatch" })
+            foreach (var mode in new[] { "normal", "late-error", "delayed-error", "hide", "value", "unknown-error", "modal", "detached", "timeout", "stale", "read", "unreadable", "cleanup", "dispatch", "legacy-info", "missing-info" })
             {
+                if (!quick && mode is "legacy-info" or "missing-info") continue;
                 Mode = mode;
                 Calls = Pending = Hides = Clock = Reads = Cleanup = 0;
-                Slot = new() { name = "parent-anchor", Player = "Ana" };
+                Slot = new() { name = quick ? "BindingRoot_SquadOverviewPlayerBlock" : "parent-anchor", Player = "Ana" };
                 var leaf = new Level();
                 leaf.Adapter.BackingElement.hierarchy.parent = Slot;
                 leaf.PlayerChange = quick ? MatchPlayerChange.ForCard(leaf.Adapter) : MatchPlayerChange.ForPicker(leaf.Adapter);
                 _levels = quick ? [new Level(), leaf] : [leaf];
                 if (mode == "stale") Slot.Player = "Different";
                 string reply = Select("", 0, "owner");
-                bool expected = mode is "normal" or "late-error" or "delayed-error" or "hide" or "value" or "read" or "cleanup";
-                bool pass = Calls == (mode == "stale" ? 0 : 1)
+                bool expected = mode is "normal" or "late-error" or "delayed-error" or "hide" or "value" or "read" or "cleanup" or "legacy-info";
+                bool refused = mode is "stale" or "missing-info";
+                bool pass = Calls == (refused ? 0 : 1)
                     && Hides <= 1
-                    && (mode == "stale" || _levels == null)
+                    && (refused || _levels == null)
                     && (expected ? reply == "Replacement selected" && Slot.Player == "Bia"
-                        : mode == "stale" ? reply.Contains("changed") : reply.Contains("could not be confirmed"));
+                        : refused ? reply.Contains("changed") : reply.Contains("could not be confirmed"));
                 Console.WriteLine($"quick={quick} mode={mode} actual={Slot.Player} calls={Calls} hides={Hides} reply={reply} pass={pass}");
                 if (!pass) failed++;
             }

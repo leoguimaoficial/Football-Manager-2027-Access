@@ -47,7 +47,8 @@ internal sealed class MatchPlayerChange
         var node = root == null ? null : BindingRecords.NodeOf(root);
         if (node == null) return null;
         if (root.name == "BindingRoot_SquadOverviewPlayerBlock")
-            node = BindingRecords.FindNode(node, "playerinfo", 0);
+            node = BindingRecords.FindNode(node, "playerInfo", 0)
+                ?? BindingRecords.FindNode(node, "playerinfo", 0);
         var person = node == null ? null : BindingRecords.FindNode(node, field, 2);
         return person == null ? null : BindingRecords.ReferenceIdentity(
             BindingRecords.PersonOf(BindingRecords.ValueOf(person)));

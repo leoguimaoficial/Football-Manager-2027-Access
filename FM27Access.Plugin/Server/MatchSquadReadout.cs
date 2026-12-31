@@ -335,7 +335,7 @@ internal static class MatchSquadReadout
             var root = FindRowRoot(el);
             if (root == null) return null;
 
-            return ReadBoundConditionPercentage(root, "playerinfo");
+            return ReadBoundConditionPercentage(root, "playerInfo");
         }
         catch (Exception ex)
         {
@@ -372,7 +372,7 @@ internal static class MatchSquadReadout
         var node = BindingRecords.NodeOf(root);
         var condition = node == null ? null : BindingRecords.FindNode(node, ConditionProp, 4);
         var owner = condition?.Parent;
-        if (owner?.Name != ownerName
+        if (owner?.Name != ownerName && !(ownerName == "playerInfo" && owner?.Name == "playerinfo")
             || BindingRecords.ValueOf(owner)?.Get()?.TryCast<FM.UI.MatchPlayerReference>() == null) return null;
         var value = BindingRecords.NumberOf(BindingRecords.ValueOf(condition));
         return value is >= 0 and <= 100
@@ -544,7 +544,8 @@ internal static class MatchSquadReadout
         try
         {
             var node = BindingRecords.NodeOf(root);
-            var info = node == null ? null : BindingRecords.FindNode(node, "playerinfo", 0);
+            var info = node == null ? null : BindingRecords.FindNode(node, "playerInfo", 0)
+                ?? BindingRecords.FindNode(node, "playerinfo", 0);
             var personNode = info == null ? null : BindingRecords.FindNode(info, "Person", 0);
             var person = personNode == null ? null : BindingRecords.ValueOf(personNode);
             if (BindingRecords.PersonOf(person) == null) return null;

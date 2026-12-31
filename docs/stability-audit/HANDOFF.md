@@ -65,6 +65,10 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `702e57ae-d474-4e60-81c1-5dac69834131` is paused on Tactics at
+8:10 after a verified triple substitution. Two substitutions remain.
+The quick menu, Tactics confirmation and delayed Alt+P all passed.
+Test the remaining allowance and refusal before continuing the match.
 Module `f492b2da-bab8-45cb-9dfc-de9973326704` is paused on Your Squad
 at 6:43, Walsall 0–0 Arsenal. The interview, match readouts, Stats and
 cup links passed. Recheck substitutions with the native bench, including

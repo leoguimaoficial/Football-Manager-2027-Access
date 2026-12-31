@@ -1,3 +1,12 @@
+## Match player identity
+
+BindingRoot_SquadOverviewPlayerBlock can own playerInfo or the earlier
+playerinfo branch. Use its Person reference for both command ownership
+and post-selection readback. Preserve the existing rejection when the
+slot or target cannot be verified. The same branch supplies the
+condition owner and collapsed squad name. MatchTactics shares the
+pre-match native column IDs and display order.
+
 ## Match-day cup navigation
 
 LiveTableCard uses cup-round with the same MainPart and Versus branches

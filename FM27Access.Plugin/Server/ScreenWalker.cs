@@ -1039,7 +1039,7 @@ internal static class ScreenWalker
             if (item is not TableItem t || t.Headers == null || t.Headers.Count == 0) continue;
             // This view uses localized headers. Its native column IDs are
             // stable across languages and preserve the original cell index.
-            var columns = panelName == "FullScreenTeamSelection"
+            var columns = panelName is "FullScreenTeamSelection" or "MatchTactics"
                 ? Contexts.TableContext.TeamSelectionColumns(t.Table, t.Headers.Count) : default;
             if (columns.Name > columns.Slots)
             {

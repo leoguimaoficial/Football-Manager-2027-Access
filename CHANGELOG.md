@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Quick substitutions now recognise the player on the live match card.
+  Match Tactics places the player and swap menu beside the position in
+  all four views.
 - During a cup match, round links now name both clubs. The fixtures
   screen provides a Back button when match controls replace navigation.
 - Team talks now select only available players. Bulk actions follow the
