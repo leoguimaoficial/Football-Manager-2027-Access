@@ -1,3 +1,11 @@
+## Individual Training tab focus
+
+The Detailed and Summary views can replace the native tab bar within the
+same screen. When the original control disappears, restore focus only to
+the selected tab at the same position in a unique matching group under
+the original section. The replacement uses its own native handle. Preserve
+later keyboard choices and the ordinary heading fallback for ambiguity.
+
 ## Staff department menus
 
 The `ClubAllStaffTool` overview has repeated board request and advert

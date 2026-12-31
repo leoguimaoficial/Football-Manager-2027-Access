@@ -28,6 +28,12 @@ assembly revision and `artifacts/native-audit.sourcelink.json` for local
 reloads. Set SourceRevisionId to the baseline, EnableSourceLink to false
 and SourceLink to the absolute path of that file for the build. The
 standard reload hash guard remains in force.
+The current module is `724c2327-6edb-4a95-bc79-8ea6696bddec`.
+The Individual Training focus fix passed both directions on all three
+squads. The tab driver `artifacts/native-audit-tabs2.cjs` uses the actual
+captions when a native view replaces its IDs. Each numeric argument is
+the one-based destination index in the original route audit. Keep the
+first-run failures and examine focus leads separately from action results.
 Keep the original save hashes and close both processes at completion.
 
 ## Previous controlled campaign

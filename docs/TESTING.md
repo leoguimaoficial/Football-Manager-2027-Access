@@ -28,6 +28,14 @@ button focus. The live message pager also refused stale commands and
 restored the original newest message. Its test now reads the current
 pressed button as well as the earlier tab form of the All filter.
 
+The under-21 and under-18 Individual Training views rebuilt both tab
+handles on each switch. Focus initially returned to the section heading.
+After the fix, both directions retained the selected tab for the senior,
+under-21 and under-18 squads, with 29, 24 and 21 players respectively.
+The browser regression checked repeated Enter, a later keyboard choice
+and duplicate tab groups. The 298 Companion tests, tab, navigation and
+inbox browser runs and Release build passed.
+
 The senior and two youth staff overviews exposed six, five and five
 menus respectively. All 16 initially lacked an accessible description.
 The revised client linked each to the current department heading. The

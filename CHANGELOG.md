@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Switching between Detailed and Summary in Individual Training keeps
+  keyboard focus on the selected tab when the game rebuilds the tab bar.
 - The staff overview now announces the department and its staffing count
   when you focus a board request or job advertisement menu.
 - Agent offers now identify the player on each discard button. The four

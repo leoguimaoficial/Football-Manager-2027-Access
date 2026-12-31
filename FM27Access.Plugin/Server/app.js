@@ -376,6 +376,29 @@ FM.core = {
     var field = row.querySelector('select[id]');
     if (field) { FM.core.actionRow = { owner: FM.core.screenIdentity(FMTOKEN), id: field.id }; }
   },
+  tabGroup: function (list) {
+    return Array.from(list.querySelectorAll('[role="tab"]')).filter(function (tab) {
+      return tab.closest('[role="tablist"]') === list;
+    });
+  },
+  // Some native views replace the complete tab bar on selection. Recover
+  // focus only within a unique matching group on the same screen and section.
+  // The new button retains its own command id.
+  replacementTab: function (saved) {
+    if (!saved.tab) return null;
+    var match = null;
+    for (var list of document.querySelectorAll('#fmroot [role="tablist"]')) {
+      var heading = FM.core.sectionHeading(list);
+      if ((heading && heading.id) !== saved.heading) continue;
+      var tabs = FM.core.tabGroup(list);
+      if (tabs.length !== saved.tab.labels.length || !tabs.every(function (tab, i) {
+        return tab.textContent === saved.tab.labels[i];
+      })) continue;
+      if (match) return null;
+      match = tabs[saved.tab.index];
+    }
+    return match && match.getAttribute('aria-selected') === 'true' && FM.core.canFocus(match) ? match : null;
+  },
   rememberActionFocus: function (targetId) {
     if (FM.msgview && FM.msgview.restoreSearchDisclosure) { FM.msgview.restoreSearchDisclosure(); }
     var active = document.activeElement, root = document.getElementById('fmroot');
@@ -429,7 +452,12 @@ FM.core = {
         candidates = safe.concat(candidates);
       }
     }
-    FM.core.actionFocus = { id: active.id, owner: owner, candidates: candidates, heading: heading && heading.id,
+    var tab = null, list = active.matches('[role="tab"]') && active.closest('[role="tablist"]');
+    if (list) {
+      var tabs = FM.core.tabGroup(list);
+      tab = { index: tabs.indexOf(active), labels: tabs.map(function (item) { return item.textContent; }) };
+    }
+    FM.core.actionFocus = { id: active.id, owner: owner, candidates: candidates, heading: heading && heading.id, tab: tab,
       search: search, rowMove: rowMove, rowRemoval: rowRemoval };
   },
   preserveCheckedValue: function (previous, next, seq, token) {
@@ -623,6 +651,12 @@ FM.core = {
     // Restore only focus lost by this exact action's morph, never a later user
     // choice or a neutral refresh which started with no focused control.
     if (active !== document.body && active.id !== previous) { return; }
+    var replacement = FM.core.replacementTab(saved);
+    if (replacement) {
+      FM.core.actionFocus = null;
+      replacement.focus();
+      return;
+    }
     // A body that started before the acknowledgement cannot settle the
     // reorder or deletion. Keep the handoff until the button guard retires.
     if ((saved.rowMove || saved.rowRemoval) && FM.core.buttonActions.has(saved.id)

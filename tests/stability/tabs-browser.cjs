@@ -90,6 +90,34 @@ async function run() {
     assert.equal(await focus(), 'first');
     assert.equal(await page.evaluate(() => FM.core.buttonActions.size), 0);
     assert.equal(await page.evaluate(() => FM.core.fetchSeq), 3);
+    // Individual Training replaces both native tab handles when the view changes.
+    await page.keyboard.press('Enter');
+    await reply(6, 'Activated Squad');
+    await reply(7, body(0).replaceAll('first', 'newFirst').replaceAll('last', 'newLast'));
+    await page.waitForSelector('#newFirst');
+    assert.equal(await focus(), 'newFirst');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowLeft');
+    await reply(8, 'Activated Tactics');
+    await reply(9, body(1).replaceAll('first', 'newFirst').replaceAll('last', 'newLast'));
+    await page.waitForSelector('#newLast[aria-selected="true"]');
+    assert.equal(await focus(), 'newFirst');
+    assert.equal(await page.evaluate(() => FM.core.buttonActions.size), 0);
+    const ambiguous = await page.evaluate(() => {
+      document.getElementById('newLast').focus();
+      FM.core.rememberActionFocus('newLast');
+      const saved = FM.core.actionFocus;
+      if (FM.core.replacementTab(saved)?.id !== 'newLast') throw Error('Expected a unique selected tab');
+      const list = document.querySelector('[role="tablist"]');
+      const other = list.cloneNode(true);
+      for (const tab of other.querySelectorAll('[role="tab"]')) tab.id += 'Other';
+      list.after(other);
+      const target = FM.core.replacementTab(saved);
+      other.remove();
+      return target?.id ?? null;
+    });
+    assert.equal(ambiguous, null);
     const audit = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
     assert.deepEqual(audit.violations.map(v => v.id), []);
     assert.deepEqual(errors, []);
