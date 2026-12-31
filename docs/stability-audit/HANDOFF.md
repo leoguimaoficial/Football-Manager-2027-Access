@@ -2,6 +2,11 @@
 
 ## Additional native stability hour — December 31
 
+Module `b09241db-b64f-4921-b33b-0f5a9abc697a` passed the opposing
+history checks with actual held Portal and Agenda responses. The
+game is on the disposable V copy. No personal career was opened.
+See the [testing record](../TESTING.md) for the scope.
+
 The extension starts at `c87105a` on `codex/native-stability-8h`.
 Steam 27314995, Portuguese, local Debug with developer tools. A
 hash-verified copy of V was restored from the ignored QA archive.

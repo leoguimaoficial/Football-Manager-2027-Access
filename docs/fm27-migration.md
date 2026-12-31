@@ -1,5 +1,14 @@
 ## Additional native stability hour
 
+### Opposing history commands
+
+When a confirmed Back or Forward is awaiting its own body, a new
+opposite command may use the observed adjacent index. Require the
+same originating history key, an acknowledged prior command, one
+body visit, the expected index and an unchanged screen-event revision
+with a matching current native owner. Preserve the ordinary rejection
+of unrelated transitions, timeout and cancellation by newer input.
+
 ### Biography name fields
 
 The NameStep show-more-button is replaced by optional-fields on

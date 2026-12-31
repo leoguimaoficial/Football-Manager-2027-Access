@@ -1575,10 +1575,17 @@ FM.core = {
   // of history, a message the mod could not bring back). Silence on failure would be
   // indistinguishable from success, which is the one thing a blind player cannot check.
   historyCommand: function (direction, send) {
+    var previous = FM.core.historyMove;
     var move = FM.core.beginHistory(direction);
     var owner = typeof FMTOKEN === 'undefined' ? null : FM.core.screenIdentity(FMTOKEN);
     var revision = FM.core.screenEventRevision;
     var bodyVisit = FM.core.bodyVisit;
+    // An opposite key can arrive while the acknowledged history command's
+    // own body is still in transit. Only that adjacent arrival may advance
+    // the origin of the new command.
+    var reversing = FM.core.refreshing && previous && !previous.waiting && !previous.inFlight
+      && previous.direction !== direction && previous.fromKey === move.fromKey
+      && Date.now() < previous.until;
     move.waiting = true;
     // The native title can precede a confirmed body history index. Both native
     // buttons and inherited chords wait for that observation, then send once.
@@ -1587,8 +1594,12 @@ FM.core = {
       if (FM.core.historyMove !== move) { return; }
       // Waiting for a confirmed index must not transfer the shortcut to
       // another page, including a round trip back to the same screen id.
-      if (revision !== FM.core.screenEventRevision || bodyVisit !== FM.core.bodyVisit
-          || owner !== null && owner !== FM.core.screenIdentity(FMTOKEN)) {
+      var currentOwner = FM.core.screenIdentity(typeof FMTOKEN === 'undefined' ? '' : FMTOKEN);
+      var arrived = reversing && FM.core.bodyVisit === bodyVisit + 1
+        && FM.core.historyIndex === previous.from + (previous.direction === 'back' ? -1 : 1)
+        && currentOwner === FM.core.screenEventOwner;
+      if (revision !== FM.core.screenEventRevision || !arrived && (bodyVisit !== FM.core.bodyVisit
+          || owner !== null && owner !== currentOwner)) {
         FM.core.historyMove = null;
         FM.core.say('The current screen changed. Try again.');
         return;
@@ -6396,7 +6407,12 @@ document.addEventListener('keydown', function (e) {
     e.preventDefault();
     return;
   }
-  FM.core.historyMove = null;
+  // Keep the previous history action available to the next history command
+  // until it can verify whether its own result is the body being delivered.
+  var historyKey = e.altKey && !e.ctrlKey && !e.metaKey && FM.nav.history[e.code];
+  var historyButton = !e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'Enter' || e.key === ' ')
+    && e.target.matches?.('button[data-fm-history]:enabled');
+  if (!historyKey && !historyButton) FM.core.historyMove = null;
   FM.core.historyFocus = null;
   FM.core.nativeReturn = null;
   FM.sim.cancel();
@@ -6423,7 +6439,7 @@ document.addEventListener('pointerdown', function (e) {
   if (button === document.activeElement && FM.core.pendingButtonAction(button)) { return; }
   FM.conversation.waiting = null;
   FM.takers.cancelFocus();
-  FM.core.historyMove = null;
+  if (!button?.matches('button[data-fm-history]:enabled')) FM.core.historyMove = null;
   FM.core.historyFocus = null;
   FM.core.nativeReturn = null;
   FM.core.actionFocus = null;

@@ -382,6 +382,32 @@ test('new input cancels an undispatched command and its eventual feedback',async
 test('deadline failure removes its waiter and a late body never replays the command',async()=>{const s=create();let sends=0;const work=s.core.historyCommand('back',()=>sends++);s.advance(25000);s.expire();await work;assert.equal(sends,0);assert.equal(s.feedback.length,1);assert.equal(s.core.historyWaiters.length,0);s.land();assert.equal(sends,0);});
 test('a newer pending history intent supersedes the old one without another read',async()=>{const s=create();const sends=[];const old=s.core.historyCommand('back',()=>sends.push('back')),current=s.core.historyCommand('forward',()=>sends.push('forward'));assert.equal(s.reads,1);s.land(12);await Promise.all([old,current]);assert.deepEqual(sends,['forward']);assert.equal(s.core.historyMove.from,12);assert.equal(s.feedback.length,0);assert.equal(s.timers.size,0);});
 
+test('an opposite history command may follow only the acknowledged adjacent arrival',async()=>{
+ for (const scenario of ['back','forward','wrong index','wrong owner','extra visit','new event','same direction','cancel']) {
+  const s=create();
+  const first=scenario==='forward'?'forward':'back';
+  const second=scenario==='same direction'?first:first==='back'?'forward':'back';
+  s.context.FMTOKEN='agenda';
+  s.core.historyReady=true;
+  await s.core.historyCommand(first,async()=>'');
+  assert.equal(s.core.refreshing,true);
+  s.core.screenEventOwner='portal';
+  let sends=0;
+  const work=s.core.historyCommand(second,()=>sends++);
+  assert.equal(sends,0);
+  s.context.FMTOKEN=scenario==='wrong owner'?'squad':'portal';
+  s.core.bodyVisit+=scenario==='extra visit'?2:1;
+  if(scenario==='new event')s.core.screenEventRevision++;
+  if(scenario==='cancel')s.core.historyMove=null;
+  s.land(scenario==='wrong index'?4:first==='back'?7:9);
+  await work;
+  const accepted=scenario==='back'||scenario==='forward';
+  assert.equal(sends,accepted?1:0,scenario);
+  if(accepted)assert.equal(s.core.historyMove.from,s.core.historyIndex);
+  else assert.equal(s.core.historyMove,null);
+ }
+});
+
 test('same-index native replacement arrives only at a different observed page owner',()=>{const s=create();const key=s.core.historyKey(8,'123#binding:1');const move={from:8,fromKey:key,direction:'back'};assert.equal(s.core.historyArrived(move,8,'123#binding:2'),false);assert.equal(s.core.historyArrived(move,8,'456#binding:3'),true);assert.equal(s.core.historyArrived({...move,waiting:true},8,'456'),false);assert.equal(s.core.historyArrived(move,null,'456'),false);});
 test('same-index virtual message transitions are destinations in both directions',()=>{const s=create();for(const direction of ['back','forward']){const move={from:8,fromKey:s.core.historyKey(8,'123'),direction};assert.equal(s.core.historyArrived(move,8,'123\x1fmsgview:open'),true);assert.equal(s.core.historyArrived(move,9,'456'),direction==='forward');}});
 

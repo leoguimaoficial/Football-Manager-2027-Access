@@ -10,6 +10,10 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Pressing the opposite history shortcut while the previous page is
+  still loading now waits for the confirmed page and navigates once.
+  A later keyboard choice can still cancel the pending command.
+
 - Expanding the optional name fields during profile creation moves
   keyboard focus to Middle Name.
 - Changing a Portal card keeps keyboard focus on that card's selector

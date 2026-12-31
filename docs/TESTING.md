@@ -2,6 +2,36 @@
 
 ## Additional native stability hour — December 31
 
+### History, paging and diagnostic reads
+
+The September 12 Arsenal copy opened on Portal at 17:15. Back and
+Forward passed through the keyboard, native buttons and held replies.
+The inbox message returned to its exact row. Both stale pager requests
+were refused after leaving Messages. The current pager still worked
+in both directions. The database passed 40 page turns across the
+first two of four pages, with 50 rows each time, no browser errors
+and no failed requests. Observed action and settling time ranged
+from 2,033 to 3,964 ms. A diagnostic read retained 40 command handles,
+45 value registrations, the open language menu and its focus. Tactics
+retained its pitch state. The two diagnostic scans passed.
+
+On module `b09241db-b64f-4921-b33b-0f5a9abc697a`, the opposing
+shortcut was tested with the genuine parent body held in transport.
+Previously, Forward during a pending Back raised a screen-change
+warning and sent no request. After the fix, General, Training and
+Calendar each restored the selected tab, original rows and exact
+focus with one Forward request. The inverse returned to Portal with
+one Back request using both the shortcut and the enabled Back button.
+The original Forward button was disabled on the last Agenda entry.
+Tab cancelled an undispatched Forward and preserved the newly chosen
+navigator focus. All six scans passed. The driver used the live
+senior Agenda context instead of the previous career's identifier.
+
+The controlled tests cover cancellation, a changed owner, a different
+index, a second visit, a new screen event and repeated direction. The
+1,799 mod tests, seven script suites, 304 Companion tests, full client
+browser check and Release compilation passed.
+
 ### Main menu, file browser and profile creation
 
 Steam 27314995, Portuguese, Debug with developer tools. The cold
