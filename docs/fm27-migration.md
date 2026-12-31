@@ -1,3 +1,16 @@
+## Latest results after a match
+
+The LatestScoresCard selector binds current_display_option to the Basic
+and Detailed branches. The popup and closed switch can have different
+translations. Require the selected index, both numeric values, the one
+visible branch and an unambiguous option from the current opening.
+
+For a complete single group, compare the date picker with the native
+round date only when every fixture reference agrees with the round.
+Compare the calendar day after the native GameDate conversion. The
+picker can carry time information. The date warning leaves the original
+fixtures and navigation controls available.
+
 ## EFL interval and expanded events
 
 The EFLShared clock appears in ContinuePanel's absolute match period and

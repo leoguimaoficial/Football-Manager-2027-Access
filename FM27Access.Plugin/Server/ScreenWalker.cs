@@ -7561,6 +7561,8 @@ internal static class ScreenWalker
             }
 
             var paged = PageMatchTiles(fixturesList, tiles, out string path, out int page, out int pageCount);
+            var dateNote = CompetitionFixtureTable.LatestScoresDateNote(fixturesList, tiles.Count);
+            if (dateNote != null) items.Add(new NoteItem { Text = dateNote });
             var rows = new List<MatchRow>(paged.Count);
             foreach (var tile in paged)
             {

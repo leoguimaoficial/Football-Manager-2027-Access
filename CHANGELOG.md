@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- The latest results card confirms the detailed view and announces the
+  actual round date when the game's date selector and results disagree.
 - Expanded match events identify the team, event, players and any assist on
   the replay button. The live momentum card flags a conflicting score, and
   the EFL interval and team talk read the match clock and score once.

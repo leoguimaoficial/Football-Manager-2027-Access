@@ -87,7 +87,12 @@ function nativeFormations(tree) {
     await choose(outOption);
     const outCaption = opener.replace('(CPB)', '(SPB)');
     await page.getByRole('combobox', {name:outCaption, exact:true}).waitFor();
-    await poll(async () => nativeFormations(await fetchText('/gui'))[0]?.get('GK') !== inPossession[0].GK,
+    // A keeper can retain the same role while the outfield formation changes.
+    await poll(async () => {
+      const first = nativeFormations(await fetchText('/gui'))[0];
+      return first?.size === Object.keys(inPossession[0]).length
+        && [...first].some(([slot, role]) => inPossession[0][slot] !== role);
+    },
       'native out-of-possession role');
     const outOfPossession = await capture('Out of possession');
     assert.notDeepEqual(outOfPossession[0], inPossession[0]);

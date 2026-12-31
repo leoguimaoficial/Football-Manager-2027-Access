@@ -4,6 +4,22 @@ namespace FM27Access.Tests;
 
 public class ChoiceCaptionMatchTests
 {
+    [Theory]
+    [InlineData(0, 0, 0, true, false, "Básico", "Básico")]
+    [InlineData(1, 1, 1, false, true, "Detalhado", "Detalhes")]
+    [InlineData(1, 1, 0, false, true, "Detalhado", null)]
+    [InlineData(1, 0, 1, false, true, "Detalhado", null)]
+    [InlineData(1, 1, 1, true, false, "Básico", null)]
+    [InlineData(1, 1, 1, true, true, "Detalhado", null)]
+    [InlineData(1, 1, 1, false, false, "Detalhado", null)]
+    [InlineData(1, 1, 1, false, true, "", null)]
+    [InlineData(1, null, 1, false, true, "Detalhado", null)]
+    [InlineData(-1, -1, -1, false, true, "Detalhado", null)]
+    public void ResultViewRequiresTheLiveBranchAndBothNumericValues(int index, int? selected,
+        int? bound, bool basic, bool detailed, string face, string? expected)
+        => Assert.Equal(expected, ChoiceCaptionMatch.ResultView(new[] { "Básico", "Detalhes" },
+            index, selected, bound, basic, detailed, face));
+
     [Fact]
     public void RestoredNativeCaptionIdentifiesItsActualOptionRatherThanTheOldCachedOrdinal()
         => Assert.Equal(0, ChoiceCaptionMatch.Unique("Nenhuma Seleccionada", new[]{"Nenhuma Seleccionada","Médio ofensivo (Direito)","Ponta-de-lança (Centro)"}));

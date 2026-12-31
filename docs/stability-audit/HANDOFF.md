@@ -65,6 +65,11 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+The first Walsall match has ended 1–3. Module
+`fdefb92a-f3da-4dc7-b92c-4a1c6718b9d2` is on the final report. The
+expanded cards, formation inverse, events, date discrepancy and detailed
+results passed. Continue to the team talk and post-match interview.
+The two existing QA files are still V and W. Seed 6022 is running.
 Module `489d11f9-7cbd-414f-a9c6-88070dccc6a4` passed the interval
 report, both statistics tabs, incident activation and team talk. The
 match is running the second half in `artifacts/native-audit-monitor-second.log`.

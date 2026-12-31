@@ -455,15 +455,43 @@ internal class DropdownAdapter : PluginAdapterBase
     private ulong CaptureValueBinding(SI.Bindable.SIDropdown dropdown, int selected, int requested,
         IReadOnlyList<string> choices)
     {
+        _resultViews = null;
         if (selected < 0 || selected >= choices.Count) return 0;
         if (dropdown.SelectionEvents?.Events?.Count > 0) return 0;
         ulong key = dropdown.m_selectionValueBindingKey.m_key;
         if (key == 0) return 0;
+        if (IsResultView(dropdown) && choices.Count == 2)
+            _resultViews = new[] { choices[0], choices[1] };
         return Server.ChoiceCaptionMatch.Unique(ReadSelectionCaption(dropdown), choices) == selected
             && Server.ChoiceCaptionMatch.Unique(choices[requested], choices) == requested ? key : 0;
     }
 
     private Server.MatchMentalityReadback _matchMentality;
+    private string[] _resultViews;
+
+    private static bool IsResultView(SI.Bindable.SIDropdown dropdown)
+        => dropdown.SelectionValueBinding == "current_display_option"
+            && ElementBridge.IsInPanel(dropdown, "LatestScoresCard")
+            && ElementBridge.IsInPanel(dropdown, "BindingExpect_LatestScoresCardBodyFixtures");
+
+    // The popup and the closed switch have independent translations.
+    // Match the visible branch to both native numeric values before
+    // using the corresponding label from this opening of this menu.
+    private string ReadResultView(SI.Bindable.SIDropdown dropdown)
+    {
+        var key = dropdown.m_selectionValueBindingKey;
+        var bindings = SI.Core.GameSubsystems.Get<SI.Bindable.BindingSubsystem>();
+        if (key.m_key == 0 || bindings == null) return null;
+        var face = FindByName(dropdown, "SelectionField");
+        var basic = face == null ? null : FindByName(face, "Basic");
+        var detailed = face == null ? null : FindByName(face, "Detailed");
+        if (basic == null || detailed == null) return null;
+        return Server.ChoiceCaptionMatch.ResultView(_resultViews, dropdown.SelectedIndex,
+            Server.BindingRecords.NumberOf(dropdown.SelectedValue),
+            Server.BindingRecords.NumberOf(bindings.Get(ref key)),
+            ElementBridge.IsVisibleInHierarchy(basic), ElementBridge.IsVisibleInHierarchy(detailed),
+            FindAllChildText());
+    }
 
     internal (int Index, string Caption) ReadValueBinding(ulong key)
     {
@@ -480,6 +508,7 @@ internal class DropdownAdapter : PluginAdapterBase
     // selected value and the write-back binding agree on the same stage.
     private string ReadSelectionCaption(SI.Bindable.SIDropdown dropdown)
     {
+        if (_resultViews != null && IsResultView(dropdown)) return ReadResultView(dropdown);
         if (dropdown.SelectionValueBinding != "selectedstagemenu"
             || !ElementBridge.IsInPanel(dropdown, "LiveTableCard")) return FindAllChildText();
         var key = dropdown.m_selectionValueBindingKey;

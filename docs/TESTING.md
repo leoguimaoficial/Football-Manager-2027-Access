@@ -2,6 +2,34 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+### Walsall away, full time
+
+The second half reached the native report at 1–3. The monitor logged
+61 samples and ten clean axe scans, with no duplicate IDs or request
+failures. The match showed replays, restored the score after each replay
+and displayed five added minutes. The report and expanded events agreed
+on four goals and five bookings, including Ahui at 90+5. The live shortcut
+listed the four players still on the pitch with a booking. Crew had left
+the field. The xG card showed 41 shots, 13 and 28, with totals of 1.00
+and 3.54. The two club profiles, statistics, momentum, xG and latest
+results cards all opened and returned to the report.
+
+The full-time formation test initially expected the goalkeeper's role to
+change. Ward retained GRC while the outfield roles and positions changed.
+The corrected check compares all roles and verifies both original teams
+after the inverse. The latest results view reported a failed selection
+after the game had switched to Detalhado. The popup called it Detalhes.
+Both directions now confirm, retain the original anchor and show five
+results. The detailed view includes all four scorers in the Walsall row.
+
+Selecting September 9 left all five September 16 fixtures on screen.
+The picker, round date and all five native references were checked.
+The card now announces September 16 when those dates differ. Selecting
+September 16 removes the warning even when the picker includes a time.
+The first test attempt passed integers to nullable double parameters.
+After correcting the test data types, 1,785 C# cases, seven script suites,
+299 client tests, the formation check and Release compilation passed.
+
 ### Walsall away, interval
 
 At 45:00 the EFL ribbon and team talk both repeated the loose score
