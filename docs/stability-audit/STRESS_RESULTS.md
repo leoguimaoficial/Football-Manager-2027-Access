@@ -2270,3 +2270,11 @@ The Windows checkout initially applied the client patch with CRLF line endings. 
 - {"seed":5245,"count":10000,"totals":[1190,1216,1301,1219,1253,1283,1304,1234],"reads":13867,"updates":18831,"maxRetained":2}
 - elapsedMs=5023 rounds=202 executed=1304 expected=1304 expired=128 rejected=184 thrown=14 peak=8 pending=0 p95ms=33.583 handles=264 privateBytes=10596352 cpuMs=156 gc2=0
 - {"seed":5247,"count":1000,"events":14000,"frames":512000,"p50ms":0.3999999761581421,"p95ms":0.5}
+
+## Final local production package — 9e5beaed64fd69bbbc567bbc10db054062f78a50
+
+The code at 0d7225a was packaged after documentation updates at 9e5beae. The diff between these two revisions contains only the audit records. The local candidate used the current 0.10.0 version metadata, Steam 27314995, production Release and developer tools disabled. Its manifest SHA256 is bc1371959f435f49d5af79863c1fd4dc590d0098ee7d777fcbe277c21f7b179b. The independent check of all 32 payload files covered 136730615 bytes and 35 native reference entries. The API guard passed for 471 types and 5341 members. No debug symbols or developer endpoints were enabled.
+
+The clean installation and the synthetic 0.9.0 upgrade used a disposable 37-file archive with a synthetic loader and 36 receipt entries. Both passed exact-byte verification, repair and removal. The 82 interrupted transactions passed in 12324 ms, with 30 cases each for installation and update and 22 for removal. Only the native reference input was read from the game directory. No player data or live installation was used for the installer tests.
+
+Run `pwsh -NoProfile -File artifacts/stability-package.ps1`, `pwsh -NoProfile -File artifacts/stability-roundtrip-final.ps1` and `pwsh -NoProfile -File artifacts/stability-transaction-matrix.ps1`. The roundtrip fixture points to the exact candidate directory recorded by the package script. See artifacts/stability-package-final.log, stability-roundtrip-final.log and stability-rollback-final.log.
