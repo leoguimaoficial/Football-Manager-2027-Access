@@ -3,12 +3,13 @@
 Project documentation uses English. Official game labels and translations remain
 in the selected game language. Legal notices remain verbatim.
 
-For playing FM27 Access 0.10.0, start with [installation](../INSTALL.md) and the
+For playing FM27 Access 0.11.0, start with [installation](../INSTALL.md) and the
 [multilingual user guide](user/FM27Access-UserGuide.html). The maintainer has
 played through a full career with a screen reader. Downloads and the matching
-source archive are on the [release page](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.10.0).
-The pages below contain implementation details, historical audit evidence and
-developer workflows.
+source archive are on the [release page](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.11.0).
+The [stability audit](stability-audit/FINAL_REPORT.md) covers the 0.11.0
+changes and test results. The pages below contain implementation
+details, historical audit evidence and developer workflows.
 
 FM27 Access will always be free and open source. Optional donations are
 welcome and help cover the cost of AI tools for development.

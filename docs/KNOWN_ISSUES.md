@@ -1,12 +1,18 @@
 # Known issues and testing boundaries
 
 The maintainer has played through a full career with a screen reader. Steam
-FM27 27.2.1, build 27314995, is the primary target for 0.10.0. Fresh Xbox PC
-and Epic launch checks and some multiplayer and Draft scenarios are pending.
+FM27 27.2.1, build 27314995, is the primary target for 0.11.0.
 [Testing record](TESTING.md) · [Player guide](user/FM27Access-UserGuide.html)
 
 The entries below record known issues and what each test session covered.
 References to spoken NVDA in individual entries describe that specific session.
+
+## Stability audit for 0.11.0
+
+The controlled checks covered delayed Continue responses, substitutions and
+fixture headings. A played-only filter or a first page filled with completed
+matches can reproduce the reported view of a schedule without upcoming fixtures.
+[Audit findings](stability-audit/FINAL_REPORT.md)
 
 ## Men's career playthrough
 
@@ -139,7 +145,7 @@ schedules on Steam.
 
 ## Steam 27.2
 
-FM27 Access 0.10.0 targets Steam 27.2.1, build 27314995. The
+FM27 Access 0.11.0 targets Steam 27.2.1, build 27314995. The
 [testing record](TESTING.md) lists the screens and actions verified on Steam. Tactical
 comparisons for the previous two weeks and month were exercised. Longer
 periods, broader online and Draft scenarios, spoken NVDA, Xbox PC and Epic

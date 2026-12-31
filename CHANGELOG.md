@@ -8,61 +8,20 @@ Version 0.1.0 is the first public release.
 
 ## [Unreleased]
 
-- Confirm ordinary text edits and search conditions after a temporary read error while keeping protected fields private.
-- Resume live updates for a control that is still on screen after a temporary read error.
-- Keep possession cues aligned with the current passage of play when a delayed read arrives after a cut, replay or camera change. Reset the previous match's tracking when a match ends or is replaced.
-- Check that a row is selectable and confirm the selected row itself before announcing a change in a multi-select table. Preserve a verified checkbox state when its label is unavailable.
-- Recover a table selection confirmation after a temporary read error without selecting the row again.
-- Keep Select all on page tied to the page you saw. If the page changes before selection, refresh it before trying again.
-- Confirm the new state of checkboxes, switches and expandable statistics categories after a native callback, including a callback that reports an error after applying the change.
-- Confirm changes to search conditions and their And/Or switches only while the original rule and its values are still current.
-- Check that a selected row still belongs to the same player before announcing the result, even when the table updates during selection.
-- Check the target again when closing a menu changes the screen or replaces a control. Keep edit confirmations tied to the original screen.
-- Recover number, slider and playback position confirmations after a temporary read error without repeating the adjustment.
-- Check whether playback and match settings are available before activating them. Recover the play or pause direction when a callback reports an error after the button changes.
-- Keep player menus, dropdowns, searches and date pickers on their original screen when another popup closes.
-- Keep Alt+Enter tied to the original Continue action when closing a menu changes the available action or starts processing.
-- Keep your place after Continue when an existing message finishes loading its identity or becomes available to open. Move to the new message once its arrival is confirmed.
-- Refresh the lineup after a substitution followed by Alt+P, including when playback reports a status. Recover the player menu after a lost reply.
-- Return focus to the Calendar table if a refresh removes the focused fixture. Keep the game’s current selection.
-- Recover the original menu and refresh the screen after a refused or interrupted Continue shortcut.
-- Verify the message in the reading pane after interrupted clicks and temporary read errors. Skip unavailable rows and cancel outdated history restores when another screen takes focus.
-- Check the current option and submenu before acting. Stop when closing a child menu replaces the parent or when the listed option has changed.
-- Confirm a newly opened match settings card after an interrupted Alt+M click. Report an uncertain result when the card cannot be verified.
-- Keep an already visible message from reopening when its identifier appears after Continue. Recover the next unread message after a temporary read error.
-- Keep focus on the loading screen when using panel navigation or Shift+Tab, and restore the waiting screen when loading finishes.
-- Recover the updated value after a temporary read error in a stepper or search condition.
-- Confirm a pitch or set-piece move after a temporary read error, with a single drop and a check of the updated position or category.
-- Confirm the Position or Player choice in opposition instructions before announcing it and refuse disabled options.
-- Verify the selected Calendar fixture after an interrupted selection or label read, including the match identity and row.
-- Preserve unrelated temporary files when installing, removing or recovering an interrupted update.
+## [0.11.0] - 2026-12-31
+
+This stability update includes 426 corrections reproduced in controlled tests
+and six measured optimizations. The [audit report](docs/stability-audit/FINAL_REPORT.md)
+describes the changes and test results.
+
+### Installer and recovery
+
 - Preserve the current configuration and recovery backups if installer records are incomplete or inconsistent.
-- Check the current text before confirming edits to ordinary fields and search conditions, including interrupted callbacks.
-- Verify numeric edits and playback positions after interrupted callbacks, and reject nonfinite slider inputs.
-- Refresh tactical controls after changes to team and opposition instructions, including when a reply is lost.
-- Preserve confirmed substitutions when the player menu closes late and recover from a temporary interruption while reading the new player.
-- Recover from an interrupted dropdown value read without choosing the option again or announcing a stale value.
-- Verify a dropdown choice against its original value binding when the menu reports an error after the selection.
-- Check the starting row before extending a bulk selection and report the actual count after an interrupted selection or clear.
-- Confirm the selected row in single-choice tables even if the optional row label is unavailable.
-- Preserve the new-message focus after Continue when the game takes longer to answer.
-- Preserve a confirmed Continue action when its callback reports a late error after processing or a new message begins.
-- Check the current set-piece frequency before changing it and handle an interrupted display update.
-- Verify tactical changes against visible instruction summaries and recover from temporary read errors.
 - Keep installer recovery available for the selected game when an interrupted update leaves an unreadable receipt.
 - Keep offline installer startup available when a release or update check times out.
-- Confirm the chosen day after a temporary calendar read error and use the verified date when its label is unavailable.
 - Preserve existing BepInEx configuration encoding and stop before changing a file that cannot be decoded.
 - Start the installer with the system language or bundled guide when the corresponding saved record is empty.
-- Verify the date on the original field after a late error from the calendar confirmation button.
-- Keep the new message in focus when holding Alt+Enter or pressing it again while Continue is pending.
 - Keep installer discovery available when a local package, release list or installer update record is invalid.
-- Verify row selections after interrupted checkbox callbacks and report uncertainty when the current state is unavailable.
-- Confirm value adjustments after late callback errors and require a readable starting value for search conditions.
-- Keep the Calendar's played and upcoming headings available while individual fixture results are still unconfirmed.
-- Verify search selections on the original screen after interrupted callbacks and reject stale choices.
-- Confirm routine frequency changes on the original checkbox and protect replacement rows and disabled options.
-- Confirm tactical instruction changes from the original setting when a menu or editor reports a late error.
 - Report damaged package entries and installation records as invalid data during setup and recovery.
 - Keep the last available release list when the installer receives a malformed catalog.
 - Restore changed files when a locked configuration or receipt interrupts installation. Preserve earlier staging files.
@@ -71,239 +30,315 @@ Version 0.1.0 is the first public release.
 - Show the compatibility warning when a damaged game file or invalid loader profile prevents startup.
 - Clean up files created by an interrupted package extraction and respect cancellation through the final file.
 - Restore the previous installer and its update history if the replacement fails to start, so the update can be tried again.
-- Return to the new message after Continue when the inbox gains an entry. Keep the original message when the list only reorders.
-- Confirm a player change from the original position after a late selection or menu error, including quick substitutions and the tactics player picker.
-- Check the resulting formation or set-piece category when a move reports an error after dispatch. Confirm the change only when the game shows the requested result.
 - Preserve earlier partial downloads and guide files when a new installer download fails or is canceled.
 - Keep valid versions available in the installer when a catalog entry has a malformed version number.
 - Preserve the existing BepInEx logging sections and indentation when applying the production settings. Reject duplicate entries.
 - Roll back an installation or update if a staged file changes during copying, preserving the previous files and receipts.
-- Retry a busy screen once after the server cooldown, even when the game stays on the same page.
-- Keep the waiting message inside the existing Companion page and restore the screen when the game becomes ready.
-- Keep labels on the previous page intact while the Companion retries a failed screen change.
-- Keep the announced slider value in sync when a setting becomes unavailable or its range changes during an edit.
-- Keep mentoring relationships accurate when a hidden group holds old controls or a visible player or relationship is still unresolved.
-- Wait for a text edit and its updated form before acting on the next button. Stop if the page changes or the button now performs a different action.
-- Check the originating screen before opening or refreshing a player card.
-- Keep sound-setting save warnings accurate when an older page refresh finishes after the save response.
-- Cancel a queued history shortcut if a different page appears before the history position is ready.
+
+### Messages and Continue
+
+- Keep Alt+Enter tied to the original Continue action when closing a menu changes the available action or starts processing.
+- Keep your place after Continue when an existing message finishes loading its identity or becomes available to open. Move to the new message once its arrival is confirmed.
+- Recover the original menu and refresh the screen after a refused or interrupted Continue shortcut.
+- Verify the message in the reading pane after interrupted clicks and temporary read errors. Skip unavailable rows and cancel outdated history restores when another screen takes focus.
+- Keep an already visible message from reopening when its identifier appears after Continue. Recover the next unread message after a temporary read error.
+- Preserve the new-message focus after Continue when the game takes longer to answer.
+- Preserve a confirmed Continue action when its callback reports a late error after processing or a new message begins.
+- Keep the new message in focus when holding Alt+Enter or pressing it again while Continue is pending.
+- Return to the new message after Continue when the inbox gains an entry. Keep the original message when the list only reorders.
 - Preserve inbox focus when Enter stays held while a message opens. Discard queued selections on leaving the inbox, even when the same list returns.
-- Keep a held Enter key from reversing an attribute sort or dismissing a calendar or player card as it opens.
-- Preserve nested controls, checked states and slider values when an incompatible or invalid live update arrives.
-- Keep live search results out of ordinary and protected text fields that reuse a search control's identifier.
-- Keep a previous menu or simulation arrival from changing focus after another page has already appeared.
-- Clear a draft when a field switches between protected and ordinary text or a different protected field takes its place.
-- Keep the latest confirmed possession when two viewers receive match updates out of order.
-- Keep distinct shot, defence and restart cues separate across large match clock changes.
-- Keep match audio at the last valid position when a reading is nonfinite and limit touchline volume to its intended maximum.
-- Ignore malformed match sound names and settings so an invalid update cannot start a cue or enable an audio bed.
-- Release a calendar when a pending page read changes screens and ignore obsolete dropdown confirmations, playback requests and table updates.
 - Prevent earlier set-piece actions, inbox filters and menu result counts from interrupting a return to the same screen.
-- Keep the last valid match score when a live update carries an invalid sequence number.
-- Keep the final page readable when a table reports a row count near the integer limit.
-- Preserve extra match statistics when a cell contains both a tally and a percentage.
-- Keep the original match statistics accessible when rows are incomplete or team headings are ambiguous.
-- Keep player form ratings in match order and mark conflicting or incomplete data as unavailable.
-- Keep squad status details tied to the visible player badge when the roster changes.
-- Wait for the played commentary events before naming a restart or advancing match audio cues.
-- Keep online search updates and dialog titles tied to the visible lobby and its current results.
-- Check the selected nation again before changing league settings or removing a league.
-- Prevent delayed menu, responsibility and history actions from running after a screen change.
-- Keep protected edits tied to the original password field and omit submitted text from feedback.
-- Preserve the current control when player names arrive while a filter or menu is open.
-- Keep delayed name updates tied to the current screen and share verified names across its cards.
-- Keep player menu actions tied to the current card and wait for its selection to finish before activating the next control.
-- Restore the active panel’s speech settings after an interrupted screen read.
-- Keep table labels and speech settings tied to the right panel while a table loads across frames.
-- Keep screen updates available when audio startup fails and release incomplete match sound layers.
-- Keep possession ticks running after a missed beat, reset match sounds on reconnection and release finished flight sounds and previews.
-- Refresh every connected Companion when a native control is replaced, including when only one connection detects the change.
-- Recover the current page after a temporary panel read failure, even when the game stays on the same screen.
-- Preserve possession and replay cues across missed samples and ignore older match readings from another connection.
-- Wait for a numeric field to save and the form to refresh before confirming with Tab and Enter.
-- Keep the spoken fallback for unknown sprites while limiting repeated diagnostic messages.
-- Let a slow Companion startup finish loading before retrying a failed connection.
-- Limit retries after a slow screen to one recovery attempt and keep an earlier screen's timeout from blocking a new page.
-- Keep late screen updates available when a body read fails before the history information is ready.
-- Discard queued shortcut keys when leaving and reopening the key assignment screen.
 - Keep delayed Continue, holiday and bookmark feedback from interrupting a later visit.
 - Keep descriptions, Continue status and match shortcuts tied to the current visit when a screen changes between live updates.
-- Keep old action and edit results from interrupting a return to the same screen between live updates.
-- Ignore a delayed page-turn reply after leaving a table and returning to it.
-- Announce the latest value after overlapping adjustments to a search condition or preset.
-- Allow a changed search condition to respond while its previous action is finishing and keep old feedback off the new rule.
-- Wait for a dropdown to close before reopening the same control so a late reply cannot cancel the new list.
-- Respect a fresh preview after Escape while the dropdown is still opening.
-- Keep the current screen and focus when a delayed page from a missed visit arrives after reconnection.
-- Honor a fresh instruction selection after Escape while the game is still reading the setting.
+- Keep Alt+Enter available for Continue while browsing tactical instructions or set-piece destinations.
+- Keep Alt+Enter available for Continue and reserve Alt+Left and Alt+Right for navigation when a calendar day has focus.
+- Keep earlier descriptions and Continue status readings from interrupting a newly reopened screen.
+- Return to the message list with Alt+Left when a new inbox visit reuses the previous email button's ID.
+- Wait for the requested email before moving focus to the reading pane when two messages are opened in quick succession.
+- Open a message only once when Enter is pressed repeatedly while its reading pane is updating.
+- Keep focus on the intended unread message if the inbox reorders again after returning from a message.
+- Return to the displayed email with Alt+Left when opening another message fails. Stop polling for an explicitly refused message.
+- Follow the actual inbox message after returning from reading, even when the focused button stays in place and gets another subject.
+- Keep focus on a message attachment or control the player reaches while the reading pane is still loading.
+- Preserve the player's new position during the unread list refresh after closing a message.
+- Keep the inbox search return intact when closing a message with Escape or its Close button, even during repeated key presses.
+- Keep message reading focused on the current screen and avoid overlapping checks for the newly opened email.
+- Show the new screen's selection and Continue command when it reuses a control identifier from the previous screen.
+- Keep a delayed Unread inbox update from moving focus after you open another message or leave the inbox.
+- Keep a newer cursor choice when the reading pane updates and return to the current message list with Alt+Left.
+- Return focus to the dialog title when an update removes the focused control, so Tab continues inside the dialog.
+- Keep a newly opened dropdown usable when an earlier Continue request finishes late.
+- Announce the latest Continue status when two status requests finish out of order or the available action changes.
+
+### Tactics and player actions
+
+- Keep player menus, dropdowns, searches and date pickers on their original screen when another popup closes.
+- Refresh the lineup after a substitution followed by Alt+P, including when playback reports a status. Recover the player menu after a lost reply.
+- Confirm a pitch or set-piece move after a temporary read error, with a single drop and a check of the updated position or category.
+- Confirm the Position or Player choice in opposition instructions before announcing it and refuse disabled options.
+- Refresh tactical controls after changes to team and opposition instructions, including when a reply is lost.
+- Preserve confirmed substitutions when the player menu closes late and recover from a temporary interruption while reading the new player.
+- Check the current set-piece frequency before changing it and handle an interrupted display update.
+- Verify tactical changes against visible instruction summaries and recover from temporary read errors.
+- Confirm tactical instruction changes from the original setting when a menu or editor reports a late error.
+- Confirm a player change from the original position after a late selection or menu error, including quick substitutions and the tactics player picker.
+- Check the resulting formation or set-piece category when a move reports an error after dispatch. Confirm the change only when the game shows the requested result.
+- Check the originating screen before opening or refreshing a player card.
+- Keep a held Enter key from reversing an attribute sort or dismissing a calendar or player card as it opens.
+- Keep player menu actions tied to the current card and wait for its selection to finish before activating the next control.
+- Keep late screen updates available when a body read fails before the history information is ready.
 - Keep the selected pitch action during a refresh when the player can change roles or instructions but cannot move.
 - Follow the player after a confirmed swap even when the new lineup arrives before its confirmation.
 - Follow the moved player when the pitch is rebuilt before the move finishes.
 - Close the pitch menu or destination grid when leaving it with Tab and restore the player's position on return.
 - Require a fresh keypress to choose a pitch action or movement destination.
 - Announce unavailable pitch actions and keep focus on the player's position when a command is missing.
-- Cancel a waiting history shortcut if the game changes screens before navigation can start.
+- Open the intended player card after a date change and check the player again if the page was rebuilt.
+- Keep a search active when a player card or dropdown finishes opening after focus has moved.
+- Finish closing a search before opening a player card, with Escape available to cancel the pending card.
+- Remove earlier player menus during rapid card switches so an old button cannot act on the new player.
+- Reopen the confirmed tactical instruction for review on the next Enter without applying it twice.
+- Prevent a confirmed set-piece move from being submitted again while the destination is loading.
+- Prevent a second role choice from reaching the wrong menu while a player card is reopening after a selection.
+- Keep keyboard focus on a squad role selector when the game finishes updating the player row in the background.
+- Keep the current screen and keyboard focus when a delayed player role response arrives after navigation or Escape.
+- Announce a lost player menu response and recover the current screen without submitting the role choice again.
+- Send a tactical instruction only once while its confirmation is pending and keep late replies from changing another screen's focus.
+- Wait for a confirmed set-piece move and a fresh screen before focusing the destination. Repeated Enter presses during the move send one request.
+- Keep cancelled tactical reads quiet and report an unavailable setting when the returned option is missing from the current list.
+- Send one set-piece taker action per pending button. Preserve a later focus choice and ignore outdated replies after navigation.
+- Match the full destination name after moving a set-piece instruction. Keep the player's new focus if they have already moved on.
+- Keep your chosen focus after a player role update and return to the card if the menu becomes unavailable while you are inside it.
+- Keep a new player menu open and preserve keyboard focus when an earlier close request finishes late.
+- Require a new Enter press to confirm a dropdown or tactical instruction after opening its options.
+- Apply screen updates deferred while browsing tactical instructions when you press Escape or move focus away.
+- Show the confirmed short value for a tactical instruction and respect a new focus choice while its reply is pending.
+- Keep your new keyboard focus when a player card opens late. Escape cancels a card that is still opening.
+- Keep your place in a player profile when the command that opened it replies after navigation.
+- Send one pitch move while confirmation is pending. Keep the focus you chose if you move away before the result arrives.
+- Keep the selected pitch position during a background update while the same player remains available.
+- Keep the highlighted pitch action when the formation refreshes, or return to the formation if the player changes.
+
+### Match audio, commentary and statistics
+
+- Keep possession cues aligned with the current passage of play when a delayed read arrives after a cut, replay or camera change. Reset the previous match's tracking when a match ends or is replaced.
+- Recover number, slider and playback position confirmations after a temporary read error without repeating the adjustment.
+- Check whether playback and match settings are available before activating them. Recover the play or pause direction when a callback reports an error after the button changes.
+- Confirm a newly opened match settings card after an interrupted Alt+M click. Report an uncertain result when the card cannot be verified.
+- Verify the selected Calendar fixture after an interrupted selection or label read, including the match identity and row.
+- Verify numeric edits and playback positions after interrupted callbacks, and reject nonfinite slider inputs.
+- Keep sound-setting save warnings accurate when an older page refresh finishes after the save response.
+- Keep the latest confirmed possession when two viewers receive match updates out of order.
+- Keep distinct shot, defence and restart cues separate across large match clock changes.
+- Keep match audio at the last valid position when a reading is nonfinite and limit touchline volume to its intended maximum.
+- Ignore malformed match sound names and settings so an invalid update cannot start a cue or enable an audio bed.
+- Release a calendar when a pending page read changes screens and ignore obsolete dropdown confirmations, playback requests and table updates.
+- Keep the last valid match score when a live update carries an invalid sequence number.
+- Preserve extra match statistics when a cell contains both a tally and a percentage.
+- Keep the original match statistics accessible when rows are incomplete or team headings are ambiguous.
+- Keep player form ratings in match order and mark conflicting or incomplete data as unavailable.
+- Wait for the played commentary events before naming a restart or advancing match audio cues.
+- Keep screen updates available when audio startup fails and release incomplete match sound layers.
+- Keep possession ticks running after a missed beat, reset match sounds on reconnection and release finished flight sounds and previews.
+- Preserve possession and replay cues across missed samples and ignore older match readings from another connection.
+- Clear the last commentary line on reconnection when the match is quiet.
+- Reset match sound position, possession tempo and ball height when the event stream reconnects.
+- Keep the latest match score and clock when an older screen arrives after a live score update.
+- Keep screen updates available if the match audio device cannot start.
+- Stop stale possession ticks, fast-forward audio and sustained match cues when the Companion loses its event stream. Resume from the new stream's current match state.
+- Keep a delayed match reading from interrupting a newer answer or speaking after a return to the same screen.
+- Respect newer calendar moves and cancellations. Wait for the requested month before allowing a date selection.
+- Discard a queued confirmation or playback command if the player leaves the screen before the selection is verified, even when they return to it.
+- Start still-active match cues when their audio finishes loading, without replaying completed events.
+- Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
+- Preserve the detailed match readout when a delayed first tap arrives after the second, and ignore stale shortcut replies from another screen.
+- Keep sound sliders, spoken percentages and switches in sync with the current session during a delayed or failed save.
+- Start enabled wing and pressure sounds from the latest reading when their audio finishes loading.
+- Keep the menu search results up to date without repeating the same match count on every background refresh.
+
+### Calendar and fixtures
+
+- Return focus to the Calendar table if a refresh removes the focused fixture. Keep the game’s current selection.
+- Confirm the chosen day after a temporary calendar read error and use the verified date when its label is unavailable.
+- Verify the date on the original field after a late error from the calendar confirmation button.
+- Keep the Calendar's played and upcoming headings available while individual fixture results are still unconfirmed.
+- Preserve nested controls, checked states and slider values when an incompatible or invalid live update arrives.
+- Keep valid live updates working when an incomplete or malformed update arrives.
+- Wait for a confirmed date and check the current field before opening a dropdown.
+- Preserve a search query and caret when a date selection rebuilds the page.
+- Refresh the fixture count when the schedule changes during loading and keep incompatible rows out of the season view.
+- Ask for a fresh calendar selection if the game replaces a date rule while another field is closing.
+- Require a fresh Enter or Space press to retry a refused calendar date.
+- Let a dropdown selection or search close finish before opening a calendar, with Escape available to cancel the calendar request.
+- Open Calendar, the vacation dialog or a bookmark only once per held shortcut.
+- Keep an older menu close from opening a date picker after you change screens or choose another calendar.
+- Keep focus on your new control when a calendar month finishes loading after you move away.
+- Keep a checkbox selection visible while its command is pending, even when an older update arrives from the game.
+
+### Tables and selections
+
+- Check that a row is selectable and confirm the selected row itself before announcing a change in a multi-select table. Preserve a verified checkbox state when its label is unavailable.
+- Recover a table selection confirmation after a temporary read error without selecting the row again.
+- Confirm the new state of checkboxes, switches and expandable statistics categories after a native callback, including a callback that reports an error after applying the change.
+- Check that a selected row still belongs to the same player before announcing the result, even when the table updates during selection.
+- Check the starting row before extending a bulk selection and report the actual count after an interrupted selection or clear.
+- Confirm the selected row in single-choice tables even if the optional row label is unavailable.
+- Verify row selections after interrupted checkbox callbacks and report uncertainty when the current state is unavailable.
+- Confirm routine frequency changes on the original checkbox and protect replacement rows and disabled options.
+- Keep the final page readable when a table reports a row count near the integer limit.
+- Keep table labels and speech settings tied to the right panel while a table loads across frames.
+- Ignore a delayed page-turn reply after leaving a table and returning to it.
+- Reduce the work needed to assign stable focus IDs to repeated controls and labels.
+- Recalculate the current page after a list changes during loading and withhold mixed rows when the list is still changing.
+- Remember the last visited row when another dialog opens before the row finishes loading.
+- Respect a new cursor position when a previously visited row finishes loading.
+- Wait for a stable search result list after the game temporarily clears or resizes it.
+- Report an incomplete table when a row disappears during reading or a page ends before the game's reported row count.
+- Reveal the first matching menu item with Down Arrow even if its branch was collapsed after filtering.
+- Let Alt+M open the menu browser after returning to a screen while a previous request is still pending.
+- Keep a replaced search rule’s enabled state accurate while an earlier checkbox action is still pending.
+- Keep focus on the active search condition while a move or deletion is pending. Follow the changed row after the result is confirmed.
+- Keep page announcements in order when you turn pages quickly, and stop a delayed page count from interrupting a different screen.
+- Return focus to the same table when its results shrink to a single page and its page buttons disappear.
+- When a dropdown changes in the game while you browse its options, Escape now shows the latest value and keeps focus on the dropdown.
+- Reopen the original player submenu after browsing another submenu on the same card.
+- Use Right Arrow to reach the first visible child in a filtered menu. Tab can still enter the tree when the previous item is hidden.
+
+### Search, dropdowns and editing
+
+- Confirm ordinary text edits and search conditions after a temporary read error while keeping protected fields private.
+- Confirm changes to search conditions and their And/Or switches only while the original rule and its values are still current.
+- Check the target again when closing a menu changes the screen or replaces a control. Keep edit confirmations tied to the original screen.
+- Recover the updated value after a temporary read error in a stepper or search condition.
+- Check the current text before confirming edits to ordinary fields and search conditions, including interrupted callbacks.
+- Recover from an interrupted dropdown value read without choosing the option again or announcing a stale value.
+- Verify a dropdown choice against its original value binding when the menu reports an error after the selection.
+- Confirm value adjustments after late callback errors and require a readable starting value for search conditions.
+- Verify search selections on the original screen after interrupted callbacks and reject stale choices.
+- Keep the announced slider value in sync when a setting becomes unavailable or its range changes during an edit.
+- Wait for a text edit and its updated form before acting on the next button. Stop if the page changes or the button now performs a different action.
+- Keep live search results out of ordinary and protected text fields that reuse a search control's identifier.
+- Clear a draft when a field switches between protected and ordinary text or a different protected field takes its place.
+- Keep online search updates and dialog titles tied to the visible lobby and its current results.
+- Keep protected edits tied to the original password field and omit submitted text from feedback.
+- Preserve the current control when player names arrive while a filter or menu is open.
+- Wait for a numeric field to save and the form to refresh before confirming with Tab and Enter.
+- Keep old action and edit results from interrupting a return to the same screen between live updates.
+- Announce the latest value after overlapping adjustments to a search condition or preset.
+- Allow a changed search condition to respond while its previous action is finishing and keep old feedback off the new rule.
+- Wait for a dropdown to close before reopening the same control so a late reply cannot cancel the new list.
+- Respect a fresh preview after Escape while the dropdown is still opening.
 - Avoid announcing an earlier edit after submitting a newer value for the same field.
 - Show the game's accepted text after a field regains focus, while preserving a newer draft.
 - Preserve newer live values when a page finishes loading before its screen notification.
 - Apply current values to newly loaded controls when updates arrive before the page.
 - Keep current player labels, text and search values when older updates arrive after a refresh.
-- Keep valid live updates working when an incomplete or malformed update arrives.
-- Reduce the work needed to assign stable focus IDs to repeated controls and labels.
-- Open the intended player card after a date change and check the player again if the page was rebuilt.
-- Wait for a confirmed date and check the current field before opening a dropdown.
-- Preserve a search query and caret when a date selection rebuilds the page.
-- Keep a search active when a player card or dropdown finishes opening after focus has moved.
 - Keep the previous dropdown choice and the latest search text when typing before a selection finishes.
 - Keep a newly opened dropdown usable when the preceding search closes or saves a choice.
-- Refresh the fixture count when the schedule changes during loading and keep incompatible rows out of the season view.
-- Recalculate the current page after a list changes during loading and withhold mixed rows when the list is still changing.
-- Keep the announced cursor position when the game rebuilds a panel more than once.
-- Remember the last visited row when another dialog opens before the row finishes loading.
-- Avoid returning to a closed window after cycling between panels with the keyboard.
-- Preserve the restored panel's reading rules after closing a dialog.
-- Keep the cursor in loading mode when one loading screen closes over another.
-- Restore the correct panel after repeated loading notifications for the same game window.
-- Respect a new cursor position when a previously visited row finishes loading.
-- Finish closing a search before opening a player card, with Escape available to cancel the pending card.
-- Remove earlier player menus during rapid card switches so an old button cannot act on the new player.
 - Keep an active search open if a delayed close arrives for a previous dropdown.
-- Reopen the confirmed tactical instruction for review on the next Enter without applying it twice.
-- Prevent a confirmed set-piece move from being submitted again while the destination is loading.
-- Keep Alt+Enter available for Continue while browsing tactical instructions or set-piece destinations.
 - Prevent a held Enter or Space from reopening a dropdown after the selection finishes.
 - Allow a dropdown to reopen right after a confirmed choice, even while its screen refresh is still in progress.
-- Discard popup requests from an earlier visit even when the game returns to the same screen.
 - Keep focus and results when starting another search before the previous selection finishes refreshing.
 - Keep the newest slider position, range and spoken value when a delayed screen refresh arrives.
-- Give returning interview and team talk answers time to load their labels after the game replaces controls in place.
-- Ask for a fresh calendar selection if the game replaces a date rule while another field is closing.
-- Require a fresh Enter or Space press to retry a refused calendar date.
-- Keep Alt+Enter available for Continue and reserve Alt+Left and Alt+Right for navigation when a calendar day has focus.
-- Let a dropdown selection or search close finish before opening a calendar, with Escape available to cancel the calendar request.
 - Keep keyboard focus on the next field when a dropdown finishes loading more options or changing submenu levels.
 - Keep the next search when typing in a second field while the first selection is being confirmed.
-- Wait for a stable search result list after the game temporarily clears or resizes it.
-- Report an incomplete table when a row disappears during reading or a page ends before the game's reported row count.
-- Keep earlier descriptions and Continue status readings from interrupting a newly reopened screen.
-- Reveal the first matching menu item with Down Arrow even if its branch was collapsed after filtering.
 - Focus the menu search field with Alt+M when the current filter has no results.
-- Prevent repeated menu navigation, open and close commands while the next screen is still loading.
-- Let Alt+M open the menu browser after returning to a screen while a previous request is still pending.
-- Return to the message list with Alt+Left when a new inbox visit reuses the previous email button's ID.
-- Wait for the requested email before moving focus to the reading pane when two messages are opened in quick succession.
-- Open a message only once when Enter is pressed repeatedly while its reading pane is updating.
-- Keep focus on the next interview question when a refusal for an earlier answer arrives late.
 - Show the number the game accepted after Enter, including limits and refusals, while preserving a newer edit.
 - Keep keyboard focus on the paired increase button when a money field without presets reaches its minimum.
-- Clear the last commentary line on reconnection when the match is quiet.
-- Reset match sound position, possession tempo and ball height when the event stream reconnects.
-- Keep the latest match score and clock when an older screen arrives after a live score update.
-- Keep the latest progress label and percentage when a previous screen read arrives after a live update.
-- Keep a replaced search rule’s enabled state accurate while an earlier checkbox action is still pending.
 - Show the current player search condition when the game replaces a rule during an edit. Leaving that field no longer submits the previous rule's value.
-- Prevent a second role choice from reaching the wrong menu while a player card is reopening after a selection.
-- Keep keyboard focus on a squad role selector when the game finishes updating the player row in the background.
-- Release expired requests immediately when the game stops processing frames, so old screen references and cancelled actions do not accumulate in the Companion queue.
-- Keep the current screen and keyboard focus when a delayed player role response arrives after navigation or Escape.
-- Announce a lost player menu response and recover the current screen without submitting the role choice again.
-- Cancel a pending popup request when navigation invalidates it during a screen refresh.
 - Resume screen updates when a dropdown fails to open or is cancelled before its options arrive.
-- Preserve a full screen refresh deferred by a popup so the next read updates the focused control correctly.
-- Send a tactical instruction only once while its confirmation is pending and keep late replies from changing another screen's focus.
-- Wait for a confirmed set-piece move and a fresh screen before focusing the destination. Repeated Enter presses during the move send one request.
-- Keep focus on the intended unread message if the inbox reorders again after returning from a message.
-- Allow the next explicit speech request after a backend failure, even when the requested text is identical.
-- Keep screen updates available if the match audio device cannot start.
-- Stop stale possession ticks, fast-forward audio and sustained match cues when the Companion loses its event stream. Resume from the new stream's current match state.
-- Keep a delayed match reading from interrupting a newer answer or speaking after a return to the same screen.
 - Cancel obsolete simulation focus changes after navigation or keyboard input. Keep the arrival heading available as names finish loading.
-- Keep late bookmark and vacation messages from speaking over a different screen or a later visit.
-- Keep Tab and Shift+Tab inside a dialog when a radio group is at either end. Return to the selected option without changing the choice.
-- Keep focus moving to the new conversation reply when Enter repeats or a modifier key is pressed while the answer is pending.
-- Return to the displayed email with Alt+Left when opening another message fails. Stop polling for an explicitly refused message.
-- Follow the actual inbox message after returning from reading, even when the focused button stays in place and gets another subject.
-- Keep focus on a message attachment or control the player reaches while the reading pane is still loading.
-- Preserve the player's new position during the unread list refresh after closing a message.
-- Respect newer calendar moves and cancellations. Wait for the requested month before allowing a date selection.
-- Keep cancelled tactical reads quiet and report an unavailable setting when the returned option is missing from the current list.
-- Send one set-piece taker action per pending button. Preserve a later focus choice and ignore outdated replies after navigation.
-- Match the full destination name after moving a set-piece instruction. Keep the player's new focus if they have already moved on.
-- Keep focus on the active search condition while a move or deletion is pending. Follow the changed row after the result is confirmed.
 - Keep the numeric position and spoken value of a focused slider together. Preserve pending keyboard and drag edits until the game confirms the result.
-- Clear the pending focus return after a refused Back or Forward request so it cannot affect the next screen.
-- Allow a new context menu after returning to a screen while an older menu request is still pending.
 - Ignore obsolete button, form and radio responses when a previous screen is revisited.
 - Silence abandoned dropdown and player submenu requests while still closing any uncertain native popup.
 - Keep a failed search from closing a new search on a later visit to the same screen.
-- Discard a queued confirmation or playback command if the player leaves the screen before the selection is verified, even when they return to it.
-- Start still-active match cues when their audio finishes loading, without replaying completed events.
-- Handle a failed audio resume and allow a later gesture to restore playback without overlapping requests.
-- Close connections accepted during server shutdown instead of starting workers for the retired session.
-- Reject malformed local request targets and headers before they reach game commands.
-- Keep the inbox search return intact when closing a message with Escape or its Close button, even during repeated key presses.
 - Close a search list once when Escape and focus loss overlap, and recover from a lost reply without repeating the close.
-- Prevent an old retry from replacing the screen after a newer refresh succeeds.
-- Wait for a confirmed history position after a failed screen read before sending Back or Forward.
-- Keep a delayed context-menu response from replacing a newer menu or moving its focus.
-- Keep message reading focused on the current screen and avoid overlapping checks for the newly opened email.
-- Preserve the detailed match readout when a delayed first tap arrives after the second, and ignore stale shortcut replies from another screen.
-- Keep a delayed Alt+I failure from interrupting the latest description.
-- Show the new screen's selection and Continue command when it reuses a control identifier from the previous screen.
-- Keep sound sliders, spoken percentages and switches in sync with the current session during a delayed or failed save.
-- Send one quick-save request when Alt+S is held down or pressed again while the first request is pending.
 - Move focus to the Navigator search box when typing in the tree leaves no matches, so the query can be corrected or cleared.
-- Stop a pending Navigator result count from interrupting the next screen's announcement.
-- Prevent repeated Enter presses from opening the same Navigator destination while its request is pending.
-- Keep checking for delayed screen changes after an action completes even if its reply is lost.
-- Start enabled wing and pressure sounds from the latest reading when their audio finishes loading.
-- Ignore an older screen read when you leave a page and return before its response arrives.
-- Keep your chosen focus after a player role update and return to the card if the menu becomes unavailable while you are inside it.
-- Keep a new player menu open and preserve keyboard focus when an earlier close request finishes late.
-- Keep a held Back or Forward key from skipping multiple screens or interrupting focus restoration.
-- Open Calendar, the vacation dialog or a bookmark only once per held shortcut.
-- Keep an older menu close from opening a date picker after you change screens or choose another calendar.
-- Keep focus on your new control when a calendar month finishes loading after you move away.
-- Require a new Enter press to confirm a dropdown or tactical instruction after opening its options.
-- Apply screen updates deferred while browsing tactical instructions when you press Escape or move focus away.
-- Show the confirmed short value for a tactical instruction and respect a new focus choice while its reply is pending.
 - Keep the first search result highlighted until a separate Enter press confirms it.
 - Keep typing in a search field when an obsolete query fails, without interrupting the newer results.
 - Close a search list once when a filter fails as you move focus away.
-- Prevent a repeated tab activation while the game is still loading that tab's content.
-- Prevent a repeated action from a context menu while its first request is pending.
-- Keep a delayed Unread inbox update from moving focus after you open another message or leave the inbox.
-- Keep a newer cursor choice when the reading pane updates and return to the current message list with Alt+Left.
 - Keep queued shortcut keys tied to the field where you pressed them when a different settings screen opens.
 - Show the new screen's own field values when a form reuses an input ID, while keeping unfinished edits during updates to the same screen.
 - Keep delayed text, slider and stepper confirmations from interrupting the screen you have moved to.
-- Return focus to the dialog title when an update removes the focused control, so Tab continues inside the dialog.
-- Keep earlier button and radio responses from interrupting a new screen or clearing its pending action.
-- Keep page announcements in order when you turn pages quickly, and stop a delayed page count from interrupting a different screen.
-- Return focus to the same table when its results shrink to a single page and its page buttons disappear.
-- Keep a checkbox selection visible while its command is pending, even when an older update arrives from the game.
-- When a dropdown changes in the game while you browse its options, Escape now shows the latest value and keeps focus on the dropdown.
-- Prevent repeated presses from loading the same options twice or reopening an old submenu after Escape.
 - Announce a refused submenu close and reload the current dropdown value so keyboard focus returns to a usable control.
 - Keep a sorted player report in the chosen order when live attribute values change.
 - After a lost reply while loading more dropdown options, use Escape to refresh the field before choosing again.
 - Press Enter after Escape to reopen a searchable dropdown with the same query and highlight its first result.
-- Keep your new keyboard focus when a player card opens late. Escape cancels a card that is still opening.
-- Reopen the original player submenu after browsing another submenu on the same card.
-- Keep your place in a player profile when the command that opened it replies after navigation.
-- Send one pitch move while confirmation is pending. Keep the focus you chose if you move away before the result arrives.
-- Keep the selected pitch position during a background update while the same player remains available.
-- Keep the highlighted pitch action when the formation refreshes, or return to the formation if the player changes.
-- Use Right Arrow to reach the first visible child in a filtered menu. Tab can still enter the tree when the previous item is hidden.
+
+### Keyboard navigation and screen updates
+
+- Resume live updates for a control that is still on screen after a temporary read error.
+- Keep Select all on page tied to the page you saw. If the page changes before selection, refresh it before trying again.
+- Check the current option and submenu before acting. Stop when closing a child menu replaces the parent or when the listed option has changed.
+- Keep focus on the loading screen when using panel navigation or Shift+Tab, and restore the waiting screen when loading finishes.
+- Preserve unrelated temporary files when installing, removing or recovering an interrupted update.
+- Retry a busy screen once after the server cooldown, even when the game stays on the same page.
+- Keep the waiting message inside the existing Companion page and restore the screen when the game becomes ready.
+- Keep labels on the previous page intact while the Companion retries a failed screen change.
+- Keep mentoring relationships accurate when a hidden group holds old controls or a visible player or relationship is still unresolved.
+- Cancel a queued history shortcut if a different page appears before the history position is ready.
+- Keep a previous menu or simulation arrival from changing focus after another page has already appeared.
+- Keep squad status details tied to the visible player badge when the roster changes.
+- Check the selected nation again before changing league settings or removing a league.
+- Prevent delayed menu, responsibility and history actions from running after a screen change.
+- Keep delayed name updates tied to the current screen and share verified names across its cards.
+- Restore the active panel’s speech settings after an interrupted screen read.
+- Refresh every connected Companion when a native control is replaced, including when only one connection detects the change.
+- Recover the current page after a temporary panel read failure, even when the game stays on the same screen.
+- Keep the spoken fallback for unknown sprites while limiting repeated diagnostic messages.
+- Let a slow Companion startup finish loading before retrying a failed connection.
+- Limit retries after a slow screen to one recovery attempt and keep an earlier screen's timeout from blocking a new page.
+- Discard queued shortcut keys when leaving and reopening the key assignment screen.
+- Keep the current screen and focus when a delayed page from a missed visit arrives after reconnection.
+- Honor a fresh instruction selection after Escape while the game is still reading the setting.
+- Cancel a waiting history shortcut if the game changes screens before navigation can start.
+- Keep the announced cursor position when the game rebuilds a panel more than once.
+- Avoid returning to a closed window after cycling between panels with the keyboard.
+- Preserve the restored panel's reading rules after closing a dialog.
+- Keep the cursor in loading mode when one loading screen closes over another.
+- Restore the correct panel after repeated loading notifications for the same game window.
+- Discard popup requests from an earlier visit even when the game returns to the same screen.
+- Give returning interview and team talk answers time to load their labels after the game replaces controls in place.
+- Prevent repeated menu navigation, open and close commands while the next screen is still loading.
+- Keep focus on the next interview question when a refusal for an earlier answer arrives late.
+- Keep the latest progress label and percentage when a previous screen read arrives after a live update.
+- Release expired requests immediately when the game stops processing frames, so old screen references and cancelled actions do not accumulate in the Companion queue.
+- Cancel a pending popup request when navigation invalidates it during a screen refresh.
+- Preserve a full screen refresh deferred by a popup so the next read updates the focused control correctly.
+- Allow the next explicit speech request after a backend failure, even when the requested text is identical.
+- Keep late bookmark and vacation messages from speaking over a different screen or a later visit.
+- Keep Tab and Shift+Tab inside a dialog when a radio group is at either end. Return to the selected option without changing the choice.
+- Keep focus moving to the new conversation reply when Enter repeats or a modifier key is pressed while the answer is pending.
+- Clear the pending focus return after a refused Back or Forward request so it cannot affect the next screen.
+- Allow a new context menu after returning to a screen while an older menu request is still pending.
+- Close connections accepted during server shutdown instead of starting workers for the retired session.
+- Reject malformed local request targets and headers before they reach game commands.
+- Prevent an old retry from replacing the screen after a newer refresh succeeds.
+- Wait for a confirmed history position after a failed screen read before sending Back or Forward.
+- Keep a delayed context-menu response from replacing a newer menu or moving its focus.
+- Keep a delayed Alt+I failure from interrupting the latest description.
+- Send one quick-save request when Alt+S is held down or pressed again while the first request is pending.
+- Stop a pending Navigator result count from interrupting the next screen's announcement.
+- Prevent repeated Enter presses from opening the same Navigator destination while its request is pending.
+- Keep checking for delayed screen changes after an action completes even if its reply is lost.
+- Ignore an older screen read when you leave a page and return before its response arrives.
+- Keep a held Back or Forward key from skipping multiple screens or interrupting focus restoration.
+- Prevent a repeated tab activation while the game is still loading that tab's content.
+- Prevent a repeated action from a context menu while its first request is pending.
+- Keep earlier button and radio responses from interrupting a new screen or clearing its pending action.
+- Prevent repeated presses from loading the same options twice or reopening an old submenu after Escape.
 - Keep focus on the same menu destination when items reorder. If it disappears, return to its parent when available.
 - Use the menu on a newly opened screen even when the earlier navigation request is still waiting for a reply.
-- Keep the menu search results up to date without repeating the same match count on every background refresh.
 - Prevent repeated Alt+M or Escape presses from sending duplicate requests to open or close the menu.
 - Open the context menu for the player you right-clicked, even when another player still has keyboard focus.
 - Prevent an action from the old menu level from firing while its submenu is opening.
-- Keep a newly opened dropdown usable when an earlier Continue request finishes late.
-- Announce the latest Continue status when two status requests finish out of order or the available action changes.
 - Keep Alt+I from reading the previous action’s description when the focused control changes its command.
+
+### Updating
+
+Close Football Manager and the Companion. Accept the update to installer
+**1.0.6** when prompted. Choose **Check for updates**, select **FM27 Access
+0.11.0** and choose **Update**.
 
 ## [0.10.0] - 2026-12-29
 
@@ -896,6 +931,7 @@ the same date. The mod package, its source archive and its 0.1.0 tag are unchang
   remains unresolved.
 
 [Unreleased]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/commits/main
+[0.11.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.11.0
 [0.10.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.10.0
 [0.9.0]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.9.0
 [0.8.1]: https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.8.1

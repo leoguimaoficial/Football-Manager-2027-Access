@@ -19,18 +19,18 @@ headings, tables, links and forms.
 
 ## Download
 
-**Current stable release · FM27 Access 0.10.0**
+**Current stable release · FM27 Access 0.11.0**
 
 **[Download the Windows installer](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-Installer.exe)**
 
 The Windows installer downloads the mod and handles installation, updates,
 repair and removal. The installer and standalone HTML user guide are available
-in 20 languages. [Download the user guide](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html) · [Browse all 0.10.0 release files](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.10.0)
+in 20 languages. [Download the user guide](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/latest/download/FM27Access-UserGuide.html) · [Browse all 0.11.0 release files](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/tag/v0.11.0)
 
 ### Offline package
 
 Download both files for the same version and keep them in one folder.
-[FM27 Access 0.10.0 ZIP](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.10.0/FM27Access-v0.10.0.zip) · [Matching 0.10.0 manifest](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.10.0/FM27Access-Manifest.json)
+[FM27 Access 0.11.0 ZIP](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.11.0/FM27Access-v0.11.0.zip) · [Matching 0.11.0 manifest](https://github.com/leoguimaoficial/Football-Manager-2027-Access/releases/download/v0.11.0/FM27Access-Manifest.json)
 
 ## Requirements and compatibility
 
@@ -40,14 +40,13 @@ Download both files for the same version and keep them in one folder.
 
 The mod package includes BepInEx and the required .NET runtime.
 
-| Game store | Compatibility with FM27 Access 0.10.0 |
+| Game store | Compatibility with FM27 Access 0.11.0 |
 | --- | --- |
 | Steam | Primary supported store. This release targets Football Manager 27.2.1, build 27314995. |
-| Xbox PC / Microsoft Store | The installer detects the game. A fresh launch check for this release is pending. |
-| Epic Games Store | The installer detects the game. A fresh launch check for this release is pending. |
+| Xbox PC / Microsoft Store | The installer detects the game and selects the Xbox loader. |
+| Epic Games Store | The installer detects the game and selects the standard PC loader. |
 
-See the verified store and gameplay scenarios in the [testing record](docs/TESTING.md)
-and the outstanding cases in [known issues](docs/KNOWN_ISSUES.md).
+See the [testing record](docs/TESTING.md) and [known issues](docs/KNOWN_ISSUES.md).
 
 ## Installation
 
@@ -57,15 +56,15 @@ and the outstanding cases in [known issues](docs/KNOWN_ISSUES.md).
 2. Run `FM27Access-Installer.exe` and choose your language and game installation.
    If the installer needs a location, use **Browse** and select the folder
    containing `fm.exe`.
-3. Select **FM27 Access 0.10.0** and choose **Install**.
+3. Select **FM27 Access 0.11.0** and choose **Install**.
 4. When installation finishes, launch Football Manager as usual. The Companion
    opens automatically. Allow a few minutes on the first launch while the mod
    prepares the game integration.
 
 ### Update an existing installation
 
-Close the game and Companion. Accept the installer update to **1.0.5** if
-prompted. Choose **Check for updates**, select **FM27 Access 0.10.0** and
+Close the game and Companion. Accept the installer update to **1.0.6** if
+prompted. Choose **Check for updates**, select **FM27 Access 0.11.0** and
 choose **Update**. Updates preserve
 saved careers, bookmarks and settings.
 
@@ -109,10 +108,11 @@ full shortcut reference. [Download the user guide](https://github.com/leoguimaof
 
 ## Release notes
 
-Version 0.10.0 speeds up searches, large tables, Squad, Messages and
-navigation between screens. Live substitutions now check the player in the
-selected position before confirming changes or resuming play. The installer
-adds an optional donation button and the user guide covers it in all 20 languages.
+Version 0.11.0 keeps keyboard focus and spoken feedback aligned with the
+current screen when the game responds slowly. It improves Continue and inbox
+navigation, fixture headings, substitutions, searches and match audio recovery.
+Installer 1.0.6 improves recovery from interrupted updates.
+[Stability audit](docs/stability-audit/FINAL_REPORT.md)
 [Read the full changelog](CHANGELOG.md)
 
 ## Help and support

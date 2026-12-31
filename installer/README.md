@@ -14,6 +14,14 @@ native Windows interface and rolling release selector. Windows Forms is also
 used by the existing Companion and exposes native controls through UI Automation.
 There is no web frontend, Node runtime or administrator requirement in the installer.
 
+## Installer 1.0.6
+
+FM27 Access 0.11.0 requires installer 1.0.6 or newer. This engine keeps the
+last available release list after a malformed response, continues discovery
+when a game record is damaged and restores the previous installer if an
+update fails to start. Installation recovery preserves existing configuration,
+backups and unrelated temporary files.
+
 ## Optional donations
 
 Installer 1.0.5 adds **Donate** immediately before **Close**. It requests a
