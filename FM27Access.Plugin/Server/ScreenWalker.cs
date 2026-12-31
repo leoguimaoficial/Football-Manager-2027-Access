@@ -2967,7 +2967,7 @@ internal static class ScreenWalker
         return false;
     }
 
-    private static VisualElement FindAncestorNamed(VisualElement el, string name)
+    internal static VisualElement FindAncestorNamed(VisualElement el, string name)
     {
         for (var p = el; p != null; p = p.hierarchy.parent)
             if (string.Equals(p.name, name, StringComparison.Ordinal)) return p;
@@ -5712,6 +5712,13 @@ internal static class ScreenWalker
                     RefreshOnChange = SetPieceInstructions.InEditor(el) });
                 return;
             }
+        }
+
+        if (elTypeName == "FMSetPiecesPitchWidget" && SetPieceInstructions.InEditor(el))
+        {
+            var pitch = SetPieceInstructions.ReadPitchPlayers(el, child =>
+            { var parts = new List<RenderItem>(); WalkRec(child, null, parts); return parts; });
+            if (pitch != null) { items.Add(pitch); return; }
         }
 
         // The set-piece pitch preview's Left/Right pair (a Tab-Buttons template, tick child on

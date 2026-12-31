@@ -10,6 +10,9 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Set-piece previews pair each shirt number with its assignment.
+  Match penalties identify the players on the order controls, preserve
+  focus after changes and skip unavailable players in bulk selection.
 - Quick substitutions now recognise the player on the live match card.
   Match Tactics places the player and swap menu beside the position in
   all four views.

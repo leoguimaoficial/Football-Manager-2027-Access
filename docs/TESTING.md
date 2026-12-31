@@ -2,6 +2,24 @@
 
 ## Native stability follow-up — Arsenal, September 12
 
+The match set-piece view paired all ten attacking markers with their
+own numbered slots. Switching sides changed the taker from Rice to
+Saka. The original ten pairs returned on the inverse. The defensive
+preview included the keeper and all ten outfield players. Wide free
+kicks and defensive-third throw-ins each exposed ten pairs. The corner
+taker card, both scenarios, both sides and the preview toggle passed.
+The native corner view returned with confirmation still disabled.
+
+Match penalties originally selected 20 rows, including two disabled
+takers. All 20 position actions now identify the player. Select all
+checked only the 18 available rows. Clearing restored zero. Moving
+Saka to first and back retained his focus and announced both new
+positions. Removing him focused Gyökeres. Removing the final taker
+focused his newly enabled squad checkbox. Both were added again in
+their original order. Cancel returned to the paused match at 8:10.
+The 35 controlled bulk cases, 1,775 mod tests, seven script suites,
+299 Companion tests, pitch checks and Release compilation passed.
+
 At 6:43 the quick card refused White for Aarons with a changed-player
 message. The nine incoming identities were readable. Both the registered
 card and its original slot lacked an identity because the match used

@@ -85,42 +85,56 @@ internal static class SetPieceTakers
 
     internal static bool TryRenderTable(StringBuilder sb, ScreenWalker.TableItem t)
     {
+        bool penalties = t.Table.name == "SetPiecePenaltyTakersTable"
+            && ElementBridge.IsInPanel(t.Table, "MatchPenaltiesTool");
         var block = Block(t.Table);
-        if (block == null || t.Rows == null || t.Headers.Count is not (4 or 7) || t.PageCount > 1 || t.Truncated)
+        if (t.Rows == null || t.PageCount > 1 || t.Truncated) return false;
+        if (penalties)
+        {
+            var ids = t.Table.TryCast<SI.Bindable.StreamedTable>()?.m_columnIDs;
+            if (t.Headers.Count != 3 || ids?.Count != 3 || ids[0] != "drag-column"
+                || ids[1] != "portrait-name" || ids[2] != "remove-column") return false;
+        }
+        else if (block == null || t.Headers.Count is not (4 or 7))
             return false;
         // Drag gutter, priority (ordinal/up/down), player and remove. The
         // inherited seven-column variant also carries three player attributes;
         // the inspected FM27 template omits those columns.
         // A different template shape retains the generic presentation instead of guessing.
+        int priorityColumn = penalties ? 0 : 1;
+        int nameColumn = priorityColumn + 1;
         int removeColumn = t.Headers.Count - 1;
         foreach (var row in t.Rows)
         {
-            if (row == null || row.Cells.Count != t.Headers.Count || row.Cells[0].Elements.Count != 0
-                || row.Cells[1].Elements.Count != 3 || row.Cells[1].Elements[0].CanActivate
-                || !row.Cells[1].Elements[1].CanActivate || !row.Cells[1].Elements[2].CanActivate
+            if (row == null || row.Cells.Count != t.Headers.Count || !penalties && row.Cells[0].Elements.Count != 0
+                || row.Cells[priorityColumn].Elements.Count != 3 || row.Cells[priorityColumn].Elements[0].CanActivate
+                || !row.Cells[priorityColumn].Elements[1].CanActivate || !row.Cells[priorityColumn].Elements[2].CanActivate
                 || row.Cells[removeColumn].Elements.Count != 1 || !row.Cells[removeColumn].Elements[0].CanActivate)
                 return false;
         }
-        var title = Title(block);
+        if (penalties) block = ScreenWalker.FindAncestorNamed(t.Table, "RHSPanel");
+        if (block == null) return false;
+        var title = penalties ? Find(block, v => v.name == "TakersText") : Title(block);
         if (title == null) return false;
         string section = TitleText(title);
         string path = ServerHandles.IdentityPath(t.Table);
         string titleId = LiveValues.AllocateId(path + "@takers");
-        string priority = Text(5485);
+        string priority = penalties ? t.Headers[priorityColumn].Text : Text(5485);
         string remove = Text(1560);
         sb.Append("<table id=\"").Append(titleId).Append("\" aria-label=\"")
-          .Append(ServerText.Escape(section)).Append("\" data-takers=\"1\"><thead><tr>");
-        for (int c = 1; c < t.Headers.Count; c++)
+          .Append(ServerText.Escape(section)).Append(penalties ? "\" data-penalty-takers=\"1\"><thead><tr>"
+              : "\" data-takers=\"1\"><thead><tr>");
+        for (int c = priorityColumn; c < t.Headers.Count; c++)
         {
             var header = t.Headers[c];
-            if (c == 1) header = new TableHeader { Text = priority };
+            if (c == priorityColumn) header = new TableHeader { Text = priority };
             if (c == removeColumn) header = new TableHeader { Text = remove };
             HtmlRenderer.RenderHeader(sb, header, path, c);
         }
         sb.Append("</tr></thead><tbody>");
         foreach (var row in t.Rows)
         {
-            var player = row.Cells[2].Elements.FirstOrDefault(e => e.CanActivate && !e.IsDropdown && !e.IsToggle);
+            var player = row.Cells[nameColumn].Elements.FirstOrDefault(e => e.CanActivate && !e.IsDropdown && !e.IsToggle);
             string playerName = ServerText.Clean(player.Text);
             if (string.IsNullOrWhiteSpace(playerName))
             {
@@ -129,10 +143,10 @@ internal static class SetPieceTakers
             }
             sb.Append("<tr data-taker-row=\"").Append(ServerText.Escape(playerName))
               .Append("\" data-taker-section=\"").Append(titleId).Append("\">");
-            for (int c = 1; c < t.Headers.Count; c++)
+            for (int c = priorityColumn; c < t.Headers.Count; c++)
             {
-                sb.Append(c == 2 ? "<th scope=\"row\">" : "<td>");
-                if (c == 1 || c == removeColumn)
+                sb.Append(c == nameColumn ? "<th scope=\"row\">" : "<td>");
+                if (c == priorityColumn || c == removeColumn)
                 {
                     var cell = row.Cells[c];
                     for (int e = 0; e < cell.Elements.Count; e++)
@@ -162,11 +176,11 @@ internal static class SetPieceTakers
                     // The shirt's graphic is decorative; its separate jersey number remains.
                     // Inspect only a realised row, preserving every original handle index.
                     int first = 0;
-                    if (c == 2 && t.Context.RealizeCellElement(row.DataIndex, c, 0, scroll: false) is PluginAdapterBase a
+                    if (!penalties && c == nameColumn && t.Context.RealizeCellElement(row.DataIndex, c, 0, scroll: false) is PluginAdapterBase a
                         && a.BackingElement.name == "Bib" && a.BackingElement.GetIl2CppType().Name == "SIImage") first = 1;
                     HtmlRenderer.RenderCell(sb, t.Table, path, row.DataIndex, c, row, row.Cells[c], playerName, t.Headers[c].Text, first);
                 }
-                sb.Append(c == 2 ? "</th>" : "</td>");
+                sb.Append(c == nameColumn ? "</th>" : "</td>");
             }
             sb.Append("</tr>");
         }

@@ -65,6 +65,10 @@ links and the ordinary pre-match sequence. Keep the original six files
 intact and archive the disposable checkpoints outside the game folder
 after closing.
 Keep the original save hashes and close both processes at completion.
+Module `1d361132-7f34-4078-bfb8-790e8970aa5b` is on the paused
+dugout at 8:10 after cancelling the penalty editor. The initial order
+and set-piece preview inverses passed. Inspect the full dugout and
+opposition controls before the remaining two substitutions.
 Module `702e57ae-d474-4e60-81c1-5dac69834131` is paused on Tactics at
 8:10 after a verified triple substitution. Two substitutions remain.
 The quick menu, Tactics confirmation and delayed Alt+P all passed.

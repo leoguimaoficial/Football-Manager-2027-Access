@@ -5525,6 +5525,11 @@ FM.takers = {
     var target = { player: button.getAttribute('data-taker'),
       section: button.getAttribute('data-taker-section'), action: button.getAttribute('data-taker-action'),
       index: button.closest('tr').sectionRowIndex };
+    // The final penalty taker's removal replaces the entire priority
+    // table. Its player is then available again in the squad table.
+    if (target.action === 'remove' && button.closest('table').hasAttribute('data-penalty-takers')) {
+      target.penaltyRoster = document.querySelector('#fmroot table')?.id;
+    }
     return FM.takers.submit(id, target);
   },
   submit: function (id, target) {
@@ -5588,6 +5593,16 @@ FM.takers = {
     // when the list is empty. A different screen has no matching table.
     if (matching.length === 0 && target.action === 'remove') {
       var table = document.getElementById(target.section);
+      if (target.penaltyRoster && (!table || !table.querySelector('[data-taker-row]'))) {
+        var roster = document.getElementById(target.penaltyRoster);
+        if (!roster || roster.hasAttribute('data-penalty-takers')) { return; }
+        var candidates = Array.from(roster.querySelectorAll('tbody tr')).filter(function (row) {
+          return row.cells[3]?.querySelector('button')?.textContent === target.player;
+        });
+        var choice = candidates.length === 1 && candidates[0].querySelector('input[type="checkbox"]:enabled');
+        if (choice) { choice.focus(); }
+        return;
+      }
       if (!table) { return; }
       var remaining = table.querySelectorAll('[data-taker-row]');
       var next = remaining[Math.min(target.index, remaining.length - 1)];

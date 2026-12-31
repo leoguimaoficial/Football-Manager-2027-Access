@@ -1196,6 +1196,9 @@ internal sealed class TableContext : IContainerContext
         else if (_container.name == "RoleTable" && _container.parent?.name == "role-list-table-frame"
             && ElementBridge.IsInPanel(_container, "PlayerReport"))
             DescribeRoleSelection(rowModel);
+        else if (_container.name == "InMatchplayertable"
+            && ElementBridge.IsInPanel(_container, "MatchPenaltiesTool"))
+            DescribePenaltyControls(rowModel);
         else if (string.IsNullOrEmpty(_container.name) && ElementBridge.IsInPanel(_container, "ActionsList")
             && ElementBridge.IsInPanel(_container, "PortalMessageBindingRoot"))
         {
@@ -1223,6 +1226,22 @@ internal sealed class TableContext : IContainerContext
         else
             DescribeSaveFileSelection(rowModel);
         return rowModel;
+    }
+
+    private void DescribePenaltyControls(TableRow row)
+    {
+        var ids = _container.Cast<SI.Bindable.StreamedTable>().m_columnIDs;
+        if (ids?.Count != row.Cells.Count || ids.Count < 4 || ids[1] != "picked-position"
+            || ids[3] != "portrait-name" || NameCellText(row.Cells[3]) is not { Length: > 0 } player) return;
+        var cell = row.Cells[1];
+        cell.SlotPlayer = player;
+        for (int i = 0; i < cell.Elements.Count; i++)
+        {
+            var action = cell.Elements[i];
+            if (!action.CanActivate || action.IsDropdown || string.IsNullOrWhiteSpace(action.Text)) continue;
+            action.Text += ", " + player;
+            cell.Elements[i] = action;
+        }
     }
 
     internal static (int Name, int Slots) TeamSelectionColumns(VisualElement table, int count)
@@ -1651,7 +1670,7 @@ internal sealed class TableContext : IContainerContext
         }
     }
 
-    private bool? TeamTalkRowEnabled(int index)
+    private bool? RosterRowEnabled(int index)
     {
         var row = FindRowByDataIndex(index);
         if (row == null || CountPendingCells(row) != 0) return null;
@@ -1692,25 +1711,25 @@ internal sealed class TableContext : IContainerContext
 
     private string SelectAvailableRange(int first, int last)
     {
-        if (!ElementBridge.IsInPanel(_container, "TeamTalkPanel"))
+        if (!ElementBridge.IsInPanel(_container, "TeamTalkPanel")
+            && !ElementBridge.IsInPanel(_container, "MatchPenaltiesTool"))
             return SelectRowRange(first, last);
 
-        // The native range command can include disabled substitutes. Read
-        // each current selector before issuing either part of the range.
-        int start = -1, end = -1;
+        // The native range command can include disabled substitutes or
+        // players already in the penalty order. Read every selector first.
+        var eligible = new List<int>();
         for (int i = first; i <= last; i++)
         {
-            bool? enabled = TeamTalkRowEnabled(i);
+            bool? enabled = RosterRowEnabled(i);
             if (enabled == null) return "The player list is changing. Refresh before selecting rows.";
-            if (!enabled.Value) continue;
-            if (start < 0) start = i;
-            else if (i != end + 1) return "Select the available players individually.";
-            end = i;
+            if (enabled.Value) eligible.Add(i);
         }
-        return start < 0 ? "No players available." : SelectRowRange(start, end);
+        if (eligible.Count == 0) return "No players available.";
+        int start = eligible[0], end = eligible[^1];
+        return SelectRowRange(start, end, eligible.Count == end - start + 1 ? null : eligible);
     }
 
-    private string SelectRowRange(int first, int last)
+    private string SelectRowRange(int first, int last, List<int> eligible = null)
     {
         var virtList = GetVirtualisedList();
         if (virtList == null) return Speech.Degrade.Value("table select: list gone");
@@ -1724,7 +1743,20 @@ internal sealed class TableContext : IContainerContext
             controller.UpdateSelection(false, false, first);
             // A refused anchor leaves the previous selection in place. Extending
             // from that anchor could select rows outside the requested page.
-            if (first != last && vl.SelectionInternal is { Count: 1 } anchor && anchor[0] == first)
+            if (eligible != null)
+            {
+                // Ctrl-select the remaining players individually across gaps.
+                // Stop on a refused anchor or a changed selection.
+                for (int i = 1; i < eligible.Count; i++)
+                {
+                    var selectedRows = vl.SelectionInternal;
+                    if (selectedRows == null || selectedRows.Count != i
+                        || !selectedRows.Contains(eligible[i - 1]) || selectedRows.Contains(eligible[i])
+                        || RosterRowEnabled(eligible[i]) != true) break;
+                    controller.UpdateSelection(true, false, eligible[i]);
+                }
+            }
+            else if (first != last && vl.SelectionInternal is { Count: 1 } anchor && anchor[0] == first)
                 controller.UpdateSelection(false, true, last);
         }
         catch (System.Exception ex)

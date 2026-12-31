@@ -1,3 +1,18 @@
+## Set pieces and match penalties
+
+The FMSetPiecesPitchWidget binds each visible marker to a Player with
+Name and SquadNumber. Name is a slot code. Match the displayed shirt
+number to that same record before grouping the markers. Keep the actual
+visible count, including the defensive goalkeeper.
+
+MatchPenaltiesTool uses a three-column penalty order table with no
+separate drag gutter. Reuse the taker action and focus logic with its
+own native heading and no global panel action interception. When the
+last player leaves the order, return to the newly available selector
+in the same roster. InMatchplayertable and TeamTalkPanel read each
+selector before bulk selection. Use native range selection for one
+block and verified individual additions across gaps.
+
 ## Match player identity
 
 BindingRoot_SquadOverviewPlayerBlock can own playerInfo or the earlier
@@ -21,9 +36,9 @@ history Back control on that panel.
 A Many table can be disabled by an ancestor. Check enabledInHierarchy
 both when presenting the bulk buttons and when dispatching. TeamTalkPanel
 can retain disabled substitutes after the roster becomes active. Read the
-current row selectors in the same dispatch as the range command. Only
-issue a contiguous range of enabled players. Missing selectors, incomplete
-bindings or gaps leave selection unchanged. A positive list count with an
+current row selectors in the same dispatch as the range command.
+Missing selectors or incomplete bindings leave selection unchanged.
+A positive list count with an
 empty realised window reports the count without a reversed range.
 
 ## Team News lineups

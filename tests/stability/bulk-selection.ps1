@@ -39,7 +39,8 @@ class ClassificationCache {}
 static class ElementBridge
 {
     public static bool IsVisible(VisualElement table) => true;
-    public static bool IsInPanel(VisualElement table, string name) => Mode.StartsWith("talk-") && name == "TeamTalkPanel";
+    public static bool IsInPanel(VisualElement table, string name) => Mode.StartsWith("talk-") && name == "TeamTalkPanel"
+        || Mode.StartsWith("penalty-") && name == "MatchPenaltiesTool";
 }
 static class StreamedTableLoader { public const int PageRows = 50; }
 static class TablePages { public static int Get(string path) => StoredPage; }
@@ -80,6 +81,12 @@ namespace SI.UI
         public void UpdateSelection(bool toggle, bool range, int index)
         {
             Writes++;
+            if (toggle)
+            {
+                if (Mode == "penalty-refused" && index == 4) return;
+                if (!Selected.Remove(index)) Selected.Add(index);
+                return;
+            }
             if (!range)
             {
                 if (Mode == "anchor-before") throw new InvalidOperationException();
@@ -110,8 +117,9 @@ class Fixture
     public static List<int> Selected;
     Il2CppSystem.Object GetVirtualisedList() => new();
     readonly VisualElement _container = new();
-    bool? TeamTalkRowEnabled(int i) => Mode switch
+    bool? RosterRowEnabled(int i) => Mode switch
     {
+        "penalty-all" or "penalty-refused" => i != 8 && i != 10,
         "talk-pending" when i == 12 => null,
         "talk-gap" when i == 5 => false,
         "talk-none" => false,
@@ -216,7 +224,7 @@ $tests = @'
             Console.WriteLine($"mode={mode} writes={Writes} count={Selected.Count} response={result} pass={ok}");
             if (!ok) failed++;
         }
-        foreach (var mode in new[]{"talk-starters","talk-middle","talk-gap","talk-pending","talk-none"})
+        foreach (var mode in new[]{"talk-starters","talk-middle","talk-gap","talk-pending","talk-none","penalty-all","penalty-refused"})
         {
             Mode = mode;
             Total = 20;
@@ -227,6 +235,9 @@ $tests = @'
             {
                 "talk-starters" => reply == "11 selected" && Writes == 2 && Selected.SequenceEqual(Enumerable.Range(0,11)),
                 "talk-middle" => reply == "9 selected" && Writes == 2 && Selected.SequenceEqual(Enumerable.Range(2,9)),
+                "talk-gap" => reply == "10 selected" && Writes == 10 && !Selected.Contains(5),
+                "penalty-all" => reply == "18 selected" && Writes == 18 && Selected.SequenceEqual(Enumerable.Range(0,20).Where(i => i != 8 && i != 10)),
+                "penalty-refused" => reply == "4 selected" && Writes == 5 && Selected.SequenceEqual(Enumerable.Range(0,4)),
                 _ => Writes == 0 && Selected.SequenceEqual(new[]{5,6})
             };
             Console.WriteLine($"mode={mode} writes={Writes} response={reply} pass={ok}");

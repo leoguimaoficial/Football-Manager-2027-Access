@@ -35,6 +35,35 @@ internal static class SetPieceInstructions
     private const string ChipSlotText = "tk-txt";
     private const string ChipInstructionText = "buttons-button-base-default-text";
 
+    internal static ScreenWalker.NativeFormTableItem ReadPitchPlayers(VisualElement pitch,
+        Func<VisualElement, List<ScreenWalker.RenderItem>> walk)
+    {
+        var markers = NativeTreeQuery.All<VisualElement>(pitch, "SetPiecesPlayer")
+            .Where(ElementBridge.IsVisibleInHierarchy).ToList();
+        if (markers.Count == 0 || markers.Count > 11) return null;
+        var rows = new List<List<List<ScreenWalker.RenderItem>>>();
+        var slots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var marker in markers)
+        {
+            var root = ElementBridge.FindAncestorByTypeName(marker, "BindingRoot");
+            var node = root == null ? null : BindingRecords.NodeOf(root);
+            var player = node == null ? null : BindingRecords.FindNode(node, "Player", 0);
+            if (player == null) return null;
+            var name = BindingRecords.FindNode(player, "Name", 0);
+            var shirt = BindingRecords.FindNode(player, "SquadNumber", 0);
+            if (name == null || shirt == null) return null;
+            var slot = BindingRecords.TextOf(BindingRecords.ValueOf(name));
+            var number = BindingRecords.NumberOf(BindingRecords.ValueOf(shirt));
+            var labels = NativeTreeQuery.All<SIText>(marker).Where(ElementBridge.IsVisibleInHierarchy).ToList();
+            if (string.IsNullOrWhiteSpace(slot) || !slots.Add(slot) || labels.Count != 1
+                || !int.TryParse(labels[0].text, out var displayed) || number != displayed) return null;
+            var value = walk(labels[0]);
+            if (value.Count != 1) return null;
+            rows.Add(new() { new() { new ScreenWalker.NoteItem { Text = slot.ToUpperInvariant() } }, value });
+        }
+        return new() { Headers = new[] { "Slot", "Number" }, Rows = rows };
+    }
+
     internal static bool HasPendingOption(IAccessibleElement radio)
     {
         if (radio is not PluginAdapterBase source) return false;
