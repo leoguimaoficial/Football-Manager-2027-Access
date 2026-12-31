@@ -1,5 +1,32 @@
 # FM27 Access testing
 
+## Additional native stability hour — December 31
+
+### Main menu, file browser and profile creation
+
+Steam 27314995, Portuguese, Debug with developer tools. The cold
+MainMenu passed axe. The Local and Cloud save sources agreed with
+their native selections, the empty Cloud result and available space
+matched the game, and Local listed all six original saves and the
+disposable copy. The driver used the current save hashes after the
+historical inventory was missing. Closing restored the exact opener.
+
+The recent career description had 86 characters. The test originally
+assumed an inline caption even beyond the 85-character limit. The
+corrected check confirmed the full native description through Alt+I.
+All six menu labels, the open More menu, section titles, the return
+from the new-career entry and two axe scans passed.
+
+On module `7e8d53b8-7c30-4388-834a-3ac6bd15433b`, opening the
+optional name fields moved focus from the disappearing button to
+Middle Name. Before the fix it returned to the page heading twice.
+The two original fields retained their identities and values. Tab
+and Shift+Tab reached the preferred first name and returned to Middle
+Name. A separate run held the actual body response. Shift+Tab to
+Surname retained that new focus after delivery. Both scans passed.
+The new profile was cancelled. The 1,799 mod tests, seven script
+suites, 303 Companion tests and Release compilation passed.
+
 ## Native stability follow-up — Arsenal, September 12
 
 ### Portal card focus and final checks

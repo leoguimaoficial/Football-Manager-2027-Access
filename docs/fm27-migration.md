@@ -1,3 +1,13 @@
+## Additional native stability hour
+
+### Biography name fields
+
+The NameStep show-more-button is replaced by optional-fields on
+the same biography page. Mark the native opener and the actual
+middle-name-template input. Move focus only when the activated
+opener disappeared and the replacement is unique and focusable.
+The existing action ownership and keyboard cancellation rules apply.
+
 ## Portal card customization
 
 The swap dropdown belongs to a stable Portal slot. Its teardown

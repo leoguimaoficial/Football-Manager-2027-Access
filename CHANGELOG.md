@@ -10,6 +10,8 @@ Version 0.1.0 is the first public release.
 
 ### Accessibility
 
+- Expanding the optional name fields during profile creation moves
+  keyboard focus to Middle Name.
 - Changing a Portal card keeps keyboard focus on that card's selector
   so you can check the new choice or switch back.
 - FMPedia now restores keyboard focus to the related article link when

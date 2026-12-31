@@ -46,10 +46,13 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
    // text: brief secondary data stays in the label; long help advertises Alt+I.
    const short=fact.description.length<=85;
    assert.equal(m.label,m.caption+', '+(short?fact.description:'Alt I for more info'));
-   await read(m.button,short?'No additional information.':fact.description);
-   if(m.caption==='Carregar Carreira Mais Recente')assert.ok(short&&m.label.includes(fact.description),'The complete actual recent-save summary remains in the same button');
+   const spoken=await read(m.button,short?'No additional information.':fact.description);
+   if(m.caption==='Carregar Carreira Mais Recente'){
+    assert.equal(short?m.label.slice(m.caption.length+2):spoken,fact.description,
+     'The full native recent-save summary is available inline or through Alt+I according to its length');
+   }
   }
-  checks.push('All six native menu buttons use the original FM26 label composition: complete recent-save data, short inline details and the spoken Alt I hint for long descriptions; twelve original commands remain outside headings without unbound child controls');
+  checks.push('All six native menu buttons use the original FM26 label composition: short inline details and Alt+I for long descriptions, including the complete recent-save summary in its applicable form; twelve original commands remain outside headings without unbound child controls');
   await audit('Main menu with original FM26 controls');
   await c.dropdown('Mais');const opened=page.locator('select[data-dd][data-loaded]');await read(opened);
   assert.equal(await opened.count(),1);await c.cancelDropdown();

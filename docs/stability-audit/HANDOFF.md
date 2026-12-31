@@ -1,5 +1,15 @@
 # Resume here
 
+## Additional native stability hour — December 31
+
+The extension starts at `c87105a` on `codex/native-stability-8h`.
+Steam 27314995, Portuguese, local Debug with developer tools. A
+hash-verified copy of V was restored from the ignored QA archive.
+The cold start, save browser and unsaved profile tests passed.
+The game is 33952, module `7e8d53b8-7c30-4388-834a-3ac6bd15433b`.
+The automatic Companion was closed for exclusive browser testing.
+The controlled browser run at seed 6201 overlaps the native work.
+
 ## Native follow-up — 2026-12-31
 
 The eight-hour follow-up is complete on `codex/native-stability-8h`.

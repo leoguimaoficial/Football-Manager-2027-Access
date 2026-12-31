@@ -1921,6 +1921,8 @@ internal static class HtmlRenderer
             sb.Append(" data-fm-conversation-answer");
         if (el is Adapters.ButtonAdapter dutyAction && IsResponsibilityFooter(dutyAction.BackingElement))
             sb.Append(" data-fm-responsibility-footer");
+        if (el is Adapters.ButtonAdapter nameOptions && IsNameStepControl(nameOptions.BackingElement, "show-more-button"))
+            sb.Append(" data-fm-name-options");
         if (el is Adapters.ButtonAdapter article && ElementBridge.IsInPanel(article.BackingElement, "FMpediaSectionScreen"))
         {
             var button = article.BackingElement;
@@ -1967,6 +1969,16 @@ internal static class HtmlRenderer
         if (el is Adapters.MenuDataEntryAdapter menuEntry && menuEntry.IsMenuDismiss)
             sb.Append(" data-fm-menu-first");
         sb.Append(">").Append(ServerText.Escape(text)).Append("</button>");
+    }
+
+    private static bool IsNameStepControl(VisualElement element, string component)
+    {
+        // The two branches of NameStep share a native frame. The button
+        // disappears when the optional fields become visible.
+        return (element?.parent?.name == component || element?.parent?.parent?.name == component)
+            && ElementBridge.IsInPanel(element, "NameStep")
+            && (ElementBridge.IsInPanel(element, "ManagerPersonaDetailsScreenContainer")
+                || ElementBridge.IsInPanel(element, "ManagerPersonaDetailsScreen_EditMode"));
     }
 
     private static bool IsResponsibilityFooter(VisualElement element)
@@ -2205,6 +2217,8 @@ internal static class HtmlRenderer
                     sb.Append(" aria-label=\"").Append(ServerText.EscapeText(fieldLabel)).Append("\"");
                 if (tf != null && ShuffleDraftSurface.IsRequiredClubField(tf.BackingElement))
                     sb.Append(" aria-required=\"true\"");
+                if (tf != null && IsNameStepControl(tf.BackingElement, "middle-name-template"))
+                    sb.Append(" data-fm-middle-name");
                 if (password)
                 {
                     sb.Append(" autocomplete=\"off\" data-fm-command-context=\"")

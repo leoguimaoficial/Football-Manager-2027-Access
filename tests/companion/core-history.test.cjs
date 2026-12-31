@@ -288,6 +288,35 @@ test('only the native search field paired with the activated opener receives foc
  assert.equal(core.actionFocus, null);
 });
 
+test('the optional name disclosure focuses only the unique middle name field in the same visit', () => {
+ const { context, core } = create();
+ const body = {}, field = { id: 'middle', tabIndex: 0, getClientRects: () => [{}],
+  getAttribute: () => null, focus() { context.document.activeElement = this; } };
+ const opener = { id: 'options', tabIndex: 0, getClientRects: () => [{}], getAttribute: () => null };
+ let fields = [field], original = opener;
+ context.FMTOKEN = 'biography';
+ context.document = { body, activeElement: opener, getElementById: id => id === opener.id ? original : null,
+  querySelectorAll: selector => selector === '[data-fm-middle-name]' ? fields : [] };
+ const action = { id: opener.id, owner: 'biography', nameOptions: true, candidates: [] };
+ core.actionFocus = action;
+ core.restoreActionFocus(opener.id);
+ assert.equal(context.document.activeElement, opener, 'The disclosure is still visible');
+ original = null;
+ context.document.activeElement = body;
+ core.restoreActionFocus(opener.id);
+ assert.equal(context.document.activeElement, field);
+ assert.equal(core.actionFocus, null);
+ for (const state of ['moved', 'duplicate', 'another screen', 'ordinary button']) {
+  context.document.activeElement = state === 'moved' ? { id: 'new-choice' } : body;
+  const focus = context.document.activeElement;
+  fields = state === 'duplicate' ? [field, field] : [field];
+  context.FMTOKEN = state === 'another screen' ? 'other' : 'biography';
+  core.actionFocus = { ...action, nameOptions: state !== 'ordinary button' };
+  core.restoreActionFocus(opener.id);
+  assert.equal(context.document.activeElement, focus, state);
+ }
+});
+
 test('a changed agent reply receives focus only while the reader is still at the originating action', () => {
  const { context, core } = create();
  const start = source.indexOf('FM.conversation = {');

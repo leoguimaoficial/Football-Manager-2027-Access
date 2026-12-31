@@ -475,7 +475,8 @@ FM.core = {
       tab = { index: tabs.indexOf(active), labels: tabs.map(function (item) { return item.textContent; }) };
     }
     FM.core.actionFocus = { id: active.id, owner: owner, candidates: candidates, heading: heading && heading.id, tab: tab,
-      search: search, rowMove: rowMove, rowRemoval: rowRemoval };
+      search: search, nameOptions: active.hasAttribute('data-fm-name-options'),
+      rowMove: rowMove, rowRemoval: rowRemoval };
   },
   preserveCheckedValue: function (previous, next, seq, token) {
     if (!previous || previous.id !== next.id || previous.tagName !== next.tagName) { return; }
@@ -668,6 +669,14 @@ FM.core = {
     // Restore only focus lost by this exact action's morph, never a later user
     // choice or a neutral refresh which started with no focused control.
     if (active !== document.body && active.id !== previous) { return; }
+    if (saved.nameOptions && !document.getElementById(previous)) {
+      var fields = Array.from(document.querySelectorAll('[data-fm-middle-name]')).filter(FM.core.canFocus);
+      if (fields.length === 1) {
+        FM.core.actionFocus = null;
+        fields[0].focus();
+        return;
+      }
+    }
     var replacement = FM.core.replacementTab(saved);
     if (replacement) {
       FM.core.actionFocus = null;
